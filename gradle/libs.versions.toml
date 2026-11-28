@@ -94,6 +94,7 @@ ktor-network-tls = { module = "io.ktor:ktor-network-tls", version.ref = "ktor" }
 material = { module = "com.google.android.material:material", version.ref = "material" }
 play-review = { module = "com.google.android.play:review-ktx", version.ref = "playReview" }
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebase-bom" }
+firebase-appcheck = { module = "com.google.firebase:firebase-appcheck" }
 firebase-config = { module = "com.google.firebase:firebase-config", version.ref = "firebase-config" }
 firebase-analytics = { module = "com.google.firebase:firebase-analytics", version.ref = "firebase-analytics" }
 firebase-messaging = { module = "com.google.firebase:firebase-messaging", version.ref = "firebase-messaging" }
