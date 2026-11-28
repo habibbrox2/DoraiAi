@@ -1,4 +1,7 @@
 # Desktop-only ProGuard policy: shrink Compose, leave everything else alone.
+# AndroidX transitives can carry optional references to Android framework APIs;
+# those APIs are not part of a desktop JVM runtime and must not fail desktop shrinking.
+-dontwarn android.**
 #
 # Rationale: Compose's UI / foundation / material3 / animation jars are ~20+ MB
 # unminified and dominate the desktop distribution size. The rest of the
