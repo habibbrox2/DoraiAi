@@ -14,6 +14,9 @@
 		F491E3F92F24DCBC00C989FB /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = F491E3F82F24DCBC00C989FB /* LaunchScreen.storyboard */; };
 		L1E771000000000000000001 /* DoraiLiteRTBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = L1E771000000000000000002 /* DoraiLiteRTBridge.swift */; };
 		L1E771000000000000000003 /* LiteRTLM in Frameworks */ = {isa = PBXBuildFile; productRef = L1E771000000000000000004 /* LiteRTLM */; };
+		F1R3B0000000000000000004 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = F1R3B0000000000000000002 /* FirebaseCore */; };
+		F1R3B0000000000000000005 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = F1R3B0000000000000000003 /* FirebaseAuth */; };
+		F1R3B0000000000000000007 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = F1R3B0000000000000000006 /* GoogleService-Info.plist */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -23,6 +26,7 @@
 		7555FF7B242A565900829871 /* DORAI AI.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "DORAI AI.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		7555FF82242A565900829871 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		7555FF8C242A565B00829871 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		F1R3B0000000000000000006 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		AB3632DC29227652001CCB65 /* Config.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
 		F491E3F82F24DCBC00C989FB /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		L1E771000000000000000002 /* DoraiLiteRTBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoraiLiteRTBridge.swift; sourceTree = "<group>"; };
@@ -34,6 +38,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				L1E771000000000000000003 /* LiteRTLM in Frameworks */,
+				F1R3B0000000000000000004 /* FirebaseCore in Frameworks */,
+				F1R3B0000000000000000005 /* FirebaseAuth in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -78,6 +84,7 @@
 			children = (
 				058557BA273AAA24004C7B11 /* Assets.xcassets */,
 				7555FF82242A565900829871 /* ContentView.swift */,
+				F1R3B0000000000000000006 /* GoogleService-Info.plist */,
 				7555FF8C242A565B00829871 /* Info.plist */,
 				2152FB032600AC8F00CF470E /* iOSApp.swift */,
 				L1E771000000000000000002 /* DoraiLiteRTBridge.swift */,
@@ -115,6 +122,8 @@
 			name = iosApp;
 			packageProductDependencies = (
 				L1E771000000000000000004 /* LiteRTLM */,
+				F1R3B0000000000000000002 /* FirebaseCore */,
+				F1R3B0000000000000000003 /* FirebaseAuth */,
 			);
 			productName = iosApp;
 			productReference = 7555FF7B242A565900829871 /* DORAI AI.app */;
@@ -147,6 +156,7 @@
 			mainGroup = 7555FF72242A565900829871;
 			packageReferences = (
 				L1E771000000000000000005 /* XCRemoteSwiftPackageReference "LiteRT-LM" */,
+				F1R3B0000000000000000001 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 			);
 			productRefGroup = 7555FF7C242A565900829871 /* Products */;
 			projectDirPath = "";
@@ -165,6 +175,7 @@
 				F491E3F92F24DCBC00C989FB /* LaunchScreen.storyboard in Resources */,
 				058557D9273AAEEB004C7B11 /* Preview Assets.xcassets in Resources */,
 				058557BB273AAA24004C7B11 /* Assets.xcassets in Resources */,
+				F1R3B0000000000000000007 /* GoogleService-Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -438,6 +449,14 @@
 				version = 0.16.1;
 			};
 		};
+		F1R3B0000000000000000001 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 12.0.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -445,6 +464,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = L1E771000000000000000005 /* XCRemoteSwiftPackageReference "LiteRT-LM" */;
 			productName = LiteRTLM;
+		};
+		F1R3B0000000000000000002 /* FirebaseCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F1R3B0000000000000000001 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCore;
+		};
+		F1R3B0000000000000000003 /* FirebaseAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F1R3B0000000000000000001 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAuth;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
