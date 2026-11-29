@@ -26,6 +26,7 @@ jobs:
       run_screenshots: ${{ steps.filter.outputs.run_screenshots }}
       run_agent_tooling: ${{ steps.filter.outputs.run_agent_tooling }}
       run_frontend: ${{ steps.filter.outputs.run_frontend }}
+      run_release_packaging: ${{ steps.filter.outputs.run_release_packaging }}
     steps:
       - name: Checkout history
         uses: actions/checkout@v4
@@ -41,7 +42,7 @@ jobs:
           HEAD_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          quality=false; desktop=false; android=false; screenshots=false; agent_tooling=false; frontend=false
+          quality=false; desktop=false; android=false; screenshots=false; agent_tooling=false; frontend=false; release_packaging=false
           if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
             quality=true; desktop=true; android=true; screenshots=true; agent_tooling=true; frontend=true
           else
@@ -54,7 +55,9 @@ jobs:
                 [[ -z "$file" ]] && continue
                 case "$file" in
                   gradle/*|gradlew|gradlew.bat|settings.gradle.kts|build.gradle.kts|*/build.gradle.kts|gradle.properties|hybrid/contracts/*|*/sqldelight/*)
-                    quality=true; desktop=true; android=true; screenshots=true ;;
+                    quality=true; desktop=true; android=true; screenshots=true; release_packaging=true ;;
+                  .github/workflows/release-build-validation.yml)
+                    release_packaging=true ;;
                   .github/workflows/*)
                     quality=true; desktop=true; android=true; screenshots=true; frontend=true ;;
                   *.kt|*.kts) quality=true ;;
@@ -91,6 +94,7 @@ jobs:
           echo "run_screenshots=$screenshots" >> "$GITHUB_OUTPUT"
           echo "run_agent_tooling=$agent_tooling" >> "$GITHUB_OUTPUT"
           echo "run_frontend=$frontend" >> "$GITHUB_OUTPUT"
+          echo "run_release_packaging=$release_packaging" >> "$GITHUB_OUTPUT"
           printf 'Selected jobs: quality=%s desktop=%s android=%s screenshots=%s agent_tooling=%s frontend=%s\n' "$quality" "$desktop" "$android" "$screenshots" "$agent_tooling" "$frontend"
 
   agent_tooling:
@@ -281,6 +285,7 @@ jobs:
       - desktop
       - android
       - screenshots
+      - release-packaging
     steps:
       - name: Require every selected validation job to pass
         shell: bash
@@ -292,13 +297,21 @@ jobs:
           DESKTOP_RESULT: ${{ needs.desktop.result }}
           ANDROID_RESULT: ${{ needs.android.result }}
           SCREENSHOTS_RESULT: ${{ needs.screenshots.result }}
+          RELEASE_PACKAGING_RESULT: ${{ needs.release-packaging.result }}
         run: |
           set -euo pipefail
           [[ "$CHANGES_RESULT" == "success" ]] || { echo "Change classification failed: $CHANGES_RESULT"; exit 1; }
-          for result in "$AGENT_TOOLING_RESULT" "$FRONTEND_RESULT" "$QUALITY_RESULT" "$DESKTOP_RESULT" "$ANDROID_RESULT" "$SCREENSHOTS_RESULT"; do
+          for result in "$AGENT_TOOLING_RESULT" "$FRONTEND_RESULT" "$QUALITY_RESULT" "$DESKTOP_RESULT" "$ANDROID_RESULT" "$SCREENSHOTS_RESULT" "$RELEASE_PACKAGING_RESULT"; do
             if [[ "$result" != "success" && "$result" != "skipped" ]]; then
               echo "A selected validation job failed or was cancelled: $result"
               exit 1
             fi
           done
           echo "All selected validation jobs passed; non-applicable jobs were skipped."
+
+  release-packaging:
+    name: Release Packaging Validation
+    needs: changes
+    if: needs.changes.outputs.run_release_packaging == 'true'
+    uses: ./.github/workflows/release-build-validation.yml
+    secrets: inherit
