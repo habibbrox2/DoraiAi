@@ -54,7 +54,7 @@ jobs:
               while IFS= read -r file; do
                 [[ -z "$file" ]] && continue
                 case "$file" in
-                  gradle/*|gradlew|gradlew.bat|settings.gradle.kts|build.gradle.kts|*/build.gradle.kts|gradle.properties|hybrid/contracts/*|*/sqldelight/*)
+                  gradle/*|gradlew|gradlew.bat|settings.gradle.kts|build.gradle.kts|*/build.gradle.kts|gradle.properties|androidApp/*|composeApp/*|flatpak/*|hybrid/contracts/*|*/sqldelight/*)
                     quality=true; desktop=true; android=true; screenshots=true; release_packaging=true ;;
                   .github/workflows/release-build-validation.yml)
                     release_packaging=true ;;
