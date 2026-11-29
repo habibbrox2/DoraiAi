@@ -1,16 +1,6 @@
 name: DORAI Release Build Validation
 # Validation-only: no version changes, tags, or release publication.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - ".github/workflows/release-build-validation.yml"
-      - "androidApp/**"
-      - "composeApp/**"
-      - "gradle/**"
-      - "*.gradle.kts"
-      - "gradle.properties"
-      - "flatpak/**"
   workflow_dispatch:
   workflow_call:
 
