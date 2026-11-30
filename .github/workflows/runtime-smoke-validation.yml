@@ -152,7 +152,7 @@ jobs:
           pkill -f '/DORAI AI.app/Contents/MacOS/' || true
           hdiutil detach "$MOUNT" -quiet || true
           echo "macOS DMG mounted, app copied, and process launched."
-  
+
   linux-portable:
     name: Linux portable app launch
     runs-on: ubuntu-latest
