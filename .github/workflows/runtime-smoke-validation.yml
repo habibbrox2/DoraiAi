@@ -30,6 +30,22 @@ jobs:
           packages: platform-tools
       - name: Build FOSS debug APK
         run: ./gradlew :androidApp:assembleFossDebug --no-daemon --stacktrace
+      - name: Enable KVM or configure software emulation fallback
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -e /dev/kvm ]]; then
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+            sudo udevadm control --reload-rules
+            sudo udevadm trigger --name-match=kvm
+          fi
+
+          if [[ -r /dev/kvm && -w /dev/kvm ]]; then
+            echo "KVM is accessible; Android Emulator can use hardware acceleration."
+          else
+            echo "::warning::KVM is unavailable; enabling Android Emulator TCG software CPU emulation."
+            echo "ANDROID_I_WANT_MY_TCG=yes" >> "$GITHUB_ENV"
+          fi
       - name: Boot emulator, install APK, and launch
         uses: reactivecircus/android-emulator-runner@v2
         with:
