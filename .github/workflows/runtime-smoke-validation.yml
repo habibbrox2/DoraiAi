@@ -57,7 +57,7 @@ jobs:
             set -eu
             echo "Available APK outputs:"
             find androidApp/build/outputs/apk -type f -name '*.apk' -print
-            APK="$(find androidApp/build/outputs/apk -type f -path '*/foss/debug/*.apk' -print -quit)"
+            APK="$(find androidApp/build/outputs/apk/foss/debug -type f -name '*.apk' -print -quit)"
             echo "Selected FOSS debug APK: ${APK}"
             test -n "${APK}"
             test -s "${APK}"
