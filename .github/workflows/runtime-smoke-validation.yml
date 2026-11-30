@@ -66,10 +66,7 @@ jobs:
             sleep 5
             adb shell pidof com.dorai.ai
             adb logcat -d -t 3000 > android-emulator-logcat.txt
-            if grep -E "FATAL EXCEPTION|Process: com.dorai.ai" android-emulator-logcat.txt; then
-              echo "Fatal app crash detected in logcat."
-              exit 1
-            fi
+            grep -Eq "FATAL EXCEPTION|Process: com.dorai.ai" android-emulator-logcat.txt && { echo "Fatal app crash detected in logcat."; exit 1; } || true
             echo "DORAI AI installed and launch command completed."
       - if: always()
         uses: actions/upload-artifact@v4
