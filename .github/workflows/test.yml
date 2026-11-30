@@ -56,7 +56,7 @@ jobs:
                 case "$file" in
                   gradle/*|gradlew|gradlew.bat|settings.gradle.kts|build.gradle.kts|*/build.gradle.kts|gradle.properties|androidApp/*|composeApp/*|flatpak/*|hybrid/contracts/*|*/sqldelight/*)
                     quality=true; desktop=true; android=true; screenshots=true; release_packaging=true ;;
-                  .github/workflows/release-build-validation.yml)
+                  .github/workflows/release-build-validation.yml|.github/workflows/runtime-smoke-validation.yml)
                     release_packaging=true ;;
                   .github/workflows/*)
                     quality=true; desktop=true; android=true; screenshots=true; frontend=true ;;
@@ -286,6 +286,7 @@ jobs:
       - android
       - screenshots
       - release-packaging
+      - runtime-smoke
     steps:
       - name: Require every selected validation job to pass
         shell: bash
@@ -298,10 +299,11 @@ jobs:
           ANDROID_RESULT: ${{ needs.android.result }}
           SCREENSHOTS_RESULT: ${{ needs.screenshots.result }}
           RELEASE_PACKAGING_RESULT: ${{ needs.release-packaging.result }}
+          RUNTIME_SMOKE_RESULT: ${{ needs.runtime-smoke.result }}
         run: |
           set -euo pipefail
           [[ "$CHANGES_RESULT" == "success" ]] || { echo "Change classification failed: $CHANGES_RESULT"; exit 1; }
-          for result in "$AGENT_TOOLING_RESULT" "$FRONTEND_RESULT" "$QUALITY_RESULT" "$DESKTOP_RESULT" "$ANDROID_RESULT" "$SCREENSHOTS_RESULT" "$RELEASE_PACKAGING_RESULT"; do
+          for result in "$AGENT_TOOLING_RESULT" "$FRONTEND_RESULT" "$QUALITY_RESULT" "$DESKTOP_RESULT" "$ANDROID_RESULT" "$SCREENSHOTS_RESULT" "$RELEASE_PACKAGING_RESULT" "$RUNTIME_SMOKE_RESULT"; do
             if [[ "$result" != "success" && "$result" != "skipped" ]]; then
               echo "A selected validation job failed or was cancelled: $result"
               exit 1
@@ -314,4 +316,11 @@ jobs:
     needs: changes
     if: needs.changes.outputs.run_release_packaging == 'true'
     uses: ./.github/workflows/release-build-validation.yml
+    secrets: inherit
+
+  runtime-smoke:
+    name: Runtime Smoke Validation
+    needs: [changes, release-packaging]
+    if: needs.changes.outputs.run_release_packaging == 'true' && needs.release-packaging.result == 'success'
+    uses: ./.github/workflows/runtime-smoke-validation.yml
     secrets: inherit
