@@ -55,8 +55,14 @@ jobs:
           disable-animations: true
           script: |
             set -euo pipefail
-            APK=androidApp/build/outputs/apk/foss/debug/androidApp-foss-debug.apk
-            test -s "$APK"
+            APK="$(find androidApp/build/outputs/apk -type f -path '*/foss/debug/*.apk' -print -quit 2>/dev/null || true)"
+            if [ -z "$APK" ] || [ ! -s "$APK" ]; then
+              echo "FOSS debug APK was not found under androidApp/build/outputs/apk."
+              echo "Available APK outputs:"
+              find androidApp/build -type f -name '*.apk' -print 2>/dev/null || true
+              exit 1
+            fi
+            echo "Using FOSS debug APK: $APK"
             adb install -r "$APK"
             adb shell monkey -p com.dorai.ai -c android.intent.category.LAUNCHER 1
             for attempt in $(seq 1 20); do
