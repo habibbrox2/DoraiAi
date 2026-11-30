@@ -22,7 +22,12 @@ class DoraiApplication : Application() {
     override fun onCreate() {
         com.dorai.ai.AppContextHolder.context = this
         super.onCreate()
-        initFirebaseAppCheck()
+        // App Check Core is present in every Android variant. The Play Integrity
+        // provider is intentionally limited to Play Store builds; FOSS release
+        // builds must not attempt to load a provider they do not package.
+        if (BuildConfig.DEBUG || BuildConfig.FLAVOR == "playStore") {
+            initFirebaseAppCheck()
+        }
         startKoin {
             androidContext(this@DoraiApplication)
             modules(appModule, sandboxModule, androidToolsModule)

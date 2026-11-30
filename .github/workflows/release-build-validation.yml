@@ -1,0 +1,256 @@
+name: DORAI Release Build Validation
+# Validation-only: no version changes, tags, or release publication.
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-validation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android-foss:
+    name: Android FOSS signed APK
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      ENFORCE_RELEASE_SIGNING: "true"
+      KEYSTORE_PATH: ${{ github.workspace }}/validation.jks
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x ./gradlew
+      - uses: android-actions/setup-android@v4
+        with: { packages: platform-tools }
+      - name: Install Android SDK components
+        run: |
+          yes | sdkmanager "build-tools;37.0.0"
+          yes | sdkmanager "build-tools;36.0.0"
+          yes | sdkmanager "ndk;29.0.14206865"
+      - name: Configure signing
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_B64" && test -n "$KEY_ALIAS" && test -n "$KEYSTORE_PASSWORD"
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$KEYSTORE_PATH"
+          keytool -list -keystore "$KEYSTORE_PATH" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+          echo "KEYSTORE_FILE=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+      - run: ./gradlew :androidApp:assembleFossRelease --stacktrace
+      - name: Verify APK
+        run: |
+          set -euo pipefail
+          APK=androidApp/build/outputs/apk/foss/release/androidApp-foss-release.apk
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose --print-certs "$APK"
+          "$ANDROID_HOME/build-tools/37.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.dorai.ai'"
+          sha256sum "$APK"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: validation-android-foss
+          path: androidApp/build/outputs/apk/foss/release/androidApp-foss-release.apk
+          if-no-files-found: error
+          retention-days: 7
+      - if: always()
+        run: rm -f "$KEYSTORE_PATH"
+
+  windows:
+    name: Windows MSI and ZIP
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: .\gradlew.bat packageReleaseMsi --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: validation-windows-msi
+          path: composeApp/build/compose/binaries/main-release/msi/*.msi
+          if-no-files-found: error
+          retention-days: 7
+      - run: .\gradlew.bat createReleaseDistributable --stacktrace
+      - name: Create portable ZIP
+        shell: pwsh
+        run: |
+          $src = "composeApp/build/compose/binaries/main-release/app/DORAI"
+          if (-not (Test-Path $src)) { throw "Portable distribution missing" }
+          Compress-Archive -Path "$src\*" -DestinationPath "DORAI-AI-validation-Windows-x64.zip"
+          Get-FileHash "DORAI-AI-validation-Windows-x64.zip" -Algorithm SHA256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: validation-windows-zip
+          path: DORAI-AI-validation-Windows-x64.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  macos-dmg:
+    name: macOS DMG
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x ./gradlew
+      - run: ./gradlew packageReleaseDmg --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: validation-macos-dmg
+          path: composeApp/build/compose/binaries/main-release/dmg/*.dmg
+          if-no-files-found: error
+          retention-days: 7
+
+  linux-packages:
+    name: Linux ${{ matrix.target }} package
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [deb, rpm]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x ./gradlew
+      - if: matrix.target == 'rpm'
+        run: sudo apt-get update && sudo apt-get install -y rpm
+      - run: ./gradlew packageRelease${{ matrix.target == 'deb' && 'Deb' || 'Rpm' }} --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: validation-linux-${{ matrix.target }}
+          path: composeApp/build/compose/binaries/main-release/${{ matrix.target }}/*.${{ matrix.target }}
+          if-no-files-found: error
+          retention-days: 7
+
+  linux-distributable:
+    name: Linux portable distribution and tarball
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x ./gradlew
+      - run: ./gradlew createReleaseDistributable --stacktrace
+      - run: |
+          set -euo pipefail
+          DIST=composeApp/build/compose/binaries/main-release/app/DORAI
+          test -d "$DIST"
+          tar -czf DORAI-AI-validation-linux-x86_64.tar.gz -C "$DIST" .
+          test -s DORAI-AI-validation-linux-x86_64.tar.gz
+          sha256sum DORAI-AI-validation-linux-x86_64.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: validation-linux-tarball
+          path: DORAI-AI-validation-linux-x86_64.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
+  linux-flatpak:
+    name: Linux Flatpak
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x ./gradlew
+      - run: ./gradlew createReleaseDistributable --stacktrace
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak flatpak-builder
+          sudo flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+          sudo flatpak install -y flathub org.freedesktop.Platform//24.08 org.freedesktop.Sdk//24.08
+      - name: Build bundle
+        run: |
+          set -euo pipefail
+          DIST=composeApp/build/compose/binaries/main-release/app/DORAI
+          test -d "$DIST"
+          tar -czf DORAI-AI-validation-linux.tar.gz -C "$DIST" .
+          cp DORAI-AI-validation-linux.tar.gz flatpak/
+          HASH=$(sha256sum DORAI-AI-validation-linux.tar.gz | cut -d' ' -f1)
+          cd flatpak
+          sed -i "s|url: .*|path: DORAI-AI-validation-linux.tar.gz|" com.dorai.ai.yaml
+          sed -i "s|sha256: .*|sha256: ${HASH}|" com.dorai.ai.yaml
+          flatpak-builder --repo=repo --force-clean build-dir com.dorai.ai.yaml
+          flatpak build-bundle repo ../DORAI-AI-validation.flatpak com.dorai.ai
+          test -s ../DORAI-AI-validation.flatpak
+      - uses: actions/upload-artifact@v4
+        with:
+          name: validation-linux-flatpak
+          path: DORAI-AI-validation.flatpak
+          if-no-files-found: error
+          retention-days: 7
+
+  linux-appimage:
+    name: Linux AppImage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x ./gradlew
+      - run: ./gradlew createReleaseDistributable --stacktrace
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y libfuse2 file
+          wget -q https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x appimagetool-x86_64.AppImage
+      - name: Assemble AppImage
+        run: |
+          set -euo pipefail
+          mkdir -p AppDir/usr/lib AppDir/usr/share/applications AppDir/usr/share/icons/hicolor/256x256/apps
+          cp -r composeApp/build/compose/binaries/main-release/app/DORAI/* AppDir/usr/lib/
+          cp composeApp/icon.png AppDir/usr/share/icons/hicolor/256x256/apps/dorai.png
+          cp composeApp/icon.png AppDir/dorai.png
+          cat > AppDir/dorai.desktop <<'EOF'
+          [Desktop Entry]
+          Name=DORAI AI
+          Comment=AI Assistant Application
+          Exec=dorai
+          Icon=dorai
+          Type=Application
+          Categories=Utility;
+          Terminal=false
+          EOF
+          cp AppDir/dorai.desktop AppDir/usr/share/applications/
+          cat > AppDir/AppRun <<'EOF'
+          #!/bin/bash
+          SELF=$(readlink -f "$0")
+          HERE=${SELF%/*}
+          export PATH="${HERE}/usr/lib/bin:${PATH}"
+          export LD_LIBRARY_PATH="${HERE}/usr/lib/lib/runtime/lib:${LD_LIBRARY_PATH}"
+          exec "${HERE}/usr/lib/bin/DORAI" "$@"
+          EOF
+          chmod +x AppDir/AppRun
+          ARCH=x86_64 ./appimagetool-x86_64.AppImage --appimage-extract-and-run AppDir DORAI-AI-validation-x86_64.AppImage
+          test -s DORAI-AI-validation-x86_64.AppImage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: validation-linux-appimage
+          path: DORAI-AI-validation-x86_64.AppImage
+          if-no-files-found: error
+          retention-days: 7

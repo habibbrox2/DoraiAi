@@ -148,6 +148,7 @@ dependencies {
     implementation(libs.tts)
     implementation(libs.tts.compose)
     implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.appcheck)
     implementation(libs.firebase.config)
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.messaging)

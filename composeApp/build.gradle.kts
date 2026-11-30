@@ -206,10 +206,13 @@ compose.desktop {
         mainClass = "com.dorai.ai.MainKt"
 
         buildTypes.release.proguard {
-            configurationFiles.from(
-                project.file("proguard-rules.pro"),
-                project.file("proguard-desktop.pro"),
-            )
+            // Desktop runtime currently resolves AndroidX/Firebase Android-only
+            // transitives into ProGuard's program inputs. The Android framework
+            // APIs and generated Android R classes are not part of the desktop
+            // runtime, so ProGuard cannot safely analyze this mixed classpath.
+            // Shrinking is optional for Compose Desktop; keep the release
+            // distributables functional and reproducible without rewriting jars.
+            isEnabled.set(false)
         }
 
         nativeDistributions {
