@@ -54,33 +54,23 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: |
-            set -euo pipefail
-            APK="$(find androidApp/build/outputs/apk -type f -path '*/foss/debug/*.apk' -print -quit 2>/dev/null || true)"
-            if [ -z "$APK" ] || [ ! -s "$APK" ]; then
-              echo "FOSS debug APK was not found under androidApp/build/outputs/apk."
-              echo "Available APK outputs:"
-              find androidApp/build -type f -name '*.apk' -print 2>/dev/null || true
+            set -eu
+            echo "Available APK outputs:"
+            find androidApp/build/outputs/apk -type f -name '*.apk' -print
+            APK="$(find androidApp/build/outputs/apk -type f -path '*/foss/debug/*.apk' -print -quit)"
+            echo "Selected FOSS debug APK: ${APK}"
+            test -n "${APK}"
+            test -s "${APK}"
+            adb install -r "${APK}"
+            adb shell monkey -p com.dorai.ai -c android.intent.category.LAUNCHER 1
+            sleep 5
+            adb shell pidof com.dorai.ai
+            adb logcat -d -t 3000 > android-emulator-logcat.txt
+            if grep -E "FATAL EXCEPTION|Process: com.dorai.ai" android-emulator-logcat.txt; then
+              echo "Fatal app crash detected in logcat."
               exit 1
             fi
-            echo "Using FOSS debug APK: $APK"
-            adb install -r "$APK"
-            adb shell monkey -p com.dorai.ai -c android.intent.category.LAUNCHER 1
-            for attempt in $(seq 1 20); do
-              if adb shell pidof com.dorai.ai >/dev/null 2>&1; then
-                echo "DORAI AI process started in Android emulator."
-                adb logcat -d -t 3000 > android-emulator-logcat.txt
-                if grep -E "FATAL EXCEPTION|Process: com.dorai.ai" android-emulator-logcat.txt; then
-                  echo "Fatal app crash detected in logcat."
-                  exit 1
-                fi
-                exit 0
-              fi
-              sleep 2
-            done
-            adb logcat -d -t 3000 > android-emulator-logcat.txt
-            cat android-emulator-logcat.txt
-            echo "DORAI AI did not remain running after launch."
-            exit 1
+            echo "DORAI AI installed and launch command completed."
       - if: always()
         uses: actions/upload-artifact@v4
         with:
