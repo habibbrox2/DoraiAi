@@ -1,0 +1,208 @@
+name: DORAI Runtime Smoke Validation
+# Validation-only: builds and launches packages; never publishes releases or tags.
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dorai-runtime-smoke-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android-emulator:
+    name: Android FOSS install and launch
+    runs-on: [self-hosted, linux, x64, android]
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+      - name: Build FOSS debug APK
+        run: ./gradlew :androidApp:assembleFossDebug --no-daemon --stacktrace
+      - name: Enable KVM or configure software emulation fallback
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -e /dev/kvm ]]; then
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+            sudo udevadm control --reload-rules
+            sudo udevadm trigger --name-match=kvm
+          fi
+
+          if [[ -r /dev/kvm && -w /dev/kvm ]]; then
+            echo "KVM is accessible; Android Emulator can use hardware acceleration."
+          else
+            echo "::warning::KVM is unavailable; enabling Android Emulator TCG software CPU emulation."
+            echo "ANDROID_I_WANT_MY_TCG=yes" >> "$GITHUB_ENV"
+          fi
+      - name: Boot emulator, install APK, and launch
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            set -eu
+            echo "Available APK outputs:"
+            find androidApp/build/outputs/apk -type f -name '*.apk' -print
+            APK="$(find androidApp/build/outputs/apk/foss/debug -type f -name '*.apk' -print -quit)"
+            echo "Selected FOSS debug APK: ${APK}"
+            test -n "${APK}"
+            test -s "${APK}"
+            adb install -r "${APK}"
+            adb shell monkey -p com.dorai.ai -c android.intent.category.LAUNCHER 1
+            sleep 5
+            adb shell pidof com.dorai.ai
+            adb logcat -d -t 3000 > android-emulator-logcat.txt
+            grep -Eq "FATAL EXCEPTION|Process: com.dorai.ai" android-emulator-logcat.txt && { echo "Fatal app crash detected in logcat."; exit 1; } || true
+            echo "DORAI AI installed and launch command completed."
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-android-evidence
+          path: android-emulator-logcat.txt
+          if-no-files-found: ignore
+          retention-days: 7
+
+  windows-msi:
+    name: Windows MSI install and app launch
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build MSI and portable distribution
+        shell: pwsh
+        run: |
+          .\gradlew.bat packageReleaseMsi createReleaseDistributable --no-daemon --stacktrace
+      - name: Install MSI and launch installed application
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $msi = Get-ChildItem "composeApp/build/compose/binaries/main-release/msi" -Filter "*.msi" | Select-Object -First 1
+          if (-not $msi) { throw "Release MSI was not generated." }
+          $log = Join-Path $env:RUNNER_TEMP "dorai-msi-install.log"
+          $install = Start-Process msiexec.exe -ArgumentList @("/i", $msi.FullName, "/qn", "/norestart", "/l*v", $log) -Wait -PassThru
+          if ($install.ExitCode -notin @(0, 3010)) {
+            Get-Content $log -Tail 100
+            throw "MSI installation failed with exit code $($install.ExitCode)."
+          }
+          $exe = Get-ChildItem "$env:ProgramFiles" -Filter "DORAI.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $exe) {
+            $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Filter "DORAI.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          }
+          if (-not $exe) { throw "Installed DORAI.exe was not found after MSI installation." }
+          $process = Start-Process $exe.FullName -PassThru
+          Start-Sleep -Seconds 15
+          if ($process.HasExited) { throw "DORAI exited during the Windows launch smoke test (exit $($process.ExitCode))." }
+          Stop-Process -Id $process.Id -Force
+          Write-Host "Windows MSI installed and DORAI process remained running."
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-windows-msi-evidence
+          path: ${{ runner.temp }}/dorai-msi-install.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  macos-dmg:
+    name: macOS DMG mount, install, and launch
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x ./gradlew
+      - run: ./gradlew packageReleaseDmg --no-daemon --stacktrace
+      - name: Mount DMG and launch app
+        shell: bash
+        run: |
+          set -euo pipefail
+          DMG=$(find composeApp/build/compose/binaries/main-release/dmg -maxdepth 1 -name '*.dmg' -print -quit)
+          test -n "$DMG"
+          MOUNT=$(hdiutil attach "$DMG" -nobrowse -readonly | awk '/\/Volumes\// {print $3; exit}')
+          test -n "$MOUNT"
+          APP=$(find "$MOUNT" -maxdepth 2 -name '*.app' -print -quit)
+          test -n "$APP"
+          xattr -dr com.apple.quarantine "$APP" || true
+          DEST="$RUNNER_TEMP/DORAI AI.app"
+          ditto "$APP" "$DEST"
+          open -n "$DEST"
+          sleep 20
+          if ! pgrep -f '/DORAI AI.app/Contents/MacOS/' >/dev/null; then
+            echo "DORAI did not remain running after launch."
+            ps aux | grep -i dorai || true
+            exit 1
+          fi
+          pkill -f '/DORAI AI.app/Contents/MacOS/' || true
+          hdiutil detach "$MOUNT" -quiet || true
+          echo "macOS DMG mounted, app copied, and process launched."
+
+  linux-portable:
+    name: Linux portable app launch
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x ./gradlew
+      - run: ./gradlew createReleaseDistributable --no-daemon --stacktrace
+      - name: Launch portable app under virtual display
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y xvfb
+          APP=composeApp/build/compose/binaries/main-release/app/DORAI/bin/DORAI
+          test -x "$APP"
+          set +e
+          timeout --signal=TERM --kill-after=5s 25s xvfb-run -a "$APP" > "$RUNNER_TEMP/dorai-linux-smoke.log" 2>&1
+          status=$?
+          set -e
+          if [[ "$status" -ne 124 && "$status" -ne 143 && "$status" -ne 0 ]]; then
+            cat "$RUNNER_TEMP/dorai-linux-smoke.log"
+            echo "Linux application exited unexpectedly (status $status)."
+            exit "$status"
+          fi
+          if grep -E "Exception in thread \"main\"|UnsatisfiedLinkError|NoClassDefFoundError" "$RUNNER_TEMP/dorai-linux-smoke.log"; then
+            echo "Fatal runtime error detected."
+            exit 1
+          fi
+          echo "Linux portable app survived the 25-second launch window (or exited cleanly)."
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-linux-launch-evidence
+          path: ${{ runner.temp }}/dorai-linux-smoke.log
+          if-no-files-found: ignore
+          retention-days: 7
