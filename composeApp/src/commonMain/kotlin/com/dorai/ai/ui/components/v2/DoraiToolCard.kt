@@ -301,17 +301,27 @@ internal fun DoraiToolCardCollapseAll(
     expanded: Boolean,
     onToggleAll: () -> Unit,
     modifier: Modifier = Modifier,
+    grouped: Boolean = false,
 ) {
     val colors = LocalDoraiColors.current
-    Box(
-        modifier = modifier
+    val baseModifier = if (grouped) {
+        modifier
+            .fillMaxWidth()
+            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+            .clickable(onClick = onToggleAll)
+            .padding(horizontal = 12.dp, vertical = 10.dp)
+    } else {
+        modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
             .background(colors.background)
             .border(1.dp, colors.line.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
             .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-            .clickable(onClick = onToggleAll),
-        contentAlignment = Alignment.Center,
+            .clickable(onClick = onToggleAll)
+    }
+    Box(
+        modifier = baseModifier,
+        contentAlignment = if (grouped) Alignment.CenterStart else Alignment.Center,
     ) {
         Text(
             text = stringResource(if (expanded) Res.string.chat_collapse_all else Res.string.chat_expand_all),
@@ -345,6 +355,7 @@ fun DoraiToolCard(
     onAskFix: (() -> Unit)? = null,
     expandedOverride: Boolean? = null,
     onExpansionChange: ((Boolean) -> Unit)? = null,
+    grouped: Boolean = false,
 ) {
     val colors = LocalDoraiColors.current
     val copyToClipboard = rememberCopyToClipboard()
@@ -384,15 +395,22 @@ fun DoraiToolCard(
     }
 
     val cardShape = RoundedCornerShape(12.dp)
-
-    Column(
-        modifier = modifier
+    val containerModifier = if (grouped) {
+        modifier
+            .fillMaxWidth()
+            .padding(horizontal = DoraiSpacing.SM, vertical = 2.dp)
+    } else {
+        modifier
             .fillMaxWidth()
             .clip(cardShape)
             .background(colors.surface)
             .border(1.dp, borderColor, cardShape)
             .doraiSurfaceStyle(shape = cardShape)
-            .padding(DoraiSpacing.SM),
+            .padding(DoraiSpacing.SM)
+    }
+
+    Column(
+        modifier = containerModifier,
     ) {
         // Compact Tool Header Row (min-height 44dp)
         val expandedDescription = stringResource(if (isExpanded) Res.string.state_expanded else Res.string.state_collapsed)

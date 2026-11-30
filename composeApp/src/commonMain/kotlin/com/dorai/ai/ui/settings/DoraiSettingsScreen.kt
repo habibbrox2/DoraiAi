@@ -63,6 +63,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -97,6 +98,7 @@ import com.dorai.ai.ui.components.v2.DoraiModalSheet
 import com.dorai.ai.ui.components.v2.DoraiProviderBadge
 import com.dorai.ai.ui.components.v2.DoraiStatusBadge
 import com.dorai.ai.ui.components.v2.DoraiThemePresetTile
+import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.theme.DesignTokens
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.account_section_about
@@ -466,15 +468,16 @@ private fun SettingsHome(
                     .fillMaxWidth()
                     .clip(shape)
                     .background(colors.surface)
-                    .border(1.dp, colors.line, shape)
+                    .border(1.dp, colors.line.copy(alpha = 0.7f), shape)
                     .clickable(role = Role.Button) { onCategorySelected(category) }
-                    .defaultMinSize(minHeight = 72.dp)
+                    .handCursor()
+                    .defaultMinSize(minHeight = 68.dp)
                     .padding(horizontal = DoraiSpacing.MD, vertical = DoraiSpacing.SM),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(
                     modifier = Modifier
-                        .size(42.dp)
+                        .size(40.dp)
                         .clip(RoundedCornerShape(12.dp))
                         .background(colors.primary.copy(alpha = 0.14f)),
                     contentAlignment = Alignment.Center,
@@ -483,7 +486,7 @@ private fun SettingsHome(
                         imageVector = category.icon,
                         contentDescription = null,
                         tint = colors.primary,
-                        modifier = Modifier.size(22.dp),
+                        modifier = Modifier.size(20.dp),
                     )
                 }
                 Spacer(modifier = Modifier.width(DoraiSpacing.MD))
@@ -492,12 +495,14 @@ private fun SettingsHome(
                         text = stringResource(category.titleRes),
                         color = colors.text,
                         fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
+                        lineHeight = 21.sp,
+                        fontWeight = FontWeight.SemiBold,
                     )
                     Text(
                         text = stringResource(category.subtitleRes),
                         color = colors.muted,
                         fontSize = 12.5.sp,
+                        lineHeight = 18.sp,
                     )
                 }
                 Icon(
@@ -526,63 +531,68 @@ internal fun SettingsCategoryListPane(
     onCategorySelected: (SettingsCategory) -> Unit,
 ) {
     val colors = LocalDoraiColors.current
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(colors.surface)
-            .padding(DoraiSpacing.MD),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Text(
-            text = stringResource(Res.string.settings_screen_title),
-            color = colors.text,
-            fontSize = 18.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(bottom = DoraiSpacing.SM).semantics { heading() },
-        )
+    Row(modifier = Modifier.fillMaxSize().background(colors.surface)) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .padding(DoraiSpacing.MD),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                text = stringResource(Res.string.settings_screen_title),
+                color = colors.text,
+                fontSize = 18.sp,
+                lineHeight = 24.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(bottom = DoraiSpacing.SM).semantics { heading() },
+            )
 
-        SettingsCategory.entries.forEach { cat ->
-            val isSelected = cat == selectedCategory
-            val shape = RoundedCornerShape(12.dp)
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .defaultMinSize(minHeight = 48.dp)
-                    .clip(shape)
-                    .background(if (isSelected) colors.primary.copy(alpha = 0.14f) else Color.Transparent)
-                    .selectable(
-                        selected = isSelected,
-                        onClick = { onCategorySelected(cat) },
-                        role = Role.Tab,
-                    )
-                    .padding(horizontal = 10.dp, vertical = 8.dp),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(30.dp)
-                            .clip(RoundedCornerShape(9.dp))
-                            .background(if (isSelected) colors.primary.copy(alpha = 0.16f) else colors.surface2),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = cat.icon,
-                            contentDescription = null,
-                            tint = if (isSelected) colors.primary else colors.muted,
-                            modifier = Modifier.size(17.dp),
+            SettingsCategory.entries.forEach { cat ->
+                val isSelected = cat == selectedCategory
+                val shape = RoundedCornerShape(12.dp)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .defaultMinSize(minHeight = 48.dp)
+                        .clip(shape)
+                        .background(if (isSelected) colors.primary.copy(alpha = 0.14f) else Color.Transparent)
+                        .selectable(
+                            selected = isSelected,
+                            onClick = { onCategorySelected(cat) },
+                            role = Role.Tab,
+                        )
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .size(30.dp)
+                                .clip(RoundedCornerShape(9.dp))
+                                .background(if (isSelected) colors.primary.copy(alpha = 0.16f) else colors.surface2),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = cat.icon,
+                                contentDescription = null,
+                                tint = if (isSelected) colors.primary else colors.muted,
+                                modifier = Modifier.size(17.dp),
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Text(
+                            text = stringResource(cat.titleRes),
+                            color = if (isSelected) colors.primary else colors.text,
+                            fontSize = 14.sp,
+                            lineHeight = 20.sp,
+                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                            modifier = Modifier.weight(1f),
                         )
                     }
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Text(
-                        text = stringResource(cat.titleRes),
-                        color = if (isSelected) colors.primary else colors.text,
-                        fontSize = 14.sp,
-                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                        modifier = Modifier.weight(1f),
-                    )
                 }
             }
         }
+        VerticalDivider(color = colors.line.copy(alpha = 0.5f), thickness = 1.dp)
     }
 }
 
@@ -615,7 +625,7 @@ private fun SettingsCategoryContent(
             title = stringResource(category.titleRes),
             icon = category.icon,
             description = stringResource(category.subtitleRes),
-            onBack = onNavigateHome.takeIf { true },
+            onBack = onNavigateHome.takeIf { LocalDoraiWindowWidthClass.current.isCompact },
         )
         Spacer(modifier = Modifier.height(DoraiSpacing.LG))
 

@@ -103,7 +103,10 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.painter.Painter
@@ -608,11 +611,21 @@ internal fun ChatDetailPane(
             )
         }
 
-        // Main Messages / Empty State Area
+        // Main Messages / Empty State Area with quiet Meridian top aurora
         Box(
             modifier = Modifier
                 .weight(1f)
-                .fillMaxWidth(),
+                .fillMaxWidth()
+                .drawBehind {
+                    val radius = (size.width.coerceAtLeast(size.height) * 0.65f).coerceAtLeast(1f)
+                    drawRect(
+                        brush = Brush.radialGradient(
+                            colors = listOf(colors.primary.copy(alpha = 0.08f), Color.Transparent),
+                            center = Offset(size.width * 0.5f, 0f),
+                            radius = radius,
+                        ),
+                    )
+                },
         ) {
             if (messages.isEmpty()) {
                 ChatEmptyState(
@@ -641,7 +654,8 @@ internal fun ChatDetailPane(
                             .widthIn(max = ChatAdaptivePolicy.conversationColumnMax)
                             .fillMaxSize()
                             .padding(horizontal = ChatSpacing.md),
-                        verticalArrangement = Arrangement.spacedBy(ChatSpacing.md),
+                        contentPadding = PaddingValues(top = 16.dp, bottom = 28.dp),
+                        verticalArrangement = Arrangement.spacedBy(24.dp),
                     ) {
                         itemsIndexed(messages, key = { _, msg -> msg.id }) { index, msg ->
                             // Consecutive assistant messages render as one continued block:
@@ -670,38 +684,34 @@ internal fun ChatDetailPane(
                         if (isStreaming) {
                             if (showStreamingTail) {
                                 item(key = "streaming-tail") {
-                                    // First-token "thinking" card: model name + stop, replacing a bare spinner
-                                    Surface(
-                                        shape = RoundedCornerShape(14.dp),
-                                        color = colors.surface,
-                                        border = BorderStroke(1.dp, colors.line.copy(alpha = 0.5f)),
-                                        modifier = Modifier.padding(horizontal = ChatSpacing.xs, vertical = ChatSpacing.xs),
+                                    // Meridian `.think` inline row: quiet typing dots + thinking label + stop
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = ChatSpacing.xs),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                                     ) {
-                                        Row(
-                                            modifier = Modifier.padding(horizontal = ChatSpacing.md, vertical = 8.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                        ) {
-                                            AnimatedTypingDots(dotColor = colors.primary)
-                                            Text(
-                                                text = "${stringResource(Res.string.waiting_thinking)} — $currentModelName",
-                                                color = colors.muted,
-                                                fontSize = 13.sp,
-                                                fontWeight = FontWeight.Medium,
-                                                modifier = Modifier.widthIn(max = 320.dp),
-                                            )
-                                            if (onStopStreaming != null) {
-                                                IconButton(
-                                                    onClick = onStopStreaming,
-                                                    modifier = Modifier.size(48.dp),
-                                                ) {
-                                                    Icon(
-                                                        imageVector = Icons.Default.Stop,
-                                                        contentDescription = stringResource(Res.string.composer_stop),
-                                                        tint = colors.muted,
-                                                        modifier = Modifier.size(20.dp),
-                                                    )
-                                                }
+                                        AnimatedTypingDots(dotColor = colors.primary)
+                                        Text(
+                                            text = "${stringResource(Res.string.waiting_thinking)} — $currentModelName",
+                                            color = colors.muted,
+                                            fontSize = 13.5.sp,
+                                            lineHeight = 20.sp,
+                                            fontWeight = FontWeight.Medium,
+                                            modifier = Modifier.weight(1f, fill = false),
+                                        )
+                                        if (onStopStreaming != null) {
+                                            IconButton(
+                                                onClick = onStopStreaming,
+                                                modifier = Modifier.size(48.dp),
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Default.Stop,
+                                                    contentDescription = stringResource(Res.string.composer_stop),
+                                                    tint = colors.muted,
+                                                    modifier = Modifier.size(18.dp),
+                                                )
                                             }
                                         }
                                     }
@@ -712,7 +722,7 @@ internal fun ChatDetailPane(
                 }
             }
 
-            // Jump to latest button
+            // Meridian `.jump` pill: icon + localized label
             androidx.compose.animation.AnimatedVisibility(
                 visible = !pinnedToTail && messages.isNotEmpty(),
                 enter = fadeIn(),
@@ -721,7 +731,7 @@ internal fun ChatDetailPane(
                     .align(Alignment.BottomCenter)
                     .padding(bottom = ChatSpacing.sm),
             ) {
-                FloatingActionButton(
+                Surface(
                     onClick = {
                         // Follow from here on, and let the next content change settle the scroll
                         // position; animating straight to the last index would hide the newest text
@@ -731,16 +741,32 @@ internal fun ChatDetailPane(
                             if (messages.isNotEmpty()) listState.animateScrollToItem(messages.lastIndex)
                         }
                     },
-                    containerColor = colors.surface2,
-                    contentColor = colors.primary,
-                    shape = CircleShape,
-                    modifier = Modifier.size(48.dp),
+                    shape = RoundedCornerShape(999.dp),
+                    color = colors.surface2,
+                    contentColor = colors.muted,
+                    border = BorderStroke(1.dp, colors.line),
+                    shadowElevation = 2.dp,
+                    modifier = Modifier.minimumInteractiveComponentSize(),
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.ArrowDownward,
-                        contentDescription = stringResource(Res.string.chat_jump_to_latest),
-                        modifier = Modifier.size(20.dp),
-                    )
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.ArrowDownward,
+                            contentDescription = null,
+                            tint = colors.primary,
+                            modifier = Modifier.size(15.dp),
+                        )
+                        Text(
+                            text = stringResource(Res.string.chat_jump_to_latest),
+                            color = colors.text,
+                            fontSize = 12.5.sp,
+                            lineHeight = 17.sp,
+                            fontWeight = FontWeight.Medium,
+                        )
+                    }
                 }
             }
 

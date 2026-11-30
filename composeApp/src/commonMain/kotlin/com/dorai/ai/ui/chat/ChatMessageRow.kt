@@ -342,13 +342,19 @@ internal fun ChatMessageRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.End,
         ) {
+            val userBubbleShape = RoundedCornerShape(
+                topStart = 18.dp,
+                topEnd = 18.dp,
+                bottomStart = 18.dp,
+                bottomEnd = 4.dp,
+            )
             Box(
                 modifier = Modifier
                     .widthIn(max = 520.dp)
-                    .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 20.dp, bottomEnd = 6.dp))
+                    .clip(userBubbleShape)
                     .background(colors.surface2)
-                    .border(1.dp, colors.line.copy(alpha = 0.4f), RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 20.dp, bottomEnd = 6.dp))
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                    .border(1.dp, colors.line, userBubbleShape)
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
             ) {
                 Column {
                     // Image attachments
@@ -402,7 +408,7 @@ internal fun ChatMessageRow(
                                 text = message.text,
                                 color = colors.text,
                                 fontSize = 15.sp,
-                                lineHeight = 22.sp,
+                                lineHeight = 24.sp,
                             )
                         }
                     }
@@ -500,33 +506,30 @@ internal fun ChatMessageRow(
                 )
             }
 
-            // Collapsible processing blocks — chronological, collapsed by default; expandable for the raw logs
+            // Unified collapsible tool rows container (Meridian prototype `.tools`):
+            // single bordered surface with hairline dividers between rows and `.tfoot` at the bottom.
             if (backgroundTools.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(ChatSpacing.sm))
-                val allShells = backgroundTools.all { isShellToolName(it.toolName) }
-                val toolCount = backgroundTools.size
-                val title = if (allShells) {
-                    if (toolCount == 1) {
-                        stringResource(Res.string.chat_agent_activity_shell_one)
-                    } else {
-                        stringResource(Res.string.chat_agent_activity_shell_many, toolCount)
-                    }
-                } else {
-                    if (toolCount == 1) {
-                        stringResource(Res.string.chat_agent_activity_tools_one)
-                    } else {
-                        stringResource(Res.string.chat_agent_activity_tools_many, toolCount)
-                    }
-                }
-                DoraiAccordionBlock(
-                    title = title,
-                    icon = if (allShells) Icons.Default.Terminal else Icons.Default.Bolt,
+                val toolsContainerShape = RoundedCornerShape(12.dp)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(toolsContainerShape)
+                        .background(colors.surface)
+                        .border(1.dp, colors.line, toolsContainerShape),
                 ) {
-                    backgroundTools.forEach { tool ->
+                    backgroundTools.forEachIndexed { index, tool ->
+                        if (index > 0) {
+                            HorizontalDivider(
+                                color = colors.line.copy(alpha = 0.6f),
+                                thickness = 1.dp,
+                            )
+                        }
                         val toolExpanded: Boolean =
                             expandedToolOverrides[tool.toolCallId] ?: (tool.state != ToolExecutionState.Completed)
                         DoraiToolCard(
                             model = tool,
+                            grouped = true,
                             expandedOverride = toolExpanded,
                             onExpansionChange = { expanded -> expandedToolOverrides[tool.toolCallId] = expanded },
                             onAllowOnce = onAllowOnce?.let { cb -> { cb(tool.toolCallId) } },
@@ -543,8 +546,13 @@ internal fun ChatMessageRow(
                         val footerExpanded = backgroundTools.all { tool ->
                             expandedToolOverrides[tool.toolCallId] ?: (tool.state != ToolExecutionState.Completed)
                         }
+                        HorizontalDivider(
+                            color = colors.line.copy(alpha = 0.6f),
+                            thickness = 1.dp,
+                        )
                         DoraiToolCardCollapseAll(
                             expanded = footerExpanded,
+                            grouped = true,
                             onToggleAll = {
                                 val targetExpanded = !footerExpanded
                                 backgroundTools.forEach { tool ->

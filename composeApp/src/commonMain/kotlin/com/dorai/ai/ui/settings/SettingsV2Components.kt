@@ -1,4 +1,4 @@
-﻿package com.dorai.ai.ui.settings
+package com.dorai.ai.ui.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -43,6 +44,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.ui.DoraiTypography
@@ -64,7 +66,7 @@ internal fun SettingsSectionCard(
             // content, so applying it last would hide the elevation entirely.
             .shadow(elevation = 2.dp, shape = SettingsShapes.section)
             .background(colors.surface, SettingsShapes.section)
-            .border(1.dp, colors.line, SettingsShapes.section)
+            .border(1.dp, colors.line.copy(alpha = 0.7f), SettingsShapes.section)
             .padding(DoraiSpacing.MD),
         content = content,
     )
@@ -135,16 +137,24 @@ internal fun SettingsDetailHeader(
             if (actions != null) Row(content = actions)
         }
         if (!description.isNullOrBlank()) {
+            val startIndent = if (onBack != null) {
+                48.dp + 4.dp + 40.dp + DoraiSpacing.MD
+            } else {
+                40.dp + DoraiSpacing.MD
+            }
             Text(
                 text = description,
                 style = DoraiTypography.bodyMedium,
+                lineHeight = 20.sp,
                 color = colors.muted,
                 modifier = Modifier.padding(
-                    start = 48.dp + 4.dp + 40.dp + DoraiSpacing.MD,
+                    start = startIndent,
                     top = DoraiSpacing.XS,
                 ),
             )
         }
+        Spacer(modifier = Modifier.height(DoraiSpacing.SM))
+        HorizontalDivider(color = colors.line.copy(alpha = 0.5f), thickness = 1.dp)
     }
 }
 
