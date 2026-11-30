@@ -14,7 +14,7 @@ concurrency:
 jobs:
   android-emulator:
     name: Android FOSS install and launch
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, android]
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
