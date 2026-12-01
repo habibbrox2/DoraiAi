@@ -418,7 +418,7 @@ fun <T> SegmentedPillSelector(
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .defaultMinSize(minHeight = 40.dp)
+                    .defaultMinSize(minHeight = 48.dp)
                     .clip(pillShape)
                     .background(if (isSelected) colors.primary else Color.Transparent)
                     .selectable(
@@ -923,7 +923,7 @@ fun ErrorLogItem(
                             copied = true
                         },
                         variant = ActionButtonVariant.SECONDARY,
-                        modifier = Modifier.height(36.dp),
+                        modifier = Modifier.defaultMinSize(minHeight = 48.dp),
                     )
                 }
 
@@ -933,7 +933,7 @@ fun ErrorLogItem(
                         icon = Icons.Default.Refresh,
                         onClick = onRetry,
                         variant = ActionButtonVariant.PRIMARY,
-                        modifier = Modifier.height(36.dp),
+                        modifier = Modifier.defaultMinSize(minHeight = 48.dp),
                     )
                 }
             }

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -28,6 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -216,9 +219,11 @@ private fun ThemeModeButton(
 
     Box(
         modifier = Modifier
+            .defaultMinSize(minHeight = 48.dp)
             .clip(SettingsShapes.pill)
             .handCursor()
-            .clickable(role = Role.Button) { onClick() }
+            .clickable(role = Role.RadioButton) { onClick() }
+            .semantics { selected = isSelected }
             .background(if (isSelected) selectedBg else unselectedBg, SettingsShapes.pill)
             .border(
                 if (!isSelected) {
@@ -228,6 +233,7 @@ private fun ThemeModeButton(
                 },
                 SettingsShapes.pill,
             ),
+        contentAlignment = Alignment.Center,
     ) {
         Text(
             text = label,

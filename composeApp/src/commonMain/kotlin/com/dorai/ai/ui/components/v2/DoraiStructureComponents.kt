@@ -228,6 +228,7 @@ fun DoraiStatusBadge(
             text = text,
             color = color,
             fontSize = 11.sp,
+            lineHeight = 15.sp,
             fontWeight = FontWeight.SemiBold,
         )
     }

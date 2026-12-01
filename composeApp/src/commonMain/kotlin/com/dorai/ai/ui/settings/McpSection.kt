@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -47,7 +48,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -111,6 +114,8 @@ import dorai.composeapp.generated.resources.settings_mcp_status_disabled
 import dorai.composeapp.generated.resources.settings_mcp_status_error
 import dorai.composeapp.generated.resources.settings_mcp_tool_count
 import dorai.composeapp.generated.resources.settings_mcp_tool_enabled_count
+import dorai.composeapp.generated.resources.state_collapsed
+import dorai.composeapp.generated.resources.state_expanded
 import dorai.composeapp.generated.resources.status_not_checked
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.launch
@@ -342,12 +347,17 @@ private fun McpServerCard(
     // server card out of view.
     var expandedToolId by remember { mutableStateOf<String?>(null) }
 
+    val expandStateDesc = stringResource(if (expanded) Res.string.state_expanded else Res.string.state_collapsed)
     Card(
         onClick = { expanded = !expanded },
         modifier = Modifier
             .fillMaxWidth()
             .handCursor()
-            .semantics { liveRegion = LiveRegionMode.Polite },
+            .semantics {
+                role = Role.Button
+                stateDescription = expandStateDesc
+                liveRegion = LiveRegionMode.Polite
+            },
         colors = doraiAdaptiveCardColors(),
         border = doraiAdaptiveCardBorder(),
     ) {
@@ -529,6 +539,7 @@ private fun McpServerCard(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .defaultMinSize(minHeight = 48.dp)
                                 .clip(SettingsShapes.row)
                                 .background(
                                     if (isToolExpanded) {

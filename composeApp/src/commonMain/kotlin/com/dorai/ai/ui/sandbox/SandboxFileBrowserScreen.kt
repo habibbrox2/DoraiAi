@@ -248,16 +248,21 @@ private fun PathBar(
             ) {
                 segments.forEachIndexed { index, (label, target) ->
                     if (index > 0) Separator()
-                    Text(
-                        text = label,
-                        style = com.dorai.ai.ui.DoraiTypography.bodyMedium,
-                        color = com.dorai.ai.ui.AccentPrimary,
+                    Box(
                         modifier = Modifier
+                            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                             .clip(com.dorai.ai.ui.DoraiShapes.sm)
                             .clickable(role = Role.Button) { onNavigateTo(target) }
                             .handCursor()
                             .padding(horizontal = 10.dp, vertical = 6.dp),
-                    )
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = label,
+                            style = com.dorai.ai.ui.DoraiTypography.bodyMedium,
+                            color = com.dorai.ai.ui.AccentPrimary,
+                        )
+                    }
                 }
                 if (editorFileName != null) {
                     Separator()
@@ -394,6 +399,7 @@ private fun FileRow(
             Row(
                 modifier = Modifier
                     .weight(1f)
+                    .defaultMinSize(minHeight = 48.dp)
                     .clickable(onClick = onClick, role = Role.Button)
                     .handCursor()
                     .padding(start = 12.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),

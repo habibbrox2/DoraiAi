@@ -471,7 +471,7 @@ internal fun WorkspaceSection() {
                             onClickLabel = repo.fullName,
                         )
                         .semantics {
-                            if (isSelected) selected = true
+                            selected = isSelected
                         }
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,

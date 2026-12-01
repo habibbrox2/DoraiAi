@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -224,6 +225,8 @@ import dorai.composeapp.generated.resources.setup_cloudflare
 import dorai.composeapp.generated.resources.setup_custom_endpoint
 import dorai.composeapp.generated.resources.setup_no_key_required
 import dorai.composeapp.generated.resources.setup_on_device
+import dorai.composeapp.generated.resources.sp_hide_password
+import dorai.composeapp.generated.resources.sp_show_password
 import dorai.composeapp.generated.resources.sponsors_collapse
 import dorai.composeapp.generated.resources.sponsors_past
 import dorai.composeapp.generated.resources.sponsors_show_all
@@ -441,12 +444,12 @@ private fun OwnerProfileCard(profile: SupportProfile) {
                 // A card with no approved link stays informational and must not
                 // look tappable (Plan 5, Phase 3).
                 if (destination != null) {
+                    val openLabel = stringResource(Res.string.a11y_open_on_github, profile.name)
                     Modifier
                         .handCursor()
                         .clickable(role = Role.Button) { uriHandler.openUri(destination) }
                         .semantics {
-                            contentDescription =
-                                "Open ${profile.name} profile, ${destination.removePrefix("https://")}"
+                            contentDescription = openLabel
                         }
                 } else {
                     Modifier
@@ -535,7 +538,7 @@ private fun SponsorTile(profile: SupportProfile, tileWidth: Dp) {
             if (profile.avatarUrl != null) {
                 coil3.compose.AsyncImage(
                     model = profile.avatarUrl,
-                    contentDescription = profile.name,
+                    contentDescription = null,
                     modifier = Modifier
                         .size(40.dp)
                         .clip(CircleShape),
@@ -1525,6 +1528,7 @@ private fun OpenAICompatibleSettings(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .defaultMinSize(minHeight = 48.dp)
             .toggleable(
                 value = useCustomModel,
                 role = Role.Checkbox,
@@ -1807,7 +1811,7 @@ private fun LocalModelCard(
                     RadioButton(
                         selected = isSelected,
                         onClick = { onSelectModel(model.id) },
-                        modifier = Modifier.size(20.dp),
+                        modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
                     )
                     Spacer(Modifier.width(8.dp))
                 }
@@ -2088,7 +2092,9 @@ private fun ApiKeyField(
                     ) {
                         Icon(
                             imageVector = if (showPassword) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                            contentDescription = if (showPassword) "Hide password" else "Show password",
+                            contentDescription = stringResource(
+                                if (showPassword) Res.string.sp_hide_password else Res.string.sp_show_password,
+                            ),
                             tint = colors.textSecondary,
                             modifier = Modifier.size(20.dp),
                         )
