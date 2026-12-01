@@ -24,7 +24,8 @@ The project is built primarily with **Kotlin Multiplatform** and **Compose Multi
 
 ## What you can do
 
-- **Chat** — Work with multiple AI providers from a unified conversation interface, with Markdown rendering, tool cards, reasoning traces and interactive inline UI.
+- **Chat** — Work with multiple AI providers from a unified conversation interface, with Markdown rendering, unified collapsible tool-call cards, reasoning traces, and interactive inline UI.
+- **Bilingual UI (English & Bengali)** — Full English and Bengali (`bn`) localization across chat, settings, tools, and system prompts, with per-app locale support and Bengali typography/IME safety.
 - **Workspace (DORAI Build)** — An Android-only coding environment: project list, file explorer, built-in editor with syntax highlighting, `git status`/`git diff` panel, and one-tap clone from GitHub.
 - **Linux sandbox** — A real Linux shell (Debian or Alpine via proot) on Android: persistent sessions, package management, SSH host configuration, and file browsing. Coding agents (Claude Code, OpenCode, Grok) install on demand into the sandbox.
 - **AI agents & tools** — Connect model responses with tools and multi-step workflows: shell commands, file review, web search, memory, MCP servers, scheduled tasks and heartbeat automations.
@@ -40,8 +41,6 @@ The project is built primarily with **Kotlin Multiplatform** and **Compose Multi
 - **Privacy-conscious storage** — Keep conversation data locally with the application's storage protections.
 
 > Feature availability depends on the platform, configured provider, permissions, and execution environment. The Workspace, Linux sandbox and skills are Android-only; iOS and desktop carry the chat, providers and MCP surface today.
-
-> Feature availability depends on the platform, configured provider, permissions, and execution environment.
 
 ## Screenshots
 
@@ -98,11 +97,9 @@ These controls reduce specific attack surfaces; they do not guarantee that every
 
 ## Downloads and release status
 
-**The first DORAI AI release is not published yet.**
+Download published builds and release notes from [GitHub Releases](https://github.com/habibbrox2/DoraiAi/releases) and see [CHANGELOG.md](CHANGELOG.md) for recent changes.
 
-This repository retains historical upstream release entries. Those legacy Kai builds are not DORAI AI releases and should not be installed as DORAI AI.
-
-The first DORAI release will be announced here after the release build, signing identity, package metadata, and update manifest have been verified. Until then, there are no official DORAI AI binaries to download.
+Legacy upstream Kai entries are historical only and should not be installed as DORAI AI. Verify release artifact checksums before installation.
 
 ## Build and development
 
@@ -132,6 +129,9 @@ java -version
 # Build the Android debug variant (foss flavor, default)
 ./gradlew :androidApp:assembleFossDebug
 
+# Verify Paparazzi screenshot tests (requires Android SDK)
+./gradlew :screenshotTests:verifyPaparazziDebug
+
 # Run TypeScript workspace checks
 pnpm frontend:check
 ```
@@ -150,6 +150,7 @@ Web/Wasm distribution is not release-ready. See the development guides before at
   - [Heartbeat & daemon automation](docs/features/daemon.md)
 - [TypeScript workspace setup](docs/development/typescript-setup.md)
 - [Hybrid development guide](docs/development/hybrid-development-guide.md)
+- [Bengali language & rendering policy](docs/development/bengali-language-and-rendering-policy.md)
 - [Brand assets and guidelines](docs/branding/dorai/README.md)
 - [Brand name usage](docs/branding/brand-name-usage.md)
 
