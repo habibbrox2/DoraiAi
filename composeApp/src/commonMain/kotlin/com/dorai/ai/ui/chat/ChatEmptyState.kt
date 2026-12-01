@@ -334,27 +334,27 @@ private fun QuickPromptCard(
                 .fillMaxWidth()
                 .clickable(onClick = onClick, role = Role.Button, onClickLabel = title)
                 .minimumInteractiveComponentSize()
-                .padding(vertical = 10.dp),
+                .padding(horizontal = 4.dp, vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
                 imageVector = spec.icon,
                 contentDescription = null,
-                tint = colors.muted,
-                modifier = Modifier.size(18.dp),
+                tint = colors.muted.copy(alpha = 0.78f),
+                modifier = Modifier.size(16.dp),
             )
-            Spacer(modifier = Modifier.width(ChatSpacing.md))
+            Spacer(modifier = Modifier.width(14.dp))
             Text(
                 text = prompt,
-                color = colors.text,
-                fontSize = 14.sp,
-                lineHeight = 20.sp,
+                color = colors.muted,
+                fontSize = 14.5.sp,
+                lineHeight = 22.sp,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
         }
-        HorizontalDivider(color = colors.line, thickness = 0.5.dp)
+        HorizontalDivider(color = colors.line.copy(alpha = 0.6f), thickness = 1.dp)
     }
 }
 
@@ -468,61 +468,68 @@ internal fun ChatEmptyState(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(ChatSpacing.md),
+            .padding(horizontal = ChatSpacing.md),
         contentAlignment = Alignment.Center,
     ) {
         Column(
             modifier = Modifier
-                .widthIn(max = 680.dp)
-                .verticalScroll(rememberScrollState()),
-            horizontalAlignment = Alignment.CenterHorizontally,
+                .widthIn(max = ChatAdaptivePolicy.conversationColumnMax)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(vertical = ChatSpacing.lg),
+            horizontalAlignment = Alignment.Start,
         ) {
-            // AI-Focused Welcome Hero
-            Box(
-                modifier = Modifier
-                    .size(68.dp)
-                    .clip(CircleShape)
-                    .background(colors.primary.copy(alpha = 0.12f)),
-                contentAlignment = Alignment.Center,
+            // Compact Meridian hero header: subtle brand mark + active mode pill,
+            // followed by the bold left-aligned headline and muted subtitle.
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                LogoAnimation(
-                    size = 48.dp,
-                    animate = true,
+                Box(
+                    modifier = Modifier
+                        .size(28.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(colors.primary.copy(alpha = 0.14f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    LogoAnimation(
+                        size = 20.dp,
+                        animate = true,
+                    )
+                }
+
+                Text(
+                    text = modeBadge,
+                    color = colors.primary,
+                    fontSize = 12.sp,
+                    lineHeight = 17.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(colors.primary.copy(alpha = 0.08f))
+                        .border(1.dp, colors.primary.copy(alpha = 0.25f), RoundedCornerShape(999.dp))
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
                 )
             }
 
-            Spacer(modifier = Modifier.height(ChatSpacing.md))
+            Spacer(modifier = Modifier.height(18.dp))
 
             Text(
                 text = welcomeTitle,
                 color = colors.text,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = 26.sp,
+                lineHeight = 35.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = (-0.4).sp,
             )
 
-            Spacer(modifier = Modifier.height(ChatSpacing.xs))
+            Spacer(modifier = Modifier.height(6.dp))
 
             Text(
                 text = stringResource(Res.string.chat_empty_subtitle),
                 color = colors.muted,
-                fontSize = 13.5.sp,
-                lineHeight = 19.sp,
-            )
-
-            Spacer(modifier = Modifier.height(ChatSpacing.sm))
-
-            // Active Mode Pill
-            Text(
-                text = modeBadge,
-                color = colors.primary,
-                fontSize = 12.5.sp,
-                lineHeight = 18.sp,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(colors.primary.copy(alpha = 0.08f))
-                    .border(1.dp, colors.primary.copy(alpha = 0.25f), RoundedCornerShape(12.dp))
-                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                fontSize = 15.sp,
+                lineHeight = 23.sp,
             )
 
             // F14: build mode needs explicit guidance — the quick prompts alone did
@@ -534,16 +541,15 @@ internal fun ChatEmptyState(
                     color = colors.muted,
                     fontSize = 12.5.sp,
                     lineHeight = 18.sp,
-                    textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
 
-            Spacer(modifier = Modifier.height(ChatSpacing.lg))
+            Spacer(modifier = Modifier.height(28.dp))
 
-            // Meridian-style suggestion list: full-width rows with dividers on
-            // every width class (the prototype shows the same list on desktop
-            // and mobile).
+            // Meridian-style suggestion list: top border + full-width rows with
+            // hairline dividers on every width class.
+            HorizontalDivider(color = colors.line.copy(alpha = 0.6f), thickness = 1.dp)
             Column(modifier = Modifier.fillMaxWidth()) {
                 prompts.forEach { spec ->
                     QuickPromptCard(
@@ -553,12 +559,12 @@ internal fun ChatEmptyState(
                 }
             }
 
-            Spacer(modifier = Modifier.height(ChatSpacing.md))
+            Spacer(modifier = Modifier.height(20.dp))
 
             // Quick Action Shortcuts Bar — wraps on narrow screens.
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(ChatSpacing.sm, Alignment.CenterHorizontally),
+                horizontalArrangement = Arrangement.spacedBy(ChatSpacing.sm, Alignment.Start),
                 verticalArrangement = Arrangement.spacedBy(ChatSpacing.xs),
             ) {
                 if (onAttachImage != null) {

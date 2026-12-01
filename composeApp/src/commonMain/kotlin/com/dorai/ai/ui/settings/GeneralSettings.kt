@@ -129,9 +129,11 @@ internal fun GeneralContent(
             }
         },
         end = {
-            // Professional IA: Updates → Data & Storage.
-            GeneralSectionHeading(stringResource(Res.string.settings_general_updates))
-            androidUpdateContent?.invoke()
+            if (androidUpdateContent != null) {
+                // Professional IA: Updates → Data & Storage.
+                GeneralSectionHeading(stringResource(Res.string.settings_general_updates))
+                androidUpdateContent.invoke()
+            }
         },
     )
 }

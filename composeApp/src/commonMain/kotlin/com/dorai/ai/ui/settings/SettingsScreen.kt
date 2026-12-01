@@ -150,28 +150,22 @@ internal fun SettingsCard(
     onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
-    val cardBg = LocalDesignColorTokens.current.surfaceElevated
-    val cardBorder = BorderStroke(1.dp, LocalDesignColorTokens.current.borderSubtle)
+    val colors = com.dorai.ai.theme.tokens.LocalDoraiColors.current
     val cardShape = SettingsShapes.card
 
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .shadow(
-                elevation = 8.dp,
-                shape = cardShape,
-                ambientColor = com.dorai.ai.ui.AccentPrimary.copy(alpha = 0.06f),
-                spotColor = com.dorai.ai.ui.AccentPrimary.copy(alpha = 0.1f),
-            )
+            .shadow(elevation = 2.dp, shape = cardShape)
             .clip(cardShape)
-            .background(cardBg)
-            .border(cardBorder, cardShape)
+            .background(colors.surface)
+            .border(1.dp, colors.line.copy(alpha = 0.7f), cardShape)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick, role = Role.Button).handCursor() else Modifier),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .then(if (innerPadding) Modifier.padding(SettingsSpacing.xl) else Modifier),
+                .then(if (innerPadding) Modifier.padding(SettingsSpacing.lg) else Modifier),
         ) {
             content()
         }
@@ -225,10 +219,12 @@ internal fun ToggleableHeadline(
     onCheckedChange: (Boolean) -> Unit,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
+    val colors = com.dorai.ai.theme.tokens.LocalDoraiColors.current
     val switchInteractionSource = remember { MutableInteractionSource() }
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .defaultMinSize(minHeight = 48.dp)
             .clickable(
                 interactionSource = switchInteractionSource,
                 indication = LocalIndication.current,
@@ -241,14 +237,14 @@ internal fun ToggleableHeadline(
             Text(
                 text = title,
                 style = DoraiTypography.titleMedium,
-                color = LocalDesignColorTokens.current.textPrimary,
+                color = colors.text,
                 fontWeight = FontWeight.SemiBold,
             )
             Spacer(Modifier.size(4.dp))
             Text(
                 text = description,
                 style = DoraiTypography.bodySmall,
-                color = LocalDesignColorTokens.current.textSecondary,
+                color = colors.muted,
             )
         }
         actions()
@@ -258,10 +254,10 @@ internal fun ToggleableHeadline(
             onCheckedChange = null,
             interactionSource = switchInteractionSource,
             colors = androidx.compose.material3.SwitchDefaults.colors(
-                checkedThumbColor = com.dorai.ai.ui.AccentPrimary,
-                checkedTrackColor = com.dorai.ai.ui.AccentPrimary.copy(alpha = 0.32f),
-                uncheckedThumbColor = LocalDesignColorTokens.current.textSecondary,
-                uncheckedTrackColor = BorderSoft,
+                checkedThumbColor = colors.onPrimary,
+                checkedTrackColor = colors.primary,
+                uncheckedThumbColor = colors.muted,
+                uncheckedTrackColor = colors.surface2,
             ),
         )
         Spacer(Modifier.width(4.dp))

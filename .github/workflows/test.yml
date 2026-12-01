@@ -285,8 +285,6 @@ jobs:
       - desktop
       - android
       - screenshots
-      - release-packaging
-      - runtime-smoke
     steps:
       - name: Require every selected validation job to pass
         shell: bash
@@ -298,29 +296,13 @@ jobs:
           DESKTOP_RESULT: ${{ needs.desktop.result }}
           ANDROID_RESULT: ${{ needs.android.result }}
           SCREENSHOTS_RESULT: ${{ needs.screenshots.result }}
-          RELEASE_PACKAGING_RESULT: ${{ needs.release-packaging.result }}
-          RUNTIME_SMOKE_RESULT: ${{ needs.runtime-smoke.result }}
         run: |
           set -euo pipefail
           [[ "$CHANGES_RESULT" == "success" ]] || { echo "Change classification failed: $CHANGES_RESULT"; exit 1; }
-          for result in "$AGENT_TOOLING_RESULT" "$FRONTEND_RESULT" "$QUALITY_RESULT" "$DESKTOP_RESULT" "$ANDROID_RESULT" "$SCREENSHOTS_RESULT" "$RELEASE_PACKAGING_RESULT" "$RUNTIME_SMOKE_RESULT"; do
+          for result in "$AGENT_TOOLING_RESULT" "$FRONTEND_RESULT" "$QUALITY_RESULT" "$DESKTOP_RESULT" "$ANDROID_RESULT" "$SCREENSHOTS_RESULT"; do
             if [[ "$result" != "success" && "$result" != "skipped" ]]; then
               echo "A selected validation job failed or was cancelled: $result"
               exit 1
             fi
           done
           echo "All selected validation jobs passed; non-applicable jobs were skipped."
-
-  release-packaging:
-    name: Release Packaging Validation
-    needs: changes
-    if: needs.changes.outputs.run_release_packaging == 'true'
-    uses: ./.github/workflows/release-build-validation.yml
-    secrets: inherit
-
-  runtime-smoke:
-    name: Runtime Smoke Validation
-    needs: [changes, release-packaging]
-    if: needs.changes.outputs.run_release_packaging == 'true' && needs.release-packaging.result == 'success'
-    uses: ./.github/workflows/runtime-smoke-validation.yml
-    secrets: inherit

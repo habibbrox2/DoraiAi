@@ -97,13 +97,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 private fun AgentSectionHeading(text: String) {
-    Text(
-        text = text,
-        style = DoraiTypography.titleSmall,
-        color = LocalDesignColorTokens.current.textSecondary,
-        fontWeight = FontWeight.SemiBold,
-        modifier = Modifier.padding(vertical = 4.dp),
-    )
+    SettingsDetailSectionHeading(text = text)
 }
 
 @Composable
