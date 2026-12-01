@@ -588,6 +588,7 @@ private fun ConversationItemRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .defaultMinSize(minHeight = 48.dp)
             .clip(itemShape)
             .background(if (isActive) colors.surface2 else Color.Transparent)
             .border(
@@ -605,6 +606,7 @@ private fun ConversationItemRow(
                     text = conv.title,
                     color = if (isActive) colors.primary else colors.text,
                     fontSize = 13.5.sp,
+                    lineHeight = 19.sp,
                     fontWeight = if (isActive) FontWeight.Bold else FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -625,6 +627,7 @@ private fun ConversationItemRow(
                     text = conv.preview,
                     color = colors.muted,
                     fontSize = 12.sp,
+                    lineHeight = 17.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

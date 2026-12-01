@@ -1,11 +1,13 @@
-﻿package com.dorai.ai.ui.settings
+package com.dorai.ai.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.AlertDialog
@@ -269,12 +271,14 @@ private fun DistroOption(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .defaultMinSize(minHeight = 48.dp)
             .selectable(
                 selected = selected,
                 role = Role.RadioButton,
                 onClick = { onSelect(distro) },
             )
-            .handCursor(),
+            .handCursor()
+            .padding(vertical = 4.dp),
         verticalAlignment = CenterVertically,
     ) {
         RadioButton(selected = selected, onClick = null)

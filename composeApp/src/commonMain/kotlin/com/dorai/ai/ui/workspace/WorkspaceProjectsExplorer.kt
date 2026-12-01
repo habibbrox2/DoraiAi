@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -424,9 +425,10 @@ private fun ProjectFileRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .defaultMinSize(minHeight = 48.dp)
             .padding(horizontal = 4.dp, vertical = 1.dp)
-            .background(bgColor)
             .clip(DoraiShapes.sm)
+            .background(bgColor)
             .clickable(onClick = onClick, role = Role.Button),
         verticalAlignment = Alignment.CenterVertically,
     ) {

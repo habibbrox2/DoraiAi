@@ -41,7 +41,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -87,6 +89,8 @@ import dorai.composeapp.generated.resources.settings_skills_uninstall
 import dorai.composeapp.generated.resources.settings_skills_yours
 import dorai.composeapp.generated.resources.skills_uninstall_confirm_message
 import dorai.composeapp.generated.resources.skills_uninstall_confirm_title
+import dorai.composeapp.generated.resources.state_collapsed
+import dorai.composeapp.generated.resources.state_expanded
 import kotlinx.collections.immutable.ImmutableList
 import org.jetbrains.compose.resources.stringResource
 
@@ -275,9 +279,16 @@ private fun SkillCard(
     var expanded by remember { mutableStateOf(false) }
     var showRemoveConfirm by remember { mutableStateOf(false) }
 
+    val expandStateDesc = stringResource(if (expanded) Res.string.state_expanded else Res.string.state_collapsed)
     Card(
         onClick = { expanded = !expanded },
-        modifier = Modifier.fillMaxWidth().handCursor(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .handCursor()
+            .semantics {
+                role = Role.Button
+                stateDescription = expandStateDesc
+            },
         colors = doraiAdaptiveCardColors(),
         border = doraiAdaptiveCardBorder(),
     ) {

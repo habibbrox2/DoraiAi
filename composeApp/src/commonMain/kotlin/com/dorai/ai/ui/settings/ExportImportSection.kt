@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -388,7 +390,12 @@ private fun ImportPreviewDialog(
                         verticalAlignment = CenterVertically,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable(role = Role.Button) { replace = !replace }
+                            .defaultMinSize(minHeight = 48.dp)
+                            .toggleable(
+                                value = replace,
+                                role = Role.Switch,
+                                onValueChange = { replace = it },
+                            )
                             .handCursor(),
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
@@ -407,8 +414,7 @@ private fun ImportPreviewDialog(
                         Spacer(Modifier.width(8.dp))
                         Switch(
                             checked = replace,
-                            onCheckedChange = { replace = it },
-                            modifier = Modifier.handCursor(),
+                            onCheckedChange = null,
                         )
                     }
                     Spacer(Modifier.height(12.dp))

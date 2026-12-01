@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -264,12 +265,19 @@ private fun SplinterlandsServiceList(
                     ) {
                         // Drag handle
                         if (instanceIds.size >= 2) {
-                            Icon(
-                                imageVector = Icons.Rounded.DragIndicator,
-                                contentDescription = stringResource(Res.string.a11y_reorder),
-                                modifier = Modifier.draggableHandle().handCursor(),
-                                tint = LocalDesignColorTokens.current.textSecondary,
-                            )
+                            Box(
+                                modifier = Modifier
+                                    .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                                    .draggableHandle()
+                                    .handCursor(),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.DragIndicator,
+                                    contentDescription = stringResource(Res.string.a11y_reorder),
+                                    tint = LocalDesignColorTokens.current.textSecondary,
+                                )
+                            }
                         }
                         // Priority number
                         Text(
@@ -282,7 +290,7 @@ private fun SplinterlandsServiceList(
                         if (entry != null) {
                             Icon(
                                 imageVector = org.jetbrains.compose.resources.vectorResource(entry.icon),
-                                contentDescription = entry.serviceName,
+                                contentDescription = null,
                                 modifier = Modifier.size(20.dp),
                                 tint = LocalDesignColorTokens.current.textSecondary,
                             )
@@ -362,7 +370,7 @@ private fun SplinterlandsServiceList(
                         leadingIcon = {
                             Icon(
                                 imageVector = org.jetbrains.compose.resources.vectorResource(service.icon),
-                                contentDescription = service.serviceName,
+                                contentDescription = null,
                                 modifier = Modifier.size(20.dp),
                                 tint = LocalDesignColorTokens.current.textSecondary,
                             )
@@ -465,7 +473,10 @@ private fun SplinterlandsBattleLogRow(entry: BattleLogEntry) {
             .background(bgColor, DoraiShapes.xs)
             .then(
                 if (entry.activity.isNotEmpty()) {
-                    Modifier.clickable(role = Role.Button) { showActivity = true }.handCursor()
+                    Modifier
+                        .defaultMinSize(minHeight = 48.dp)
+                        .clickable(role = Role.Button) { showActivity = true }
+                        .handCursor()
                 } else {
                     Modifier
                 },
@@ -751,7 +762,7 @@ private fun SplinterlandsAccountRow(
             if (account.avatarUrl.isNotBlank()) {
                 coil3.compose.AsyncImage(
                     model = account.avatarUrl,
-                    contentDescription = account.username,
+                    contentDescription = null,
                     modifier = Modifier
                         .size(32.dp)
                         .clip(CircleShape),

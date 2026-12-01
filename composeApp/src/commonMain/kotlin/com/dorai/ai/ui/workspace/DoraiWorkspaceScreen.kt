@@ -50,6 +50,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -746,10 +748,12 @@ private fun LaunchAgentChip(
     val shape = RoundedCornerShape(999.dp)
     Box(
         modifier = Modifier
+            .defaultMinSize(minHeight = 48.dp)
             .clip(shape)
             .background(if (selected) colors.primary.copy(alpha = 0.16f) else colors.surface2)
             .border(1.dp, if (selected) colors.primary.copy(alpha = 0.5f) else colors.line, shape)
-            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+            .clickable(role = androidx.compose.ui.semantics.Role.RadioButton, onClick = onClick)
+            .semantics { this.selected = selected }
             .padding(horizontal = DoraiSpacing.MD, vertical = DoraiSpacing.SM),
         contentAlignment = Alignment.Center,
     ) {
@@ -757,6 +761,7 @@ private fun LaunchAgentChip(
             text = text,
             color = if (selected) colors.primary else colors.text,
             fontSize = 12.5.sp,
+            lineHeight = 17.sp,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
         )
     }

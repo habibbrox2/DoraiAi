@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
@@ -349,30 +351,40 @@ private fun AgentActivityCard(
                 modifier = Modifier.size(24.dp),
             )
             Spacer(modifier = Modifier.width(DoraiSpacing.MD))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = "${state.runningCount} ",
-                    color = colors.text,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
-                )
-                Text(
-                    text = stringResource(Res.string.home_running_count),
-                    color = colors.muted,
-                    fontSize = 13.sp,
-                )
-                Spacer(modifier = Modifier.width(DoraiSpacing.LG))
-                Text(
-                    text = "${state.waitingApprovalCount} ",
-                    color = if (state.waitingApprovalCount > 0) colors.warn else colors.text,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
-                )
-                Text(
-                    text = stringResource(Res.string.home_need_approval),
-                    color = colors.muted,
-                    fontSize = 13.sp,
-                )
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(DoraiSpacing.LG),
+                verticalArrangement = Arrangement.spacedBy(DoraiSpacing.XS),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = "${state.runningCount} ",
+                        color = colors.text,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp,
+                        lineHeight = 22.sp,
+                    )
+                    Text(
+                        text = stringResource(Res.string.home_running_count),
+                        color = colors.muted,
+                        fontSize = 13.sp,
+                        lineHeight = 18.sp,
+                    )
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = "${state.waitingApprovalCount} ",
+                        color = if (state.waitingApprovalCount > 0) colors.warn else colors.text,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp,
+                        lineHeight = 22.sp,
+                    )
+                    Text(
+                        text = stringResource(Res.string.home_need_approval),
+                        color = colors.muted,
+                        fontSize = 13.sp,
+                        lineHeight = 18.sp,
+                    )
+                }
             }
         }
 
@@ -386,7 +398,7 @@ private fun AgentActivityCard(
                     contentColor = colors.text,
                 ),
                 shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
             ) {
                 Text(
                     text = stringResource(Res.string.home_review_approvals),
@@ -398,6 +410,7 @@ private fun AgentActivityCard(
                 text = stringResource(Res.string.home_no_approvals),
                 color = colors.muted,
                 fontSize = 13.sp,
+                lineHeight = 18.sp,
             )
         }
     }
@@ -425,7 +438,9 @@ private fun QuickStartCard(
             text = stringResource(Res.string.home_quick_start),
             color = colors.text,
             fontSize = 15.sp,
+            lineHeight = 20.sp,
             fontWeight = FontWeight.Bold,
+            modifier = Modifier.semantics { heading() },
         )
 
         Spacer(modifier = Modifier.height(DoraiSpacing.SM))
@@ -469,12 +484,12 @@ private fun QuickChip(
     val colors = LocalDoraiColors.current
     Box(
         modifier = Modifier
-            .defaultMinSize(minHeight = 36.dp)
+            .defaultMinSize(minHeight = 48.dp)
             .clip(CircleShape)
             .background(colors.surface2)
             .border(1.dp, colors.line, CircleShape)
             .clickable(onClick = onClick, role = Role.Button)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .padding(horizontal = 14.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -489,6 +504,7 @@ private fun QuickChip(
                 text = label,
                 color = colors.text,
                 fontSize = 13.sp,
+                lineHeight = 18.sp,
                 fontWeight = FontWeight.Medium,
             )
         }
@@ -518,7 +534,9 @@ private fun StatusCard(
             text = stringResource(Res.string.home_status),
             color = colors.text,
             fontSize = 15.sp,
+            lineHeight = 20.sp,
             fontWeight = FontWeight.Bold,
+            modifier = Modifier.semantics { heading() },
         )
 
         // Model
@@ -527,9 +545,27 @@ private fun StatusCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(stringResource(Res.string.home_model_label), color = colors.muted, fontSize = 13.sp)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(state.currentModelName, color = colors.text, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+            Text(
+                text = stringResource(Res.string.home_model_label),
+                color = colors.muted,
+                fontSize = 13.sp,
+                lineHeight = 18.sp,
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f, fill = false),
+            ) {
+                Text(
+                    text = state.currentModelName,
+                    color = colors.text,
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
                 Spacer(modifier = Modifier.width(6.dp))
                 if (state.currentModelName.equals("Auto", ignoreCase = true)) {
                     StatusChip(text = state.currentModelName, type = StatusType.INFO)
@@ -540,15 +576,21 @@ private fun StatusCard(
         }
 
         // Sandbox
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(stringResource(Res.string.home_sandbox_label), color = colors.muted, fontSize = 13.sp)
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
+            Text(
+                text = stringResource(Res.string.home_sandbox_label),
+                color = colors.muted,
+                fontSize = 13.sp,
+                lineHeight = 18.sp,
+                modifier = Modifier.align(Alignment.CenterVertically),
+            )
+            FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 DoraiStatusBadge(
                     text = if (state.isSandboxRunning) stringResource(Res.string.home_running) else stringResource(Res.string.home_stopped),
@@ -567,6 +609,7 @@ private fun StatusCard(
                         TextButton(
                             onClick = onCancelSandbox,
                             colors = ButtonDefaults.textButtonColors(contentColor = colors.err),
+                            modifier = Modifier.defaultMinSize(minHeight = 48.dp),
                         ) {
                             Text(stringResource(Res.string.home_cancel_sandbox))
                         }
@@ -624,6 +667,7 @@ private fun RecentChatsCard(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .defaultMinSize(minHeight = 48.dp)
                             .clip(RoundedCornerShape(10.dp))
                             .clickable(role = Role.Button) { onOpenConversation(chat.id) }
                             .padding(horizontal = DoraiSpacing.MD, vertical = DoraiSpacing.SM),
@@ -634,14 +678,16 @@ private fun RecentChatsCard(
                                 text = chat.title,
                                 color = colors.text,
                                 fontSize = 14.sp,
+                                lineHeight = 20.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
                                 text = chat.snippet ?: stringResource(Res.string.app_updated_recently),
-                                color = LocalDesignColorTokens.current.textSecondary,
+                                color = colors.muted,
                                 fontSize = 12.5.sp,
+                                lineHeight = 18.sp,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -655,16 +701,23 @@ private fun RecentChatsCard(
                     }
                 }
                 if (hasMore) {
-                    Text(
-                        text = stringResource(Res.string.home_recent_chats) + " (" + recentChats.size + ")",
-                        color = colors.primary,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
+                    Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = DoraiSpacing.MD, vertical = DoraiSpacing.XS)
-                            .clickable(role = Role.Button) { onOpenConversation(recentChats[3].id) },
-                    )
+                            .defaultMinSize(minHeight = 48.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable(role = Role.Button) { onOpenConversation(recentChats[3].id) }
+                            .padding(horizontal = DoraiSpacing.MD, vertical = DoraiSpacing.SM),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        Text(
+                            text = stringResource(Res.string.home_recent_chats) + " (" + recentChats.size + ")",
+                            color = colors.primary,
+                            fontSize = 13.sp,
+                            lineHeight = 18.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
                 }
             }
         }

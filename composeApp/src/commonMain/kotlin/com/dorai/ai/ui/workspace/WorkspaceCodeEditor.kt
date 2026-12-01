@@ -522,7 +522,7 @@ private fun SearchReplacePanel(
 fun CodeKeyRow(onKeyClick: (String) -> Unit = {}) {
     val colorTokens = LocalDesignColorTokens.current
     val keys = listOf(
-        "Tab", "Ã¢â€ â€˜", "Ã¢â€ Â", "Ã¢â€ â€œ", "Ã¢â€ â€™", "{ }", "( )", "[ ]", ";", "\"", "=", "<", ">", "!",
+        "Tab", "↑", "←", "↓", "→", "{ }", "( )", "[ ]", ";", "\"", "=", "<", ">", "!",
         ":",
     )
     Column(
@@ -547,9 +547,9 @@ private fun KeyCap(key: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .sizeIn(minWidth = WorkspaceSpacing.minTouchTarget, minHeight = WorkspaceSpacing.minTouchTarget)
-            .background(LocalDesignColorTokens.current.surfaceRaised)
             .clip(RoundedCornerShape(8.dp))
-            .clickable(onClick = onClick, role = Role.Button)
+            .background(LocalDesignColorTokens.current.surfaceRaised)
+            .clickable(onClick = onClick, role = Role.Button, onClickLabel = key)
             .padding(horizontal = WorkspaceSpacing.sm, vertical = WorkspaceSpacing.xs),
         contentAlignment = Alignment.Center,
     ) {

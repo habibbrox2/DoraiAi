@@ -94,13 +94,14 @@ fun DoraiModeSelector(
 
         Spacer(modifier = Modifier.height(DoraiSpacing.SM))
 
-        // One-line mode description
+        // Mode description — wraps cleanly at 200% font scale and in Bengali
         Text(
             text = stringResource(activeMode.descRes),
             color = colors.muted,
             fontSize = 13.sp,
+            lineHeight = 18.sp,
             modifier = Modifier.padding(horizontal = DoraiSpacing.XS),
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
     }

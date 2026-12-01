@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -77,6 +78,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -892,6 +894,7 @@ private fun ToolsSettingsContent() {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .defaultMinSize(minHeight = 48.dp)
                     .clickable(role = Role.Button) {
                         val next = toolPolicies.toMutableMap()
                         next[id] = !isRisky
@@ -927,6 +930,16 @@ private fun ToolsSettingsContent() {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .defaultMinSize(minHeight = 48.dp)
+                    .toggleable(
+                        value = isChecked,
+                        role = Role.Switch,
+                        onValueChange = {
+                            val next = skillStates.toMutableMap()
+                            next[id] = it
+                            skillStates = next
+                        },
+                    )
                     .padding(vertical = 4.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
@@ -937,11 +950,7 @@ private fun ToolsSettingsContent() {
                 }
                 Switch(
                     checked = isChecked,
-                    onCheckedChange = {
-                        val next = skillStates.toMutableMap()
-                        next[id] = it
-                        skillStates = next
-                    },
+                    onCheckedChange = null,
                 )
             }
             if (idx < skills.lastIndex) {
@@ -962,7 +971,7 @@ private fun McpSettingsContent() {
         shape = RoundedCornerShape(12.dp),
         colors = ButtonDefaults.buttonColors(containerColor = colors.surface2, contentColor = colors.primary),
         border = BorderStroke(1.dp, colors.line),
-        modifier = Modifier.fillMaxWidth().height(48.dp),
+        modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
     ) {
         Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(modifier = Modifier.width(6.dp))
@@ -1027,11 +1036,14 @@ private fun AddMcpServerModalSheet(onDismiss: () -> Unit) {
                     val isSel = authType == type
                     Box(
                         modifier = Modifier
+                            .defaultMinSize(minHeight = 48.dp)
                             .clip(CircleShape)
                             .background(if (isSel) colors.primary else colors.surface2)
                             .border(1.dp, if (isSel) colors.primary else colors.line, CircleShape)
-                            .clickable(role = Role.Button) { authType = type }
+                            .clickable(role = Role.RadioButton) { authType = type }
+                            .semantics { selected = isSel }
                             .padding(horizontal = 12.dp, vertical = 6.dp),
+                        contentAlignment = Alignment.Center,
                     ) {
                         Text(label, color = if (isSel) colors.onPrimary else colors.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
@@ -1084,7 +1096,7 @@ private fun AddMcpServerModalSheet(onDismiss: () -> Unit) {
                 enabled = isValid,
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = colors.primary, contentColor = colors.onPrimary),
-                modifier = Modifier.fillMaxWidth().height(48.dp),
+                modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
             ) {
                 Text(stringResource(Res.string.settings_mcp_add_server), fontWeight = FontWeight.SemiBold)
             }
@@ -1131,7 +1143,14 @@ private fun AccountSettingsContent() {
     // Card 2: Sync switch
     SettingsSectionCard {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = 48.dp)
+                .toggleable(
+                    value = syncEnabled,
+                    role = Role.Switch,
+                    onValueChange = { syncEnabled = it },
+                ),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -1139,7 +1158,7 @@ private fun AccountSettingsContent() {
                 Text(stringResource(Res.string.v2_sync_title), color = colors.text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 Text(stringResource(Res.string.v2_sync_desc), color = colors.muted, fontSize = 12.5.sp)
             }
-            Switch(checked = syncEnabled, onCheckedChange = { syncEnabled = it })
+            Switch(checked = syncEnabled, onCheckedChange = null)
         }
     }
 
@@ -1189,7 +1208,7 @@ private fun AccountSettingsContent() {
                         onClick = { showDeleteConfirm = false },
                         colors = ButtonDefaults.buttonColors(containerColor = colors.surface2, contentColor = colors.text),
                         shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.weight(1f).height(48.dp),
+                        modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp),
                     ) {
                         Text(stringResource(Res.string.action_cancel))
                     }
@@ -1197,7 +1216,7 @@ private fun AccountSettingsContent() {
                         onClick = { showDeleteConfirm = false },
                         colors = ButtonDefaults.buttonColors(containerColor = colors.err, contentColor = colors.onPrimary),
                         shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.weight(1f).height(48.dp),
+                        modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp),
                     ) {
                         Text(stringResource(Res.string.action_delete))
                     }

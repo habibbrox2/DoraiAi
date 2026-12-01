@@ -366,12 +366,13 @@ internal fun DoraiPlanCard(
 
         Button(
             onClick = onRunPlan,
+            modifier = Modifier.defaultMinSize(minHeight = 48.dp),
             shape = RoundedCornerShape(10.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = colors.primary,
                 contentColor = colors.onPrimary,
             ),
-            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
         ) {
             Icon(
                 imageVector = Icons.Default.Build,

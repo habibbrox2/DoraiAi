@@ -1,4 +1,4 @@
-﻿package com.dorai.ai.ui.sandbox
+package com.dorai.ai.ui.sandbox
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -268,9 +269,9 @@ private fun PackageRow(
         trailingContent = {
             val fontScale = LocalDensity.current.fontScale
             Box(
-                modifier = Modifier.size(
-                    width = ActionSlotWidth * fontScale,
-                    height = ActionSlotHeight * fontScale,
+                modifier = Modifier.defaultMinSize(
+                    minWidth = ActionSlotWidth * fontScale,
+                    minHeight = 48.dp,
                 ),
                 contentAlignment = Alignment.Center,
             ) {

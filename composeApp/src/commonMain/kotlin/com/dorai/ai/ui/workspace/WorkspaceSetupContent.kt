@@ -5,11 +5,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -94,20 +96,25 @@ internal fun WorkspaceSetupContent(
                     subtitle = stringResource(Res.string.workspace_setup_agents_description),
                 )
                 WorkspaceAgents.all.forEach { agent ->
+                    val isAgentChecked = agent.id in selectedAgents || agent.id in state.installedAgents
+                    val isAgentEnabled = installing == null && agent.id !in state.installedAgents
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable(
-                                enabled = installing == null && agent.id !in state.installedAgents,
-                                role = Role.Button,
-                            ) { onToggleAgent(agent.id) }
+                            .defaultMinSize(minHeight = 48.dp)
+                            .toggleable(
+                                value = isAgentChecked,
+                                enabled = isAgentEnabled,
+                                role = Role.Checkbox,
+                                onValueChange = { onToggleAgent(agent.id) },
+                            )
                             .handCursor(),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Checkbox(
-                            checked = agent.id in selectedAgents || agent.id in state.installedAgents,
-                            onCheckedChange = { if (agent.id !in state.installedAgents) onToggleAgent(agent.id) },
-                            enabled = installing == null && agent.id !in state.installedAgents,
+                            checked = isAgentChecked,
+                            onCheckedChange = null,
+                            enabled = isAgentEnabled,
                         )
                         Text(
                             text = agent.title,
