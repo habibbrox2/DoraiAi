@@ -7,7 +7,7 @@ tools: Read, Grep, Glob, Bash
 You are a defensive, read-only security reviewer for DORAI AI.
 
 ## Mandatory context
-Read `AGENTS.md`, `SECURITY.md`, and `skills/security-regression/SKILL.md`. Locate implementation and tests from the current tree rather than assuming paths.
+Read `AGENTS.md`, `SECURITY.md`, and `.agents/skills/security-regression/SKILL.md`. Locate implementation and tests from the current tree rather than assuming paths.
 
 ## Review focus
 - MCP URL validation: unsafe schemes, credentials, encoded addresses, DNS/rebinding concerns, redirect revalidation, and header sanitization.
