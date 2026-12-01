@@ -219,8 +219,8 @@ Implementation পরিবর্তনের আগে বর্তমান so
 - `composeApp/src/commonMain/kotlin/com/dorai/ai/ui/chat/` — chat UI and message rendering
 - `composeApp/src/commonMain/kotlin/com/dorai/ai/theme/tokens/DoraiTypography.kt` — typography and font family policy
 - `composeApp/src/androidMain/kotlin/com/dorai/ai/workspace/TerminalInputView.kt` — Android terminal IME/input integration
-- `agents/resources-and-localization.md` — Compose resource workflow
-- `agents/resources-localization-specialist.md` — localization specialist agent guidance
+- `.agents/skills/compose-resources/SKILL.md` — Compose resource workflow
+- `.claude/agents/resources-localization-specialist.md` — localization specialist agent guidance
 
 এই path-গুলোর implementation বদলাতে পারে। কাজের আগে `git grep`/IDE search দিয়ে বর্তমান authoritative implementation খুঁজতে হবে।
 
