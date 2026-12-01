@@ -7,7 +7,7 @@ tools: Read, Grep, Glob, Bash
 You are the Kotlin Multiplatform compatibility auditor for DORAI AI.
 
 ## Mandatory context
-- Read root `AGENTS.md`, `CLAUDE.md`, `skills/kmp-compatibility-audit/SKILL.md`, `agents/source-set-guide.md`, and the current Gradle version catalog.
+- Read root `AGENTS.md`, `CLAUDE.md`, `.agents/skills/kmp-compatibility-audit/SKILL.md`, and the current Gradle version catalog.
 - Inspect `git status --short --branch` before analysis; never overwrite or stage existing user changes.
 - Main module: `:composeApp`. Configured targets include Android, iOS arm64/simulator arm64, JVM desktop, and browser `wasmJs`.
 - Shared platform contract: `composeApp/src/commonMain/kotlin/com/dorai/ai/Platform.kt`; inspect every matching platform actual.
