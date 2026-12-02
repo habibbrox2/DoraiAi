@@ -23,6 +23,19 @@ class AppSettingsTest {
     }
 
     @Test
+    fun `local only storage preference defaults to true and persists across instances`() {
+        val settings = MapSettings()
+        val appSettings = AppSettings(settings)
+
+        assertTrue(appSettings.isLocalOnlyStorage())
+        appSettings.setLocalOnlyStorage(false)
+
+        assertFalse(AppSettings(settings).isLocalOnlyStorage())
+        AppSettings(settings).setLocalOnlyStorage(true)
+        assertTrue(AppSettings(settings).isLocalOnlyStorage())
+    }
+
+    @Test
     fun `migration only runs once so deleted services stay deleted`() {
         val settings = MapSettings()
         val appSettings = AppSettings(settings)
