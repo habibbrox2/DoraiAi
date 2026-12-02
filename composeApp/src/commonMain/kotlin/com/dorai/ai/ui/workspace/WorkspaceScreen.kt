@@ -1222,6 +1222,7 @@ private fun WorkspaceGitChangesList(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .defaultMinSize(minHeight = 48.dp)
                         .clickable(onClick = { onOpenFile(change.path) }, role = Role.Button),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

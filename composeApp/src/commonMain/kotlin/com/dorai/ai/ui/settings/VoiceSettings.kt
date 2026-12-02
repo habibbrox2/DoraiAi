@@ -3,6 +3,7 @@ package com.dorai.ai.ui.settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -161,18 +162,27 @@ internal fun VoiceModelRow(
                     color = colors.textSecondary,
                 )
                 when (entry.state) {
-                    VoiceModelState.DOWNLOADING -> Text(
-                        // Zero bytes means the worker is still waiting for its constraint
-                        // (Wi-Fi only by default) or has not reported yet — say so instead
-                        // of pretending that a download is underway.
-                        text = if (entry.progressFraction <= 0f) {
-                            stringResource(Res.string.settings_voice_queued)
-                        } else {
-                            stringResource(Res.string.settings_voice_downloading, (entry.progressFraction * 100).toInt())
-                        },
-                        style = DoraiTypography.bodySmall,
-                        color = colors.textSecondary,
-                    )
+                    VoiceModelState.DOWNLOADING -> {
+                        Text(
+                            // Zero bytes means the worker is still waiting for its constraint
+                            // (Wi-Fi only by default) or has not reported yet — say so instead
+                            // of pretending that a download is underway.
+                            text = if (entry.progressFraction <= 0f) {
+                                stringResource(Res.string.settings_voice_queued)
+                            } else {
+                                stringResource(Res.string.settings_voice_downloading, (entry.progressFraction * 100).toInt())
+                            },
+                            style = DoraiTypography.bodySmall,
+                            color = colors.textSecondary,
+                        )
+                        if (entry.progressFraction > 0f) {
+                            Spacer(Modifier.height(4.dp))
+                            androidx.compose.material3.LinearProgressIndicator(
+                                progress = { entry.progressFraction },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                    }
 
                     VoiceModelState.PAUSED -> Text(
                         text = stringResource(Res.string.settings_voice_paused),
@@ -214,7 +224,10 @@ internal fun VoiceModelRow(
             }
         }
 
-        Row(horizontalArrangement = Arrangement.End) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End,
+        ) {
             when (entry.state) {
                 VoiceModelState.ABSENT, VoiceModelState.FAILED -> {
                     if (entry.canDownload) {

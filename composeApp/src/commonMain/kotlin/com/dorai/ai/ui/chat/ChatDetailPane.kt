@@ -809,7 +809,7 @@ internal fun ChatDetailPane(
                             lineHeight = 18.sp,
                             maxLines = 3,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.widthIn(max = 260.dp),
+                            modifier = Modifier.weight(1f, fill = false),
                         )
                         if (onRetryError != null) {
                             IconButton(

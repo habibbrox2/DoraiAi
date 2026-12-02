@@ -197,8 +197,8 @@ fun WorkspaceGitPanel(
                     DoraiDiffBlock(diff = combined)
                 } else {
                     Text(
-                        text = stringResource(Res.string.workspace_git_diff_error),
-                        color = sheetColors.err,
+                        text = stringResource(Res.string.workspace_git_no_changes),
+                        color = sheetColors.muted,
                         fontSize = 13.sp,
                     )
                 }

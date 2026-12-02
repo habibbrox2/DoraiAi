@@ -593,7 +593,7 @@ fun DoraiToolCard(
 
         // Expanded Body
         AnimatedVisibility(
-            visible = isExpanded || prefersReducedMotion(),
+            visible = isExpanded,
             enter = if (prefersReducedMotion()) fadeIn() else expandVertically(),
             exit = if (prefersReducedMotion()) fadeOut() else shrinkVertically(),
         ) {
@@ -697,7 +697,14 @@ fun DoraiToolCard(
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     DoraiStatusBadge(
-                                        text = agent.status ?: stringResource(Res.string.tool_status_completed),
+                                        text = agent.status ?: stringResource(
+                                            when (agent.state) {
+                                                ToolExecutionState.Running -> Res.string.tool_status_running
+                                                ToolExecutionState.Completed -> Res.string.tool_status_completed
+                                                ToolExecutionState.Failed -> Res.string.tool_status_failed
+                                                ToolExecutionState.PendingApproval -> Res.string.tool_status_waiting_approval
+                                            },
+                                        ),
                                         color = when (agent.state) {
                                             ToolExecutionState.Running -> colors.info
                                             ToolExecutionState.Completed -> colors.ok
@@ -972,8 +979,9 @@ fun DoraiToolCard(
                                     fontFamily = FontFamily.Monospace,
                                     fontSize = 11.5.sp,
                                     modifier = Modifier
+                                        .defaultMinSize(minHeight = 48.dp)
                                         .clickable(role = Role.Button) { isOutputExpanded = true }
-                                        .padding(top = 2.dp),
+                                        .padding(vertical = 12.dp),
                                 )
                             } else {
                                 Column(
