@@ -64,6 +64,7 @@ import com.dorai.ai.ui.components.v2.StatusType
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.app_updated_recently
+import dorai.composeapp.generated.resources.chat_untitled
 import dorai.composeapp.generated.resources.home_cancel_sandbox
 import dorai.composeapp.generated.resources.home_continue_project
 import dorai.composeapp.generated.resources.home_model_label
@@ -92,6 +93,8 @@ import dorai.composeapp.generated.resources.home_terminal
 import dorai.composeapp.generated.resources.home_today_glance
 import dorai.composeapp.generated.resources.nav_brand_title
 import dorai.composeapp.generated.resources.nav_home
+import dorai.composeapp.generated.resources.workspace_ready_desc
+import dorai.composeapp.generated.resources.workspace_ready_title
 import org.jetbrains.compose.resources.stringResource
 
 data class HomeProjectSummary(
@@ -261,37 +264,7 @@ private fun ContinueOrSetupCard(
             .doraiSurfaceStyle(shape = shape)
             .padding(DoraiSpacing.MD),
     ) {
-        if (!state.isWorkspaceSetupDone || state.activeProject == null) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Default.Folder,
-                    contentDescription = null,
-                    tint = colors.primary,
-                    modifier = Modifier.size(24.dp),
-                )
-                Spacer(modifier = Modifier.width(DoraiSpacing.MD))
-                Column {
-                    Text(
-                        text = stringResource(Res.string.home_setup_workspace),
-                        color = colors.text,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Text(
-                        text = stringResource(Res.string.home_setup_workspace_desc),
-                        color = colors.muted,
-                        fontSize = 13.sp,
-                    )
-                }
-            }
-            Spacer(modifier = Modifier.height(DoraiSpacing.MD))
-            ActionButton(
-                text = stringResource(Res.string.home_start_setup),
-                onClick = onNavigateToWorkspace,
-                variant = ActionButtonVariant.PRIMARY,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        } else {
+        if (state.activeProject != null) {
             val proj = state.activeProject
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
@@ -318,6 +291,66 @@ private fun ContinueOrSetupCard(
             Spacer(modifier = Modifier.height(DoraiSpacing.MD))
             ActionButton(
                 text = stringResource(Res.string.home_continue_project),
+                onClick = onNavigateToWorkspace,
+                variant = ActionButtonVariant.PRIMARY,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        } else if (state.isWorkspaceSetupDone || state.isSandboxRunning) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.Folder,
+                    contentDescription = null,
+                    tint = colors.primary,
+                    modifier = Modifier.size(24.dp),
+                )
+                Spacer(modifier = Modifier.width(DoraiSpacing.MD))
+                Column {
+                    Text(
+                        text = stringResource(Res.string.workspace_ready_title),
+                        color = colors.text,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = stringResource(Res.string.workspace_ready_desc),
+                        color = colors.muted,
+                        fontSize = 13.sp,
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(DoraiSpacing.MD))
+            ActionButton(
+                text = stringResource(Res.string.home_open_project),
+                onClick = onNavigateToWorkspace,
+                variant = ActionButtonVariant.PRIMARY,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.Folder,
+                    contentDescription = null,
+                    tint = colors.primary,
+                    modifier = Modifier.size(24.dp),
+                )
+                Spacer(modifier = Modifier.width(DoraiSpacing.MD))
+                Column {
+                    Text(
+                        text = stringResource(Res.string.home_setup_workspace),
+                        color = colors.text,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = stringResource(Res.string.home_setup_workspace_desc),
+                        color = colors.muted,
+                        fontSize = 13.sp,
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(DoraiSpacing.MD))
+            ActionButton(
+                text = stringResource(Res.string.home_start_setup),
                 onClick = onNavigateToWorkspace,
                 variant = ActionButtonVariant.PRIMARY,
                 modifier = Modifier.fillMaxWidth(),
@@ -445,11 +478,10 @@ private fun QuickStartCard(
 
         Spacer(modifier = Modifier.height(DoraiSpacing.SM))
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(DoraiSpacing.SM),
+            verticalArrangement = Arrangement.spacedBy(DoraiSpacing.SM),
         ) {
             QuickChip(
                 icon = Icons.AutoMirrored.Filled.Chat,
@@ -657,13 +689,17 @@ private fun RecentChatsCard(
                 )
             }
         } else {
-            val displayChats = recentChats.take(3)
-            val hasMore = recentChats.size > 3
+            val uniqueChats = recentChats.distinctBy { it.id }
+            val displayChats = uniqueChats.take(3)
+            val hasMore = uniqueChats.size > 3
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(DoraiSpacing.XS),
             ) {
                 displayChats.forEach { chat ->
+                    val displayTitle = chat.title.ifBlank {
+                        chat.snippet?.takeIf { it.isNotBlank() } ?: stringResource(Res.string.chat_untitled)
+                    }
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -675,7 +711,7 @@ private fun RecentChatsCard(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = chat.title,
+                                text = displayTitle,
                                 color = colors.text,
                                 fontSize = 14.sp,
                                 lineHeight = 20.sp,

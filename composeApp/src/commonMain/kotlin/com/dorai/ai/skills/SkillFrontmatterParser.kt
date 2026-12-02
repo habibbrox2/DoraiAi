@@ -30,13 +30,51 @@ object SkillFrontmatterParser {
 
         var name: String? = null
         var description: String? = null
-        for (rawLine in frontmatter.split('\n')) {
-            val line = rawLine.trimEnd()
+        val lines = frontmatter.split('\n')
+        var idx = 0
+        while (idx < lines.size) {
+            val line = lines[idx].trimEnd()
+            idx++
             if (line.isBlank() || line.startsWith("#")) continue
             val sepIdx = line.indexOf(':')
             if (sepIdx <= 0) continue
             val key = line.substring(0, sepIdx).trim()
-            val value = line.substring(sepIdx + 1).trim().trim('"', '\'')
+            val rawValue = line.substring(sepIdx + 1).trim()
+            val value = if (rawValue == ">" || rawValue == ">-" || rawValue == "|" || rawValue == "|-") {
+                val folded = rawValue.startsWith(">")
+                val blockLines = mutableListOf<String>()
+                var baseIndent: Int? = null
+                while (idx < lines.size) {
+                    val next = lines[idx].trimEnd()
+                    if (next.isBlank()) {
+                        blockLines.add("")
+                        idx++
+                        continue
+                    }
+                    val indent = next.indexOfFirst { !it.isWhitespace() }
+                    if (indent <= 0) break
+                    if (baseIndent == null) baseIndent = indent
+                    val strip = minOf(baseIndent, indent)
+                    blockLines.add(next.substring(strip))
+                    idx++
+                }
+                val trimmed = blockLines.dropLastWhile { it.isEmpty() }
+                if (folded) {
+                    trimmed.fold(StringBuilder()) { acc, part ->
+                        if (part.isEmpty()) {
+                            if (acc.isNotEmpty() && acc.last() != '\n') acc.append('\n')
+                        } else {
+                            if (acc.isNotEmpty() && acc.last() != '\n') acc.append(' ')
+                            acc.append(part.trim())
+                        }
+                        acc
+                    }.toString().trim()
+                } else {
+                    trimmed.joinToString("\n").trim()
+                }
+            } else {
+                rawValue.trim('"', '\'')
+            }
             when (key) {
                 "name" -> name = value
                 "description" -> description = value

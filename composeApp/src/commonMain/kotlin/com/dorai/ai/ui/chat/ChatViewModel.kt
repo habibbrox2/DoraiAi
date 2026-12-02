@@ -340,7 +340,7 @@ class ChatViewModel(
             val formattedData = data.entries.joinToString(", ") { "${it.key}: ${it.value}" }
             "Responded with: $formattedData"
         } else {
-            "Pressed: $event"
+            formatUiActionLabel(event)
         }
         val lastAssistant = dataRepository.chatHistory.value.lastRenderedAssistant()
         val submission = lastAssistant?.let {
@@ -1003,5 +1003,14 @@ class ChatViewModel(
             }
             _state.update { it.copy(fileReviewActionMessage = message) }
         }
+    }
+
+    private fun formatUiActionLabel(event: String): String {
+        val cleaned = event
+            .replace('_', ' ')
+            .replace('-', ' ')
+            .trim()
+            .replaceFirstChar { it.uppercase() }
+        return cleaned.ifBlank { "Selected action" }
     }
 }

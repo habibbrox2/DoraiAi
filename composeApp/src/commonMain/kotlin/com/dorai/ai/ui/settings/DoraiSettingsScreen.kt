@@ -649,7 +649,6 @@ private fun SettingsCategoryContent(
                             }
                         }
                         GeneralContent(uiState = uiState, actions = actions, androidUpdateContent = androidUpdateContent)
-                        BottomInfo()
                     }
 
                     SettingsCategory.Appearance -> AppearanceSettingsContent(
@@ -674,7 +673,6 @@ private fun SettingsCategoryContent(
                         // Skills stay visible on every platform: without the sandbox the section
                         // explains what is missing and links to the sandbox setup, so the capability
                         // is never silently hidden.
-                        SettingsDetailSectionHeading(stringResource(Res.string.v2_skills_title))
                         SkillsSection(
                             skills = uiState.skills,
                             onUninstallSkill = actions.onUninstallSkill,
@@ -697,7 +695,6 @@ private fun SettingsCategoryContent(
                     }
 
                     SettingsCategory.Mcp -> {
-                        SettingsDetailSectionHeading(stringResource(Res.string.settings_your_connectors))
                         McpServersSection(
                             mcpServers = uiState.mcpServers,
                             onAddMcpServer = actions.onAddMcpServer,
@@ -816,7 +813,7 @@ private fun AppearanceSettingsContent(
         Text(stringResource(Res.string.settings_theme_presets, ThemePresets.all.size), color = colors.text, fontSize = 15.sp, fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.height(DoraiSpacing.SM))
 
-        val cols = if (widthClass == DoraiWindowWidthClass.Compact) 3 else 4
+        val cols = if (widthClass == DoraiWindowWidthClass.Compact) 2 else 4
         val presets = ThemePresets.all
 
         Column(verticalArrangement = Arrangement.spacedBy(DoraiSpacing.SM)) {

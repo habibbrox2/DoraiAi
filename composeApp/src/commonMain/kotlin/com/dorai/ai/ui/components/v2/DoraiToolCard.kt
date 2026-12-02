@@ -499,7 +499,7 @@ fun DoraiToolCard(
                 if (isKeyValueTool(model.toolName)) {
                     parseKeyValueInput(model.toolName, model.argsSummary)
                 } else {
-                    model.argsSummary.ifBlank { model.commandText.orEmpty() }
+                    cleanArgPreview(model.commandText?.takeIf { it.isNotBlank() } ?: model.argsSummary)
                 }
             }
             if (previewText.isNotBlank() && !isAgentTool) {
@@ -782,7 +782,6 @@ fun DoraiToolCard(
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(8.dp))
                             .background(colors.err.copy(alpha = 0.08f))
-                            .border(1.dp, colors.err.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
                             .padding(DoraiSpacing.SM),
                     ) {
                         Column(modifier = Modifier.fillMaxWidth()) {
@@ -1014,4 +1013,21 @@ fun DoraiToolCard(
             }
         }
     }
+}
+
+private val jsonCmdPreviewRegex = Regex("""\"(?:command|cmd|path|query)\"\s*:\s*\"((?:\\.|[^\"\\])*)\"""")
+
+private fun cleanArgPreview(raw: String): String {
+    val trimmed = raw.trim()
+    if (trimmed.startsWith("{")) {
+        val match = jsonCmdPreviewRegex.find(trimmed)
+        if (match != null) {
+            return match.groupValues[1]
+                .replace("\\\"", "\"")
+                .replace("\\n", " ")
+                .replace("\\\\", "\\")
+                .trim()
+        }
+    }
+    return raw
 }

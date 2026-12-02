@@ -485,7 +485,7 @@ private fun RenderCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = doraiAdaptiveCardColors(),
-        border = doraiAdaptiveCardBorder(),
+        border = if (depth == 0) doraiAdaptiveCardBorder() else null,
     ) {
         Column(
             modifier = Modifier.padding(16.dp),

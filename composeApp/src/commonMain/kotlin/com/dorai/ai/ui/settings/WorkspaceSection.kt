@@ -446,7 +446,7 @@ internal fun WorkspaceSection() {
                         color = colors.textSecondary,
                     )
                 }
-            } else {
+            } else if (state.error == null) {
                 CollectionEmptyState(
                     message = stringResource(repositoryEmptyMessageRes(state.connectionStatus)),
                 )

@@ -447,7 +447,14 @@ internal fun HeartbeatSection(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    for (entry in heartbeatLog) {
+                    val dedupedLog = remember(heartbeatLog) {
+                        heartbeatLog.filterIndexed { index, entry ->
+                            index == 0 || heartbeatLog[index - 1].let { prev ->
+                                prev.success != entry.success || prev.error != entry.error
+                            }
+                        }
+                    }
+                    for (entry in dedupedLog) {
                         if (entry.success) {
                             Row(
                                 modifier = Modifier
@@ -490,9 +497,24 @@ internal fun HeartbeatSection(
                             }
                             val shortMessage = when {
                                 isNoServiceError -> stringResource(Res.string.settings_heartbeat_error_no_service)
+
+                                rawError.contains("QuotaExhausted", ignoreCase = true) ||
+                                    rawError.contains("quota", ignoreCase = true) -> "API quota exhausted"
+
+                                rawError.contains("RateLimit", ignoreCase = true) ||
+                                    rawError.contains("429") -> "Rate limited — try again shortly"
+
+                                rawError.contains("401") ||
+                                    rawError.contains("InvalidKey", ignoreCase = true) -> "Invalid API key"
+
                                 rawError.contains("404") -> stringResource(Res.string.settings_heartbeat_error_not_found)
+
                                 rawError.contains("timeout", ignoreCase = true) -> stringResource(Res.string.settings_heartbeat_error_timeout)
-                                else -> rawError.lineSequence().firstOrNull()?.take(80) ?: stringResource(Res.string.settings_heartbeat_error_failed)
+
+                                else -> rawError.lineSequence().firstOrNull()
+                                    ?.substringAfter("Exception: ")
+                                    ?.take(80)
+                                    ?: stringResource(Res.string.settings_heartbeat_error_failed)
                             }
                             ErrorLogItem(
                                 title = stringResource(Res.string.settings_heartbeat),

@@ -80,4 +80,33 @@ class SkillFrontmatterParserTest {
         assertIs<SkillFrontmatterParser.Result.Ok>(result)
         assertTrue(result.id == "ok-name")
     }
+
+    @Test
+    fun `parses folded and literal multiline yaml descriptions`() {
+        val folded = """
+            ---
+            name: academy-guide
+            description: >
+              First line of description
+              continues onto second line.
+            ---
+            Body
+        """.trimIndent()
+        val foldedResult = SkillFrontmatterParser.parse(folded)
+        assertIs<SkillFrontmatterParser.Result.Ok>(foldedResult)
+        assertEquals("First line of description continues onto second line.", foldedResult.description)
+
+        val literal = """
+            ---
+            name: discernment-nudge
+            description: |-
+              Line one
+              Line two
+            ---
+            Body
+        """.trimIndent()
+        val literalResult = SkillFrontmatterParser.parse(literal)
+        assertIs<SkillFrontmatterParser.Result.Ok>(literalResult)
+        assertEquals("Line one\nLine two", literalResult.description)
+    }
 }

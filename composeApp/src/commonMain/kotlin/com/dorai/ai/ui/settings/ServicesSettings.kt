@@ -43,6 +43,7 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
@@ -1164,8 +1165,13 @@ private fun ConfiguredServiceCardContent(
                     horizontalArrangement = Arrangement.End,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    TextButton(
+                    OutlinedButton(
                         onClick = { showRemoveConfirm = true },
+                        border = BorderStroke(1.dp, DangerAlert.copy(alpha = 0.45f)),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = DangerAlert,
+                        ),
+                        shape = RoundedCornerShape(999.dp),
                         modifier = Modifier.handCursor(),
                     ) {
                         Text(
@@ -1962,25 +1968,9 @@ private fun ConnectionStatusIndicator(status: ConnectionStatus, onOpenAppPermiss
             }
         }
 
-        ConnectionStatus.Connected -> {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    imageVector = Icons.Default.CheckCircle,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    tint = AccentPrimary,
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = stringResource(Res.string.settings_status_connected),
-                    style = DoraiTypography.bodySmall,
-                    color = AccentPrimary,
-                )
-            }
-        }
+        ConnectionStatus.Connected -> Unit
+
+        // Header badge already displays Connected status.
 
         ConnectionStatus.ErrorQuotaExhausted -> {
             val warningColor = WarningAmber
