@@ -109,6 +109,7 @@ class SettingsViewModel(
         tools = dataRepository.getToolDefinitions().toImmutableList(),
         soulText = dataRepository.getSoulText(),
         isRestoreLastChatEnabled = dataRepository.isRestoreLastChatEnabled(),
+        isLocalOnlyStorage = dataRepository.isLocalOnlyStorage(),
         appLanguage = dataRepository.getAppLanguage(),
         isMemoryEnabled = dataRepository.isMemoryEnabled(),
         memoryInstructions = dataRepository.getMemoryInstructions(),
@@ -194,6 +195,7 @@ class SettingsViewModel(
         onToggleTool = ::onToggleTool,
         onSaveSoul = ::onSaveSoul,
         onToggleRestoreLastChat = ::onToggleRestoreLastChat,
+        onToggleLocalOnlyStorage = ::onToggleLocalOnlyStorage,
         onChangeAppLanguage = ::onChangeAppLanguage,
         onToggleMemory = ::onToggleMemory,
         onDeleteMemory = ::onDeleteMemory,
@@ -677,6 +679,11 @@ class SettingsViewModel(
     private fun onToggleRestoreLastChat(enabled: Boolean) {
         dataRepository.setRestoreLastChatEnabled(enabled)
         _state.update { it.copy(isRestoreLastChatEnabled = enabled) }
+    }
+
+    private fun onToggleLocalOnlyStorage(enabled: Boolean) {
+        dataRepository.setLocalOnlyStorage(enabled)
+        _state.update { it.copy(isLocalOnlyStorage = enabled) }
     }
 
     private fun onChangeAppLanguage(language: AppLanguage) {

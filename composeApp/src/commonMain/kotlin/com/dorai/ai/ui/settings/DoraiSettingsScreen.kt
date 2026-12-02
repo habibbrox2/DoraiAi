@@ -1325,7 +1325,10 @@ private fun AccountFlowContent(
     onOpenAccountAuth: (() -> Unit)? = null,
 ) {
     // Profile
-    AccountProfileCard()
+    AccountProfileCard(
+        isLocalOnly = uiState.isLocalOnlyStorage,
+        onToggleLocalOnly = actions.onToggleLocalOnlyStorage,
+    )
 
     // Optional sign-in / profile entry — the rest of the app stays usable without it.
     if (onOpenAccountAuth != null) {
@@ -1365,9 +1368,11 @@ private fun AccountFlowContent(
 }
 
 @Composable
-private fun AccountProfileCard() {
+private fun AccountProfileCard(
+    isLocalOnly: Boolean,
+    onToggleLocalOnly: (Boolean) -> Unit,
+) {
     val colors = LocalDoraiColors.current
-    var syncEnabled by remember { mutableStateOf(false) }
 
     SettingsSectionCard {
         Row(
@@ -1405,12 +1410,11 @@ private fun AccountProfileCard() {
         }
     }
 
-    val isLocalOnly = !syncEnabled
     SettingsSwitchRow(
         title = stringResource(Res.string.agent_local_only_storage),
         description = stringResource(Res.string.agent_local_only_storage_desc),
         checked = isLocalOnly,
-        onCheckedChange = { syncEnabled = !it },
+        onCheckedChange = onToggleLocalOnly,
     )
 
     if (isLocalOnly) {

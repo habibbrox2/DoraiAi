@@ -27,6 +27,7 @@ data class SettingsActions(
     val onToggleTool: (String, Boolean) -> Unit,
     val onSaveSoul: (String) -> Unit,
     val onToggleRestoreLastChat: (Boolean) -> Unit,
+    val onToggleLocalOnlyStorage: (Boolean) -> Unit = {},
     val onChangeAppLanguage: (AppLanguage) -> Unit,
     val onToggleMemory: (Boolean) -> Unit,
     val onDeleteMemory: (String) -> Unit,

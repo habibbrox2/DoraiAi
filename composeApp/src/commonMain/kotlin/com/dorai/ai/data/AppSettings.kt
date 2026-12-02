@@ -502,6 +502,13 @@ class AppSettings(internal val settings: Settings) {
         settings.putBoolean(KEY_RESTORE_LAST_CHAT, enabled)
     }
 
+    // Account privacy: true (default) — keep conversations/settings local-only unless sync is enabled.
+    fun isLocalOnlyStorage(): Boolean = settings.getBoolean(KEY_LOCAL_ONLY_STORAGE, true)
+
+    fun setLocalOnlyStorage(enabled: Boolean) {
+        settings.putBoolean(KEY_LOCAL_ONLY_STORAGE, enabled)
+    }
+
     // App updates
     fun isAutoUpdateEnabled(): Boolean = settings.getBoolean(KEY_AUTO_UPDATE_ENABLED, false)
 
@@ -966,6 +973,7 @@ class AppSettings(internal val settings: Settings) {
         const val KEY_SCHEDULING_ENABLED = "scheduling_enabled"
         const val KEY_DYNAMIC_UI_ENABLED = "dynamic_ui_enabled"
         const val KEY_RESTORE_LAST_CHAT = "restore_last_chat"
+        const val KEY_LOCAL_ONLY_STORAGE = "local_only_storage"
         const val KEY_AUTO_UPDATE_ENABLED = "auto_update_enabled"
         const val KEY_LAST_AUTO_UPDATE_CHECK_MS = "last_auto_update_check_ms"
         const val KEY_APP_LANGUAGE = "app_language"

@@ -163,6 +163,10 @@ interface DataRepository {
     fun isRestoreLastChatEnabled(): Boolean
     fun setRestoreLastChatEnabled(enabled: Boolean)
 
+    // Account local-only storage preference
+    fun isLocalOnlyStorage(): Boolean = true
+    fun setLocalOnlyStorage(enabled: Boolean) {}
+
     // App language
     fun getAppLanguage(): AppLanguage
     fun setAppLanguage(language: AppLanguage)

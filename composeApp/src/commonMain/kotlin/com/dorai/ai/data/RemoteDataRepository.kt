@@ -2858,6 +2858,12 @@ class RemoteDataRepository(
         appSettings.setRestoreLastChatEnabled(enabled)
     }
 
+    override fun isLocalOnlyStorage(): Boolean = appSettings.isLocalOnlyStorage()
+
+    override fun setLocalOnlyStorage(enabled: Boolean) {
+        appSettings.setLocalOnlyStorage(enabled)
+    }
+
     override fun getAppLanguage(): AppLanguage = appSettings.getAppLanguage()
 
     override fun setAppLanguage(language: AppLanguage) {

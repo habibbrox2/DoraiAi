@@ -69,6 +69,8 @@ data class SettingsUiState(
     val soulText: String = "",
     /** true — reopen last conversation on launch; false — start a fresh chat. */
     val isRestoreLastChatEnabled: Boolean = true,
+    /** true — keep data local-only without cloud sync. */
+    val isLocalOnlyStorage: Boolean = true,
     val appLanguage: AppLanguage = AppLanguage.Bengali,
     val isMemoryEnabled: Boolean = true,
     val memoryInstructions: String = "",
