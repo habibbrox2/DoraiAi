@@ -76,6 +76,8 @@ import dorai.composeapp.generated.resources.composer_remove_file
 import dorai.composeapp.generated.resources.composer_send_content_description
 import dorai.composeapp.generated.resources.composer_stop
 import dorai.composeapp.generated.resources.composer_stop_voice
+import dorai.composeapp.generated.resources.composer_tokens_format
+import dorai.composeapp.generated.resources.composer_tokens_limit_format
 import dorai.composeapp.generated.resources.ic_file
 import dorai.composeapp.generated.resources.ic_image
 import io.github.vinceglb.filekit.PlatformFile
@@ -363,9 +365,9 @@ fun DoraiComposer(
                     } else {
                         "$maxContextTokens"
                     }
-                    "~$estimatedTokens / $limitDisplay tokens"
+                    stringResource(Res.string.composer_tokens_limit_format, estimatedTokens, limitDisplay)
                 } else {
-                    "~$estimatedTokens tokens"
+                    stringResource(Res.string.composer_tokens_format, estimatedTokens)
                 }
                 Text(
                     text = tokenText,

@@ -124,6 +124,7 @@ fun DoraiWorkspaceScreenConnected(
     }
     val activeProject = projects.firstOrNull { it.name == openProjectName }
     val setupComplete = uiState.build.isReady
+    val installingEnv = uiState.build.environment as? com.dorai.ai.workspace.WorkspaceEnvironmentState.Installing
 
     DoraiWorkspaceScreen(
         isSetupCompleted = setupComplete,
@@ -132,6 +133,9 @@ fun DoraiWorkspaceScreenConnected(
         isSandboxReady = setupComplete,
         onStartSandbox = { viewModel.install() },
         onCompleteSetup = { viewModel.install() },
+        isInstalling = installingEnv != null,
+        installProgress = installingEnv?.progress,
+        setupError = uiState.build.lastError,
         onOpenProject = { proj -> viewModel.openProject(proj.name) },
         onCloseProject = { viewModel.closeProject() },
         onCreateProject = { name -> viewModel.createProject(name) },

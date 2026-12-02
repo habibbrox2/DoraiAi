@@ -37,6 +37,7 @@ import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
@@ -66,6 +67,7 @@ import com.dorai.ai.ui.components.v2.DoraiPillTabs
 import com.dorai.ai.ui.components.v2.DoraiStatusBadge
 import com.dorai.ai.workspace.WorkspaceAgents
 import dorai.composeapp.generated.resources.Res
+import dorai.composeapp.generated.resources.home_cancel_sandbox
 import dorai.composeapp.generated.resources.workspace_agents_section_subtitle
 import dorai.composeapp.generated.resources.workspace_agents_section_title
 import dorai.composeapp.generated.resources.workspace_back_content_description
@@ -150,6 +152,10 @@ fun DoraiWorkspaceScreen(
     onInstallAgent: (String) -> Unit = {},
     /** Embeds the real Linux Sandbox management surface (install/switch/uninstall) — the same card that used to live in Settings → Sandbox. */
     sandboxSlot: (@Composable () -> Unit)? = null,
+    isInstalling: Boolean = false,
+    installProgress: Float? = null,
+    setupError: String? = null,
+    onCancelSetup: (() -> Unit)? = null,
 ) {
     val colors = LocalDoraiColors.current
 
@@ -159,7 +165,13 @@ fun DoraiWorkspaceScreen(
             .background(colors.background),
     ) {
         if (!isSetupCompleted) {
-            WorkspaceSetupView(onCompleteSetup = onCompleteSetup)
+            WorkspaceSetupView(
+                onCompleteSetup = onCompleteSetup,
+                isInstalling = isInstalling,
+                installProgress = installProgress,
+                setupError = setupError,
+                onCancelSetup = onCancelSetup,
+            )
         } else if (activeProject == null) {
             WorkspaceProjectsView(
                 projects = projects,
@@ -189,7 +201,13 @@ fun DoraiWorkspaceScreen(
 }
 
 @Composable
-private fun WorkspaceSetupView(onCompleteSetup: () -> Unit) {
+private fun WorkspaceSetupView(
+    onCompleteSetup: () -> Unit,
+    isInstalling: Boolean = false,
+    installProgress: Float? = null,
+    setupError: String? = null,
+    onCancelSetup: (() -> Unit)? = null,
+) {
     val colors = LocalDoraiColors.current
     val shape = RoundedCornerShape(16.dp)
 
@@ -222,24 +240,72 @@ private fun WorkspaceSetupView(onCompleteSetup: () -> Unit) {
 
             Spacer(modifier = Modifier.height(DoraiSpacing.SM))
 
-            SetupStepRow(number = "1", text = stringResource(Res.string.workspace_setup_step_1), isDone = false)
-            SetupStepRow(number = "2", text = stringResource(Res.string.workspace_setup_step_2), isDone = false)
-            SetupStepRow(number = "3", text = stringResource(Res.string.workspace_setup_step_3), isDone = false)
+            SetupStepRow(number = "1", text = stringResource(Res.string.workspace_setup_step_1), isDone = isInstalling)
+            SetupStepRow(
+                number = "2",
+                text = stringResource(Res.string.workspace_setup_step_2),
+                isDone = isInstalling && (installProgress ?: 0f) >= 0.5f,
+            )
+            SetupStepRow(
+                number = "3",
+                text = stringResource(Res.string.workspace_setup_step_3),
+                isDone = isInstalling && (installProgress ?: 0f) >= 0.9f,
+            )
+
+            if (isInstalling) {
+                if (installProgress != null && installProgress > 0f) {
+                    androidx.compose.material3.LinearProgressIndicator(
+                        progress = { installProgress },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                } else {
+                    androidx.compose.material3.LinearProgressIndicator(
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+
+            if (!setupError.isNullOrBlank()) {
+                Text(
+                    text = setupError,
+                    color = colors.err,
+                    fontSize = 13.sp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(colors.err.copy(alpha = 0.08f))
+                        .padding(DoraiSpacing.SM),
+                )
+            }
 
             Spacer(modifier = Modifier.height(DoraiSpacing.MD))
 
-            Button(
-                onClick = onCompleteSetup,
-                colors = ButtonDefaults.buttonColors(containerColor = colors.primary, contentColor = colors.onPrimary),
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .doraiEdgeStyle(shape = RoundedCornerShape(12.dp), cornerRadius = 12.dp, edgeColor = colors.primary),
-            ) {
-                Text(
-                    text = stringResource(Res.string.workspace_finish_setup),
-                    fontWeight = FontWeight.SemiBold,
-                )
+            if (isInstalling && onCancelSetup != null) {
+                OutlinedButton(
+                    onClick = onCancelSetup,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        text = stringResource(Res.string.home_cancel_sandbox),
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            } else {
+                Button(
+                    onClick = onCompleteSetup,
+                    enabled = !isInstalling,
+                    colors = ButtonDefaults.buttonColors(containerColor = colors.primary, contentColor = colors.onPrimary),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .doraiEdgeStyle(shape = RoundedCornerShape(12.dp), cornerRadius = 12.dp, edgeColor = colors.primary),
+                ) {
+                    Text(
+                        text = stringResource(Res.string.workspace_finish_setup),
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
             }
         }
     }
