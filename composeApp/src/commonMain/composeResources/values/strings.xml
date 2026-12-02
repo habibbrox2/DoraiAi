@@ -1654,5 +1654,7 @@
     <string name="firebase_test_alert_sent">Test alert sent.</string>
     <string name="firebase_test_alert_failed">Could not send test alert: %1$s</string>
     <string name="firebase_config_missing">Set the project ID, server token and device token first.</string>
+    <string name="composer_tokens_format">~%1$d tokens</string>
+    <string name="composer_tokens_limit_format">~%1$d / %2$s tokens</string>
 </resources>
 

@@ -1623,4 +1623,6 @@
     <string name="auth_open_account">অ্যাকাউন্ট ও প্রোফাইল</string>
     <string name="auth_open_account_subtitle">সাইন ইন করুন, প্রোফাইল পরিচালনা করুন বা সাইন আউট করুন</string>
     <string name="firebase_config_missing">আগে প্রজেক্ট আইডি, সার্ভার টোকেন এবং ডিভাইস টোকেন সেট করুন।</string>
+    <string name="composer_tokens_format">~%1$d টোকেন</string>
+    <string name="composer_tokens_limit_format">~%1$d / %2$s টোকেন</string>
 </resources>

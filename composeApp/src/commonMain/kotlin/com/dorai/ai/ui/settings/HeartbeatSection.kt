@@ -137,6 +137,9 @@ import dorai.composeapp.generated.resources.settings_sms_send_permission_require
 import dorai.composeapp.generated.resources.settings_soul_reset
 import dorai.composeapp.generated.resources.settings_soul_reset_cancel
 import dorai.composeapp.generated.resources.settings_soul_save
+import dorai.composeapp.generated.resources.status_invalid_api_key
+import dorai.composeapp.generated.resources.status_quota_exhausted
+import dorai.composeapp.generated.resources.status_rate_limited
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.ImmutableSet
@@ -499,13 +502,13 @@ internal fun HeartbeatSection(
                                 isNoServiceError -> stringResource(Res.string.settings_heartbeat_error_no_service)
 
                                 rawError.contains("QuotaExhausted", ignoreCase = true) ||
-                                    rawError.contains("quota", ignoreCase = true) -> "API quota exhausted"
+                                    rawError.contains("quota", ignoreCase = true) -> stringResource(Res.string.status_quota_exhausted)
 
                                 rawError.contains("RateLimit", ignoreCase = true) ||
-                                    rawError.contains("429") -> "Rate limited — try again shortly"
+                                    rawError.contains("429") -> stringResource(Res.string.status_rate_limited)
 
                                 rawError.contains("401") ||
-                                    rawError.contains("InvalidKey", ignoreCase = true) -> "Invalid API key"
+                                    rawError.contains("InvalidKey", ignoreCase = true) -> stringResource(Res.string.status_invalid_api_key)
 
                                 rawError.contains("404") -> stringResource(Res.string.settings_heartbeat_error_not_found)
 
