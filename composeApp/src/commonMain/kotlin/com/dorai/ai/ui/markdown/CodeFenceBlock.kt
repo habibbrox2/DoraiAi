@@ -1,4 +1,4 @@
-﻿package com.dorai.ai.ui.markdown
+package com.dorai.ai.ui.markdown
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -209,7 +209,7 @@ internal fun CodeFenceBlock(
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(scrollState)
-                    .padding(12.dp),
+                    .padding(start = 12.dp, top = 12.dp, end = 20.dp, bottom = 12.dp),
             ) {
                 // Line numbers column
                 Column(
@@ -224,6 +224,7 @@ internal fun CodeFenceBlock(
                             lineHeight = 20.sp,
                             color = tokens.textMuted,
                             textAlign = TextAlign.End,
+                            softWrap = false,
                         )
                     }
                 }
@@ -234,6 +235,7 @@ internal fun CodeFenceBlock(
                     fontSize = 13.sp,
                     lineHeight = 20.sp,
                     color = tokens.textPrimary,
+                    softWrap = false,
                 )
             }
 

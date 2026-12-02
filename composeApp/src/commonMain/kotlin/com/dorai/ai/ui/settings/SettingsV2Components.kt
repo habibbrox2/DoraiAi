@@ -90,7 +90,7 @@ internal fun SettingsDetailHeader(
     actions: (@Composable RowScope.() -> Unit)? = null,
 ) {
     val colors = LocalDoraiColors.current
-    Column(modifier = modifier.fillMaxWidth()) {
+    Column(modifier = modifier.fillMaxWidth().background(colors.background)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,

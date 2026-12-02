@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -410,13 +411,23 @@ private fun McpServerCard(
             // must not squeeze the name/URL column or wrap the card layout.
             val status = when {
                 !server.isEnabled -> OperationalStatus.Disabled
+
+                server.connectionStatus == McpConnectionStatus.Connected && !server.oauthAuthorized ->
+                    OperationalStatus.Connecting
+
                 server.connectionStatus == McpConnectionStatus.Connected -> OperationalStatus.Connected
+
                 server.connectionStatus == McpConnectionStatus.Connecting -> OperationalStatus.Connecting
+
                 server.connectionStatus == McpConnectionStatus.Error -> OperationalStatus.Error
+
                 else -> OperationalStatus.Ready
             }
             val statusLabel = when {
                 !server.isEnabled -> stringResource(Res.string.settings_mcp_status_disabled)
+
+                server.connectionStatus == McpConnectionStatus.Connected && !server.oauthAuthorized ->
+                    stringResource(Res.string.settings_mcp_auth_failed)
 
                 server.connectionStatus == McpConnectionStatus.Connected ->
                     stringResource(Res.string.settings_mcp_status_connected)
@@ -781,7 +792,7 @@ private fun AddMcpServerDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End,
                 ) {
-                    TextButton(
+                    Button(
                         onClick = {
                             val headerMap = buildMap {
                                 headers

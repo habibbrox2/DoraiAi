@@ -43,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -354,6 +355,7 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
                         icon = Res.drawable.github_mark,
                         label = stringResource(Res.string.settings_dorai_cloud_provider_github),
                         enabled = !isBusy,
+                        iconTint = LocalDesignColorTokens.current.textPrimary,
                         onClick = { startSocialSignIn(CloudSocialProvider.GitHub.id) },
                     )
                 }
@@ -547,6 +549,7 @@ private fun SocialSignInButton(
     icon: DrawableResource,
     label: String,
     enabled: Boolean,
+    iconTint: Color? = null,
     onClick: () -> Unit,
 ) {
     OutlinedButton(
@@ -560,6 +563,7 @@ private fun SocialSignInButton(
         Image(
             painter = painterResource(icon),
             contentDescription = null,
+            colorFilter = iconTint?.let { ColorFilter.tint(it) },
             modifier = Modifier.size(20.dp),
         )
         Spacer(Modifier.width(SettingsSpacing.sm))

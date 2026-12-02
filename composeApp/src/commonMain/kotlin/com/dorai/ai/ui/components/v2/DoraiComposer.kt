@@ -60,6 +60,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dorai.ai.data.imageExtensions
+import com.dorai.ai.isPlatformMobile
 import com.dorai.ai.theme.engine.doraiEdgeStyle
 import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.LocalDoraiColors
@@ -375,59 +376,61 @@ fun DoraiComposer(
                 )
             }
         } // close inner (clipped) column
-        // Keyboard hints (Meridian-style): Enter to send, Shift+Enter for newline.
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        // Keyboard hints (Meridian-style): Enter to send, Shift+Enter for newline (desktop/hardware keyboard only).
+        if (!isPlatformMobile) {
             Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Surface(
-                    shape = RoundedCornerShape(4.dp),
-                    color = colors.surface2,
-                    border = BorderStroke(1.dp, colors.line),
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
+                    Surface(
+                        shape = RoundedCornerShape(4.dp),
+                        color = colors.surface2,
+                        border = BorderStroke(1.dp, colors.line),
+                    ) {
+                        Text(
+                            text = stringResource(Res.string.composer_key_enter),
+                            color = colors.muted,
+                            fontSize = 10.sp,
+                            fontFamily = FontFamily.Monospace,
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
+                        )
+                    }
                     Text(
-                        text = stringResource(Res.string.composer_key_enter),
+                        text = stringResource(Res.string.composer_hint_send),
                         color = colors.muted,
-                        fontSize = 10.sp,
-                        fontFamily = FontFamily.Monospace,
-                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
+                        fontSize = 11.sp,
                     )
                 }
-                Text(
-                    text = stringResource(Res.string.composer_hint_send),
-                    color = colors.muted,
-                    fontSize = 11.sp,
-                )
-            }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(4.dp),
-                    color = colors.surface2,
-                    border = BorderStroke(1.dp, colors.line),
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
+                    Surface(
+                        shape = RoundedCornerShape(4.dp),
+                        color = colors.surface2,
+                        border = BorderStroke(1.dp, colors.line),
+                    ) {
+                        Text(
+                            text = stringResource(Res.string.composer_key_shift_enter),
+                            color = colors.muted,
+                            fontSize = 10.sp,
+                            fontFamily = FontFamily.Monospace,
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
+                        )
+                    }
                     Text(
-                        text = stringResource(Res.string.composer_key_shift_enter),
+                        text = stringResource(Res.string.composer_hint_newline),
                         color = colors.muted,
-                        fontSize = 10.sp,
-                        fontFamily = FontFamily.Monospace,
-                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
+                        fontSize = 11.sp,
                     )
                 }
-                Text(
-                    text = stringResource(Res.string.composer_hint_newline),
-                    color = colors.muted,
-                    fontSize = 11.sp,
-                )
             }
         }
     }

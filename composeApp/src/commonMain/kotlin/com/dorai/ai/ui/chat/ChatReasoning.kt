@@ -490,6 +490,20 @@ internal fun DoraiReasoningBlock(
                     )
                 }
             }
+            if (expanded) {
+                val fullThought = segments.joinToString("\n\n")
+                IconButton(
+                    onClick = { copyToClipboard(fullThought) },
+                    modifier = Modifier.size(32.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.ContentCopy,
+                        contentDescription = stringResource(Res.string.chat_copy_thoughts),
+                        tint = colors.muted,
+                        modifier = Modifier.size(15.dp),
+                    )
+                }
+            }
             Icon(
                 imageVector = if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
                 contentDescription = stringResource(Res.string.bot_message_thinking_expand_content_description),
@@ -512,23 +526,6 @@ internal fun DoraiReasoningBlock(
                     .padding(horizontal = ChatSpacing.md, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                ) {
-                    val fullThought = segments.joinToString("\n\n")
-                    IconButton(
-                        onClick = { copyToClipboard(fullThought) },
-                        modifier = Modifier.size(48.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.ContentCopy,
-                            contentDescription = stringResource(Res.string.chat_copy_thoughts),
-                            tint = colors.muted,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
-                }
                 segments.forEachIndexed { index, segment ->
                     if (index > 0) {
                         HorizontalDivider(

@@ -487,7 +487,7 @@ fun DoraiChatScreenConnected(
 
         SnackbarHost(
             hostState = snackbarHostState,
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 80.dp),
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 160.dp),
         ) { data ->
             Snackbar(snackbarData = data)
         }

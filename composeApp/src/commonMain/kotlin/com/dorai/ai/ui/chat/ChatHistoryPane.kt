@@ -65,6 +65,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
@@ -77,6 +78,8 @@ import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -219,6 +222,7 @@ import dorai.composeapp.generated.resources.chat_stop_speaking
 import dorai.composeapp.generated.resources.chat_tagline
 import dorai.composeapp.generated.resources.chat_thought_steps
 import dorai.composeapp.generated.resources.chat_today
+import dorai.composeapp.generated.resources.chat_untitled
 import dorai.composeapp.generated.resources.chat_welcome_ask
 import dorai.composeapp.generated.resources.chat_welcome_build
 import dorai.composeapp.generated.resources.chat_welcome_plan
@@ -584,6 +588,9 @@ private fun ConversationItemRow(
 ) {
     val colors = LocalDoraiColors.current
     val itemShape = RoundedCornerShape(10.dp)
+    val displayTitle = conv.title.ifBlank {
+        conv.preview.ifBlank { stringResource(Res.string.chat_untitled) }
+    }
 
     Row(
         modifier = Modifier
@@ -596,14 +603,14 @@ private fun ConversationItemRow(
                 color = if (isActive) colors.primary.copy(alpha = 0.6f) else Color.Transparent,
                 shape = itemShape,
             )
-            .clickable(onClick = onOpen, role = Role.Button, onClickLabel = conv.title)
+            .clickable(onClick = onOpen, role = Role.Button, onClickLabel = displayTitle)
             .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = conv.title,
+                    text = displayTitle,
                     color = if (isActive) colors.primary else colors.text,
                     fontSize = 13.5.sp,
                     lineHeight = 19.sp,
@@ -634,45 +641,74 @@ private fun ConversationItemRow(
             }
         }
 
-        if (onRenameRequest != null) {
-            IconButton(
-                onClick = onRenameRequest,
-                modifier = Modifier.size(48.dp),
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Edit,
-                    contentDescription = stringResource(Res.string.chat_rename_cd),
-                    tint = colors.muted.copy(alpha = 0.7f),
-                    modifier = Modifier.size(18.dp),
-                )
-            }
-        }
-
-        if (onTogglePin != null) {
-            IconButton(
-                onClick = { onTogglePin(conv.id) },
-                modifier = Modifier.size(48.dp),
-            ) {
-                Icon(
-                    imageVector = Icons.Default.PushPin,
-                    contentDescription = stringResource(Res.string.chat_pin_toggle_cd),
-                    tint = if (conv.isPinned) colors.primary else colors.muted.copy(alpha = 0.6f),
-                    modifier = Modifier.size(18.dp),
-                )
-            }
-        }
-
-        if (onDelete != null) {
-            IconButton(
-                onClick = { onDelete(conv.id) },
-                modifier = Modifier.size(48.dp),
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Delete,
-                    contentDescription = stringResource(Res.string.chat_delete_cd),
-                    tint = colors.muted.copy(alpha = 0.6f),
-                    modifier = Modifier.size(18.dp),
-                )
+        if (onRenameRequest != null || onTogglePin != null || onDelete != null) {
+            var menuExpanded by remember { mutableStateOf(false) }
+            Box {
+                IconButton(
+                    onClick = { menuExpanded = true },
+                    modifier = Modifier.size(48.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.MoreVert,
+                        contentDescription = displayTitle,
+                        tint = colors.muted.copy(alpha = 0.75f),
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+                DropdownMenu(
+                    expanded = menuExpanded,
+                    onDismissRequest = { menuExpanded = false },
+                ) {
+                    if (onRenameRequest != null) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(Res.string.chat_rename_cd)) },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Default.Edit,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            },
+                            onClick = {
+                                menuExpanded = false
+                                onRenameRequest()
+                            },
+                        )
+                    }
+                    if (onTogglePin != null) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(Res.string.chat_pin_toggle_cd)) },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Default.PushPin,
+                                    contentDescription = null,
+                                    tint = if (conv.isPinned) colors.primary else colors.muted,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            },
+                            onClick = {
+                                menuExpanded = false
+                                onTogglePin(conv.id)
+                            },
+                        )
+                    }
+                    if (onDelete != null) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(Res.string.chat_delete_cd)) },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Default.Delete,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            },
+                            onClick = {
+                                menuExpanded = false
+                                onDelete(conv.id)
+                            },
+                        )
+                    }
+                }
             }
         }
     }
