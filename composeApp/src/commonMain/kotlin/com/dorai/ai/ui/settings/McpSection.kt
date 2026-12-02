@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import com.dorai.ai.mcp.PopularMcpServer
 import com.dorai.ai.mcp.authorizationHeaderValue
 import com.dorai.ai.mcp.matchesPopularMcpUrl
+import com.dorai.ai.mcp.mcpServerIconFor
 import com.dorai.ai.mcp.popularMcpServers
 import com.dorai.ai.ui.CardFill
 import com.dorai.ai.ui.DangerAlert
@@ -251,6 +252,7 @@ internal fun McpServersSection(
                     description = server.description,
                     meta = meta,
                     isAdded = isAdded,
+                    icon = mcpServerIconFor(server.name, server.url),
                     addContentDescription = stringResource(
                         Res.string.settings_connectors_add,
                     ),
@@ -366,6 +368,12 @@ private fun McpServerCard(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                ConnectorAvatar(
+                    name = server.name,
+                    icon = mcpServerIconFor(server.name, server.url),
+                    size = 38.dp,
+                )
+                Spacer(Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = server.name,
@@ -827,17 +835,28 @@ private fun AddMcpServerDialog(
                                 containerColor = CardFill,
                             ),
                         ) {
-                            Column(modifier = Modifier.padding(12.dp)) {
-                                Text(
-                                    text = server.name,
-                                    style = DoraiTypography.bodyMedium,
-                                    color = LocalDesignColorTokens.current.textSecondary,
+                            Row(
+                                modifier = Modifier.padding(12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                ConnectorAvatar(
+                                    name = server.name,
+                                    icon = mcpServerIconFor(server.name, server.url),
+                                    size = 34.dp,
                                 )
-                                Text(
-                                    text = server.description,
-                                    style = DoraiTypography.bodySmall,
-                                    color = LocalDesignColorTokens.current.textSecondary,
-                                )
+                                Spacer(Modifier.width(12.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = server.name,
+                                        style = DoraiTypography.bodyMedium,
+                                        color = LocalDesignColorTokens.current.textSecondary,
+                                    )
+                                    Text(
+                                        text = server.description,
+                                        style = DoraiTypography.bodySmall,
+                                        color = LocalDesignColorTokens.current.textSecondary,
+                                    )
+                                }
                             }
                         }
                         Spacer(Modifier.height(4.dp))
