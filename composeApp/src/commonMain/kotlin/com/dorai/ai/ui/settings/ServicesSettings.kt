@@ -2051,7 +2051,7 @@ private fun ApiKeyField(
     onChangeApiKey: (String) -> Unit,
     labelText: String,
     testTag: String? = null,
-    singleLine: Boolean = false,
+    singleLine: Boolean = true,
     isPassword: Boolean = true,
 ) {
     val clipboardManager = LocalClipboardManager.current

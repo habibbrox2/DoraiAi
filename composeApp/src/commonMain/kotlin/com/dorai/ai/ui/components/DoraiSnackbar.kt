@@ -1,4 +1,4 @@
-﻿package com.dorai.ai.ui.components
+package com.dorai.ai.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -69,11 +69,15 @@ fun DoraiSnackbar(
         CompositionLocalProvider(LocalContentColor provides colors.text) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
             ) {
                 Text(
                     text = message,
                     style = DoraiTypography.bodySmall,
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
                 onDismiss?.let {

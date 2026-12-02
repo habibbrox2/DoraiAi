@@ -49,6 +49,7 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
@@ -248,7 +249,11 @@ fun DoraiComposer(
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Default),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .semantics { }
+                            .semantics {
+                                if (placeholder.isNotBlank()) {
+                                    contentDescription = placeholder
+                                }
+                            }
                             .then(
                                 if (focusRequester != null) {
                                     Modifier.focusRequester(focusRequester)
@@ -287,7 +292,7 @@ fun DoraiComposer(
                         Icon(
                             imageVector = Icons.Default.Stop,
                             contentDescription = stringResource(Res.string.composer_stop),
-                            tint = colors.text,
+                            tint = colors.onPrimary,
                             modifier = Modifier.size(20.dp),
                         )
                     }
@@ -331,7 +336,7 @@ fun DoraiComposer(
                                     Res.string.composer_mic_content_description
                                 },
                             ),
-                            tint = if (isVoiceRecording) colors.text else colors.muted,
+                            tint = if (isVoiceRecording) colors.onPrimary else colors.muted,
                             modifier = Modifier.size(22.dp),
                         )
                     }
