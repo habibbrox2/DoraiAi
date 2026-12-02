@@ -1,6 +1,29 @@
 package com.dorai.ai.mcp
 
 import androidx.compose.runtime.Immutable
+import dorai.composeapp.generated.resources.Res
+import dorai.composeapp.generated.resources.github_mark
+import dorai.composeapp.generated.resources.ic_mcp_coingecko
+import dorai.composeapp.generated.resources.ic_mcp_context7
+import dorai.composeapp.generated.resources.ic_mcp_deepwiki
+import dorai.composeapp.generated.resources.ic_mcp_desktop_commander
+import dorai.composeapp.generated.resources.ic_mcp_figma
+import dorai.composeapp.generated.resources.ic_mcp_findadomain
+import dorai.composeapp.generated.resources.ic_mcp_firecrawl
+import dorai.composeapp.generated.resources.ic_mcp_jina
+import dorai.composeapp.generated.resources.ic_mcp_kiwi
+import dorai.composeapp.generated.resources.ic_mcp_malwarebytes
+import dorai.composeapp.generated.resources.ic_mcp_mdn
+import dorai.composeapp.generated.resources.ic_mcp_notion
+import dorai.composeapp.generated.resources.ic_mcp_open_meteo
+import dorai.composeapp.generated.resources.ic_mcp_parallel
+import dorai.composeapp.generated.resources.ic_mcp_subwayinfo
+import dorai.composeapp.generated.resources.ic_mcp_supabase
+import dorai.composeapp.generated.resources.ic_mcp_tavily
+import dorai.composeapp.generated.resources.ic_mcp_tldraw
+import dorai.composeapp.generated.resources.ic_mcp_yahoo_finance
+import dorai.composeapp.generated.resources.ic_service_cloudflare
+import org.jetbrains.compose.resources.DrawableResource
 
 @Immutable
 data class PopularMcpServer(
@@ -214,4 +237,37 @@ private fun mcpHost(normalizedUrl: String): String? {
     }
     val host = withoutScheme.substringBefore('/').substringBefore('?').substringBefore('#')
     return host.ifBlank { null }
+}
+
+/**
+ * Resolves an official brand/logo [DrawableResource] for known MCP servers based on
+ * server URL host or display name, returning `null` for unknown custom servers.
+ */
+internal fun mcpServerIconFor(name: String, url: String): DrawableResource? {
+    val host = mcpHost(normalizeMcpUrl(url))?.lowercase().orEmpty()
+    val nameKey = name.trim().lowercase()
+    return when {
+        "context7" in host || "context7" in nameKey -> Res.drawable.ic_mcp_context7
+        "mdn" in host || "mdn" in nameKey -> Res.drawable.ic_mcp_mdn
+        "deepwiki" in host || "deepwiki" in nameKey -> Res.drawable.ic_mcp_deepwiki
+        "parallel.ai" in host || "parallel" in nameKey -> Res.drawable.ic_mcp_parallel
+        "yahoo-finance" in url.lowercase() || "yahoo finance" in nameKey -> Res.drawable.ic_mcp_yahoo_finance
+        "coingecko" in host || "coingecko" in nameKey -> Res.drawable.ic_mcp_coingecko
+        "jina.ai" in host || "jina" in nameKey -> Res.drawable.ic_mcp_jina
+        "open-weather" in url.lowercase() || "open-meteo" in nameKey -> Res.drawable.ic_mcp_open_meteo
+        "kiwi.com" in host || "kiwi" in nameKey -> Res.drawable.ic_mcp_kiwi
+        "malwarebytes" in host || "malwarebytes" in nameKey -> Res.drawable.ic_mcp_malwarebytes
+        "tldraw" in host || "tldraw" in nameKey -> Res.drawable.ic_mcp_tldraw
+        "findadomain" in host || "find-a-domain" in nameKey -> Res.drawable.ic_mcp_findadomain
+        "subwayinfo" in host || "subwayinfo" in nameKey -> Res.drawable.ic_mcp_subwayinfo
+        "github" in host || "github" in nameKey -> Res.drawable.github_mark
+        "notion" in host || "notion" in nameKey -> Res.drawable.ic_mcp_notion
+        "figma" in host || "figma" in nameKey -> Res.drawable.ic_mcp_figma
+        "cloudflare" in host || "cloudflare" in nameKey -> Res.drawable.ic_service_cloudflare
+        "desktopcommander" in host || "desktop commander" in nameKey -> Res.drawable.ic_mcp_desktop_commander
+        "supabase" in host || "supabase" in nameKey -> Res.drawable.ic_mcp_supabase
+        "tavily" in host || "tavily" in nameKey -> Res.drawable.ic_mcp_tavily
+        "firecrawl" in host || "firecrawl" in nameKey -> Res.drawable.ic_mcp_firecrawl
+        else -> null
+    }
 }

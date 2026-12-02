@@ -58,7 +58,9 @@ import dorai.composeapp.generated.resources.settings_library_filter_no_setup
 import dorai.composeapp.generated.resources.settings_mcp_add
 import dorai.composeapp.generated.resources.settings_plugins
 import dorai.composeapp.generated.resources.settings_skills
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 /** Primary library surfaces inside Settings → Tools. */
 internal enum class ConnectorLibrarySection {
@@ -268,6 +270,7 @@ internal fun ConnectorAvatar(
     name: String,
     modifier: Modifier = Modifier,
     size: Dp = 42.dp,
+    icon: DrawableResource? = null,
 ) {
     val color = remember(name) {
         avatarPalette[(name.hashCode() and Int.MAX_VALUE) % avatarPalette.size]
@@ -281,12 +284,21 @@ internal fun ConnectorAvatar(
             .border(BorderStroke(1.dp, color.copy(alpha = 0.38f)), shape),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = name.trim().firstOrNull()?.uppercase() ?: "?",
-            style = DoraiTypography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = color,
-        )
+        if (icon != null) {
+            Icon(
+                imageVector = vectorResource(icon),
+                contentDescription = null,
+                tint = color,
+                modifier = Modifier.size(size * 0.56f),
+            )
+        } else {
+            Text(
+                text = name.trim().firstOrNull()?.uppercase() ?: "?",
+                style = DoraiTypography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = color,
+            )
+        }
     }
 }
 
@@ -303,6 +315,7 @@ internal fun ConnectorDiscoverRow(
     onAdd: () -> Unit,
     addContentDescription: String,
     modifier: Modifier = Modifier,
+    icon: DrawableResource? = null,
 ) {
     var expanded by remember { mutableStateOf(false) }
 
@@ -315,7 +328,7 @@ internal fun ConnectorDiscoverRow(
             .padding(horizontal = 12.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ConnectorAvatar(name = name)
+        ConnectorAvatar(name = name, icon = icon)
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
