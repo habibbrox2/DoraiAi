@@ -36,6 +36,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun SettingsDetailShell(
     category: SettingsCategory,
+    onCategorySelected: (SettingsCategory) -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -67,7 +68,7 @@ fun SettingsDetailShell(
             listPane = {
                 SettingsCategoryListPane(
                     selectedCategory = category,
-                    onCategorySelected = {}, // handled by caller at a higher level
+                    onCategorySelected = onCategorySelected,
                 )
             },
             detailPane = {
