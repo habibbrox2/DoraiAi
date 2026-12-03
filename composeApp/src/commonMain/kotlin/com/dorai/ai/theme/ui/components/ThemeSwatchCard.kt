@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
@@ -38,6 +39,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -77,8 +79,8 @@ fun ThemeSwatchCard(
         animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium),
         label = "swatchRingColor",
     )
-    val cardWidth = 104.dp
-    val cardHeight = 78.dp
+    val cardWidth = 132.dp
+    val cardHeight = 96.dp
 
     Column(modifier = modifier.width(cardWidth)) {
         Box(
@@ -95,7 +97,10 @@ fun ThemeSwatchCard(
                     onClick = onClick,
                 )
                 .border(BorderStroke(ringWidth, ringColor), shape)
-                .semantics { contentDescription = palette.displayName },
+                .semantics {
+                    contentDescription = palette.displayName
+                    selected = selected
+                },
         ) {
             // Mockup content: title bar + secondary bar, accent dots, accent pill bottom-right.
             Column(
@@ -136,6 +141,26 @@ fun ThemeSwatchCard(
                 }
             }
 
+            if (selected) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(7.dp)
+                        .size(22.dp)
+                        .clip(CircleShape)
+                        .background(palette.surfaceElevatedColor)
+                        .border(1.dp, palette.primaryColor.copy(alpha = 0.75f), CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Check,
+                        contentDescription = null,
+                        tint = palette.primaryColor,
+                        modifier = Modifier.size(14.dp),
+                    )
+                }
+            }
+
             if (palette.isCustom && onDelete != null) {
                 IconButton(
                     onClick = onDelete,
@@ -155,8 +180,9 @@ fun ThemeSwatchCard(
         }
         Text(
             text = palette.displayName,
-            style = LocalTextStyle.current.copy(fontSize = 11.sp, lineHeight = 14.sp),
-            color = LocalDesignColorTokens.current.textSecondary,
+            style = LocalTextStyle.current.copy(fontSize = 12.sp, lineHeight = 16.sp),
+            color = if (selected) LocalDesignColorTokens.current.textPrimary else LocalDesignColorTokens.current.textSecondary,
+            fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.SemiBold else androidx.compose.ui.text.font.FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(top = 6.dp, start = 2.dp, end = 2.dp),
