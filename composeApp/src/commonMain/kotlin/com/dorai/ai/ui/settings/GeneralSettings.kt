@@ -80,6 +80,7 @@ internal fun GeneralContent(
     androidUpdateContent: (@Composable () -> Unit)? = null,
 ) {
     StaggeredSettingsColumns(
+        splitOnWide = androidUpdateContent != null,
         start = {
             // Professional IA: Language/Region → Voice & TTS → Behavior.
             GeneralSectionHeading(stringResource(Res.string.settings_general_language_region))

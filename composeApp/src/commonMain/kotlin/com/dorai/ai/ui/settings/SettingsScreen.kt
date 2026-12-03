@@ -156,10 +156,10 @@ internal fun SettingsCard(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .shadow(elevation = 2.dp, shape = cardShape)
+            .shadow(elevation = 3.dp, shape = cardShape)
             .clip(cardShape)
             .background(colors.surface)
-            .border(1.dp, colors.line.copy(alpha = 0.7f), cardShape)
+            .border(1.dp, colors.line.copy(alpha = 0.82f), cardShape)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick, role = Role.Button).handCursor() else Modifier),
     ) {
         Column(
@@ -184,9 +184,11 @@ internal fun SettingsCard(
 internal fun StaggeredSettingsColumns(
     start: @Composable ColumnScope.() -> Unit,
     end: @Composable ColumnScope.() -> Unit,
+    splitOnWide: Boolean = true,
+    minSplitWidth: androidx.compose.ui.unit.Dp = 760.dp,
 ) {
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-        if (maxWidth >= 600.dp) {
+        if (maxWidth >= minSplitWidth && splitOnWide) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(SettingsSpacing.sectionGap),
@@ -203,7 +205,10 @@ internal fun StaggeredSettingsColumns(
                 )
             }
         } else {
-            Column(verticalArrangement = Arrangement.spacedBy(SettingsSpacing.cardGap)) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(SettingsSpacing.cardGap),
+            ) {
                 start()
                 end()
             }

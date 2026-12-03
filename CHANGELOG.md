@@ -1,3 +1,10 @@
+## DORAI AI - Runtime settings visual polish (Unreleased)
+
+### Changed
+- **Responsive category details**: Appearance, Agent, Providers, Tools, MCP, Workspace, and Account now adapt their grids and content columns to available detail width; related controls stay in one readable flow on compact and tablet panes. Shared navigation rows, raised cards, and icon-supported warning/error states apply across all categories.
+
+---
+
 ## DORAI AI - Emulator review follow-ups (Unreleased)
 
 ### Added

@@ -695,104 +695,109 @@ internal fun ServicesContent(uiState: SettingsUiState, actions: SettingsActions)
         Spacer(Modifier.height(12.dp))
     }
 
-    Column(
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        entries.forEach { entry ->
-            key(entry.instanceId) {
-                ConfiguredServiceCardContent(
-                    entry = entry,
-                    isExpanded = uiState.expandedServiceId == entry.instanceId,
-                    onExpand = { actions.onExpandService(if (uiState.expandedServiceId == entry.instanceId) null else entry.instanceId) },
-                    onChangeApiKey = { apiKey -> actions.onChangeApiKey(entry.instanceId, apiKey) },
-                    onChangeBaseUrl = { baseUrl -> actions.onChangeBaseUrl(entry.instanceId, baseUrl) },
-                    onChangeDisplayName = { name -> actions.onChangeDisplayName(entry.instanceId, name) },
-                    onChangeCloudflareGatewayId = { id -> actions.onChangeCloudflareGatewayId(entry.instanceId, id) },
-                    onSelectModel = { modelId -> actions.onSelectModel(entry.instanceId, modelId) },
-                    onRetryFetchModels = { actions.onRetryFetchModels(entry.instanceId) },
-                    onToggleUseCustomModel = { use -> actions.onToggleUseCustomModel(entry.instanceId, use) },
-                    onChangeCustomModelId = { id -> actions.onChangeCustomModelId(entry.instanceId, id) },
-                    onRemove = { actions.onRemoveService(entry.instanceId) },
-                    isDragging = false,
-                    dragHandleModifier = null,
-                    localAvailableModels = uiState.localAvailableModels,
-                    localImportedModels = uiState.localImportedModels,
-                    totalDeviceMemoryBytes = uiState.totalDeviceMemoryBytes,
-                    localFreeSpaceBytes = uiState.localFreeSpaceBytes,
-                    localDownloadingModelId = uiState.localDownloadingModelId,
-                    localDownloadProgress = uiState.localDownloadProgress,
-                    localDownloadError = uiState.localDownloadError,
-                    localImportingFileName = uiState.localImportingFileName,
-                    localImportProgress = uiState.localImportProgress,
-                    localImportError = uiState.localImportError,
-                    onDownloadLocalModel = actions.onDownloadLocalModel,
-                    onCancelLocalModelDownload = actions.onCancelLocalModelDownload,
-                    onImportLocalModel = actions.onImportLocalModel,
-                    onCancelLocalModelImport = actions.onCancelLocalModelImport,
-                    onDeleteLocalModel = actions.onDeleteLocalModel,
-                    onChangeModelContextTokens = actions.onChangeModelContextTokens,
-                    modelContextTokens = uiState.modelContextTokens,
-                    onOpenAppPermissionSettings = actions.onOpenAppPermissionSettings,
-                    onRecheckLocalNetworkPermission = { actions.onRecheckLocalNetworkPermission(entry.instanceId) },
-                )
-            }
-        }
-
-        Spacer(Modifier.height(12.dp))
-
-        // Free-fallback control. With it off, a failed primary provider fails visibly
-        // instead of silently routing the turn to the keyless Free service — the
-        // routing layer gates its automatic Free fallback on this flag. Composed from
-        // the shared design-system card + switch primitives (no bespoke toggleable box).
-        SettingsCard(modifier = Modifier.fillMaxWidth()) {
-            Column {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(Res.string.settings_free_fallback),
-                            style = DoraiTypography.titleSmall,
-                            color = LocalDesignColorTokens.current.textPrimary,
-                        )
-                        Text(
-                            text = stringResource(Res.string.settings_free_fallback_description),
-                            style = DoraiTypography.bodySmall,
-                            color = LocalDesignColorTokens.current.textSecondary,
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            text = stringResource(Res.string.settings_fallback_privacy_note),
-                            style = DoraiTypography.labelSmall,
-                            color = LocalDesignColorTokens.current.warning,
+    StaggeredSettingsColumns(
+        minSplitWidth = 920.dp,
+        start = {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                entries.forEach { entry ->
+                    key(entry.instanceId) {
+                        ConfiguredServiceCardContent(
+                            entry = entry,
+                            isExpanded = uiState.expandedServiceId == entry.instanceId,
+                            onExpand = { actions.onExpandService(if (uiState.expandedServiceId == entry.instanceId) null else entry.instanceId) },
+                            onChangeApiKey = { apiKey -> actions.onChangeApiKey(entry.instanceId, apiKey) },
+                            onChangeBaseUrl = { baseUrl -> actions.onChangeBaseUrl(entry.instanceId, baseUrl) },
+                            onChangeDisplayName = { name -> actions.onChangeDisplayName(entry.instanceId, name) },
+                            onChangeCloudflareGatewayId = { id -> actions.onChangeCloudflareGatewayId(entry.instanceId, id) },
+                            onSelectModel = { modelId -> actions.onSelectModel(entry.instanceId, modelId) },
+                            onRetryFetchModels = { actions.onRetryFetchModels(entry.instanceId) },
+                            onToggleUseCustomModel = { use -> actions.onToggleUseCustomModel(entry.instanceId, use) },
+                            onChangeCustomModelId = { id -> actions.onChangeCustomModelId(entry.instanceId, id) },
+                            onRemove = { actions.onRemoveService(entry.instanceId) },
+                            isDragging = false,
+                            dragHandleModifier = null,
+                            localAvailableModels = uiState.localAvailableModels,
+                            localImportedModels = uiState.localImportedModels,
+                            totalDeviceMemoryBytes = uiState.totalDeviceMemoryBytes,
+                            localFreeSpaceBytes = uiState.localFreeSpaceBytes,
+                            localDownloadingModelId = uiState.localDownloadingModelId,
+                            localDownloadProgress = uiState.localDownloadProgress,
+                            localDownloadError = uiState.localDownloadError,
+                            localImportingFileName = uiState.localImportingFileName,
+                            localImportProgress = uiState.localImportProgress,
+                            localImportError = uiState.localImportError,
+                            onDownloadLocalModel = actions.onDownloadLocalModel,
+                            onCancelLocalModelDownload = actions.onCancelLocalModelDownload,
+                            onImportLocalModel = actions.onImportLocalModel,
+                            onCancelLocalModelImport = actions.onCancelLocalModelImport,
+                            onDeleteLocalModel = actions.onDeleteLocalModel,
+                            onChangeModelContextTokens = actions.onChangeModelContextTokens,
+                            modelContextTokens = uiState.modelContextTokens,
+                            onOpenAppPermissionSettings = actions.onOpenAppPermissionSettings,
+                            onRecheckLocalNetworkPermission = { actions.onRecheckLocalNetworkPermission(entry.instanceId) },
                         )
                     }
+                }
 
-                    Spacer(Modifier.width(16.dp))
+                Spacer(Modifier.height(12.dp))
 
-                    AppSwitch(
-                        checked = uiState.isFreeFallbackEnabled,
-                        onCheckedChange = actions.onToggleFreeFallback,
-                    )
+                // Free-fallback control. With it off, a failed primary provider fails visibly
+                // instead of silently routing the turn to the keyless Free service — the
+                // routing layer gates its automatic Free fallback on this flag. Composed from
+                // the shared design-system card + switch primitives (no bespoke toggleable box).
+                SettingsCard(modifier = Modifier.fillMaxWidth()) {
+                    Column {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(Res.string.settings_free_fallback),
+                                    style = DoraiTypography.titleSmall,
+                                    color = LocalDesignColorTokens.current.textPrimary,
+                                )
+                                Text(
+                                    text = stringResource(Res.string.settings_free_fallback_description),
+                                    style = DoraiTypography.bodySmall,
+                                    color = LocalDesignColorTokens.current.textSecondary,
+                                )
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    text = stringResource(Res.string.settings_fallback_privacy_note),
+                                    style = DoraiTypography.labelSmall,
+                                    color = LocalDesignColorTokens.current.warning,
+                                )
+                            }
+
+                            Spacer(Modifier.width(16.dp))
+
+                            AppSwitch(
+                                checked = uiState.isFreeFallbackEnabled,
+                                onCheckedChange = actions.onToggleFreeFallback,
+                            )
+                        }
+                    }
+                }
+
+                if (uiState.availableServicesToAdd.isNotEmpty()) {
+                    Spacer(Modifier.height(12.dp))
+                    OutlinedButton(onClick = { showAddServiceSheet = true }, modifier = Modifier.handCursor()) {
+                        Text(stringResource(Res.string.settings_add_service))
+                    }
                 }
             }
-        }
-
-        if (uiState.availableServicesToAdd.isNotEmpty()) {
-            Spacer(Modifier.height(12.dp))
-            OutlinedButton(onClick = { showAddServiceSheet = true }, modifier = Modifier.handCursor()) {
-                Text(stringResource(Res.string.settings_add_service))
-            }
-        }
-
-        Spacer(Modifier.height(16.dp))
-        FreeSettings(
-            currentSponsors = uiState.currentSponsors,
-            pastSponsors = uiState.pastSponsors,
-        )
-    }
+        },
+        end = {
+            FreeSettings(
+                currentSponsors = uiState.currentSponsors,
+                pastSponsors = uiState.pastSponsors,
+            )
+        },
+    )
 
     // Add service bottom sheet
     if (showAddServiceSheet) {

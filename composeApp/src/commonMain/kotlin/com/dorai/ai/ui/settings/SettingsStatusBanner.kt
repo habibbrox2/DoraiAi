@@ -9,7 +9,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -84,6 +89,21 @@ fun SettingsStatusBanner(
                     strokeWidth = 2.dp,
                     color = container,
                 )
+            } else {
+                val statusIcon = when (severity) {
+                    SettingsBannerSeverity.Info -> Icons.Default.Info
+                    SettingsBannerSeverity.Warning -> Icons.Default.WarningAmber
+                    SettingsBannerSeverity.Error -> Icons.Default.ErrorOutline
+                    SettingsBannerSeverity.Progress -> null
+                }
+                statusIcon?.let {
+                    Icon(
+                        imageVector = it,
+                        contentDescription = null,
+                        tint = container,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
             }
             Text(
                 text = message,

@@ -538,6 +538,39 @@ class DoraiUiV2ScreenshotTest {
         )
     }
 
+    @Test
+    fun settings_appearance_tablet_ogshine() = snapshotSettingsTablet(SettingsCategory.Appearance)
+
+    @Test
+    fun settings_agent_tablet_ogshine() = snapshotSettingsTablet(SettingsCategory.Agent)
+
+    @Test
+    fun settings_providers_tablet_ogshine() = snapshotSettingsTablet(SettingsCategory.Providers)
+
+    @Test
+    fun settings_tools_tablet_ogshine() = snapshotSettingsTablet(SettingsCategory.Tools)
+
+    @Test
+    fun settings_mcp_tablet_ogshine() = snapshotSettingsTablet(SettingsCategory.Mcp)
+
+    @Test
+    fun settings_account_tablet_ogshine() = snapshotSettingsTablet(SettingsCategory.Account)
+
+    private fun snapshotSettingsTablet(category: SettingsCategory) = snap(
+        destination = DoraiDestination.Settings,
+        device = DeviceConfig.PIXEL_TABLET,
+        palette = ThemePresets.ogShine,
+    ) {
+        DoraiSettingsScreen(
+            activeCategory = category,
+            onCategoryChanged = {},
+            selectedThemeId = "og_shine",
+            onThemeSelected = {},
+            uiState = SettingsUiState(),
+            actions = SettingsActions.NoOp,
+        )
+    }
+
     // 5. Bengali Font-Scale Stress Tests (default + 200%)
     // -------------------------------------------------------------------------
     @Test

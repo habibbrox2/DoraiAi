@@ -1,6 +1,6 @@
 # Settings UI/UX Foundation
 
-**Last verified:** 2026-11-22
+**Last verified:** 2026-12-03
 
 DOR AI settings screens share one consistent, accessible, reusable foundation so every detail page (General, Agent, Providers, Tools, MCP) fills in content instead of reinventing UI.
 
@@ -32,10 +32,14 @@ Screens render real states, never placeholder or fake data:
 
 ### Responsive layout
 
-Settings reuse the existing adaptive list/detail scaffold:
+Settings reuse the existing adaptive list/detail scaffold and category-specific content layouts:
 
 - **Compact** (under 600dp): a single scrollable detail column; category cards on the home and a fixed header above each detail page.
 - **Medium and wider**: a category list pane on the left plus the detail pane on the right, with category selection driving the detail content. Scroll position resets per category.
+
+The landing page uses a softly accented header and elevated category cards. Compact screens use horizontal category rows to keep scanning efficient; wider screens use a two-column grid. The selected category in the wider list pane has a clear accent marker. Detail pages share a contained header panel and a readable maximum content width, including on wide desktop windows. Appearance presets adapt their column count to the available detail width. Agent, provider, tool, connector, workspace, and account sections split into columns only when each column has enough room; compact and tablet detail panes keep related controls together in one readable flow.
+
+Shared section cards use the same raised surface and border treatment across categories. Navigation rows show a trailing chevron, disabled switch rows disable both the full-row target and the switch, and warning/error status banners pair their semantic color with an icon.
 
 ### Duplicate titles
 
@@ -72,9 +76,17 @@ A follow-up pass removed duplicated or ambiguous controls:
 | File | Role |
 |------|------|
 | `composeApp/src/commonMain/kotlin/com/dorai/ai/ui/settings/SettingsV2Components.kt` | `SettingsDetailHeader`, `SettingsGroup`, `SettingsSwitchCard`, `SettingsChipRow`, shared primitives |
-| `composeApp/src/commonMain/kotlin/com/dorai/ai/ui/settings/SettingsRows.kt` | Preference/switch/action row primitives |
+| `composeApp/src/commonMain/kotlin/com/dorai/ai/ui/settings/SettingsRows.kt` | Preference/switch/action row primitives, navigation affordance |
 | `composeApp/src/commonMain/kotlin/com/dorai/ai/ui/settings/SettingsStates.kt` | Status/info/empty/error/loading state components |
+| `composeApp/src/commonMain/kotlin/com/dorai/ai/ui/settings/SettingsStatusBanner.kt` | Inline status states with severity icon and live-region semantics |
 | `composeApp/src/commonMain/kotlin/com/dorai/ai/ui/settings/SettingsConfirmDialog.kt` | Destructive-action confirmation dialog |
-| `composeApp/src/commonMain/kotlin/com/dorai/ai/ui/settings/DoraiSettingsScreen.kt` | Responsive settings shell using the adaptive list/detail scaffold |
+| `composeApp/src/commonMain/kotlin/com/dorai/ai/ui/settings/SettingsScreen.kt` | Shared runtime settings cards and responsive section columns |
+| `composeApp/src/commonMain/kotlin/com/dorai/ai/ui/settings/DoraiSettingsScreen.kt` | Responsive settings shell, Appearance grid, and Account detail layout |
+| `composeApp/src/commonMain/kotlin/com/dorai/ai/ui/settings/AgentSettings.kt` | Agent behavior, memory, and notification detail layout |
+| `composeApp/src/commonMain/kotlin/com/dorai/ai/ui/settings/ServicesSettings.kt` | Provider configuration and fallback layout |
+| `composeApp/src/commonMain/kotlin/com/dorai/ai/ui/settings/ToolsSettings.kt` | Responsive plugin controls |
+| `composeApp/src/commonMain/kotlin/com/dorai/ai/ui/settings/McpSection.kt` | Installed and discoverable connector layout |
+| `composeApp/src/commonMain/kotlin/com/dorai/ai/ui/settings/WorkspaceSection.kt` | Workspace connection and project flow |
+| `screenshotTests/src/test/kotlin/com/dorai/ai/screenshots/DoraiUiV2ScreenshotTest.kt` | Compact and tablet settings detail screenshots |
 | `composeApp/src/commonTest/kotlin/com/dorai/ai/ui/settings/` | Compile-time signature tests for shared components |
 | `composeApp/src/commonMain/composeResources/values/strings.xml` | All user-facing strings (`Res.string.*`) |
