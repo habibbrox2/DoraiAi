@@ -50,6 +50,7 @@
 
 - [ ] Align shared card, header, rail, chip, badge, toggle, action, loading, empty, error, and confirmation components with the navy/cyan/violet token contract while preserving light/system/custom themes.
 - [x] Complete compact category strip and back-stack behavior; Android system back now returns from a category to the Settings landing page before app-level navigation.
+- [x] Wire the medium/tablet detail shell's category callback so selecting another category updates the active category instead of silently doing nothing.
 - [ ] Ensure medium/tablet detail panes use a stable width, readable max content width, and independent scroll state; remove dead duplicate shell paths only after reference search confirms no callers.
 - [ ] Add keyboard/focus/hover semantics for desktop and minimum 48dp targets for every action.
 - [ ] Add/extend common tests for category order, back transitions, selected state, and responsive width rules.
