@@ -28,7 +28,7 @@ class DoraiAdaptivePolicyTest {
     @Test
     fun `pane width dimensions per width class`() {
         assertEquals(0.dp, DoraiWindowWidthClass.Compact.listPaneWidth)
-        assertEquals(250.dp, DoraiWindowWidthClass.Medium.listPaneWidth)
+        assertEquals(220.dp, DoraiWindowWidthClass.Medium.listPaneWidth)
         assertEquals(270.dp, DoraiWindowWidthClass.Expanded.listPaneWidth)
         assertEquals(300.dp, DoraiWindowWidthClass.Large.listPaneWidth)
 

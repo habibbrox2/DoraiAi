@@ -49,7 +49,9 @@ object DoraiAdaptiveDefaults {
     val NavRailWidth: Dp = 78.dp
     val LargeDrawerWidth: Dp = 224.dp
 
-    val ListPaneWidthMedium: Dp = 250.dp
+    // Keep the category rail compact on small tablets so the detail pane remains
+    // usable for General and other card-heavy settings screens.
+    val ListPaneWidthMedium: Dp = 220.dp
     val ListPaneWidthExpanded: Dp = 270.dp
     val ListPaneWidthLarge: Dp = 300.dp
 
