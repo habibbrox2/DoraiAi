@@ -29,6 +29,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -53,11 +54,14 @@ import androidx.compose.ui.unit.dp
 import com.dorai.ai.DeepLinks
 import com.dorai.ai.cloud.DoraiCloudClient
 import com.dorai.ai.cloud.DoraiCloudOAuthPending
+import com.dorai.ai.cloud.DoraiCloudProfileDto
 import com.dorai.ai.cloud.DoraiCloudSession
 import com.dorai.ai.cloud.DoraiCloudUsageDto
 import com.dorai.ai.cloud.DoraiFirebaseAuth
 import com.dorai.ai.data.AppSettings
 import com.dorai.ai.data.DataRepository
+import com.dorai.ai.data.sync.DoraiAutoSyncService
+import com.dorai.ai.data.sync.SyncOutcome
 import com.dorai.ai.httpClient
 import com.dorai.ai.openUrl
 import com.dorai.ai.ui.DoraiTypography
@@ -67,20 +71,30 @@ import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.facebook_mark
 import dorai.composeapp.generated.resources.github_mark
 import dorai.composeapp.generated.resources.google_mark
+import dorai.composeapp.generated.resources.settings_dorai_cloud_confirm_password_label
+import dorai.composeapp.generated.resources.settings_dorai_cloud_create_account
 import dorai.composeapp.generated.resources.settings_dorai_cloud_description
 import dorai.composeapp.generated.resources.settings_dorai_cloud_email_label
 import dorai.composeapp.generated.resources.settings_dorai_cloud_oauth_failed
 import dorai.composeapp.generated.resources.settings_dorai_cloud_or_email
 import dorai.composeapp.generated.resources.settings_dorai_cloud_password_label
+import dorai.composeapp.generated.resources.settings_dorai_cloud_profile
 import dorai.composeapp.generated.resources.settings_dorai_cloud_provider_facebook
 import dorai.composeapp.generated.resources.settings_dorai_cloud_provider_github
 import dorai.composeapp.generated.resources.settings_dorai_cloud_provider_google
+import dorai.composeapp.generated.resources.settings_dorai_cloud_register
 import dorai.composeapp.generated.resources.settings_dorai_cloud_sign_in
 import dorai.composeapp.generated.resources.settings_dorai_cloud_sign_in_failed
 import dorai.composeapp.generated.resources.settings_dorai_cloud_sign_in_with_email
 import dorai.composeapp.generated.resources.settings_dorai_cloud_sign_out
 import dorai.composeapp.generated.resources.settings_dorai_cloud_signed_in_as
 import dorai.composeapp.generated.resources.settings_dorai_cloud_social_title
+import dorai.composeapp.generated.resources.settings_dorai_cloud_sync_conflict
+import dorai.composeapp.generated.resources.settings_dorai_cloud_sync_description
+import dorai.composeapp.generated.resources.settings_dorai_cloud_sync_disabled
+import dorai.composeapp.generated.resources.settings_dorai_cloud_sync_enabled
+import dorai.composeapp.generated.resources.settings_dorai_cloud_sync_passphrase
+import dorai.composeapp.generated.resources.settings_dorai_cloud_sync_title
 import dorai.composeapp.generated.resources.settings_dorai_cloud_title
 import dorai.composeapp.generated.resources.settings_dorai_cloud_usage
 import dorai.composeapp.generated.resources.sp_hide_password
@@ -129,6 +143,7 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
     var password by remember { mutableStateOf("") }
     var showPassword by remember { mutableStateOf(false) }
     var usage by remember { mutableStateOf(DoraiCloudUsageDto()) }
+    var profile by remember { mutableStateOf<DoraiCloudProfileDto?>(null) }
     var isBusy by remember { mutableStateOf(false) }
     // Screenshot/Paparazzi tests render in inspection mode. Avoid an async restore race
     // there so the not-signed-in state is deterministic across local and CI rendering.
@@ -136,6 +151,11 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
     var isRefreshingUsage by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var showEmailSignIn by remember { mutableStateOf(false) }
+    var showEmailSignUp by remember { mutableStateOf(false) }
+    var confirmPassword by remember { mutableStateOf("") }
+    var syncPassphrase by remember { mutableStateOf("") }
+    var syncEnabled by remember { mutableStateOf(!appSettings.isLocalOnlyStorage()) }
+    var syncStatus by remember { mutableStateOf<SyncOutcome?>(null) }
 
     val httpClient = remember { httpClient { } }
     val authClient = remember { DoraiFirebaseAuth() }
@@ -153,16 +173,24 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
             },
         )
     }
+    val autoSync = remember(cloudClient, dataRepository) { DoraiAutoSyncService(appSettings, dataRepository, cloudClient) }
 
     val oauthFailedMessage = stringResource(Res.string.settings_dorai_cloud_oauth_failed)
     val signInFailedMessage = stringResource(Res.string.settings_dorai_cloud_sign_in_failed)
+    val syncPassphraseRequiredMessage = stringResource(Res.string.settings_dorai_cloud_sync_passphrase)
 
     fun refreshUsage(active: DoraiCloudSession) {
         scope.launch {
             isRefreshingUsage = true
             cloudClient.usage(active.accessToken).onSuccess { usage = it.usage }
+            cloudClient.me(active.accessToken).onSuccess { profile = it }
             isRefreshingUsage = false
         }
+    }
+
+    fun syncIfEnabled(active: DoraiCloudSession) {
+        if (!syncEnabled || syncPassphrase.length < 8) return
+        scope.launch { syncStatus = autoSync.sync(active.accessToken, active.userId).getOrNull() }
     }
 
     fun signOut() {
@@ -172,6 +200,9 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
             authClient.signOut()
             appSettings.setDoraiCloudSession(null)
             session = null
+            profile = null
+            syncEnabled = false
+            syncPassphrase = ""
             email = ""
             password = ""
             showPassword = false
@@ -192,6 +223,9 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
                     session = refreshed
                     email = refreshed.email.orEmpty()
                     refreshUsage(refreshed)
+                    syncPassphrase = appSettings.getDoraiCloudSyncPassphrase(refreshed.userId).orEmpty()
+                    syncEnabled = !appSettings.isLocalOnlyStorage() && syncPassphrase.length >= 8
+                    syncIfEnabled(refreshed)
                 } else if (session != null && session?.isExpired() == true) {
                     appSettings.setDoraiCloudSession(null)
                     session = null
@@ -279,6 +313,9 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
                 session = signedIn
                 email = signedIn.email.orEmpty()
                 refreshUsage(signedIn)
+                syncPassphrase = appSettings.getDoraiCloudSyncPassphrase(signedIn.userId).orEmpty()
+                syncEnabled = !appSettings.isLocalOnlyStorage() && syncPassphrase.length >= 8
+                syncIfEnabled(signedIn)
             }
             .onFailure { errorMessage = oauthFailedMessage }
         isBusy = false
@@ -382,6 +419,16 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
                 ) {
                     Text(stringResource(Res.string.settings_dorai_cloud_sign_in_with_email))
                 }
+                OutlinedButton(
+                    onClick = { showEmailSignUp = true },
+                    enabled = !isBusy,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .defaultMinSize(minHeight = SettingsSpacing.minTouchTarget)
+                        .handCursor(),
+                ) {
+                    Text(stringResource(Res.string.settings_dorai_cloud_create_account))
+                }
             }
 
             else -> {
@@ -392,6 +439,83 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
                     ),
                     severity = SettingsBannerSeverity.Info,
                 )
+                Spacer(Modifier.height(SettingsSpacing.sm))
+                SettingsSectionCard {
+                    Text(
+                        text = stringResource(Res.string.settings_dorai_cloud_profile),
+                        style = DoraiTypography.titleSmall,
+                        color = tokens.textPrimary,
+                    )
+                    Spacer(Modifier.height(SettingsSpacing.xxs))
+                    Text(
+                        text = profile?.displayName?.takeUnless { it.isNullOrBlank() }
+                            ?: activeSession.email.orElseIfBlank { activeSession.userId },
+                        style = DoraiTypography.bodyMedium,
+                        color = tokens.textPrimary,
+                    )
+                    profile?.plan?.let { plan ->
+                        Text(plan, style = DoraiTypography.bodySmall, color = tokens.textSecondary)
+                    }
+                }
+                Spacer(Modifier.height(SettingsSpacing.sm))
+                SettingsSectionCard {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(stringResource(Res.string.settings_dorai_cloud_sync_title), style = DoraiTypography.titleSmall, color = tokens.textPrimary)
+                            Text(
+                                stringResource(
+                                    if (syncEnabled) {
+                                        Res.string.settings_dorai_cloud_sync_enabled
+                                    } else {
+                                        Res.string.settings_dorai_cloud_sync_disabled
+                                    },
+                                ),
+                                style = DoraiTypography.bodySmall,
+                                color = tokens.textSecondary,
+                            )
+                        }
+                        Switch(
+                            checked = syncEnabled,
+                            onCheckedChange = { enabled ->
+                                if (!enabled) {
+                                    syncEnabled = false
+                                    appSettings.setLocalOnlyStorage(true)
+                                } else if (syncPassphrase.length >= 8) {
+                                    syncEnabled = true
+                                    appSettings.setLocalOnlyStorage(false)
+                                    syncIfEnabled(activeSession)
+                                } else {
+                                    errorMessage = syncPassphraseRequiredMessage
+                                }
+                            },
+                        )
+                    }
+                    Text(
+                        stringResource(Res.string.settings_dorai_cloud_sync_description),
+                        style = DoraiTypography.bodySmall,
+                        color = tokens.textSecondary,
+                    )
+                    Spacer(Modifier.height(SettingsSpacing.sm))
+                    OutlinedTextField(
+                        value = syncPassphrase,
+                        onValueChange = {
+                            syncPassphrase = it
+                            if (it.length >= 8) appSettings.setDoraiCloudSyncPassphrase(activeSession.userId, it)
+                        },
+                        label = { Text(stringResource(Res.string.settings_dorai_cloud_sync_passphrase)) },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    if (syncStatus == SyncOutcome.Conflict || appSettings.isDoraiCloudSyncNeedsResolution(activeSession.userId)) {
+                        Spacer(Modifier.height(SettingsSpacing.xxs))
+                        Text(stringResource(Res.string.settings_dorai_cloud_sync_conflict), style = DoraiTypography.bodySmall, color = tokens.error)
+                    }
+                }
                 Spacer(Modifier.height(SettingsSpacing.sm))
                 SettingsStatusBanner(
                     message = stringResource(
@@ -424,11 +548,14 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
         }
     }
 
-    if (showEmailSignIn) {
+    if (showEmailSignIn || showEmailSignUp) {
+        val registrationMode = showEmailSignUp
         ModalBottomSheet(
             onDismissRequest = {
                 showEmailSignIn = false
+                showEmailSignUp = false
                 password = ""
+                confirmPassword = ""
                 showPassword = false
                 errorMessage = null
             },
@@ -441,7 +568,7 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
                 verticalArrangement = Arrangement.spacedBy(SettingsSpacing.md),
             ) {
                 Text(
-                    text = stringResource(Res.string.settings_dorai_cloud_sign_in_with_email),
+                    text = stringResource(if (registrationMode) Res.string.settings_dorai_cloud_register else Res.string.settings_dorai_cloud_sign_in_with_email),
                     style = DoraiTypography.titleMedium,
                     color = tokens.textPrimary,
                 )
@@ -454,6 +581,18 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     modifier = Modifier.fillMaxWidth(),
                 )
+                if (registrationMode) {
+                    OutlinedTextField(
+                        value = confirmPassword,
+                        onValueChange = { confirmPassword = it },
+                        label = { Text(stringResource(Res.string.settings_dorai_cloud_confirm_password_label)) },
+                        singleLine = true,
+                        enabled = !isBusy,
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
                 OutlinedTextField(
                     value = password,
                     onValueChange = { password = it },
@@ -491,7 +630,17 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
                         isBusy = true
                         errorMessage = null
                         scope.launch {
-                            authClient.signInWithEmail(email.trim(), password)
+                            if (registrationMode && password != confirmPassword) {
+                                errorMessage = signInFailedMessage
+                                isBusy = false
+                                return@launch
+                            }
+                            val authResult = if (registrationMode) {
+                                authClient.signUpWithEmail(email.trim(), password)
+                            } else {
+                                authClient.signInWithEmail(email.trim(), password)
+                            }
+                            authResult
                                 .onSuccess { signedIn ->
                                     appSettings.setDoraiCloudSession(signedIn)
                                     session = signedIn
@@ -499,7 +648,10 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
                                     password = ""
                                     showPassword = false
                                     refreshUsage(signedIn)
+                                    syncPassphrase = appSettings.getDoraiCloudSyncPassphrase(signedIn.userId).orEmpty()
+                                    syncEnabled = !appSettings.isLocalOnlyStorage() && syncPassphrase.length >= 8
                                     showEmailSignIn = false
+                                    showEmailSignUp = false
                                 }
                                 .onFailure { errorMessage = signInFailedMessage }
                             isBusy = false
@@ -517,7 +669,7 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
                             strokeWidth = 2.dp,
                         )
                     } else {
-                        Text(stringResource(Res.string.settings_dorai_cloud_sign_in))
+                        Text(stringResource(if (registrationMode) Res.string.settings_dorai_cloud_register else Res.string.settings_dorai_cloud_sign_in))
                     }
                 }
             }

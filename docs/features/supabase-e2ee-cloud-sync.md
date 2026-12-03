@@ -1,6 +1,6 @@
 # Supabase E2EE Cloud Sync
 
-**Last verified:** 2026-11-27
+**Last verified:** 2026-12-03
 
 Users can back up and restore their DORAI AI configuration and conversation archives across devices via Supabase cloud storage using zero-knowledge client-side encryption (AES-256-GCM). The server never possesses the user's passphrase or unencrypted data.
 
@@ -24,6 +24,10 @@ Users can back up and restore their DORAI AI configuration and conversation arch
 - Every Dorai Cloud request sends the user's Firebase ID token to the first-party Worker, which verifies it and forwards it to Supabase. Row Level Security isolates data with `auth.jwt()->>'sub'`.
 - If the Worker returns 401, `DoraiCloudClient` forces one Firebase token refresh and retries the same request once. This applies the provisioned `role=authenticated` claim without requiring the user to reopen Settings.
 - Sign-out clears the persisted Firebase-backed session and password state and returns the Account card to the signed-out state.
+- Signed-out users see separate email sign-in and registration actions. Registration confirms the password before creating the Firebase account.
+- Signed-in users see their cloud profile and plan in the Account section; the email sign-in form is no longer shown.
+- Automatic encrypted sync is opt-in. The sync passphrase is kept in the platform secure settings store, while only the encrypted settings and conversation snapshot is uploaded.
+- Enabling sync uploads the current settings and runs the encrypted snapshot exchange on session restore. A newer remote snapshot is decrypted locally and imported; an older or unchanged snapshot never overwrites local data.
 
 ### Fail-Closed & Offline-First Guarantees
 - Network timeouts, bad credentials, invalid passphrases, and authorization failures fail safely with localized error messages.
@@ -45,6 +49,7 @@ Users can back up and restore their DORAI AI configuration and conversation arch
 | `composeApp/src/commonMain/kotlin/com/dorai/ai/ui/settings/DoraiCloudSection.kt` | Account settings UI for Firebase sign-in, session status, usage, and token-refresh wiring |
 | `composeApp/src/commonMain/kotlin/com/dorai/ai/cloud/DoraiFirebaseAuth.kt` | KMP Firebase Auth façade and persisted session contract |
 | `composeApp/src/commonMain/kotlin/com/dorai/ai/cloud/DoraiCloudClient.kt` | Dorai Cloud Worker client with Firebase bearer token and 401 refresh/retry |
+| `composeApp/src/commonMain/kotlin/com/dorai/ai/data/sync/DoraiAutoSyncService.kt` | Automatic encrypted settings snapshot upload/download orchestration |
 | `cloud/dorai-cloud-api/src/index.js` | Deployed Worker that verifies the Firebase JWT and forwards it to Supabase |
 | `composeApp/src/commonTest/kotlin/com/dorai/ai/data/sync/E2EESyncTest.kt` | Unit tests for encryption, round-trip decryption, wrong passphrase, and checksum tampering |
 | `composeApp/src/commonTest/kotlin/com/dorai/ai/cloud/DoraiCloudClientTest.kt` | Unit tests for bearer forwarding and 401 refresh/retry behavior |
