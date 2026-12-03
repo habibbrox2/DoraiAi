@@ -2,6 +2,7 @@
 
 ### Changed
 - **Responsive category details**: Appearance, Agent, Providers, Tools, MCP, Workspace, and Account now adapt their grids and content columns to available detail width; related controls stay in one readable flow on compact and tablet panes. Shared navigation rows, raised cards, and icon-supported warning/error states apply across all categories.
+- **Settings navigation flow**: Compact Settings now includes a prototype-aligned horizontal category strip, and Android back returns from a category detail to the Settings landing page before leaving the Settings destination.
 
 ---
 
