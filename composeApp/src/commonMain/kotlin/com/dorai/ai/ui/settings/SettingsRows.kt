@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -77,6 +79,13 @@ internal fun SettingsPreferenceRow(
                 )
             }
         }
+        Spacer(Modifier.width(DoraiSpacing.SM))
+        Icon(
+            imageVector = Icons.Default.ChevronRight,
+            contentDescription = null,
+            tint = colors.textSecondary,
+            modifier = Modifier.size(20.dp),
+        )
     }
 }
 
@@ -95,6 +104,7 @@ internal fun SettingsSwitchRow(
         description = description,
         checked = checked,
         onCheckedChange = onCheckedChange,
+        enabled = enabled,
     )
 }
 

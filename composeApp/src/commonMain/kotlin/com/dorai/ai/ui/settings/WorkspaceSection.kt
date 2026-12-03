@@ -169,497 +169,508 @@ internal fun WorkspaceSection() {
         showConfirm.value = false
     }
 
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        // Hero card: the GitHub mark, the current state and the one action that changes it.
-        // The category chip already says "GitHub", so the headline states the *state* instead
-        // of repeating the name.
-        val isConnected = state.connectionStatus == GitHubConnectionStatus.Connected
-        val isWaiting = state.connectionStatus == GitHubConnectionStatus.WaitingForDevice
-        val isFailed = state.connectionStatus == GitHubConnectionStatus.Error
-        val headline = when {
-            isConnected -> state.user?.login?.let {
-                stringResource(Res.string.settings_workspace_signed_in, it)
-            } ?: stringResource(Res.string.settings_workspace_account_connected)
-
-            isWaiting -> stringResource(Res.string.settings_workspace_waiting_title)
-
-            else -> stringResource(Res.string.settings_workspace_hero_title)
-        }
-        val statusLabel = when {
-            isConnected -> stringResource(Res.string.settings_workspace_connected)
-            isWaiting -> stringResource(Res.string.settings_workspace_waiting_title)
-            isFailed -> stringResource(Res.string.settings_workspace_error_section_title)
-            else -> stringResource(Res.string.settings_workspace_not_connected)
-        }
-        val statusKind = when {
-            isConnected -> OperationalStatus.Connected
-            isWaiting -> OperationalStatus.Connecting
-            isFailed -> OperationalStatus.Error
-            else -> OperationalStatus.NeedsSetup
-        }
-
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = doraiAdaptiveCardColors(),
-            border = doraiAdaptiveCardBorder(),
-        ) {
+    StaggeredSettingsColumns(
+        minSplitWidth = 920.dp,
+        start = {
             Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(52.dp)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(colors.surfaceRaised)
-                            .border(1.dp, colors.borderSubtle, RoundedCornerShape(16.dp)),
-                        contentAlignment = Alignment.Center,
+                // Hero card: the GitHub mark, the current state and the one action that changes it.
+                // The category chip already says "GitHub", so the headline states the *state* instead
+                // of repeating the name.
+                val isConnected = state.connectionStatus == GitHubConnectionStatus.Connected
+                val isWaiting = state.connectionStatus == GitHubConnectionStatus.WaitingForDevice
+                val isFailed = state.connectionStatus == GitHubConnectionStatus.Error
+                val headline = when {
+                    isConnected -> state.user?.login?.let {
+                        stringResource(Res.string.settings_workspace_signed_in, it)
+                    } ?: stringResource(Res.string.settings_workspace_account_connected)
+
+                    isWaiting -> stringResource(Res.string.settings_workspace_waiting_title)
+
+                    else -> stringResource(Res.string.settings_workspace_hero_title)
+                }
+                val statusLabel = when {
+                    isConnected -> stringResource(Res.string.settings_workspace_connected)
+                    isWaiting -> stringResource(Res.string.settings_workspace_waiting_title)
+                    isFailed -> stringResource(Res.string.settings_workspace_error_section_title)
+                    else -> stringResource(Res.string.settings_workspace_not_connected)
+                }
+                val statusKind = when {
+                    isConnected -> OperationalStatus.Connected
+                    isWaiting -> OperationalStatus.Connecting
+                    isFailed -> OperationalStatus.Error
+                    else -> OperationalStatus.NeedsSetup
+                }
+
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = doraiAdaptiveCardColors(),
+                    border = doraiAdaptiveCardBorder(),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
-                        Icon(
-                            imageVector = vectorResource(Res.drawable.github_mark),
-                            contentDescription = null,
-                            tint = colors.textPrimary,
-                            modifier = Modifier.size(26.dp),
-                        )
-                    }
-                    Spacer(Modifier.width(12.dp))
-                    Column(modifier = Modifier.weight(1f)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(
+                                modifier = Modifier
+                                    .size(52.dp)
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .background(colors.surfaceRaised)
+                                    .border(1.dp, colors.borderSubtle, RoundedCornerShape(16.dp)),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = vectorResource(Res.drawable.github_mark),
+                                    contentDescription = null,
+                                    tint = colors.textPrimary,
+                                    modifier = Modifier.size(26.dp),
+                                )
+                            }
+                            Spacer(Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = headline,
+                                    style = DoraiTypography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = colors.textPrimary,
+                                )
+                                Spacer(Modifier.height(4.dp))
+                                StatusBadge(label = statusLabel, status = statusKind)
+                            }
+                        }
+
                         Text(
-                            text = headline,
-                            style = DoraiTypography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = colors.textPrimary,
+                            text = stringResource(Res.string.settings_workspace_description),
+                            style = DoraiTypography.bodySmall,
+                            color = colors.textSecondary,
                         )
-                        Spacer(Modifier.height(4.dp))
-                        StatusBadge(label = statusLabel, status = statusKind)
+
+                        if (!isConnected) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(colors.surfaceRaised)
+                                    .border(1.dp, colors.borderSubtle, RoundedCornerShape(8.dp))
+                                    .padding(12.dp),
+                                verticalAlignment = Alignment.Top,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Info,
+                                    contentDescription = null,
+                                    tint = colors.info,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                                Column {
+                                    Text(
+                                        text = stringResource(Res.string.settings_workspace_scopes_title),
+                                        style = DoraiTypography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                                        color = colors.textPrimary,
+                                    )
+                                    Spacer(Modifier.height(2.dp))
+                                    Text(
+                                        text = stringResource(Res.string.settings_workspace_scopes_desc),
+                                        style = DoraiTypography.bodySmall,
+                                        color = colors.textSecondary,
+                                    )
+                                }
+                            }
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End,
+                        ) {
+                            if (isConnected) {
+                                ActionButton(
+                                    text = stringResource(Res.string.settings_workspace_disconnect),
+                                    onClick = { showDisconnectConfirm.value = true },
+                                    variant = ActionButtonVariant.DESTRUCTIVE,
+                                )
+                            } else if (!isWaiting) {
+                                ActionButton(
+                                    text = if (state.isLoading) {
+                                        stringResource(Res.string.settings_workspace_connecting)
+                                    } else {
+                                        stringResource(Res.string.settings_workspace_connect)
+                                    },
+                                    onClick = { vm.connect() },
+                                    enabled = !state.isLoading,
+                                    variant = ActionButtonVariant.PRIMARY,
+                                )
+                            }
+                        }
                     }
                 }
 
-                Text(
-                    text = stringResource(Res.string.settings_workspace_description),
-                    style = DoraiTypography.bodySmall,
-                    color = colors.textSecondary,
-                )
+                // Signed-in identity + installations (Connected only)
+                if (state.connectionStatus == GitHubConnectionStatus.Connected) {
+                    if (state.installations.isNotEmpty()) {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(
+                                text = stringResource(Res.string.settings_workspace_installations),
+                                style = DoraiTypography.titleSmall,
+                                color = colors.textPrimary,
+                            )
+                            state.installations.forEach { installation ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = installation.account.login,
+                                        style = DoraiTypography.bodyMedium,
+                                        color = colors.textPrimary,
+                                    )
+                                    Text(
+                                        text = installation.account.type,
+                                        style = DoraiTypography.bodySmall,
+                                        color = colors.textSecondary,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
 
-                if (!isConnected) {
+                // Waiting-for-authorization card (cancelled when this tab leaves composition)
+                if (state.connectionStatus == GitHubConnectionStatus.WaitingForDevice && state.userCode != null) {
+                    DeviceFlowWaitingCard(
+                        userCode = state.userCode!!,
+                        verificationUri = state.verificationUri,
+                        onCancel = { vm.cancelDeviceFlow() },
+                    )
+                }
+
+                // Error banner: a dead session gets the full card with Retry; a recoverable
+                // failure (rate limit, transient network) stays a dismissible non-fatal banner.
+                if (state.error != null && state.connectionStatus == GitHubConnectionStatus.Error) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(colors.surfaceElevated)
+                            .border(1.dp, colors.borderSubtle, RoundedCornerShape(12.dp))
+                            .padding(DoraiSpacing.MD),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        // F8: the hero card already owns the "Connection failed" status badge.
+                        // This banner is the single authoritative error detail + inline Retry surface,
+                        // so it must not repeat the same title a second time.
+                        Text(
+                            text = githubErrorMessage(state.error!!),
+                            style = DoraiTypography.bodySmall,
+                            color = colors.textSecondary,
+                        )
+                        // A missing client ID is a build-time configuration failure, not a transient
+                        // one: retrying repeats the same error forever, so the button is hidden here.
+                        if (state.error != GitHubDeviceFlowError.MissingClientId) {
+                            OutlinedButton(onClick = { vm.retry() }) {
+                                Text(text = stringResource(Res.string.settings_workspace_retry))
+                            }
+                        }
+                    }
+                } else if (state.error != null) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(colors.surfaceRaised)
-                            .border(1.dp, colors.borderSubtle, RoundedCornerShape(8.dp))
-                            .padding(12.dp),
-                        verticalAlignment = Alignment.Top,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(colors.surfaceElevated)
+                            .border(1.dp, colors.borderSubtle, RoundedCornerShape(12.dp))
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Info,
-                            contentDescription = null,
-                            tint = colors.info,
-                            modifier = Modifier.size(16.dp),
+                        Text(
+                            text = githubErrorMessage(state.error!!),
+                            style = DoraiTypography.bodySmall,
+                            color = colors.textSecondary,
+                            modifier = Modifier.weight(1f, fill = false),
                         )
-                        Column {
-                            Text(
-                                text = stringResource(Res.string.settings_workspace_scopes_title),
-                                style = DoraiTypography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                                color = colors.textPrimary,
-                            )
-                            Spacer(Modifier.height(2.dp))
-                            Text(
-                                text = stringResource(Res.string.settings_workspace_scopes_desc),
-                                style = DoraiTypography.bodySmall,
-                                color = colors.textSecondary,
-                            )
-                        }
-                    }
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                ) {
-                    if (isConnected) {
-                        ActionButton(
-                            text = stringResource(Res.string.settings_workspace_disconnect),
-                            onClick = { showDisconnectConfirm.value = true },
-                            variant = ActionButtonVariant.DESTRUCTIVE,
-                        )
-                    } else if (!isWaiting) {
-                        ActionButton(
-                            text = if (state.isLoading) {
-                                stringResource(Res.string.settings_workspace_connecting)
-                            } else {
-                                stringResource(Res.string.settings_workspace_connect)
-                            },
-                            onClick = { vm.connect() },
-                            enabled = !state.isLoading,
-                            variant = ActionButtonVariant.PRIMARY,
-                        )
-                    }
-                }
-            }
-        }
-
-        // Signed-in identity + installations (Connected only)
-        if (state.connectionStatus == GitHubConnectionStatus.Connected) {
-            if (state.installations.isNotEmpty()) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        text = stringResource(Res.string.settings_workspace_installations),
-                        style = DoraiTypography.titleSmall,
-                        color = colors.textPrimary,
-                    )
-                    state.installations.forEach { installation ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = installation.account.login,
-                                style = DoraiTypography.bodyMedium,
-                                color = colors.textPrimary,
-                            )
-                            Text(
-                                text = installation.account.type,
-                                style = DoraiTypography.bodySmall,
-                                color = colors.textSecondary,
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        // Waiting-for-authorization card (cancelled when this tab leaves composition)
-        if (state.connectionStatus == GitHubConnectionStatus.WaitingForDevice && state.userCode != null) {
-            DeviceFlowWaitingCard(
-                userCode = state.userCode!!,
-                verificationUri = state.verificationUri,
-                onCancel = { vm.cancelDeviceFlow() },
-            )
-        }
-
-        // Error banner: a dead session gets the full card with Retry; a recoverable
-        // failure (rate limit, transient network) stays a dismissible non-fatal banner.
-        if (state.error != null && state.connectionStatus == GitHubConnectionStatus.Error) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(colors.surfaceElevated)
-                    .border(1.dp, colors.borderSubtle, RoundedCornerShape(12.dp))
-                    .padding(DoraiSpacing.MD),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                // F8: the hero card already owns the "Connection failed" status badge.
-                // This banner is the single authoritative error detail + inline Retry surface,
-                // so it must not repeat the same title a second time.
-                Text(
-                    text = githubErrorMessage(state.error!!),
-                    style = DoraiTypography.bodySmall,
-                    color = colors.textSecondary,
-                )
-                // A missing client ID is a build-time configuration failure, not a transient
-                // one: retrying repeats the same error forever, so the button is hidden here.
-                if (state.error != GitHubDeviceFlowError.MissingClientId) {
-                    OutlinedButton(onClick = { vm.retry() }) {
-                        Text(text = stringResource(Res.string.settings_workspace_retry))
-                    }
-                }
-            }
-        } else if (state.error != null) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(colors.surfaceElevated)
-                    .border(1.dp, colors.borderSubtle, RoundedCornerShape(12.dp))
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = githubErrorMessage(state.error!!),
-                    style = DoraiTypography.bodySmall,
-                    color = colors.textSecondary,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                IconButton(
-                    onClick = { vm.dismissError() },
-                    modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Clear,
-                        contentDescription = stringResource(Res.string.settings_workspace_dismiss),
-                    )
-                }
-            }
-        }
-
-        // Repository list (read-only browsing)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = stringResource(Res.string.settings_workspace_repositories),
-                    style = DoraiTypography.titleMedium,
-                    color = colors.textPrimary,
-                )
-                if (state.repositories.isNotEmpty()) {
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = state.repositories.size.toString(),
-                        style = DoraiTypography.labelMedium,
-                        color = colors.textTertiary,
-                    )
-                }
-            }
-            if (state.connectionStatus == GitHubConnectionStatus.Connected) {
-                TextButton(
-                    onClick = { vm.refreshRepositories() },
-                    enabled = !state.isLoading,
-                ) {
-                    Text(text = stringResource(Res.string.settings_workspace_refresh_repositories))
-                }
-            }
-        }
-        if (state.repositories.isEmpty()) {
-            if (state.isLoading) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(18.dp),
-                        strokeWidth = 2.dp,
-                        color = colors.primary,
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(Res.string.settings_workspace_loading),
-                        style = DoraiTypography.bodySmall,
-                        color = colors.textSecondary,
-                    )
-                }
-            } else if (state.error == null) {
-                CollectionEmptyState(
-                    message = stringResource(repositoryEmptyMessageRes(state.connectionStatus)),
-                )
-            }
-        } else {
-            state.repositories.forEach { repo ->
-                val isSelected = repositoryToClone.value == repo
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .defaultMinSize(minHeight = 52.dp)
-                        .clip(SettingsShapes.row)
-                        .background(if (isSelected) colors.surfaceElevated else Color.Transparent)
-                        .border(
-                            width = 1.dp,
-                            color = if (isSelected) colors.borderStrong else colors.borderSubtle,
-                            shape = SettingsShapes.row,
-                        )
-                        .clickable(
-                            role = Role.Button,
-                            onClick = { onRepositorySelected(repo) },
-                            onClickLabel = repo.fullName,
-                        )
-                        .semantics {
-                            selected = isSelected
-                        }
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = repo.fullName,
-                        style = DoraiTypography.bodyMedium,
-                        color = colors.textPrimary,
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
-                    if (isSelected) {
                         IconButton(
-                            onClick = { repositoryToClone.value = null },
+                            onClick = { vm.dismissError() },
                             modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Clear,
-                                contentDescription = stringResource(Res.string.settings_workspace_clear_selection),
+                                contentDescription = stringResource(Res.string.settings_workspace_dismiss),
                             )
                         }
                     }
                 }
             }
-        }
-
-        // Clone controls (only after selecting a repository)
-        repositoryToClone.value?.let { repo ->
-            Column(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    text = stringResource(Res.string.settings_workspace_project_name_label),
-                    style = DoraiTypography.bodySmall,
-                    color = colors.textSecondary,
-                )
-                OutlinedTextField(
-                    value = projectName.value,
-                    onValueChange = { projectName.value = it },
-                    label = { Text(text = stringResource(Res.string.settings_workspace_project_name_hint)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+        },
+        end = {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                // Repository list (read-only browsing)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    TextButton(
-                        onClick = { vm.refreshGitStatus() },
-                        enabled = state.cloneState !is CloneState.Cloning,
-                    ) {
-                        Text(text = stringResource(Res.string.settings_workspace_refresh_status))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = stringResource(Res.string.settings_workspace_repositories),
+                            style = DoraiTypography.titleMedium,
+                            color = colors.textPrimary,
+                        )
+                        if (state.repositories.isNotEmpty()) {
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = state.repositories.size.toString(),
+                                style = DoraiTypography.labelMedium,
+                                color = colors.textTertiary,
+                            )
+                        }
                     }
-                    TextButton(
-                        onClick = { vm.sync() },
-                        enabled = state.cloneState !is CloneState.Cloning,
-                    ) {
-                        Text(text = stringResource(Res.string.settings_workspace_sync))
+                    if (state.connectionStatus == GitHubConnectionStatus.Connected) {
+                        TextButton(
+                            onClick = { vm.refreshRepositories() },
+                            enabled = !state.isLoading,
+                        ) {
+                            Text(text = stringResource(Res.string.settings_workspace_refresh_repositories))
+                        }
                     }
-                    Button(
-                        onClick = { showConfirm.value = true },
-                        enabled = projectName.value.isNotBlank() && state.cloneState !is CloneState.Cloning,
-                    ) {
-                        Text(text = stringResource(Res.string.settings_workspace_clone_button))
+                }
+                if (state.repositories.isEmpty()) {
+                    if (state.isLoading) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(18.dp),
+                                strokeWidth = 2.dp,
+                                color = colors.primary,
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = stringResource(Res.string.settings_workspace_loading),
+                                style = DoraiTypography.bodySmall,
+                                color = colors.textSecondary,
+                            )
+                        }
+                    } else if (state.error == null) {
+                        CollectionEmptyState(
+                            message = stringResource(repositoryEmptyMessageRes(state.connectionStatus)),
+                        )
+                    }
+                } else {
+                    state.repositories.forEach { repo ->
+                        val isSelected = repositoryToClone.value == repo
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .defaultMinSize(minHeight = 52.dp)
+                                .clip(SettingsShapes.row)
+                                .background(if (isSelected) colors.surfaceElevated else Color.Transparent)
+                                .border(
+                                    width = 1.dp,
+                                    color = if (isSelected) colors.borderStrong else colors.borderSubtle,
+                                    shape = SettingsShapes.row,
+                                )
+                                .clickable(
+                                    role = Role.Button,
+                                    onClick = { onRepositorySelected(repo) },
+                                    onClickLabel = repo.fullName,
+                                )
+                                .semantics {
+                                    selected = isSelected
+                                }
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = repo.fullName,
+                                style = DoraiTypography.bodyMedium,
+                                color = colors.textPrimary,
+                                modifier = Modifier.weight(1f, fill = false),
+                            )
+                            if (isSelected) {
+                                IconButton(
+                                    onClick = { repositoryToClone.value = null },
+                                    modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Clear,
+                                        contentDescription = stringResource(Res.string.settings_workspace_clear_selection),
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
 
-                // Clone status
-                when (val clone = state.cloneState) {
-                    is CloneState.Cloning -> {
+                // Clone controls (only after selecting a repository)
+                repositoryToClone.value?.let { repo ->
+                    Column(modifier = Modifier.fillMaxWidth()) {
                         Text(
-                            text = stringResource(Res.string.settings_workspace_cloning),
+                            text = stringResource(Res.string.settings_workspace_project_name_label),
                             style = DoraiTypography.bodySmall,
                             color = colors.textSecondary,
                         )
-                    }
-
-                    is CloneState.Success -> {
-                        Text(
-                            text = stringResource(Res.string.settings_workspace_cloned),
-                            style = DoraiTypography.bodySmall,
-                            color = colors.textPrimary,
+                        OutlinedTextField(
+                            value = projectName.value,
+                            onValueChange = { projectName.value = it },
+                            label = { Text(text = stringResource(Res.string.settings_workspace_project_name_hint)) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
                         )
-                    }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End,
+                        ) {
+                            TextButton(
+                                onClick = { vm.refreshGitStatus() },
+                                enabled = state.cloneState !is CloneState.Cloning,
+                            ) {
+                                Text(text = stringResource(Res.string.settings_workspace_refresh_status))
+                            }
+                            TextButton(
+                                onClick = { vm.sync() },
+                                enabled = state.cloneState !is CloneState.Cloning,
+                            ) {
+                                Text(text = stringResource(Res.string.settings_workspace_sync))
+                            }
+                            Button(
+                                onClick = { showConfirm.value = true },
+                                enabled = projectName.value.isNotBlank() && state.cloneState !is CloneState.Cloning,
+                            ) {
+                                Text(text = stringResource(Res.string.settings_workspace_clone_button))
+                            }
+                        }
 
-                    is CloneState.Failure -> {
-                        Text(
-                            text = cloneErrorMessage(clone.error)
-                                ?: stringResource(Res.string.settings_workspace_error, clone.error),
-                            style = DoraiTypography.bodySmall,
-                            color = colors.error,
-                        )
-                    }
+                        // Clone status
+                        when (val clone = state.cloneState) {
+                            is CloneState.Cloning -> {
+                                Text(
+                                    text = stringResource(Res.string.settings_workspace_cloning),
+                                    style = DoraiTypography.bodySmall,
+                                    color = colors.textSecondary,
+                                )
+                            }
 
-                    CloneState.Idle -> {}
+                            is CloneState.Success -> {
+                                Text(
+                                    text = stringResource(Res.string.settings_workspace_cloned),
+                                    style = DoraiTypography.bodySmall,
+                                    color = colors.textPrimary,
+                                )
+                            }
+
+                            is CloneState.Failure -> {
+                                Text(
+                                    text = cloneErrorMessage(clone.error)
+                                        ?: stringResource(Res.string.settings_workspace_error, clone.error),
+                                    style = DoraiTypography.bodySmall,
+                                    color = colors.error,
+                                )
+                            }
+
+                            CloneState.Idle -> {}
+                        }
+
+                        state.lastSync?.let { instant ->
+                            val local = kotlinx.datetime.Instant.fromEpochMilliseconds(instant.toEpochMilliseconds())
+                                .toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault())
+                            Text(
+                                text = stringResource(
+                                    Res.string.settings_workspace_last_sync,
+                                    "${local.day}/${local.monthNumber}/${local.year} ${local.hour.toString().padStart(2, '0')}:${local.minute.toString().padStart(2, '0')}",
+                                ),
+                                style = DoraiTypography.bodySmall,
+                                color = colors.textSecondary,
+                            )
+                        }
+
+                        state.lastError?.let { error ->
+                            Text(
+                                text = cloneErrorMessage(error) ?: stringResource(Res.string.settings_workspace_error, error),
+                                style = DoraiTypography.bodySmall,
+                                color = colors.error,
+                            )
+                        }
+                    }
                 }
 
-                state.lastSync?.let { instant ->
-                    val local = kotlinx.datetime.Instant.fromEpochMilliseconds(instant.toEpochMilliseconds())
-                        .toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault())
-                    Text(
-                        text = stringResource(
-                            Res.string.settings_workspace_last_sync,
-                            "${local.day}/${local.monthNumber}/${local.year} ${local.hour.toString().padStart(2, '0')}:${local.minute.toString().padStart(2, '0')}",
-                        ),
-                        style = DoraiTypography.bodySmall,
-                        color = colors.textSecondary,
+                // Confirmation dialog (clone)
+                if (showConfirm.value && repositoryToClone.value != null) {
+                    val repo = repositoryToClone.value!!
+                    AlertDialog(
+                        onDismissRequest = {
+                            showConfirm.value = false
+                            repositoryToClone.value = null
+                        },
+                        title = {
+                            Text(text = stringResource(Res.string.settings_workspace_confirm_clone_title))
+                        },
+                        text = {
+                            Text(
+                                text = stringResource(
+                                    Res.string.settings_workspace_confirm_clone_message,
+                                    repo.fullName,
+                                    projectName.value.ifBlank { repo.name },
+                                ),
+                            )
+                        },
+                        confirmButton = {
+                            Button(
+                                onClick = {
+                                    val name = projectName.value.ifBlank { repo.name }
+                                    vm.selectAndClone(repo, name)
+                                    showConfirm.value = false
+                                    repositoryToClone.value = null
+                                },
+                            ) {
+                                Text(text = stringResource(Res.string.settings_workspace_clone_button))
+                            }
+                        },
+                        dismissButton = {
+                            TextButton(
+                                onClick = {
+                                    showConfirm.value = false
+                                    repositoryToClone.value = null
+                                },
+                            ) {
+                                Text(text = stringResource(Res.string.settings_workspace_clone_cancel))
+                            }
+                        },
                     )
                 }
 
-                state.lastError?.let { error ->
-                    Text(
-                        text = cloneErrorMessage(error) ?: stringResource(Res.string.settings_workspace_error, error),
-                        style = DoraiTypography.bodySmall,
-                        color = colors.error,
+                // Confirmation dialog (disconnect)
+                if (showDisconnectConfirm.value) {
+                    AlertDialog(
+                        onDismissRequest = { showDisconnectConfirm.value = false },
+                        title = {
+                            Text(text = stringResource(Res.string.settings_workspace_disconnect_confirm_title))
+                        },
+                        text = {
+                            Text(text = stringResource(Res.string.settings_workspace_disconnect_confirm_message))
+                        },
+                        confirmButton = {
+                            Button(onClick = {
+                                vm.disconnect()
+                                showDisconnectConfirm.value = false
+                            }) {
+                                Text(text = stringResource(Res.string.settings_workspace_disconnect))
+                            }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { showDisconnectConfirm.value = false }) {
+                                Text(text = stringResource(Res.string.settings_workspace_clone_cancel))
+                            }
+                        },
                     )
                 }
             }
-        }
-
-        // Confirmation dialog (clone)
-        if (showConfirm.value && repositoryToClone.value != null) {
-            val repo = repositoryToClone.value!!
-            AlertDialog(
-                onDismissRequest = {
-                    showConfirm.value = false
-                    repositoryToClone.value = null
-                },
-                title = {
-                    Text(text = stringResource(Res.string.settings_workspace_confirm_clone_title))
-                },
-                text = {
-                    Text(
-                        text = stringResource(
-                            Res.string.settings_workspace_confirm_clone_message,
-                            repo.fullName,
-                            projectName.value.ifBlank { repo.name },
-                        ),
-                    )
-                },
-                confirmButton = {
-                    Button(
-                        onClick = {
-                            val name = projectName.value.ifBlank { repo.name }
-                            vm.selectAndClone(repo, name)
-                            showConfirm.value = false
-                            repositoryToClone.value = null
-                        },
-                    ) {
-                        Text(text = stringResource(Res.string.settings_workspace_clone_button))
-                    }
-                },
-                dismissButton = {
-                    TextButton(
-                        onClick = {
-                            showConfirm.value = false
-                            repositoryToClone.value = null
-                        },
-                    ) {
-                        Text(text = stringResource(Res.string.settings_workspace_clone_cancel))
-                    }
-                },
-            )
-        }
-
-        // Confirmation dialog (disconnect)
-        if (showDisconnectConfirm.value) {
-            AlertDialog(
-                onDismissRequest = { showDisconnectConfirm.value = false },
-                title = {
-                    Text(text = stringResource(Res.string.settings_workspace_disconnect_confirm_title))
-                },
-                text = {
-                    Text(text = stringResource(Res.string.settings_workspace_disconnect_confirm_message))
-                },
-                confirmButton = {
-                    Button(onClick = {
-                        vm.disconnect()
-                        showDisconnectConfirm.value = false
-                    }) {
-                        Text(text = stringResource(Res.string.settings_workspace_disconnect))
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { showDisconnectConfirm.value = false }) {
-                        Text(text = stringResource(Res.string.settings_workspace_clone_cancel))
-                    }
-                },
-            )
-        }
-    }
+        },
+    )
 }
 
 @Composable

@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -74,6 +75,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
@@ -413,6 +415,7 @@ private fun SettingsHome(
     debugBuildStamp: String? = null,
 ) {
     val colors = LocalDoraiColors.current
+    val isCompact = LocalDoraiWindowWidthClass.current.isCompact
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -420,13 +423,13 @@ private fun SettingsHome(
             .padding(DoraiSpacing.MD),
         verticalArrangement = Arrangement.spacedBy(DoraiSpacing.MD),
     ) {
-        // Compact, bordered dark header card (WCAG AA compliant, subtle separation).
+        // A calm, high contrast hero gives the settings landing page a clear starting point.
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(DesignTokens.RadiusCard))
                 .background(colors.surface2)
-                .border(1.dp, colors.line, RoundedCornerShape(DesignTokens.RadiusCard))
+                .border(1.dp, colors.primary.copy(alpha = 0.24f), RoundedCornerShape(DesignTokens.RadiusCard))
                 .padding(DoraiSpacing.LG),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -434,7 +437,7 @@ private fun SettingsHome(
                     Text(
                         text = stringResource(Res.string.settings_screen_title),
                         color = colors.text,
-                        fontSize = 22.sp,
+                        fontSize = 26.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.semantics { heading() },
                     )
@@ -442,12 +445,13 @@ private fun SettingsHome(
                     Text(
                         text = stringResource(Res.string.settings_page_general_description),
                         color = colors.muted,
-                        fontSize = 13.sp,
+                        fontSize = 14.sp,
+                        lineHeight = 20.sp,
                     )
                 }
                 Box(
                     modifier = Modifier
-                        .size(44.dp)
+                        .size(52.dp)
                         .clip(CircleShape)
                         .background(colors.primary.copy(alpha = 0.16f))
                         .border(1.dp, colors.primary.copy(alpha = 0.35f), CircleShape),
@@ -457,62 +461,26 @@ private fun SettingsHome(
                         imageVector = Icons.Default.SmartToy,
                         contentDescription = null,
                         tint = colors.primary,
-                        modifier = Modifier.size(24.dp),
+                        modifier = Modifier.size(28.dp),
                     )
                 }
             }
         }
 
-        SettingsCategory.entries.forEach { category ->
-            val shape = RoundedCornerShape(16.dp)
+        SettingsCategory.entries.chunked(if (isCompact) 1 else 2).forEach { rowCategories ->
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(shape)
-                    .background(colors.surface)
-                    .border(1.dp, colors.line.copy(alpha = 0.7f), shape)
-                    .clickable(role = Role.Button) { onCategorySelected(category) }
-                    .handCursor()
-                    .defaultMinSize(minHeight = 68.dp)
-                    .padding(horizontal = DoraiSpacing.MD, vertical = DoraiSpacing.SM),
-                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(DoraiSpacing.MD),
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(colors.primary.copy(alpha = 0.14f)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = category.icon,
-                        contentDescription = null,
-                        tint = colors.primary,
-                        modifier = Modifier.size(20.dp),
+                rowCategories.forEach { category ->
+                    SettingsCategoryCard(
+                        category = category,
+                        compact = isCompact,
+                        modifier = Modifier.weight(1f),
+                        onClick = { onCategorySelected(category) },
                     )
                 }
-                Spacer(modifier = Modifier.width(DoraiSpacing.MD))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(category.titleRes),
-                        color = colors.text,
-                        fontSize = 15.sp,
-                        lineHeight = 21.sp,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        text = stringResource(category.subtitleRes),
-                        color = colors.muted,
-                        fontSize = 12.5.sp,
-                        lineHeight = 18.sp,
-                    )
-                }
-                Icon(
-                    imageVector = Icons.Default.ChevronRight,
-                    contentDescription = null,
-                    tint = colors.muted,
-                    modifier = Modifier.size(20.dp),
-                )
+                if (rowCategories.size == 1 && !isCompact) Spacer(modifier = Modifier.weight(1f))
             }
         }
 
@@ -524,6 +492,114 @@ private fun SettingsHome(
                 modifier = Modifier.fillMaxWidth().padding(vertical = DoraiSpacing.SM),
             )
         }
+    }
+}
+
+@Composable
+private fun SettingsCategoryCard(
+    category: SettingsCategory,
+    compact: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val colors = LocalDoraiColors.current
+    val shape = RoundedCornerShape(if (compact) 18.dp else 20.dp)
+    val cardModifier = modifier
+        .then(if (compact) Modifier.fillMaxWidth() else Modifier)
+        .defaultMinSize(minHeight = if (compact) 76.dp else 132.dp)
+        .shadow(2.dp, shape)
+        .clip(shape)
+        .background(colors.surface)
+        .border(1.dp, colors.line.copy(alpha = 0.72f), shape)
+        .clickable(role = Role.Button, onClick = onClick)
+        .handCursor()
+        .padding(DoraiSpacing.MD)
+    val title = stringResource(category.titleRes)
+    val description = stringResource(category.subtitleRes)
+
+    if (compact) {
+        Row(
+            modifier = cardModifier,
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(DoraiSpacing.MD),
+        ) {
+            SettingsCategoryIcon(category = category, size = 42.dp)
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    color = colors.text,
+                    fontSize = 15.sp,
+                    lineHeight = 21.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    text = description,
+                    color = colors.muted,
+                    fontSize = 12.5.sp,
+                    lineHeight = 18.sp,
+                )
+            }
+            Icon(
+                imageVector = Icons.Default.ChevronRight,
+                contentDescription = null,
+                tint = colors.muted,
+                modifier = Modifier.size(20.dp),
+            )
+        }
+    } else {
+        Column(
+            modifier = cardModifier,
+            verticalArrangement = Arrangement.spacedBy(DoraiSpacing.SM),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SettingsCategoryIcon(category = category, size = 42.dp)
+                Spacer(modifier = Modifier.weight(1f))
+                Icon(
+                    imageVector = Icons.Default.ChevronRight,
+                    contentDescription = null,
+                    tint = colors.muted,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+            Text(
+                text = title,
+                color = colors.text,
+                fontSize = 15.sp,
+                lineHeight = 21.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Text(
+                text = description,
+                color = colors.muted,
+                fontSize = 12.5.sp,
+                lineHeight = 18.sp,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SettingsCategoryIcon(
+    category: SettingsCategory,
+    size: androidx.compose.ui.unit.Dp,
+) {
+    val colors = LocalDoraiColors.current
+    Box(
+        modifier = Modifier
+            .size(size)
+            .clip(RoundedCornerShape(14.dp))
+            .background(colors.primary.copy(alpha = 0.15f)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = category.icon,
+            contentDescription = null,
+            tint = colors.primary,
+            modifier = Modifier.size(21.dp),
+        )
     }
 }
 
@@ -567,6 +643,17 @@ internal fun SettingsCategoryListPane(
                         .padding(horizontal = 10.dp, vertical = 8.dp),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (isSelected) {
+                            Box(
+                                modifier = Modifier
+                                    .size(width = 3.dp, height = 22.dp)
+                                    .clip(CircleShape)
+                                    .background(colors.primary),
+                            )
+                        } else {
+                            Spacer(modifier = Modifier.width(3.dp))
+                        }
+                        Spacer(modifier = Modifier.width(7.dp))
                         Box(
                             modifier = Modifier
                                 .size(30.dp)
@@ -622,18 +709,21 @@ private fun SettingsCategoryContent(
         modifier = Modifier
             .fillMaxSize()
             .padding(DoraiSpacing.MD),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         SettingsDetailHeader(
             title = stringResource(category.titleRes),
             icon = category.icon,
             description = stringResource(category.subtitleRes),
             onBack = onNavigateHome.takeIf { LocalDoraiWindowWidthClass.current.isCompact },
+            modifier = Modifier.widthIn(max = 920.dp).fillMaxWidth(),
         )
         Spacer(modifier = Modifier.height(DoraiSpacing.LG))
 
         Column(
             modifier = Modifier
                 .weight(1f)
+                .widthIn(max = 920.dp)
                 .fillMaxWidth()
                 .verticalScroll(scrollState),
             verticalArrangement = Arrangement.spacedBy(DoraiSpacing.MD),
@@ -669,29 +759,34 @@ private fun SettingsCategoryContent(
                     }
 
                     SettingsCategory.Tools -> {
-                        PluginsSection(tools = uiState.tools, onToggleTool = actions.onToggleTool)
-                        // Skills stay visible on every platform: without the sandbox the section
-                        // explains what is missing and links to the sandbox setup, so the capability
-                        // is never silently hidden.
-                        SkillsSection(
-                            skills = uiState.skills,
-                            onUninstallSkill = actions.onUninstallSkill,
-                            showAddDialog = uiState.showAddSkillDialog,
-                            onShowAddDialog = actions.onShowAddSkillDialog,
-                            onInstallGitHub = actions.onInstallGitHubSkill,
-                            onInstallBrowsed = actions.onInstallBrowsedSkill,
-                            isInstalling = uiState.isInstallingSkill,
-                            installError = uiState.skillInstallError,
-                            browsableSkills = uiState.browsableSkills,
-                            isBrowsing = uiState.isBrowsingSkills,
-                            browseFailed = uiState.browseSkillsFailed,
-                            isSandboxInstalled = sandboxState?.sandboxInstalled ?: false,
-                            onNavigateToSandbox = onNavigateToWorkspace,
-                            onBrowseSkills = actions.onBrowseSkills,
+                        StaggeredSettingsColumns(
+                            minSplitWidth = 920.dp,
+                            start = {
+                                PluginsSection(tools = uiState.tools, onToggleTool = actions.onToggleTool)
+                            },
+                            end = {
+                                // Skills stay visible on every platform: without the sandbox the
+                                // section explains what is missing and links to setup.
+                                SkillsSection(
+                                    skills = uiState.skills,
+                                    onUninstallSkill = actions.onUninstallSkill,
+                                    showAddDialog = uiState.showAddSkillDialog,
+                                    onShowAddDialog = actions.onShowAddSkillDialog,
+                                    onInstallGitHub = actions.onInstallGitHubSkill,
+                                    onInstallBrowsed = actions.onInstallBrowsedSkill,
+                                    isInstalling = uiState.isInstallingSkill,
+                                    installError = uiState.skillInstallError,
+                                    browsableSkills = uiState.browsableSkills,
+                                    isBrowsing = uiState.isBrowsingSkills,
+                                    browseFailed = uiState.browseSkillsFailed,
+                                    isSandboxInstalled = sandboxState?.sandboxInstalled ?: false,
+                                    onNavigateToSandbox = onNavigateToWorkspace,
+                                    onBrowseSkills = actions.onBrowseSkills,
+                                )
+                                SettingsDetailSectionHeading(stringResource(Res.string.settings_tools_integrations))
+                                IntegrationRequestCard()
+                            },
                         )
-                        SettingsDetailSectionHeading(stringResource(Res.string.settings_tools_integrations))
-
-                        IntegrationRequestCard()
                     }
 
                     SettingsCategory.Mcp -> {
@@ -813,27 +908,33 @@ private fun AppearanceSettingsContent(
         Text(stringResource(Res.string.settings_theme_presets, ThemePresets.all.size), color = colors.text, fontSize = 15.sp, fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.height(DoraiSpacing.SM))
 
-        val cols = if (widthClass == DoraiWindowWidthClass.Compact) 2 else 4
         val presets = ThemePresets.all
 
-        Column(verticalArrangement = Arrangement.spacedBy(DoraiSpacing.SM)) {
-            presets.chunked(cols).forEach { rowPresets ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(DoraiSpacing.SM),
-                ) {
-                    rowPresets.forEach { palette ->
-                        Box(modifier = Modifier.weight(1f)) {
-                            DoraiThemePresetTile(
-                                palette = palette,
-                                isSelected = palette.id == selectedThemeId,
-                                onSelect = { onThemeSelected(palette.id) },
-                            )
+        androidx.compose.foundation.layout.BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            val cols = when {
+                widthClass == DoraiWindowWidthClass.Compact -> 2
+                maxWidth >= 760.dp -> 4
+                else -> 3
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(DoraiSpacing.SM)) {
+                presets.chunked(cols).forEach { rowPresets ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(DoraiSpacing.SM),
+                    ) {
+                        rowPresets.forEach { palette ->
+                            Box(modifier = Modifier.weight(1f)) {
+                                DoraiThemePresetTile(
+                                    palette = palette,
+                                    isSelected = palette.id == selectedThemeId,
+                                    onSelect = { onThemeSelected(palette.id) },
+                                )
+                            }
                         }
-                    }
-                    // Fill remaining slots in last row
-                    repeat(cols - rowPresets.size) {
-                        Spacer(modifier = Modifier.weight(1f))
+                        // Fill remaining slots in last row
+                        repeat(cols - rowPresets.size) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
                     }
                 }
             }
@@ -1324,47 +1425,50 @@ private fun AccountFlowContent(
     actions: SettingsActions,
     onOpenAccountAuth: (() -> Unit)? = null,
 ) {
-    // Profile
-    AccountProfileCard(
-        isLocalOnly = uiState.isLocalOnlyStorage,
-        onToggleLocalOnly = actions.onToggleLocalOnlyStorage,
-    )
-
-    // Optional sign-in / profile entry — the rest of the app stays usable without it.
-    if (onOpenAccountAuth != null) {
-        SettingsSectionCard {
-            SettingsPreferenceRow(
-                title = stringResource(Res.string.auth_open_account),
-                subtitle = stringResource(Res.string.auth_open_account_subtitle),
-                leadingIcon = Icons.Default.AccountCircle,
-                onClick = onOpenAccountAuth,
+    StaggeredSettingsColumns(
+        minSplitWidth = 760.dp,
+        start = {
+            // Profile and security stay together as one account setup flow.
+            AccountProfileCard(
+                isLocalOnly = uiState.isLocalOnlyStorage,
+                onToggleLocalOnly = actions.onToggleLocalOnlyStorage,
             )
-        }
-    }
 
-    // Privacy & Security — Authentication & Sessions
-    SettingsDetailSectionHeading(stringResource(Res.string.account_section_privacy))
-    DoraiCloudSection()
+            // Optional sign-in / profile entry — the rest of the app stays usable without it.
+            if (onOpenAccountAuth != null) {
+                SettingsSectionCard {
+                    SettingsPreferenceRow(
+                        title = stringResource(Res.string.auth_open_account),
+                        subtitle = stringResource(Res.string.auth_open_account_subtitle),
+                        leadingIcon = Icons.Default.AccountCircle,
+                        onClick = onOpenAccountAuth,
+                    )
+                }
+            }
 
-    // Data Controls — export/import and chat history management
-    SettingsDetailSectionHeading(stringResource(Res.string.account_section_data))
-    ExportImportSection(
-        onExportSettings = actions.onExportSettings,
-        onPrepareExport = actions.onPrepareExport,
-        onImportSettings = actions.onImportSettings,
-        showHeader = false,
+            SettingsDetailSectionHeading(stringResource(Res.string.account_section_privacy))
+            DoraiCloudSection()
+        },
+        end = {
+            SettingsDetailSectionHeading(stringResource(Res.string.account_section_data))
+            ExportImportSection(
+                onExportSettings = actions.onExportSettings,
+                onPrepareExport = actions.onPrepareExport,
+                onImportSettings = actions.onImportSettings,
+                showHeader = false,
+            )
+            DataControlContent(uiState = uiState, actions = actions)
+
+            SettingsDetailSectionHeading(stringResource(Res.string.account_section_about))
+            SettingsSectionCard {
+                Text(
+                    text = stringResource(Res.string.settings_version, com.dorai.ai.Version.appVersion),
+                    color = LocalDoraiColors.current.muted,
+                    fontSize = 12.5.sp,
+                )
+            }
+        },
     )
-    DataControlContent(uiState = uiState, actions = actions)
-
-    // About Dorai AI
-    SettingsDetailSectionHeading(stringResource(Res.string.account_section_about))
-    SettingsSectionCard {
-        Text(
-            text = stringResource(Res.string.settings_version, com.dorai.ai.Version.appVersion),
-            color = LocalDoraiColors.current.muted,
-            fontSize = 12.5.sp,
-        )
-    }
 }
 
 @Composable

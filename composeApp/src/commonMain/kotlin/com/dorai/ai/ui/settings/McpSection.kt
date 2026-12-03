@@ -192,87 +192,91 @@ internal fun McpServersSection(
 
         Spacer(Modifier.height(20.dp))
 
-        // Connectors you added
-        SettingsSubsectionHeader(
-            title = stringResource(Res.string.settings_connectors_yours),
-            count = mcpServers.size,
-        )
-        Spacer(Modifier.height(8.dp))
-        when {
-            mcpServers.isEmpty() -> SettingsEmptyState(
-                message = stringResource(Res.string.settings_connectors_empty),
-            )
-
-            installedServers.isEmpty() -> SettingsEmptyState(
-                message = stringResource(Res.string.settings_connectors_no_match),
-            )
-
-            else -> {
-                for (server in installedServers) {
-                    McpServerCard(
-                        server = server,
-                        onToggle = { enabled -> onToggleMcpServer(server.id, enabled) },
-                        onRemove = { pendingRemoval = server },
-                        onRefresh = { onRefreshMcpServer(server.id) },
-                        onToggleTool = onToggleTool,
-                        onAuthorize = { onAuthorizeMcpServer(server.id) },
-                        onRevoke = { onRevokeMcpServerOAuth(server.id) },
+        StaggeredSettingsColumns(
+            minSplitWidth = 920.dp,
+            start = {
+                // Keep installed connectors in their own workspace beside discovery on wide panes.
+                SettingsSubsectionHeader(
+                    title = stringResource(Res.string.settings_connectors_yours),
+                    count = mcpServers.size,
+                )
+                Spacer(Modifier.height(8.dp))
+                when {
+                    mcpServers.isEmpty() -> SettingsEmptyState(
+                        message = stringResource(Res.string.settings_connectors_empty),
                     )
-                    Spacer(Modifier.height(8.dp))
-                }
-            }
-        }
 
-        Spacer(Modifier.height(20.dp))
+                    installedServers.isEmpty() -> SettingsEmptyState(
+                        message = stringResource(Res.string.settings_connectors_no_match),
+                    )
 
-        // Curated catalog
-        SettingsSubsectionHeader(
-            title = stringResource(Res.string.settings_connectors_top),
-            count = popularServers.size,
-        )
-        Spacer(Modifier.height(8.dp))
-        if (popularServers.isEmpty()) {
-            SettingsEmptyState(
-                message = stringResource(Res.string.settings_connectors_no_match),
-            )
-        } else {
-            popularServers.forEachIndexed { index, server ->
-                val isAdded = mcpServers.any { saved ->
-                    matchesPopularMcpUrl(saved.url, server.url)
-                }
-                val publisher = connectorPublisher(server)
-                val meta = buildString {
-                    append(stringResource(Res.string.settings_library_publisher, publisher))
-                    if (server.requiresAuth) {
-                        append(" · ")
-                        append(stringResource(Res.string.settings_connectors_setup_required))
+                    else -> {
+                        for (server in installedServers) {
+                            McpServerCard(
+                                server = server,
+                                onToggle = { enabled -> onToggleMcpServer(server.id, enabled) },
+                                onRemove = { pendingRemoval = server },
+                                onRefresh = { onRefreshMcpServer(server.id) },
+                                onToggleTool = onToggleTool,
+                                onAuthorize = { onAuthorizeMcpServer(server.id) },
+                                onRevoke = { onRevokeMcpServerOAuth(server.id) },
+                            )
+                            Spacer(Modifier.height(8.dp))
+                        }
                     }
                 }
-                ConnectorDiscoverRow(
-                    name = server.name,
-                    description = server.description,
-                    meta = meta,
-                    isAdded = isAdded,
-                    icon = mcpServerIconFor(server.name, server.url),
-                    addContentDescription = stringResource(
-                        Res.string.settings_connectors_add,
-                    ),
-                    onAdd = {
-                        if (server.requiresAuth) {
-                            prefillPopular = server
-                            onShowAddDialog(true)
-                        } else {
-                            onAddPopularMcpServer(server)
-                        }
-                    },
+            },
+            end = {
+                // Curated catalog remains independently scannable with its own result count.
+                SettingsSubsectionHeader(
+                    title = stringResource(Res.string.settings_connectors_top),
+                    count = popularServers.size,
                 )
-                if (index != popularServers.lastIndex) {
-                    HorizontalDivider(
-                        color = LocalDesignColorTokens.current.borderSubtle,
+                Spacer(Modifier.height(8.dp))
+                if (popularServers.isEmpty()) {
+                    SettingsEmptyState(
+                        message = stringResource(Res.string.settings_connectors_no_match),
                     )
+                } else {
+                    popularServers.forEachIndexed { index, server ->
+                        val isAdded = mcpServers.any { saved ->
+                            matchesPopularMcpUrl(saved.url, server.url)
+                        }
+                        val publisher = connectorPublisher(server)
+                        val meta = buildString {
+                            append(stringResource(Res.string.settings_library_publisher, publisher))
+                            if (server.requiresAuth) {
+                                append(" · ")
+                                append(stringResource(Res.string.settings_connectors_setup_required))
+                            }
+                        }
+                        ConnectorDiscoverRow(
+                            name = server.name,
+                            description = server.description,
+                            meta = meta,
+                            isAdded = isAdded,
+                            icon = mcpServerIconFor(server.name, server.url),
+                            addContentDescription = stringResource(
+                                Res.string.settings_connectors_add,
+                            ),
+                            onAdd = {
+                                if (server.requiresAuth) {
+                                    prefillPopular = server
+                                    onShowAddDialog(true)
+                                } else {
+                                    onAddPopularMcpServer(server)
+                                }
+                            },
+                        )
+                        if (index != popularServers.lastIndex) {
+                            HorizontalDivider(
+                                color = LocalDesignColorTokens.current.borderSubtle,
+                            )
+                        }
+                    }
                 }
-            }
-        }
+            },
+        )
 
         // Keep the last card clear of the bottom navigation bar when the list scrolls to its end.
         Spacer(Modifier.height(64.dp))

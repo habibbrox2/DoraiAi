@@ -64,9 +64,9 @@ internal fun SettingsSectionCard(
             .fillMaxWidth()
             // shadow() must precede background/border: it draws behind this node's
             // content, so applying it last would hide the elevation entirely.
-            .shadow(elevation = 2.dp, shape = SettingsShapes.section)
+            .shadow(elevation = 3.dp, shape = SettingsShapes.section)
             .background(colors.surface, SettingsShapes.section)
-            .border(1.dp, colors.line.copy(alpha = 0.7f), SettingsShapes.section)
+            .border(1.dp, colors.line.copy(alpha = 0.82f), SettingsShapes.section)
             .padding(DoraiSpacing.MD),
         content = content,
     )
@@ -90,7 +90,15 @@ internal fun SettingsDetailHeader(
     actions: (@Composable RowScope.() -> Unit)? = null,
 ) {
     val colors = LocalDoraiColors.current
-    Column(modifier = modifier.fillMaxWidth().background(colors.background)) {
+    val headerShape = SettingsShapes.panel
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(headerShape)
+            .background(colors.surface2)
+            .border(1.dp, colors.line.copy(alpha = 0.82f), headerShape)
+            .padding(horizontal = DoraiSpacing.MD, vertical = DoraiSpacing.SM),
+    ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -111,7 +119,7 @@ internal fun SettingsDetailHeader(
             Box(
                 modifier = Modifier
                     .size(40.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(14.dp))
                     .background(colors.primary.copy(alpha = 0.14f)),
                 contentAlignment = Alignment.Center,
             ) {
@@ -119,7 +127,7 @@ internal fun SettingsDetailHeader(
                     imageVector = icon,
                     contentDescription = null,
                     tint = colors.primary,
-                    modifier = Modifier.size(22.dp),
+                    modifier = Modifier.size(21.dp),
                 )
             }
             Spacer(modifier = Modifier.width(DoraiSpacing.MD))
@@ -154,7 +162,7 @@ internal fun SettingsDetailHeader(
             )
         }
         Spacer(modifier = Modifier.height(DoraiSpacing.SM))
-        HorizontalDivider(color = colors.line.copy(alpha = 0.5f), thickness = 1.dp)
+        HorizontalDivider(color = colors.line.copy(alpha = 0.36f), thickness = 1.dp)
     }
 }
 
@@ -204,6 +212,7 @@ internal fun SettingsSwitchCard(
     description: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
+    enabled: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalDoraiColors.current
@@ -214,6 +223,7 @@ internal fun SettingsSwitchCard(
                 .fillMaxWidth()
                 .defaultMinSize(minHeight = 48.dp)
                 .clickable(
+                    enabled = enabled,
                     interactionSource = interactionSource,
                     indication = androidx.compose.foundation.LocalIndication.current,
                     role = Role.Switch,
@@ -237,6 +247,7 @@ internal fun SettingsSwitchCard(
             Switch(
                 checked = checked,
                 onCheckedChange = null,
+                enabled = enabled,
                 interactionSource = interactionSource,
                 colors = SwitchDefaults.colors(
                     checkedThumbColor = colors.onPrimary,
