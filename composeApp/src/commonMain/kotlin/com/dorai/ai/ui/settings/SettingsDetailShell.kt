@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.dorai.ai.theme.tokens.DoraiSpacing
@@ -44,7 +44,9 @@ fun SettingsDetailShell(
     val colors = LocalDoraiColors.current
 
     // Fresh scroll position per category: switching tabs always lands on the header
-    val scrollState = remember(category) { ScrollState(initial = 0) }
+    val scrollState = rememberSaveable(category, saver = ScrollState.Saver) {
+        ScrollState(initial = 0)
+    }
 
     if (widthClass.isCompact) {
         // Compact: single scrollable column
