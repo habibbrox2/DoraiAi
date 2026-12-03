@@ -6,6 +6,7 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -88,6 +89,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dorai.ai.PlatformBackHandler
 import com.dorai.ai.Version
 import com.dorai.ai.data.AppSettings
 import com.dorai.ai.theme.data.ThemePresets
@@ -262,6 +264,15 @@ fun DoraiSettingsScreen(
     val colors = LocalDoraiColors.current
     var selectedCat by remember(activeCategory) { mutableStateOf(activeCategory) }
 
+    // The app shell owns destination-level back navigation. Once a compact
+    // settings category is open, settings must consume the first back press so
+    // it returns to the category landing page instead of jumping straight to
+    // the previous app destination.
+    PlatformBackHandler(enabled = widthClass.isCompact && selectedCat != null) {
+        selectedCat = null
+        onCategoryChanged(null)
+    }
+
     if (widthClass.isCompact) {
         if (selectedCat == null) {
             SettingsHome(
@@ -279,6 +290,13 @@ fun DoraiSettingsScreen(
                     .fillMaxSize()
                     .background(colors.background),
             ) {
+                SettingsCategoryStrip(
+                    selectedCategory = category,
+                    onCategorySelected = {
+                        selectedCat = it
+                        onCategoryChanged(it)
+                    },
+                )
                 Box(
                     modifier = Modifier
                         .weight(1f)
@@ -356,6 +374,62 @@ fun DoraiSettingsScreen(
             },
             modifier = modifier,
         )
+    }
+}
+
+/**
+ * Compact category navigation mirrors the prototype's horizontal category
+ * strip. It keeps category switching available without forcing users to back
+ * out to the landing page first.
+ */
+@Composable
+private fun SettingsCategoryStrip(
+    selectedCategory: SettingsCategory,
+    onCategorySelected: (SettingsCategory) -> Unit,
+) {
+    val colors = LocalDoraiColors.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = DoraiSpacing.SM, vertical = DoraiSpacing.XS),
+        horizontalArrangement = Arrangement.spacedBy(DoraiSpacing.XS),
+    ) {
+        SettingsCategory.entries.forEach { category ->
+            val selected = category == selectedCategory
+            Row(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(if (selected) colors.primary.copy(alpha = 0.14f) else colors.surface)
+                    .border(
+                        width = 1.dp,
+                        color = if (selected) colors.primary.copy(alpha = 0.42f) else colors.line,
+                        shape = RoundedCornerShape(50),
+                    )
+                    .selectable(
+                        selected = selected,
+                        onClick = { onCategorySelected(category) },
+                        role = Role.Tab,
+                    )
+                    .padding(horizontal = 11.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Icon(
+                    imageVector = category.icon,
+                    contentDescription = null,
+                    tint = if (selected) colors.primary else colors.muted,
+                    modifier = Modifier.size(15.dp),
+                )
+                Text(
+                    text = stringResource(category.titleRes),
+                    color = if (selected) colors.primary else colors.muted,
+                    fontSize = 12.sp,
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                    maxLines = 1,
+                )
+            }
+        }
     }
 }
 
