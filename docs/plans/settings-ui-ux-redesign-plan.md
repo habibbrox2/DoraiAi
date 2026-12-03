@@ -42,14 +42,14 @@
 ### Checkpoint
 
 - [x] Compact category back handling and prototype-style horizontal category strip implemented in `DoraiSettingsScreen.kt`.
-- [ ] Commit the checkpoint after formatting and compile verification.
+- [x] Commit the checkpoint after formatting and compile verification (`7e6d833c9`).
 
 ## Phase 1 — Design Foundation and Responsive Navigation
 
 **Files:** `SettingsDesignTokens.kt`, `SettingsV2Components.kt`, `SettingsRows.kt`, `SettingsStatusBanner.kt`, `DoraiSettingsScreen.kt`, `DoraiAppShell.kt`, theme token files only where a missing semantic token is proven.
 
 - [ ] Align shared card, header, rail, chip, badge, toggle, action, loading, empty, error, and confirmation components with the navy/cyan/violet token contract while preserving light/system/custom themes.
-- [ ] Complete compact category strip and back-stack behavior; add a small navigation state abstraction only if direct composable testing remains impossible.
+- [x] Complete compact category strip and back-stack behavior; Android system back now returns from a category to the Settings landing page before app-level navigation.
 - [ ] Ensure medium/tablet detail panes use a stable width, readable max content width, and independent scroll state; remove dead duplicate shell paths only after reference search confirms no callers.
 - [ ] Add keyboard/focus/hover semantics for desktop and minimum 48dp targets for every action.
 - [ ] Add/extend common tests for category order, back transitions, selected state, and responsive width rules.
