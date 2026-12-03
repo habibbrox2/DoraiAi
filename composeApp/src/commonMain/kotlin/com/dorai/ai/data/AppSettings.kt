@@ -174,6 +174,8 @@ data class ServiceInstance(
 class AppSettings(internal val settings: Settings) {
 
     private val cloudSessionJson = Json { ignoreUnknownKeys = true }
+    private val _localOnlyStorageFlow = MutableStateFlow(isLocalOnlyStorage())
+    val localOnlyStorageFlow: StateFlow<Boolean> = _localOnlyStorageFlow
 
     // App open tracking
     fun trackAppOpen(): Int {
@@ -507,7 +509,36 @@ class AppSettings(internal val settings: Settings) {
 
     fun setLocalOnlyStorage(enabled: Boolean) {
         settings.putBoolean(KEY_LOCAL_ONLY_STORAGE, enabled)
+        _localOnlyStorageFlow.value = enabled
     }
+
+    /** Passphrase for end-to-end cloud sync, stored in the platform secure settings store. */
+    fun getDoraiCloudSyncPassphrase(userId: String): String? = settings.getStringOrNull(doraiCloudSyncKey(KEY_DORAI_CLOUD_SYNC_PASSPHRASE_PREFIX, userId))
+
+    fun setDoraiCloudSyncPassphrase(userId: String, passphrase: String?) {
+        val key = doraiCloudSyncKey(KEY_DORAI_CLOUD_SYNC_PASSPHRASE_PREFIX, userId)
+        if (passphrase.isNullOrBlank()) settings.remove(key) else settings.putString(key, passphrase)
+    }
+
+    fun getDoraiCloudSyncLastHash(userId: String): String = settings.getString(doraiCloudSyncKey(KEY_DORAI_CLOUD_SYNC_HASH_PREFIX, userId), "")
+
+    fun setDoraiCloudSyncLastHash(userId: String, hash: String) {
+        settings.putString(doraiCloudSyncKey(KEY_DORAI_CLOUD_SYNC_HASH_PREFIX, userId), hash)
+    }
+
+    fun getDoraiCloudSyncRemoteTimestamp(userId: String): Long = settings.getLong(doraiCloudSyncKey(KEY_DORAI_CLOUD_SYNC_REMOTE_AT_PREFIX, userId), 0L)
+
+    fun setDoraiCloudSyncRemoteTimestamp(userId: String, timestamp: Long) {
+        settings.putLong(doraiCloudSyncKey(KEY_DORAI_CLOUD_SYNC_REMOTE_AT_PREFIX, userId), timestamp)
+    }
+
+    fun isDoraiCloudSyncNeedsResolution(userId: String): Boolean = settings.getBoolean(doraiCloudSyncKey(KEY_DORAI_CLOUD_SYNC_CONFLICT_PREFIX, userId), false)
+
+    fun setDoraiCloudSyncNeedsResolution(userId: String, needed: Boolean) {
+        settings.putBoolean(doraiCloudSyncKey(KEY_DORAI_CLOUD_SYNC_CONFLICT_PREFIX, userId), needed)
+    }
+
+    private fun doraiCloudSyncKey(prefix: String, userId: String): String = "$prefix${userId.trim()}"
 
     // App updates
     fun isAutoUpdateEnabled(): Boolean = settings.getBoolean(KEY_AUTO_UPDATE_ENABLED, false)
@@ -962,6 +993,10 @@ class AppSettings(internal val settings: Settings) {
         const val KEY_DORAI_CLOUD_URL = "dorai_cloud_url"
         const val KEY_DORAI_CLOUD_SESSION = "dorai_cloud_session"
         const val KEY_DORAI_CLOUD_OAUTH_PENDING = "dorai_cloud_oauth_pending"
+        const val KEY_DORAI_CLOUD_SYNC_PASSPHRASE_PREFIX = "dorai_cloud_sync_passphrase."
+        const val KEY_DORAI_CLOUD_SYNC_HASH_PREFIX = "dorai_cloud_sync_hash."
+        const val KEY_DORAI_CLOUD_SYNC_REMOTE_AT_PREFIX = "dorai_cloud_sync_remote_at."
+        const val KEY_DORAI_CLOUD_SYNC_CONFLICT_PREFIX = "dorai_cloud_sync_conflict."
         const val KEY_CLOUDFLARE_ACCOUNT_ID = "cloudflare_account_id"
         const val KEY_CLOUDFLARE_API_TOKEN = "cloudflare_api_token"
         const val KEY_FIREBASE_PROJECT_ID = "firebase_project_id"

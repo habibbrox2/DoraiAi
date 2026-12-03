@@ -1546,6 +1546,16 @@
     <string name="settings_dorai_cloud_social_title">সোশ্যাল অ্যাকাউন্টে সাইন ইন করুন</string>
     <string name="settings_dorai_cloud_or_email">অথবা ইমেইল দিয়ে সাইন ইন করুন</string>
     <string name="settings_dorai_cloud_sign_in_with_email">ইমেল দিয়ে সাইন ইন করুন</string>
+    <string name="settings_dorai_cloud_register">অ্যাকাউন্ট তৈরি করুন</string>
+    <string name="settings_dorai_cloud_create_account">নতুন অ্যাকাউন্ট তৈরি করুন</string>
+    <string name="settings_dorai_cloud_confirm_password_label">পাসওয়ার্ড নিশ্চিত করুন</string>
+    <string name="settings_dorai_cloud_profile">প্রোফাইল</string>
+    <string name="settings_dorai_cloud_sync_title">স্বয়ংক্রিয় এনক্রিপ্টেড সিঙ্ক</string>
+    <string name="settings_dorai_cloud_sync_description">আপনার ডেটা ডিভাইসেই এনক্রিপ্ট হয়ে ক্লাউডে পাঠানো হবে। অন্য ডিভাইসে ফেরত পেতে পাসফ্রেজটি নিরাপদে রাখুন।</string>
+    <string name="settings_dorai_cloud_sync_passphrase">সিঙ্ক পাসফ্রেজ (৮+ অক্ষর)</string>
+    <string name="settings_dorai_cloud_sync_conflict">ক্লাউডে আরও নতুন snapshot আছে। আবার সিঙ্ক করার আগে কোন কপি রাখবেন তা বেছে নিন।</string>
+    <string name="settings_dorai_cloud_sync_enabled">সিঙ্ক চালু আছে</string>
+    <string name="settings_dorai_cloud_sync_disabled">সিঙ্ক বন্ধ; ডেটা এই ডিভাইসেই থাকবে</string>
     <string name="settings_dorai_cloud_provider_google">Google দিয়ে চালিয়ে যান</string>
     <string name="settings_dorai_cloud_provider_facebook">Facebook দিয়ে চালিয়ে যান</string>
     <string name="settings_dorai_cloud_provider_github">GitHub দিয়ে চালিয়ে যান</string>
