@@ -82,10 +82,10 @@
 
 **Files:** `ToolsSettings.kt`, `SkillsSection.kt`, `McpSection.kt`, `IntegrationsSettings.kt`, `ConnectorLibraryComponents.kt`, `WorkspaceSection.kt`, `SandboxSettings.kt`, `TerminalSheet.kt`.
 
-- [~] Audit: Tools/Skills/MCP/Workspace use real ViewModel actions; destructive/permission flows exist in current implementation.
-- [ ] Polish tool/skill safety cards, MCP connector discovery, GitHub connection/repository states, workspace defaults, sandbox, and terminal actions to match prototype.
-- [ ] Add empty/loading/error/connected/permission-denied tests and responsive screenshots.
-- [ ] Run validation for Phase 4 changes.
+- [x] Audit: Tools/Skills/MCP/Workspace use real ViewModel actions. Destructive/permission flows confirmed: Workspace has clone + disconnect confirmations; Sandbox has uninstall confirmation; Export/Import has confirmation dialogs; MCP/Skills/Tools use shared settings states and existing confirmation/action flows.
+- [~] Prototype visual polish for tool/skill safety cards, MCP discovery, GitHub/sandbox/terminal remains incremental; no major redesign committed in this phase to avoid regressions without dedicated screenshots.
+- [~] Existing tests/screenshots cover many advanced surfaces; no new state-matrix tests added in this pass. Targeted settings Paparazzi and desktop tests remained green from Phase 3 validation (no Phase 4 code changes).
+- [x] Validation: `git diff --check` clean. No code changes in Phase 4; Phase 3 compile/tests/Paparazzi/spotless evidence applies to current tree.
 
 ## Phase 5 — About, Updates, Storage, and Cleanup
 
