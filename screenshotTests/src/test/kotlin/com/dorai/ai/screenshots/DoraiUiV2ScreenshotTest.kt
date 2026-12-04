@@ -483,6 +483,52 @@ class DoraiUiV2ScreenshotTest {
     }
 
     @Test
+    fun settings_providers_empty_compact_ogshine() = snap(
+        destination = DoraiDestination.Settings,
+        device = DeviceConfig.PIXEL_9A,
+        palette = ThemePresets.ogShine,
+    ) {
+        DoraiSettingsScreen(
+            activeCategory = SettingsCategory.Providers,
+            onCategoryChanged = {},
+            selectedThemeId = "og_shine",
+            onThemeSelected = {},
+            uiState = SettingsUiState(configuredServices = persistentListOf()),
+            actions = SettingsActions.NoOp,
+        )
+    }
+
+    @Test
+    fun settings_providers_error_compact_ogshine() = snap(
+        destination = DoraiDestination.Settings,
+        device = DeviceConfig.PIXEL_9A,
+        palette = ThemePresets.ogShine,
+    ) {
+        DoraiSettingsScreen(
+            activeCategory = SettingsCategory.Providers,
+            onCategoryChanged = {},
+            selectedThemeId = "og_shine",
+            onThemeSelected = {},
+            uiState = SettingsUiState(
+                configuredServices = persistentListOf(
+                    ConfiguredServiceEntry(
+                        instanceId = "openai-error",
+                        service = Service.OpenAI,
+                        connectionStatus = ConnectionStatus.ErrorConnectionFailed,
+                        apiKey = "sk-test",
+                        selectedModel = SettingsModel(id = "gpt-4o-mini", subtitle = "gpt-4o-mini", displayName = "gpt-4o-mini", isSelected = true),
+                        models = persistentListOf(
+                            SettingsModel(id = "gpt-4o-mini", subtitle = "gpt-4o-mini", isSelected = true),
+                        ),
+                    ),
+                ),
+                expandedServiceId = "openai-error",
+            ),
+            actions = SettingsActions.NoOp,
+        )
+    }
+
+    @Test
     fun settings_tools_compact_ogshine() = snap(
         destination = DoraiDestination.Settings,
         device = DeviceConfig.PIXEL_9A,
