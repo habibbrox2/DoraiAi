@@ -266,14 +266,17 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
         val uri = pendingAuthUri ?: return@LaunchedEffect
         dataRepository?.consumeCloudAuthCallback()
         val parsed = Url(uri)
-        val providerError = parsed.parameters["error_description"] ?: parsed.parameters["error"]
+        val fragmentParams = parseUrlFragmentParams(parsed.fragment)
+        val providerError = parsed.parameters["error_description"]
+            ?: parsed.parameters["error"]
+            ?: fragmentParams["error_description"]
+            ?: fragmentParams["error"]
         val pending = appSettings.getDoraiCloudOAuthPending()
         appSettings.setDoraiCloudOAuthPending(null)
         if (providerError != null) {
             errorMessage = oauthFailedMessage
             return@LaunchedEffect
         }
-        val fragmentParams = parseUrlFragmentParams(parsed.fragment)
         val idToken = parsed.parameters["id_token"] ?: fragmentParams["id_token"]
         val accessToken = parsed.parameters["access_token"] ?: fragmentParams["access_token"]
         val provider = pending?.state ?: parsed.parameters["provider"]
@@ -739,6 +742,15 @@ private fun parseUrlFragmentParams(fragment: String): Map<String, String> {
     }.toMap()
 }
 
+/**
+ * Firebase's auth handler only redirects to an authorized http(s) domain, so the
+ * app's custom `dorai://cloud/auth` scheme cannot be used as `redirectUrl` here.
+ * The hosted relay page forwards the auth fragment to that deep link. Keep the
+ * URL pre-encoded: it is a fixed value and avoids platform-specific encoders.
+ */
+private const val CLOUD_AUTH_CALLBACK_URL =
+    "https%3A%2F%2Fdorai-ai-app.firebaseapp.com%2Fcloud-auth-callback.html"
+
 private fun buildFirebaseProviderAuthUri(providerId: String): String {
     val provider = when (providerId) {
         "google" -> "google.com"
@@ -760,5 +772,5 @@ private fun buildFirebaseProviderAuthUri(providerId: String): String {
         "&providerId=$provider" +
         "&scopes=$scope" +
         "&v=10.14.1" +
-        "&redirectUrl=${DeepLinks.CLOUD_AUTH_RETURN_URI}"
+        "&redirectUrl=$CLOUD_AUTH_CALLBACK_URL"
 }

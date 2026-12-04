@@ -1,4 +1,8 @@
 {
+  "hosting": {
+    "public": "cloud-auth-site",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"]
+  },
   "auth": {
     "providers": {
       "emailPassword": true,

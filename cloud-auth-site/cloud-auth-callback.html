@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Returning to Dorai AI</title>
+</head>
+<body>
+  <p id="status">Returning to Dorai AI…</p>
+  <script>
+    (function () {
+      // Firebase Auth returns the federated sign-in result in the URL fragment.
+      // This page exists only because Firebase's auth handler accepts redirects
+      // to authorized http(s) domains, not to custom app schemes. Forward the
+      // fragment unchanged to the Dorai Cloud deep link registered by the app.
+      // No token is read, logged or sent anywhere from this page.
+      var fragment = window.location.hash || "";
+      if (!fragment || fragment.length < 2) {
+        document.getElementById("status").textContent =
+          "No sign-in result was returned. Please close this tab and try again in Dorai AI.";
+        return;
+      }
+      window.location.replace("dorai://cloud/auth" + fragment);
+    })();
+  </script>
+</body>
+</html>
