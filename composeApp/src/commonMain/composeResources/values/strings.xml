@@ -178,6 +178,7 @@
     <string name="settings_theme_midnight">Midnight</string>
     <string name="settings_memories">Memories</string>
     <string name="settings_memories_description">Memories stored by the AI during conversations. These are included in every message to provide context.</string>
+    <string name="settings_memories_empty">No memories saved yet. The agent will remember important details as you chat.</string>
     <string name="settings_memories_delete">Delete memory</string>
     <string name="settings_memories_show_all">Show all (%1$d)</string>
     <string name="settings_memories_all_title">All memories</string>
@@ -190,6 +191,7 @@
     <string name="settings_memory_instructions_save">Save Instructions</string>
     <string name="settings_scheduled_tasks">Scheduled Tasks</string>
     <string name="settings_scheduled_tasks_description">Tasks scheduled by the AI for future execution. Ask the AI to remind you or run something later to create scheduled tasks.</string>
+    <string name="settings_scheduled_tasks_empty">No scheduled tasks yet. Ask the agent to remind you or run something later.</string>
     <string name="settings_scheduled_tasks_cancel">Cancel task</string>
     <string name="settings_task_details_trigger">Trigger</string>
     <string name="settings_task_details_status">Status</string>

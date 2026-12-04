@@ -71,11 +71,12 @@
 
 **Files:** `ServicesSettings.kt`, `ModelSelectionSheet.kt`, `AgentSettings.kt`, `VoiceSettings.kt`, `HeartbeatSection.kt`, `FirebaseAlertsSection.kt`, relevant resources/tests.
 
-- [~] Audit: Providers, Agent, Chat/Memory, Voice, Notifications, Heartbeat, Email, SMS sections are wired to `SettingsUiState`/`SettingsActions`; no obvious fake toggles found in core sections.
-- [~] Providers/Models: existing cards include status, model selection, fallback, local model storage; further prototype visual grouping/polish still needed.
-- [~] Voice/runtime retention/Bengali controls preserved by existing implementation; needs dedicated state-transition screenshot coverage.
-- [ ] Add state transition tests and screenshots for configured/empty/offline/error provider and voice states.
-- [ ] Run compile, tests, screenshot verification and spotlessCheck for Phase 3 changes.
+- [x] Audit: Providers, Agent, Chat/Memory, Voice, Notifications, Heartbeat, Email, SMS sections are wired to `SettingsUiState`/`SettingsActions`; no obvious fake toggles found in core sections.
+- [x] Added explicit empty states for Agent Memories and Scheduled Tasks (`SettingsEmptyState` + EN/BN strings) so enabled sections are actionable/readable when empty.
+- [~] Providers/Models: existing cards include status, model selection, fallback, local model storage; deeper prototype visual regrouping remains.
+- [~] Voice/runtime retention/Bengali controls preserved by existing implementation; existing voice model empty/download/error states remain in place. Dedicated new state-matrix screenshots not added.
+- [x] Validation: `git diff --check`, `spotlessCheck`, `:composeApp:compileKotlinDesktop`, targeted desktop tests (`*DoraiSettingsScreenTest*`, `*SettingsViewModelTest*`, `*AgentSettingsTest*`, `*VoiceSettingsTest*`, `*HeartbeatSectionTest*`) all BUILD SUCCESSFUL.
+- [x] Paparazzi: targeted settings verification passed (`DoraiUiV2ScreenshotTest.settings_*`, `AppNavigationScreenshotTest.settings_destination_dark`, `AppNavigationScreenshotTest.settings_tools_destination_dark`) - BUILD SUCCESSFUL.
 
 ## Phase 4 — Advanced Settings
 

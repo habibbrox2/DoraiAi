@@ -65,6 +65,7 @@ import dorai.composeapp.generated.resources.settings_memories_description
 import dorai.composeapp.generated.resources.settings_memories_edit_cancel
 import dorai.composeapp.generated.resources.settings_memories_edit_save
 import dorai.composeapp.generated.resources.settings_memories_edit_title
+import dorai.composeapp.generated.resources.settings_memories_empty
 import dorai.composeapp.generated.resources.settings_memories_show_all
 import dorai.composeapp.generated.resources.settings_memory_instructions
 import dorai.composeapp.generated.resources.settings_memory_instructions_description
@@ -73,6 +74,7 @@ import dorai.composeapp.generated.resources.settings_memory_instructions_save
 import dorai.composeapp.generated.resources.settings_scheduled_tasks
 import dorai.composeapp.generated.resources.settings_scheduled_tasks_cancel
 import dorai.composeapp.generated.resources.settings_scheduled_tasks_description
+import dorai.composeapp.generated.resources.settings_scheduled_tasks_empty
 import dorai.composeapp.generated.resources.settings_soul
 import dorai.composeapp.generated.resources.settings_soul_description
 import dorai.composeapp.generated.resources.settings_soul_reset
@@ -422,23 +424,29 @@ private fun MemoryList(
         Spacer(Modifier.height(12.dp))
 
         if (isMemoryEnabled) {
-            previewMemories.forEach { memory ->
-                SettingsListItem(
-                    title = memory.key,
-                    subtitle = memory.content,
-                    onDelete = { onDeleteMemory(memory.key) },
-                    deleteContentDescription = stringResource(Res.string.settings_memories_delete),
-                    subtitleMaxLines = 3,
-                    onClick = { editingMemory = memory },
+            if (sortedMemories.isEmpty()) {
+                SettingsEmptyState(
+                    message = stringResource(Res.string.settings_memories_empty),
                 )
-                Spacer(Modifier.height(8.dp))
-            }
-            if (sortedMemories.size > previewMemories.size) {
-                OutlinedButton(
-                    onClick = { showAllDialog = true },
-                    modifier = Modifier.align(CenterHorizontally).handCursor(),
-                ) {
-                    Text(stringResource(Res.string.settings_memories_show_all, sortedMemories.size))
+            } else {
+                previewMemories.forEach { memory ->
+                    SettingsListItem(
+                        title = memory.key,
+                        subtitle = memory.content,
+                        onDelete = { onDeleteMemory(memory.key) },
+                        deleteContentDescription = stringResource(Res.string.settings_memories_delete),
+                        subtitleMaxLines = 3,
+                        onClick = { editingMemory = memory },
+                    )
+                    Spacer(Modifier.height(8.dp))
+                }
+                if (sortedMemories.size > previewMemories.size) {
+                    OutlinedButton(
+                        onClick = { showAllDialog = true },
+                        modifier = Modifier.align(CenterHorizontally).handCursor(),
+                    ) {
+                        Text(stringResource(Res.string.settings_memories_show_all, sortedMemories.size))
+                    }
                 }
             }
         }
@@ -588,26 +596,32 @@ private fun ScheduledTaskList(
         Spacer(Modifier.height(12.dp))
 
         val onEveryHeartbeat = stringResource(Res.string.settings_task_details_on_every_heartbeat)
-        if (isSchedulingEnabled && tasks.isNotEmpty()) {
-            tasks.forEach { task ->
-                val subtitle = when (task.trigger) {
-                    TaskTrigger.HEARTBEAT -> "${task.status} - $onEveryHeartbeat"
-
-                    TaskTrigger.CRON -> {
-                        val cronDesc = task.cron?.let { describeCron(it) } ?: "cron"
-                        "${task.status} - $cronDesc"
-                    }
-
-                    TaskTrigger.TIME -> "${task.status} - ${formatTaskInstant(task.scheduledAtEpochMs)}"
-                }
-                SettingsListItem(
-                    title = task.description,
-                    subtitle = subtitle,
-                    onClick = { selectedTaskId = task.id },
-                    onDelete = { onCancelTask(task.id) },
-                    deleteContentDescription = stringResource(Res.string.settings_scheduled_tasks_cancel),
+        if (isSchedulingEnabled) {
+            if (tasks.isEmpty()) {
+                SettingsEmptyState(
+                    message = stringResource(Res.string.settings_scheduled_tasks_empty),
                 )
-                Spacer(Modifier.height(8.dp))
+            } else {
+                tasks.forEach { task ->
+                    val subtitle = when (task.trigger) {
+                        TaskTrigger.HEARTBEAT -> "${task.status} - $onEveryHeartbeat"
+
+                        TaskTrigger.CRON -> {
+                            val cronDesc = task.cron?.let { describeCron(it) } ?: "cron"
+                            "${task.status} - $cronDesc"
+                        }
+
+                        TaskTrigger.TIME -> "${task.status} - ${formatTaskInstant(task.scheduledAtEpochMs)}"
+                    }
+                    SettingsListItem(
+                        title = task.description,
+                        subtitle = subtitle,
+                        onClick = { selectedTaskId = task.id },
+                        onDelete = { onCancelTask(task.id) },
+                        deleteContentDescription = stringResource(Res.string.settings_scheduled_tasks_cancel),
+                    )
+                    Spacer(Modifier.height(8.dp))
+                }
             }
         }
     }
