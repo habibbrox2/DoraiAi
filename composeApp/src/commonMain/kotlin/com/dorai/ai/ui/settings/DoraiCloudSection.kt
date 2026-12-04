@@ -743,34 +743,18 @@ private fun parseUrlFragmentParams(fragment: String): Map<String, String> {
 }
 
 /**
- * Firebase's auth handler only redirects to an authorized http(s) domain, so the
- * app's custom `dorai://cloud/auth` scheme cannot be used as `redirectUrl` here.
- * The hosted relay page forwards the auth fragment to that deep link. Keep the
- * URL pre-encoded: it is a fixed value and avoids platform-specific encoders.
+ * The Firebase web auth handler returns to its caller with the result stored in
+ * browser storage, not in the URL. The hosted relay page runs the Firebase Web
+ * SDK on the project's own auth domain, collects the redirect result there and
+ * forwards the ID/access token to the app's `dorai://cloud/auth` deep link.
  */
-private const val CLOUD_AUTH_CALLBACK_URL =
-    "https%3A%2F%2Fdorai-ai-app.firebaseapp.com%2Fcloud-auth-callback.html"
-
 private fun buildFirebaseProviderAuthUri(providerId: String): String {
     val provider = when (providerId) {
-        "google" -> "google.com"
-        "facebook" -> "facebook.com"
-        "github" -> "github.com"
+        "google" -> "google"
+        "facebook" -> "facebook"
+        "github" -> "github"
         else -> error("Unsupported provider: $providerId")
     }
-    val scope = when (providerId) {
-        "google" -> "openid%20email%20profile"
-        "facebook" -> "email%20public_profile"
-        "github" -> "read:user%20user:email"
-        else -> "openid%20email%20profile"
-    }
-    // Uses Firebase Auth handler; provider must be enabled in Firebase Console.
-    return "https://dorai-ai-app.firebaseapp.com/__/auth/handler" +
-        "?apiKey=${com.dorai.ai.cloud.DORAI_FIREBASE_WEB_API_KEY}" +
-        "&appName=%5BDEFAULT%5D" +
-        "&authType=signInViaRedirect" +
-        "&providerId=$provider" +
-        "&scopes=$scope" +
-        "&v=10.14.1" +
-        "&redirectUrl=$CLOUD_AUTH_CALLBACK_URL"
+    return "https://dorai-ai-app.firebaseapp.com/cloud-auth-callback.html" +
+        "?action=start&provider=$provider"
 }

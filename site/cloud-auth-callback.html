@@ -3,25 +3,75 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Returning to Dorai AI</title>
+  <title>Dorai AI sign-in</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem; color: #222; }
+    button { padding: .7rem 1rem; font-size: 1rem; }
+  </style>
 </head>
 <body>
-  <p id="status">Returning to Dorai AI…</p>
-  <script>
-    (function () {
-      // Firebase Auth returns the federated sign-in result in the URL fragment.
-      // This page exists only because Firebase's auth handler accepts redirects
-      // to authorized http(s) domains, not to custom app schemes. Forward the
-      // fragment unchanged to the Dorai Cloud deep link registered by the app.
-      // No token is read, logged or sent anywhere from this page.
-      var fragment = window.location.hash || "";
-      if (!fragment || fragment.length < 2) {
-        document.getElementById("status").textContent =
-          "No sign-in result was returned. Please close this tab and try again in Dorai AI.";
-        return;
+  <p id="status">Signing in to Dorai AI…</p>
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+    import {
+      getAuth, GoogleAuthProvider, FacebookAuthProvider, GithubAuthProvider,
+      signInWithRedirect, getRedirectResult,
+    } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+
+    const status = document.getElementById('status');
+    const params = new URLSearchParams(location.search);
+    const action = params.get('action');
+    const providerId = params.get('provider') || 'google';
+
+    function providerFor(id) {
+      switch (id) {
+        case 'google': return new GoogleAuthProvider();
+        case 'facebook': return new FacebookAuthProvider();
+        case 'github': return new GithubAuthProvider();
+        default: throw new Error('Unsupported provider: ' + id);
       }
-      window.location.replace("dorai://cloud/auth" + fragment);
-    })();
+    }
+
+    function returnToApp(fragment) {
+      const deepLink = 'dorai://cloud/auth' + fragment;
+      location.replace(deepLink);
+      // Some browsers only allow custom-scheme navigation from a user gesture.
+      setTimeout(function () {
+        status.textContent = 'Returning to Dorai AI…';
+        const button = document.createElement('button');
+        button.textContent = 'Open Dorai AI';
+        button.onclick = function () { location.href = deepLink; };
+        document.body.appendChild(button);
+      }, 1500);
+    }
+
+    try {
+      const config = await (await fetch('/__/firebase/init.json')).json();
+      const auth = getAuth(initializeApp(config));
+      const result = await getRedirectResult(auth);
+
+      if (result && result.user) {
+        const token = await result.user.getIdToken();
+        const parts = [
+          'id_token=' + encodeURIComponent(token),
+          'provider=' + encodeURIComponent(providerId),
+        ];
+        const credential = providerFor(providerId).credentialFromResult(result);
+        if (credential && credential.accessToken) {
+          parts.push('access_token=' + encodeURIComponent(credential.accessToken));
+        }
+        returnToApp('#' + parts.join('&'));
+      } else if (action === 'start') {
+        await signInWithRedirect(auth, providerFor(providerId));
+      } else {
+        status.textContent = 'Open Dorai AI and start sign-in again.';
+      }
+    } catch (error) {
+      returnToApp(
+        '#error=' + encodeURIComponent(error.code || 'auth/unknown') +
+        '&error_description=' + encodeURIComponent(error.message || 'Sign-in failed'),
+      );
+    }
   </script>
 </body>
 </html>
