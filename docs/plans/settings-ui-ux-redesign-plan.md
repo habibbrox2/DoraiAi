@@ -74,9 +74,9 @@
 - [x] Audit: Providers, Agent, Chat/Memory, Voice, Notifications, Heartbeat, Email, SMS sections are wired to `SettingsUiState`/`SettingsActions`; no obvious fake toggles found in core sections.
 - [x] Added explicit empty states for Agent Memories and Scheduled Tasks (`SettingsEmptyState` + EN/BN strings) so enabled sections are actionable/readable when empty.
 - [x] Providers/Models: added explicit "Connection & credentials" and "Model & fallback" grouping labels in provider settings (Service/OpenAI-compatible cards) with EN/BN resources; preserved existing status/model/fallback/local-model actions.
-- [~] Voice/runtime retention/Bengali controls preserved by existing implementation; existing voice model empty/download/error states remain in place. Dedicated new voice state-matrix screenshots not added.
+- [x] Voice/runtime retention/Bengali controls preserved by existing implementation. Added voice state-matrix screenshots: `settings_general_voice_empty_compact_ogshine`, `settings_general_voice_downloading_compact_ogshine`, `settings_general_voice_failed_compact_ogshine` (recorded + verified).
 - [x] Added provider state-matrix screenshots: `settings_providers_empty_compact_ogshine`, `settings_providers_error_compact_ogshine` (recorded + verified).
-- [x] Validation: `git diff --check`, `spotlessCheck`, `:composeApp:compileKotlinDesktop`, targeted desktop settings tests, and targeted settings Paparazzi (`DoraiUiV2ScreenshotTest.settings_*` + new provider state tests) BUILD SUCCESSFUL.
+- [x] Validation: `spotlessCheck`, targeted screenshot record/verify for new provider+voice state tests BUILD SUCCESSFUL.
 
 ## Phase 4 — Advanced Settings
 
