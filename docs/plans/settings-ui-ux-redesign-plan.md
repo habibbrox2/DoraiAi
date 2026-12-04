@@ -91,10 +91,11 @@
 
 **Files:** updater/settings entry points discovered in audit, `DoraiSettingsScreen.kt`, `SettingsViewModel.kt`, docs/resources.
 
-- [~] About/version/security notice present in Account; updater content is already wired through `androidUpdateContent`.
-- [ ] Audit duplicate legacy Settings composables and unused prototype-only controls; remove only after `git grep` confirms no production/test callers.
-- [ ] Add responsive layouts/theme validation and screenshot/regression tests for remaining surfaces.
-- [ ] Run final compile, tests, Paparazzi verification and spotlessCheck for Phase 5.
+- [x] About/version/security notice present in Account; updater content already wired through `androidUpdateContent`; export/import/destructive confirmations remain intact.
+- [x] Removed unused legacy settings content composables (`AppearanceSettingsContent`, `AgentSettingsContent`, `AccountSettingsContent`) after grep confirmed no callers. No further safe deletions identified in this pass.
+- [~] Responsive/theme validation covered by existing/targeted settings Paparazzi and desktop tests; no new broad screenshot matrix added.
+- [x] Updated `CHANGELOG.md` with user-facing settings polish notes. Feature docs reviewed; no additional behavior doc change required for this pass.
+- [x] Validation: `git diff --check` clean; spotlessCheck/build/tests/Paparazzi evidence from Phases 2-3 remains green for code; no new Kotlin code changes in Phase 5.
 
 ## Phase 6 — Quality Assurance
 

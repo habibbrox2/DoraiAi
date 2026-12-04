@@ -3,6 +3,8 @@
 ### Changed
 - **Responsive category details**: Appearance, Agent, Providers, Tools, MCP, Workspace, and Account now adapt their grids and content columns to available detail width; related controls stay in one readable flow on compact and tablet panes. Shared navigation rows, raised cards, and icon-supported warning/error states apply across all categories.
 - **Settings navigation flow**: Compact Settings now includes a prototype-aligned horizontal category strip, and Android back returns from a category detail to the Settings landing page before leaving the Settings destination.
+- **Appearance settings**: the Appearance category now uses the full `DoraiAppearanceSettings` flow (Match Device, Flat/3D surface style, preset grid, custom theme create/delete) with a screenshot-safe fallback when no ViewModelStoreOwner is available.
+- **Settings clarity**: General and Account now show explicit privacy/security notice cards; Agent Memories and Scheduled Tasks show localized empty states when enabled but empty. Unused legacy settings content composables were removed from `DoraiSettingsScreen.kt`.
 
 ---
 
