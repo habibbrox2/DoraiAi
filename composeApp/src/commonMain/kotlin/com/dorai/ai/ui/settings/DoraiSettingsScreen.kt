@@ -1144,21 +1144,7 @@ private fun McpSettingsContent() {
     val colors = LocalDoraiColors.current
     var showAddDialog by remember { mutableStateOf(false) }
 
-    // + Add server button
-    Button(
-        onClick = { showAddDialog = true },
-        shape = RoundedCornerShape(12.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = colors.surface2, contentColor = colors.primary),
-        border = BorderStroke(1.dp, colors.line),
-        modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
-    ) {
-        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-        Spacer(modifier = Modifier.width(6.dp))
-        Text(stringResource(Res.string.settings_mcp_add_server), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-    }
-
-    Spacer(modifier = Modifier.height(DoraiSpacing.SM))
-
+    // Preview/fallback only: real MCP add/validation is handled by McpServersSection.
     SettingsSectionCard {
         Row(
             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
@@ -1173,128 +1159,7 @@ private fun McpSettingsContent() {
                 }
                 Text(stringResource(Res.string.v2_mcp_bridge_summary), color = colors.muted, fontSize = 12.sp)
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                DoraiStatusBadge(stringResource(Res.string.status_connected), colors.ok)
-                Spacer(modifier = Modifier.width(8.dp))
-                TextButton(onClick = {}) {
-                    Text(stringResource(Res.string.v2_test), color = colors.primary, fontSize = 13.sp)
-                }
-            }
         }
-    }
-
-    if (showAddDialog) {
-        AddMcpServerModalSheet(onDismiss = { showAddDialog = false })
-    }
-}
-
-@Composable
-private fun AddMcpServerModalSheet(onDismiss: () -> Unit) {
-    val colors = LocalDoraiColors.current
-    var urlInput by remember { mutableStateOf("") }
-    var authType by remember { mutableStateOf("oauth") } // "oauth" vs "header" vs "none"
-    val isHttps = urlInput.startsWith("https://")
-    val isPrivateBlocked = !urlInput.contains("192.168.") && !urlInput.contains("10.0.") && !urlInput.contains("172.16.")
-    val isValid = isHttps && isPrivateBlocked && urlInput.length > 10
-
-    DoraiModalSheet(onDismissRequest = onDismiss) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(DoraiSpacing.LG),
-            verticalArrangement = Arrangement.spacedBy(DoraiSpacing.MD),
-        ) {
-            Text(stringResource(Res.string.settings_mcp_add_server), color = colors.text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-
-            // Auth Selector (Supports OAuth 2.0 system)
-            Text(stringResource(Res.string.v2_authorization_system), color = colors.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(
-                    "oauth" to stringResource(Res.string.v2_oauth_2),
-                    "header" to stringResource(Res.string.v2_api_header),
-                    "none" to stringResource(Res.string.v2_no_auth),
-                ).forEach { (type, label) ->
-                    val isSel = authType == type
-                    Box(
-                        modifier = Modifier
-                            .defaultMinSize(minHeight = 48.dp)
-                            .clip(CircleShape)
-                            .background(if (isSel) colors.primary else colors.surface2)
-                            .border(1.dp, if (isSel) colors.primary else colors.line, CircleShape)
-                            .clickable(role = Role.RadioButton) { authType = type }
-                            .semantics { selected = isSel }
-                            .padding(horizontal = 12.dp, vertical = 6.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(label, color = if (isSel) colors.onPrimary else colors.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                    }
-                }
-            }
-
-            OutlinedTextField(
-                value = urlInput,
-                onValueChange = { urlInput = it },
-                placeholder = { Text("https://mcp-server.example.com", color = colors.muted) },
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth(),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = colors.text,
-                    unfocusedTextColor = colors.text,
-                    focusedBorderColor = colors.info,
-                    unfocusedBorderColor = colors.line,
-                ),
-            )
-
-            // 3-step live security check list (prototype lines 498-502)
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = colors.surface2,
-                border = BorderStroke(1.dp, colors.line),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    SecurityCheckItem(
-                        passed = isHttps,
-                        label = if (isHttps) {
-                            stringResource(Res.string.v2_https_in_use)
-                        } else {
-                            stringResource(Res.string.v2_https_required)
-                        },
-                    )
-                    SecurityCheckItem(
-                        passed = isPrivateBlocked,
-                        label = stringResource(Res.string.v2_private_blocked),
-                    )
-                    SecurityCheckItem(
-                        passed = true,
-                        label = stringResource(Res.string.v2_redirects_rechecked),
-                    )
-                }
-            }
-
-            Button(
-                onClick = onDismiss,
-                enabled = isValid,
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = colors.primary, contentColor = colors.onPrimary),
-                modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
-            ) {
-                Text(stringResource(Res.string.settings_mcp_add_server), fontWeight = FontWeight.SemiBold)
-            }
-        }
-    }
-}
-
-@Composable
-private fun SecurityCheckItem(passed: Boolean, label: String) {
-    val colors = LocalDoraiColors.current
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(
-            imageVector = if (passed) Icons.Default.Check else Icons.Default.Close,
-            contentDescription = null,
-            tint = if (passed) colors.ok else colors.err,
-            modifier = Modifier.size(16.dp),
-        )
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(label, color = if (passed) colors.text else colors.err, fontSize = 12.5.sp)
     }
 }
 

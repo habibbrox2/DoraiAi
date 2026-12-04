@@ -26,6 +26,8 @@ import com.dorai.ai.ui.home.HomeUiState
 import com.dorai.ai.ui.settings.ConfiguredServiceEntry
 import com.dorai.ai.ui.settings.ConnectionStatus
 import com.dorai.ai.ui.settings.DoraiSettingsScreen
+import com.dorai.ai.ui.settings.McpConnectionStatus
+import com.dorai.ai.ui.settings.McpServerUiState
 import com.dorai.ai.ui.settings.SettingsActions
 import com.dorai.ai.ui.settings.SettingsCategory
 import com.dorai.ai.ui.settings.SettingsModel
@@ -34,6 +36,9 @@ import com.dorai.ai.ui.workspace.DoraiWorkspaceScreen
 import com.dorai.ai.ui.workspace.ProjectFile
 import com.dorai.ai.ui.workspace.WorkspaceProjectItem
 import com.dorai.ai.ui.workspace.WorkspaceProjectsExplorer
+import com.dorai.ai.voice.VOICE_MODEL_CATALOG
+import com.dorai.ai.voice.VoiceModelEntry
+import com.dorai.ai.voice.VoiceModelState
 import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.setResourceReaderAndroidContext
@@ -425,6 +430,83 @@ class DoraiUiV2ScreenshotTest {
     }
 
     @Test
+    fun settings_general_voice_empty_compact_ogshine() = snap(
+        destination = DoraiDestination.Settings,
+        device = DeviceConfig.PIXEL_9A,
+        palette = ThemePresets.ogShine,
+    ) {
+        DoraiSettingsScreen(
+            activeCategory = SettingsCategory.General,
+            onCategoryChanged = {},
+            selectedThemeId = "og_shine",
+            onThemeSelected = {},
+            uiState = SettingsUiState(
+                isVoiceModeEnabled = true,
+                voiceModels = persistentListOf(),
+            ),
+            actions = SettingsActions.NoOp,
+        )
+    }
+
+    @Test
+    fun settings_general_voice_downloading_compact_ogshine() = snap(
+        destination = DoraiDestination.Settings,
+        device = DeviceConfig.PIXEL_9A,
+        palette = ThemePresets.ogShine,
+    ) {
+        val model = VOICE_MODEL_CATALOG.first()
+        DoraiSettingsScreen(
+            activeCategory = SettingsCategory.General,
+            onCategoryChanged = {},
+            selectedThemeId = "og_shine",
+            onThemeSelected = {},
+            uiState = SettingsUiState(
+                isVoiceModeEnabled = true,
+                voiceModels = persistentListOf(
+                    VoiceModelEntry(
+                        model = model,
+                        state = VoiceModelState.DOWNLOADING,
+                        downloadedBytes = (model.totalSizeBytes * 0.42).toLong(),
+                        totalBytes = model.totalSizeBytes,
+                        verifiedFileNames = emptyList(),
+                        failedReason = null,
+                    ),
+                ),
+            ),
+            actions = SettingsActions.NoOp,
+        )
+    }
+
+    @Test
+    fun settings_general_voice_failed_compact_ogshine() = snap(
+        destination = DoraiDestination.Settings,
+        device = DeviceConfig.PIXEL_9A,
+        palette = ThemePresets.ogShine,
+    ) {
+        val model = VOICE_MODEL_CATALOG.first()
+        DoraiSettingsScreen(
+            activeCategory = SettingsCategory.General,
+            onCategoryChanged = {},
+            selectedThemeId = "og_shine",
+            onThemeSelected = {},
+            uiState = SettingsUiState(
+                isVoiceModeEnabled = true,
+                voiceModels = persistentListOf(
+                    VoiceModelEntry(
+                        model = model,
+                        state = VoiceModelState.FAILED,
+                        downloadedBytes = 0L,
+                        totalBytes = model.totalSizeBytes,
+                        verifiedFileNames = emptyList(),
+                        failedReason = "Network error",
+                    ),
+                ),
+            ),
+            actions = SettingsActions.NoOp,
+        )
+    }
+
+    @Test
     fun settings_appearance_compact_ogshine() = snap(
         destination = DoraiDestination.Settings,
         device = DeviceConfig.PIXEL_9A,
@@ -553,6 +635,34 @@ class DoraiUiV2ScreenshotTest {
             onCategoryChanged = {},
             selectedThemeId = "og_shine",
             onThemeSelected = {},
+        )
+    }
+
+    @Test
+    fun settings_mcp_error_compact_ogshine() = snap(
+        destination = DoraiDestination.Settings,
+        device = DeviceConfig.PIXEL_9A,
+        palette = ThemePresets.ogShine,
+    ) {
+        DoraiSettingsScreen(
+            activeCategory = SettingsCategory.Mcp,
+            onCategoryChanged = {},
+            selectedThemeId = "og_shine",
+            onThemeSelected = {},
+            uiState = SettingsUiState(
+                mcpServers = persistentListOf(
+                    McpServerUiState(
+                        id = "mcp-error",
+                        name = "Local Files",
+                        url = "https://localhost:3333/mcp",
+                        isEnabled = false,
+                        connectionStatus = McpConnectionStatus.Error,
+                        tools = persistentListOf(),
+                        oauthAuthorized = false,
+                    ),
+                ),
+            ),
+            actions = SettingsActions.NoOp,
         )
     }
 

@@ -441,24 +441,18 @@ internal fun WorkspaceSection() {
                     }
                 }
                 if (state.repositories.isEmpty()) {
-                    if (state.isLoading) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(18.dp),
-                                strokeWidth = 2.dp,
-                                color = colors.primary,
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                text = stringResource(Res.string.settings_workspace_loading),
-                                style = DoraiTypography.bodySmall,
-                                color = colors.textSecondary,
+                    when {
+                        state.isLoading -> {
+                            SettingsLoadingState(
+                                message = stringResource(Res.string.settings_workspace_loading),
                             )
                         }
-                    } else if (state.error == null) {
-                        CollectionEmptyState(
-                            message = stringResource(repositoryEmptyMessageRes(state.connectionStatus)),
-                        )
+
+                        state.error == null -> {
+                            CollectionEmptyState(
+                                message = stringResource(repositoryEmptyMessageRes(state.connectionStatus)),
+                            )
+                        }
                     }
                 } else {
                     state.repositories.forEach { repo ->
