@@ -1110,6 +1110,8 @@
     <string name="settings_general_updates">Updates</string>
     <string name="settings_general_data_storage">Data &amp; Storage</string>
     <string name="settings_general_privacy_notice">Provider keys, conversations, and local model files are stored on this device. You control what gets synced.</string>
+    <string name="settings_provider_credentials_section">Connection &amp; credentials</string>
+    <string name="settings_provider_model_section">Model &amp; fallback</string>
     <string name="settings_agent_memory">Memory</string>
     <string name="settings_agent_tasks">Tasks &amp; Heartbeat</string>
     <string name="settings_agent_notifications">Notifications &amp; Messaging</string>

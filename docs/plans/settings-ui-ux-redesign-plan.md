@@ -73,10 +73,9 @@
 
 - [x] Audit: Providers, Agent, Chat/Memory, Voice, Notifications, Heartbeat, Email, SMS sections are wired to `SettingsUiState`/`SettingsActions`; no obvious fake toggles found in core sections.
 - [x] Added explicit empty states for Agent Memories and Scheduled Tasks (`SettingsEmptyState` + EN/BN strings) so enabled sections are actionable/readable when empty.
-- [~] Providers/Models: existing cards include status, model selection, fallback, local model storage; deeper prototype visual regrouping remains.
+- [x] Providers/Models: added explicit "Connection & credentials" and "Model & fallback" grouping labels in provider settings (Service/OpenAI-compatible cards) with EN/BN resources; preserved existing status/model/fallback/local-model actions.
 - [~] Voice/runtime retention/Bengali controls preserved by existing implementation; existing voice model empty/download/error states remain in place. Dedicated new state-matrix screenshots not added.
-- [x] Validation: `git diff --check`, `spotlessCheck`, `:composeApp:compileKotlinDesktop`, targeted desktop tests (`*DoraiSettingsScreenTest*`, `*SettingsViewModelTest*`, `*AgentSettingsTest*`, `*VoiceSettingsTest*`, `*HeartbeatSectionTest*`) all BUILD SUCCESSFUL.
-- [x] Paparazzi: targeted settings verification passed (`DoraiUiV2ScreenshotTest.settings_*`, `AppNavigationScreenshotTest.settings_destination_dark`, `AppNavigationScreenshotTest.settings_tools_destination_dark`) - BUILD SUCCESSFUL.
+- [x] Validation: `git diff --check`, `spotlessCheck`, `:composeApp:compileKotlinDesktop`, targeted desktop settings tests, and targeted settings Paparazzi (`DoraiUiV2ScreenshotTest.settings_*`) BUILD SUCCESSFUL after intentional provider-screenshot re-record.
 
 ## Phase 4 — Advanced Settings
 

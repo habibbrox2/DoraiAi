@@ -822,6 +822,8 @@
     <string name="settings_general_updates">আপডেট</string>
     <string name="settings_general_data_storage">ডেটা ও স্টোরেজ</string>
     <string name="settings_general_privacy_notice">প্রোভাইডার কী, কথোপকথন এবং লোকাল মডেল ফাইল এই ডিভাইসেই সংরক্ষিত থাকে। কী সিঙ্ক হবে তা আপনি নিয়ন্ত্রণ করেন।</string>
+    <string name="settings_provider_credentials_section">সংযোগ ও ক্রেডেনশিয়াল</string>
+    <string name="settings_provider_model_section">মডেল ও ফলব্যাক</string>
     <string name="settings_agent_memory">মেমরি</string>
     <string name="settings_agent_tasks">টাস্ক ও হার্টবিট</string>
     <string name="settings_agent_notifications">বিজ্ঞপ্তি ও মেসেজিং</string>
