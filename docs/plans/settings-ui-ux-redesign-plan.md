@@ -117,7 +117,7 @@
 
 - [x] Phase 2-5 implemented/pushed on `feat/settings-complete-redesign`; Phase 4 targeted polish pass completed across Tools/Skills/MCP/GitHub/Sandbox/Terminal (small spacing/grouping consistency, no risky redesign).
 - [x] Settings categories verified by code audit: General, Appearance, Account, Agent, Providers, Notifications, Tools, MCP, Skills, GitHub, Sandbox, Workspace, Terminal. Compact back returns to categories (`PlatformBackHandler` when compact + category selected). Category/detail state preserved by existing state hoisting.
-- [~] Code-quality/security regression review run via read-only security-reviewer subagent on branch diff (auth/cloud sync/credential display/SSRF-MCP/permissions focus). See final delivery report for findings/residual risks.
+- [x] Code-quality/security regression review run (read-only security-reviewer subagent + manual check). Finding fixed: removed misleading/non-functional fallback MCP add modal and fake "Connected/Test" fallback card in DoraiSettingsScreen.kt (preview/fallback path only). Real MCP flow remains McpServersSection with existing validation/actions. No real secrets exposed; screenshot fixture uses fake sk-test.
 - [~] CI monitored by polling: latest visible green run 47343587541 (SHA 9359e6925, PR #264). New runs for latest pushed SHAs were not visible during polling; PR/Actions page should be checked for final status.
 
 ## Acceptance Criteria
