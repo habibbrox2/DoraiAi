@@ -83,7 +83,7 @@
 **Files:** `ToolsSettings.kt`, `SkillsSection.kt`, `McpSection.kt`, `IntegrationsSettings.kt`, `ConnectorLibraryComponents.kt`, `WorkspaceSection.kt`, `SandboxSettings.kt`, `TerminalSheet.kt`.
 
 - [x] Audit: Tools/Skills/MCP/Workspace use real ViewModel actions. Destructive/permission flows confirmed: Workspace has clone + disconnect confirmations; Sandbox has uninstall confirmation; Export/Import has confirmation dialogs; MCP/Skills/Tools use shared settings states and existing confirmation/action flows.
-- [x] Small layout/consistency tightening: `WorkspaceSection` repository loading now uses shared `SettingsLoadingState` (consistent with other settings surfaces) instead of manual spinner row.
+- [x] Small layout/consistency tightening: `WorkspaceSection` repository loading now uses shared `SettingsLoadingState`; `SkillsSection` browse-loading rows now use shared `SettingsLoadingState` for consistency.
 - [~] Broader prototype visual polish for tool/skill safety cards, MCP discovery, GitHub/sandbox/terminal remains incremental; no large redesign committed to avoid regressions without dedicated screenshots.
 - [~] Existing tests/screenshots cover many advanced surfaces; no new dedicated advanced state-matrix screenshots added.
 - [x] Validation: `:composeApp:compileKotlinDesktop` BUILD SUCCESSFUL after Phase 4 tweak.

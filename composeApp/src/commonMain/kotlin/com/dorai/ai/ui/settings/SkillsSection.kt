@@ -206,15 +206,9 @@ internal fun SkillsSection(
             )
             Spacer(Modifier.height(8.dp))
             when {
-                isBrowsing -> Row(verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(Res.string.settings_skills_browse_loading),
-                        style = DoraiTypography.bodySmall,
-                        color = LocalDesignColorTokens.current.textSecondary,
-                    )
-                }
+                isBrowsing -> SettingsLoadingState(
+                    message = stringResource(Res.string.settings_skills_browse_loading),
+                )
 
                 browseFailed -> SettingsStatusBanner(
                     message = stringResource(Res.string.settings_skills_browse_failed),
@@ -462,15 +456,9 @@ private fun AddSkillDialog(
 
                 when {
                     isBrowsing -> {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                text = stringResource(Res.string.settings_skills_browse_loading),
-                                style = DoraiTypography.bodySmall,
-                                color = LocalDesignColorTokens.current.textSecondary,
-                            )
-                        }
+                        SettingsLoadingState(
+                            message = stringResource(Res.string.settings_skills_browse_loading),
+                        )
                     }
 
                     browseFailed -> {
