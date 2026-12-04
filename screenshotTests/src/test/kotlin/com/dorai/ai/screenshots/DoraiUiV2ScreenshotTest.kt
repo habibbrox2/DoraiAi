@@ -34,6 +34,9 @@ import com.dorai.ai.ui.workspace.DoraiWorkspaceScreen
 import com.dorai.ai.ui.workspace.ProjectFile
 import com.dorai.ai.ui.workspace.WorkspaceProjectItem
 import com.dorai.ai.ui.workspace.WorkspaceProjectsExplorer
+import com.dorai.ai.voice.VOICE_MODEL_CATALOG
+import com.dorai.ai.voice.VoiceModelEntry
+import com.dorai.ai.voice.VoiceModelState
 import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.setResourceReaderAndroidContext
@@ -421,6 +424,83 @@ class DoraiUiV2ScreenshotTest {
             onCategoryChanged = {},
             selectedThemeId = "og_shine",
             onThemeSelected = {},
+        )
+    }
+
+    @Test
+    fun settings_general_voice_empty_compact_ogshine() = snap(
+        destination = DoraiDestination.Settings,
+        device = DeviceConfig.PIXEL_9A,
+        palette = ThemePresets.ogShine,
+    ) {
+        DoraiSettingsScreen(
+            activeCategory = SettingsCategory.General,
+            onCategoryChanged = {},
+            selectedThemeId = "og_shine",
+            onThemeSelected = {},
+            uiState = SettingsUiState(
+                isVoiceModeEnabled = true,
+                voiceModels = persistentListOf(),
+            ),
+            actions = SettingsActions.NoOp,
+        )
+    }
+
+    @Test
+    fun settings_general_voice_downloading_compact_ogshine() = snap(
+        destination = DoraiDestination.Settings,
+        device = DeviceConfig.PIXEL_9A,
+        palette = ThemePresets.ogShine,
+    ) {
+        val model = VOICE_MODEL_CATALOG.first()
+        DoraiSettingsScreen(
+            activeCategory = SettingsCategory.General,
+            onCategoryChanged = {},
+            selectedThemeId = "og_shine",
+            onThemeSelected = {},
+            uiState = SettingsUiState(
+                isVoiceModeEnabled = true,
+                voiceModels = persistentListOf(
+                    VoiceModelEntry(
+                        model = model,
+                        state = VoiceModelState.DOWNLOADING,
+                        downloadedBytes = (model.totalSizeBytes * 0.42).toLong(),
+                        totalBytes = model.totalSizeBytes,
+                        verifiedFileNames = emptyList(),
+                        failedReason = null,
+                    ),
+                ),
+            ),
+            actions = SettingsActions.NoOp,
+        )
+    }
+
+    @Test
+    fun settings_general_voice_failed_compact_ogshine() = snap(
+        destination = DoraiDestination.Settings,
+        device = DeviceConfig.PIXEL_9A,
+        palette = ThemePresets.ogShine,
+    ) {
+        val model = VOICE_MODEL_CATALOG.first()
+        DoraiSettingsScreen(
+            activeCategory = SettingsCategory.General,
+            onCategoryChanged = {},
+            selectedThemeId = "og_shine",
+            onThemeSelected = {},
+            uiState = SettingsUiState(
+                isVoiceModeEnabled = true,
+                voiceModels = persistentListOf(
+                    VoiceModelEntry(
+                        model = model,
+                        state = VoiceModelState.FAILED,
+                        downloadedBytes = 0L,
+                        totalBytes = model.totalSizeBytes,
+                        verifiedFileNames = emptyList(),
+                        failedReason = "Network error",
+                    ),
+                ),
+            ),
+            actions = SettingsActions.NoOp,
         )
     }
 
