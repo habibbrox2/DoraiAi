@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
+import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.ui.DoraiTypography
 import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
@@ -36,13 +37,13 @@ internal fun IntegrationRequestCard(modifier: Modifier = Modifier) {
                 style = DoraiTypography.titleMedium,
                 color = LocalDesignColorTokens.current.textPrimary,
             )
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(DoraiSpacing.XS))
             Text(
                 text = stringResource(Res.string.settings_request_integration_description),
                 style = DoraiTypography.bodySmall,
                 color = LocalDesignColorTokens.current.textSecondary,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(DoraiSpacing.SM))
             OutlinedButton(
                 onClick = {
                     uriHandler.openUri(

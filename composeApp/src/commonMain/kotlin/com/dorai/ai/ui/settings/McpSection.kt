@@ -60,6 +60,7 @@ import com.dorai.ai.mcp.authorizationHeaderValue
 import com.dorai.ai.mcp.matchesPopularMcpUrl
 import com.dorai.ai.mcp.mcpServerIconFor
 import com.dorai.ai.mcp.popularMcpServers
+import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.ui.CardFill
 import com.dorai.ai.ui.DangerAlert
 import com.dorai.ai.ui.DoraiOutlinedTextField
@@ -174,7 +175,7 @@ internal fun McpServersSection(
             description = stringResource(Res.string.settings_connectors_description),
         )
 
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(DoraiSpacing.MD))
 
         ConnectorSearchBar(
             query = query,
@@ -190,7 +191,7 @@ internal fun McpServersSection(
             onToggleFilter = { onlyNoSetup = !onlyNoSetup },
         )
 
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(DoraiSpacing.LG))
 
         StaggeredSettingsColumns(
             minSplitWidth = 920.dp,
@@ -200,7 +201,7 @@ internal fun McpServersSection(
                     title = stringResource(Res.string.settings_connectors_yours),
                     count = mcpServers.size,
                 )
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(DoraiSpacing.SM))
                 when {
                     mcpServers.isEmpty() -> SettingsEmptyState(
                         message = stringResource(Res.string.settings_connectors_empty),
@@ -221,7 +222,7 @@ internal fun McpServersSection(
                                 onAuthorize = { onAuthorizeMcpServer(server.id) },
                                 onRevoke = { onRevokeMcpServerOAuth(server.id) },
                             )
-                            Spacer(Modifier.height(8.dp))
+                            Spacer(Modifier.height(DoraiSpacing.SM))
                         }
                     }
                 }
@@ -232,7 +233,7 @@ internal fun McpServersSection(
                     title = stringResource(Res.string.settings_connectors_top),
                     count = popularServers.size,
                 )
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(DoraiSpacing.SM))
                 if (popularServers.isEmpty()) {
                     SettingsEmptyState(
                         message = stringResource(Res.string.settings_connectors_no_match),
