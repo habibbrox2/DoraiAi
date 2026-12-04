@@ -1,6 +1,6 @@
 {
   "hosting": {
-    "public": "cloud-auth-site",
+    "public": "site",
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"]
   },
   "auth": {

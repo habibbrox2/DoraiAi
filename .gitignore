@@ -92,5 +92,6 @@ keystore.properties
 google-services.json
 GoogleService-Info.plist
 firebase-service-account*.json
+.firebase/
 service-account*.json
 supabase/.temp/
