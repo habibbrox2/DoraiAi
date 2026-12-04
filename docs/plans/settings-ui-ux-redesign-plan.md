@@ -71,41 +71,43 @@
 
 **Files:** `ServicesSettings.kt`, `ModelSelectionSheet.kt`, `AgentSettings.kt`, `VoiceSettings.kt`, `HeartbeatSection.kt`, `FirebaseAlertsSection.kt`, relevant resources/tests.
 
-- [ ] Group provider/model cards around status, active model, capabilities, credentials, local model storage, fallback, and discovery while preserving existing ViewModel actions.
-- [ ] Make all model, routing, memory, chat, voice, notification, heartbeat, email, and SMS switches source from `SettingsUiState` and persist through `SettingsActions`.
-- [ ] Preserve Bengali language controls, voice model download/error states, and seven-day runtime retention versus long-term memory separation.
+- [~] Audit: Providers, Agent, Chat/Memory, Voice, Notifications, Heartbeat, Email, SMS sections are wired to `SettingsUiState`/`SettingsActions`; no obvious fake toggles found in core sections.
+- [~] Providers/Models: existing cards include status, model selection, fallback, local model storage; further prototype visual grouping/polish still needed.
+- [~] Voice/runtime retention/Bengali controls preserved by existing implementation; needs dedicated state-transition screenshot coverage.
 - [ ] Add state transition tests and screenshots for configured/empty/offline/error provider and voice states.
+- [ ] Run compile, tests, screenshot verification and spotlessCheck for Phase 3 changes.
 
 ## Phase 4 — Advanced Settings
 
 **Files:** `ToolsSettings.kt`, `SkillsSection.kt`, `McpSection.kt`, `IntegrationsSettings.kt`, `ConnectorLibraryComponents.kt`, `WorkspaceSection.kt`, `SandboxSettings.kt`, `TerminalSheet.kt`.
 
-- [ ] Redesign tool/skill safety cards, MCP connector discovery, GitHub connection/repository states, workspace defaults, sandbox, and terminal actions using shared components.
-- [ ] Keep SSRF/security guards, permission checks, OAuth/device flows, clone confirmations, and tool approval policies intact.
+- [~] Audit: Tools/Skills/MCP/Workspace use real ViewModel actions; destructive/permission flows exist in current implementation.
+- [ ] Polish tool/skill safety cards, MCP connector discovery, GitHub connection/repository states, workspace defaults, sandbox, and terminal actions to match prototype.
 - [ ] Add empty/loading/error/connected/permission-denied tests and responsive screenshots.
+- [ ] Run validation for Phase 4 changes.
 
 ## Phase 5 — About, Updates, Storage, and Cleanup
 
 **Files:** updater/settings entry points discovered in audit, `DoraiSettingsScreen.kt`, `SettingsViewModel.kt`, docs/resources.
 
-- [ ] Surface version/build/update/license/help content only where existing runtime APIs support it; do not invent release actions.
+- [~] About/version/security notice present in Account; updater content is already wired through `androidUpdateContent`.
 - [ ] Audit duplicate legacy Settings composables and unused prototype-only controls; remove only after `git grep` confirms no production/test callers.
-- [ ] Keep updater, export/import, cache/model deletion, and diagnostics flows functional with explicit destructive confirmations.
-- [ ] Update `CHANGELOG.md` and feature documentation for user-facing behavior changes.
+- [ ] Add responsive layouts/theme validation and screenshot/regression tests for remaining surfaces.
+- [ ] Run final compile, tests, Paparazzi verification and spotlessCheck for Phase 5.
 
 ## Phase 6 — Quality Assurance
 
-- [ ] Run locale validation, `git diff --check`, `spotlessCheck`, common/desktop tests, Android FOSS compile/unit tests, and Paparazzi verification.
-- [ ] Re-record only intentional golden changes after inspecting diffs; include compact Bengali, light/dark, tablet, and desktop-relevant images.
+- [x] Targeted checks run for Phase 2 changes: `git diff --check`, `spotlessCheck`, `:composeApp:compileKotlinDesktop`, targeted desktop settings tests, targeted Paparazzi verify/record for affected settings screenshots.
+- [ ] Run broader locale validation, common/desktop tests, Android FOSS compile/unit tests, and full relevant Paparazzi verification.
 - [ ] Run `scripts/verify-agent-scope.ps1` and the narrowest suitable `scripts/validate-changes.ps1` profile.
-- [ ] Manually verify Settings Home → category → category strip → back → app destination on Android and Desktop; verify theme changes, account transitions, cloud sync gating, provider/model edits, voice, Workspace, MCP, export/import, and destructive confirmations.
+- [ ] Manual device verification (Android/Desktop) still required.
 
 ## Phase 7 — Final Review and Delivery
 
-- [ ] Review every discovered Settings file against this inventory and prototype reference.
-- [ ] Run a code-quality/security regression review for auth, cloud sync, credential display, SSRF/MCP, and permissions.
-- [ ] Create small conventional commits, push the implementation branch, open/update one PR into `main`, and monitor CI/workflow logs through completion.
-- [ ] Report changed files, tests/results, screenshots, known limitations, and any remaining follow-up.
+- [~] Phase 2 implemented and pushed on `feat/settings-complete-redesign`; Phases 3-5 require further implementation/polish and evidence.
+- [ ] Verify every discovered Settings category and required state/behavior from the task checklist.
+- [ ] Run code-quality/security regression review for auth, cloud sync, credential display, SSRF/MCP, and permissions.
+- [ ] Monitor CI workflow logs until completion and report final status.
 
 ## Acceptance Criteria
 
