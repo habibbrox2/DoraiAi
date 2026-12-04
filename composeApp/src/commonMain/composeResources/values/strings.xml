@@ -1107,6 +1107,7 @@
     <string name="settings_general_behavior">Behavior</string>
     <string name="settings_general_updates">Updates</string>
     <string name="settings_general_data_storage">Data &amp; Storage</string>
+    <string name="settings_general_privacy_notice">Provider keys, conversations, and local model files are stored on this device. You control what gets synced.</string>
     <string name="settings_agent_memory">Memory</string>
     <string name="settings_agent_tasks">Tasks &amp; Heartbeat</string>
     <string name="settings_agent_notifications">Notifications &amp; Messaging</string>
@@ -1120,6 +1121,7 @@
     <string name="account_section_data">Data Controls</string>
     <string name="account_section_notifications">Notifications</string>
     <string name="account_section_about">About Dorai AI</string>
+    <string name="account_section_security_notice">Credentials are encrypted at rest. Export files contain secrets only when you explicitly include them.</string>
     <string name="account_auth_sessions">Authentication &amp; Sessions</string>
     <string name="account_delete">Delete Account</string>
     <string name="account_export_data">Export Data</string>

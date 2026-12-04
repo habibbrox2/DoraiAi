@@ -61,10 +61,10 @@
 
 **Files:** `DoraiSettingsScreen.kt`, `GeneralSettings.kt`, `DoraiCloudSection.kt`, `ExportImportSection.kt`, `CloudVaultSection.kt`, related resources and screenshot fixtures.
 
-- [ ] Make Settings Home match the prototype hierarchy: profile/status summary, clear category cards, optional search only if it can use the actual category model, and no invented controls.
-- [ ] Redesign Account & Data states for signed-out registration/sign-in, authenticated profile, local-only mode, encrypted sync switch/passphrase/status/conflict, export/import, and destructive confirmation.
-- [ ] Verify local-only mode blocks cloud sync, authenticated sync is truthful, and errors/retry are visible without losing local data.
-- [ ] Redesign General/privacy rows using real `SettingsActions` and persisted `AppSettings` values.
+- [~] Audit/polish Settings Home: hero and category cards remain the shared entry point; further prototype-hierarchy polish is still needed.
+- [~] Account & Data: existing DoraiCloudSection already covers signed-out sign-in/registration, signed-in profile, sign-out, encrypted sync passphrase, conflict/status, usage, export/import, and destructive clear-chats confirmation. Added account security notice and verified local-only toggle wiring; full state-matrix screenshots and retry/conflict UX polish still needed.
+- [x] Appearance: Settings Appearance category now uses `DoraiAppearanceSettings` (ThemeViewModel) with Match Device, Flat/3D surface style, preset grid, custom theme create/delete, and preserved theme engine/presets.
+- [~] General/privacy: added privacy notice card; General still needs closer prototype alignment and dedicated privacy/security row audit.
 - [ ] Add logged-out/logged-in/loading/error/large-text screenshots for compact, tablet, and desktop-appropriate fixtures.
 
 ## Phase 3 — AI and Communication Settings

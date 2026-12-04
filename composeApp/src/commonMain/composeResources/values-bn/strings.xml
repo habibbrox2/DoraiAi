@@ -819,6 +819,7 @@
     <string name="settings_general_behavior">আচরণ</string>
     <string name="settings_general_updates">আপডেট</string>
     <string name="settings_general_data_storage">ডেটা ও স্টোরেজ</string>
+    <string name="settings_general_privacy_notice">প্রোভাইডার কী, কথোপকথন এবং লোকাল মডেল ফাইল এই ডিভাইসেই সংরক্ষিত থাকে। কী সিঙ্ক হবে তা আপনি নিয়ন্ত্রণ করেন।</string>
     <string name="settings_agent_memory">মেমরি</string>
     <string name="settings_agent_tasks">টাস্ক ও হার্টবিট</string>
     <string name="settings_agent_notifications">বিজ্ঞপ্তি ও মেসেজিং</string>
@@ -832,6 +833,7 @@
     <string name="account_section_data">ডেটা নিয়ন্ত্রণ</string>
     <string name="account_section_notifications">বিজ্ঞপ্তি</string>
     <string name="account_section_about">Dorai AI সম্পর্কে</string>
+    <string name="account_section_security_notice">ক্রেডেনশিয়ালগুলো ডিভাইসে এনক্রিপ্ট করে সংরক্ষিত থাকে। আপনি স্পষ্টভাবে অন্তর্ভুক্ত করলে তবেই এক্সপোর্ট ফাইলে গোপন তথ্য থাকে।</string>
     <string name="account_auth_sessions">প্রমাণীকরণ ও সেশন</string>
     <string name="account_delete">অ্যাকাউন্ট মুছুন</string>
     <string name="account_export_data">ডেটা এক্সপোর্ট</string>
