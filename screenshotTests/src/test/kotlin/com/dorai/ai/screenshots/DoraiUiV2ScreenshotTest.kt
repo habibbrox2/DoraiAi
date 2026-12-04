@@ -26,6 +26,8 @@ import com.dorai.ai.ui.home.HomeUiState
 import com.dorai.ai.ui.settings.ConfiguredServiceEntry
 import com.dorai.ai.ui.settings.ConnectionStatus
 import com.dorai.ai.ui.settings.DoraiSettingsScreen
+import com.dorai.ai.ui.settings.McpConnectionStatus
+import com.dorai.ai.ui.settings.McpServerUiState
 import com.dorai.ai.ui.settings.SettingsActions
 import com.dorai.ai.ui.settings.SettingsCategory
 import com.dorai.ai.ui.settings.SettingsModel
@@ -633,6 +635,34 @@ class DoraiUiV2ScreenshotTest {
             onCategoryChanged = {},
             selectedThemeId = "og_shine",
             onThemeSelected = {},
+        )
+    }
+
+    @Test
+    fun settings_mcp_error_compact_ogshine() = snap(
+        destination = DoraiDestination.Settings,
+        device = DeviceConfig.PIXEL_9A,
+        palette = ThemePresets.ogShine,
+    ) {
+        DoraiSettingsScreen(
+            activeCategory = SettingsCategory.Mcp,
+            onCategoryChanged = {},
+            selectedThemeId = "og_shine",
+            onThemeSelected = {},
+            uiState = SettingsUiState(
+                mcpServers = persistentListOf(
+                    McpServerUiState(
+                        id = "mcp-error",
+                        name = "Local Files",
+                        url = "https://localhost:3333/mcp",
+                        isEnabled = false,
+                        connectionStatus = McpConnectionStatus.Error,
+                        tools = persistentListOf(),
+                        oauthAuthorized = false,
+                    ),
+                ),
+            ),
+            actions = SettingsActions.NoOp,
         )
     }
 
