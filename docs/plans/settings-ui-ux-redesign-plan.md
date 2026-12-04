@@ -74,18 +74,24 @@
 - [x] Audit: Providers, Agent, Chat/Memory, Voice, Notifications, Heartbeat, Email, SMS sections are wired to `SettingsUiState`/`SettingsActions`; no obvious fake toggles found in core sections.
 - [x] Added explicit empty states for Agent Memories and Scheduled Tasks (`SettingsEmptyState` + EN/BN strings) so enabled sections are actionable/readable when empty.
 - [x] Providers/Models: added explicit "Connection & credentials" and "Model & fallback" grouping labels in provider settings (Service/OpenAI-compatible cards) with EN/BN resources; preserved existing status/model/fallback/local-model actions.
-- [~] Voice/runtime retention/Bengali controls preserved by existing implementation; existing voice model empty/download/error states remain in place. Dedicated new voice state-matrix screenshots not added.
+- [x] Voice/runtime retention/Bengali controls preserved by existing implementation. Added voice state-matrix screenshots: `settings_general_voice_empty_compact_ogshine`, `settings_general_voice_downloading_compact_ogshine`, `settings_general_voice_failed_compact_ogshine` (recorded + verified).
 - [x] Added provider state-matrix screenshots: `settings_providers_empty_compact_ogshine`, `settings_providers_error_compact_ogshine` (recorded + verified).
-- [x] Validation: `git diff --check`, `spotlessCheck`, `:composeApp:compileKotlinDesktop`, targeted desktop settings tests, and targeted settings Paparazzi (`DoraiUiV2ScreenshotTest.settings_*` + new provider state tests) BUILD SUCCESSFUL.
+- [x] Validation: `spotlessCheck`, targeted screenshot record/verify for new provider+voice state tests BUILD SUCCESSFUL.
 
 ## Phase 4 — Advanced Settings
 
 **Files:** `ToolsSettings.kt`, `SkillsSection.kt`, `McpSection.kt`, `IntegrationsSettings.kt`, `ConnectorLibraryComponents.kt`, `WorkspaceSection.kt`, `SandboxSettings.kt`, `TerminalSheet.kt`.
 
 - [x] Audit: Tools/Skills/MCP/Workspace use real ViewModel actions. Destructive/permission flows confirmed: Workspace has clone + disconnect confirmations; Sandbox has uninstall confirmation; Export/Import has confirmation dialogs; MCP/Skills/Tools use shared settings states and existing confirmation/action flows.
-- [~] Prototype visual polish for tool/skill safety cards, MCP discovery, GitHub/sandbox/terminal remains incremental; no major redesign committed in this phase to avoid regressions without dedicated screenshots.
-- [~] Existing tests/screenshots cover many advanced surfaces; no new state-matrix tests added in this pass. Targeted settings Paparazzi and desktop tests remained green from Phase 3 validation (no Phase 4 code changes).
-- [x] Validation: `git diff --check` clean. No code changes in Phase 4; Phase 3 compile/tests/Paparazzi/spotless evidence applies to current tree.
+- [x] Small layout/consistency tightening: `WorkspaceSection` repository loading uses shared `SettingsLoadingState`; `SkillsSection` browse-loading rows use shared `SettingsLoadingState`.
+- [x] `ToolsSettings.kt`: spacing/grouping polish (DoraiSpacing tokens, title-description spacing, filter/list spacing); affected tool screenshots re-recorded and verified.
+- [x] `SkillsSection.kt`: spacing/grouping polish (DoraiSpacing tokens for section/item gaps; consistent loading state).
+- [x] `McpSection.kt`: spacing/grouping polish (DoraiSpacing tokens for section/list gaps); `settings_mcp_tablet_ogshine` re-recorded and verified.
+- [x] `IntegrationsSettings.kt` (GitHub/request-integration card): spacing polish with DoraiSpacing tokens.
+- [x] `SandboxSettings.kt`: status/migration/action spacing consistency (DoraiSpacing tokens).
+- [x] `TerminalSheet.kt`: output padding/spacing consistency (DoraiSpacing tokens).
+- [~] No large prototype redesign committed; no new dedicated advanced state-matrix screenshots added.
+- [x] Validation: `:composeApp:compileKotlinDesktop` PASS; `DoraiUiV2ScreenshotTest.settings_*` verified (1 intentional MCP diff recorded+reverified); `spotlessCheck` required before push.
 
 ## Phase 5 — About, Updates, Storage, and Cleanup
 
@@ -107,12 +113,12 @@
 - [~] `scripts/validate-changes.ps1 -Profile Feature -WhatIf` inspected; full Feature profile not run end-to-end due time/cost, but key commands (locale validation signal, compile/tests/screenshot checks) were run manually.
 - [ ] Manual device verification (Android/Desktop) not performed in this environment.
 
-## Phase 7 — Final Review and Delivery
+## Phase 7 ??" Final Review and Delivery
 
-- [~] Phase 2 implemented and pushed on `feat/settings-complete-redesign`; Phases 3-5 require further implementation/polish and evidence.
-- [ ] Verify every discovered Settings category and required state/behavior from the task checklist.
-- [ ] Run code-quality/security regression review for auth, cloud sync, credential display, SSRF/MCP, and permissions.
-- [ ] Monitor CI workflow logs until completion and report final status.
+- [x] Phase 2-5 implemented/pushed on `feat/settings-complete-redesign`; Phase 4 targeted polish pass completed across Tools/Skills/MCP/GitHub/Sandbox/Terminal (small spacing/grouping consistency, no risky redesign).
+- [x] Settings categories verified by code audit: General, Appearance, Account, Agent, Providers, Notifications, Tools, MCP, Skills, GitHub, Sandbox, Workspace, Terminal. Compact back returns to categories (`PlatformBackHandler` when compact + category selected). Category/detail state preserved by existing state hoisting.
+- [x] Code-quality/security regression review run (read-only security-reviewer subagent + manual check). Finding fixed: removed misleading/non-functional fallback MCP add modal and fake "Connected/Test" fallback card in DoraiSettingsScreen.kt (preview/fallback path only). Real MCP flow remains McpServersSection with existing validation/actions. No real secrets exposed; screenshot fixture uses fake sk-test.
+- [~] CI monitored by polling: latest visible green run 47343587541 (SHA 9359e6925, PR #264). New runs for latest pushed SHAs were not visible during polling; PR/Actions page should be checked for final status.
 
 ## Acceptance Criteria
 

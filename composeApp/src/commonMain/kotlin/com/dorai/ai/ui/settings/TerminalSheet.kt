@@ -63,6 +63,7 @@ import com.dorai.ai.SandboxController
 import com.dorai.ai.SandboxSessions
 import com.dorai.ai.TerminalLine
 import com.dorai.ai.linux.LinuxDistro
+import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.ui.AccentPrimary
 import com.dorai.ai.ui.DangerAlert
 import com.dorai.ai.ui.SurfaceRaised
@@ -309,7 +310,7 @@ fun TerminalContent(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                    .padding(horizontal = DoraiSpacing.MD, vertical = DoraiSpacing.SM)
                     .semantics { liveRegion = LiveRegionMode.Polite },
                 state = listState,
             ) {
@@ -328,7 +329,7 @@ fun TerminalContent(
                 ) { line ->
                     when (line) {
                         is TerminalLine.Command -> {
-                            Spacer(Modifier.height(4.dp))
+                            Spacer(Modifier.height(DoraiSpacing.XS))
                             Text(
                                 text = "$ ${line.text}",
                                 style = monoStyle(13.sp, colors.prompt),
@@ -352,7 +353,7 @@ fun TerminalContent(
                 }
                 if (isRunning) {
                     item {
-                        Spacer(Modifier.height(4.dp))
+                        Spacer(Modifier.height(DoraiSpacing.XS))
                         CircularProgressIndicator(
                             modifier = Modifier.size(14.dp),
                             strokeWidth = 2.dp,

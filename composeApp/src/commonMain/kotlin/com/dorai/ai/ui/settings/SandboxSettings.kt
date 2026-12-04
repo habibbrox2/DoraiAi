@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.dorai.ai.formatFileSize
 import com.dorai.ai.linux.LinuxDistro
+import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.ui.DangerAlert
 import com.dorai.ai.ui.DoraiTypography
 import com.dorai.ai.ui.handCursor
@@ -91,7 +92,7 @@ fun SandboxSettingsCard(
                         )
                     }
                 } else {
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(Modifier.height(DoraiSpacing.XS))
                     Text(
                         text = stringResource(Res.string.settings_sandbox_description),
                         style = DoraiTypography.bodySmall,
@@ -122,7 +123,7 @@ fun SandboxSettingsCard(
         } else if (sandboxState.isWorking) {
             SandboxProgressRow(null, statusText, onCancelSandbox)
         } else if (sandboxState.hasError) {
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(DoraiSpacing.SM))
             Text(
                 text = statusText,
                 style = DoraiTypography.bodySmall,
@@ -135,7 +136,7 @@ fun SandboxSettingsCard(
         // being shown once the copy is done, because then there is nothing left.
         val migration = sandboxState.migration
         if (migration != null && sandboxState.sandboxReady && !sandboxState.isWorking) {
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(DoraiSpacing.MD))
             Text(
                 text = stringResource(
                     Res.string.settings_sandbox_migrate_title,
@@ -144,6 +145,7 @@ fun SandboxSettingsCard(
                 style = DoraiTypography.bodyMedium,
                 color = LocalDesignColorTokens.current.textPrimary,
             )
+            Spacer(Modifier.height(DoraiSpacing.XS))
             Text(
                 text = stringResource(
                     Res.string.settings_sandbox_migrate_detail,
@@ -153,7 +155,7 @@ fun SandboxSettingsCard(
                 style = DoraiTypography.bodySmall,
                 color = LocalDesignColorTokens.current.textSecondary,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(DoraiSpacing.SM))
             // Its own button rather than a third one in the action row below:
             // that row is already two wide on a phone, and this belongs to the
             // sentence above it.
@@ -163,8 +165,8 @@ fun SandboxSettingsCard(
         }
 
         if (!sandboxState.isWorking) {
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Spacer(Modifier.height(DoraiSpacing.MD))
+            Row(horizontalArrangement = Arrangement.spacedBy(DoraiSpacing.SM)) {
                 if (!sandboxState.sandboxReady) {
                     Button(onClick = onSetupSandbox, modifier = Modifier.handCursor()) {
                         Text(stringResource(Res.string.settings_sandbox_install))

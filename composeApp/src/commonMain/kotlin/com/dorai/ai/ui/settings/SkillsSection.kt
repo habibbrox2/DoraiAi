@@ -49,6 +49,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dorai.ai.skills.RegistrySkillEntry
 import com.dorai.ai.skills.SkillManifest
+import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.ui.AccentPrimary
 import com.dorai.ai.ui.DangerAlert
 import com.dorai.ai.ui.DoraiOutlinedTextField
@@ -168,7 +169,7 @@ internal fun SkillsSection(
                 title = stringResource(Res.string.settings_skills_yours),
                 count = skills.size,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(DoraiSpacing.SM))
             val visible = if (query.isBlank()) {
                 skills
             } else {
@@ -192,29 +193,23 @@ internal fun SkillsSection(
                             skill = skill,
                             onRemove = { onUninstallSkill(skill.id) },
                         )
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(DoraiSpacing.SM))
                     }
                 }
             }
 
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(DoraiSpacing.LG))
 
             // Registry catalog
             SettingsSubsectionHeader(
                 title = stringResource(Res.string.settings_skills_top),
                 count = browsableSkills.size,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(DoraiSpacing.SM))
             when {
-                isBrowsing -> Row(verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(Res.string.settings_skills_browse_loading),
-                        style = DoraiTypography.bodySmall,
-                        color = LocalDesignColorTokens.current.textSecondary,
-                    )
-                }
+                isBrowsing -> SettingsLoadingState(
+                    message = stringResource(Res.string.settings_skills_browse_loading),
+                )
 
                 browseFailed -> SettingsStatusBanner(
                     message = stringResource(Res.string.settings_skills_browse_failed),
@@ -247,7 +242,7 @@ internal fun SkillsSection(
                                 addContentDescription = stringResource(Res.string.settings_skills_add),
                                 onAdd = { onInstallBrowsed(entry) },
                             )
-                            Spacer(Modifier.height(4.dp))
+                            Spacer(Modifier.height(DoraiSpacing.XS))
                         }
                     }
                 }
@@ -462,15 +457,9 @@ private fun AddSkillDialog(
 
                 when {
                     isBrowsing -> {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                text = stringResource(Res.string.settings_skills_browse_loading),
-                                style = DoraiTypography.bodySmall,
-                                color = LocalDesignColorTokens.current.textSecondary,
-                            )
-                        }
+                        SettingsLoadingState(
+                            message = stringResource(Res.string.settings_skills_browse_loading),
+                        )
                     }
 
                     browseFailed -> {

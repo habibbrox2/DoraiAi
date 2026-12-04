@@ -35,6 +35,7 @@ import com.dorai.ai.mcp.PopularMcpServer
 import com.dorai.ai.network.tools.ToolInfo
 import com.dorai.ai.skills.RegistrySkillEntry
 import com.dorai.ai.skills.SkillManifest
+import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.ui.BorderSoft
 import com.dorai.ai.ui.DoraiTypography
@@ -83,7 +84,7 @@ internal fun PluginsSection(
             description = stringResource(Res.string.settings_plugins_description),
         )
 
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(DoraiSpacing.MD))
 
         if (tools.isEmpty()) {
             SettingsEmptyState(
@@ -98,7 +99,7 @@ internal fun PluginsSection(
                     placeholder = stringResource(Res.string.settings_plugins_search),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(DoraiSpacing.MD))
             }
             val visibleTools = if (toolFilter.isBlank()) {
                 resolvedTools
@@ -120,11 +121,11 @@ internal fun PluginsSection(
                         else -> 1
                     }
                     val rows = visibleTools.chunked(columns)
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(DoraiSpacing.SM)) {
                         rows.forEach { rowTools ->
                             Row(
                                 modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(DoraiSpacing.SM),
                             ) {
                                 rowTools.forEach { (tool, _, _) ->
                                     ToolItem(
@@ -193,7 +194,7 @@ private fun ToolItem(
         shape = cardShape,
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier = Modifier.fillMaxWidth().padding(DoraiSpacing.MD),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
@@ -202,6 +203,7 @@ private fun ToolItem(
                     style = DoraiTypography.titleSmall,
                     color = LocalDesignColorTokens.current.textPrimary,
                 )
+                Spacer(Modifier.height(DoraiSpacing.XS))
                 Text(
                     text = tool.descriptionRes?.let { stringResource(it) } ?: tool.description,
                     style = DoraiTypography.bodySmall,
