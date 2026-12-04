@@ -83,11 +83,15 @@
 **Files:** `ToolsSettings.kt`, `SkillsSection.kt`, `McpSection.kt`, `IntegrationsSettings.kt`, `ConnectorLibraryComponents.kt`, `WorkspaceSection.kt`, `SandboxSettings.kt`, `TerminalSheet.kt`.
 
 - [x] Audit: Tools/Skills/MCP/Workspace use real ViewModel actions. Destructive/permission flows confirmed: Workspace has clone + disconnect confirmations; Sandbox has uninstall confirmation; Export/Import has confirmation dialogs; MCP/Skills/Tools use shared settings states and existing confirmation/action flows.
-- [x] Small layout/consistency tightening: `WorkspaceSection` repository loading now uses shared `SettingsLoadingState`; `SkillsSection` browse-loading rows now use shared `SettingsLoadingState` for consistency.
-- [x] `ToolsSettings.kt`: spacing/grouping polish (title-description spacing, consistent DoraiSpacing tokens, filter/list spacing); affected tool screenshots re-recorded and verified.
-- [~] Broader prototype visual polish remains incremental for Skills cards, MCP discovery, GitHub/Sandbox/Terminal; no large redesign committed to avoid regressions without dedicated screenshots.
-- [~] Existing tests/screenshots cover many advanced surfaces; no new dedicated advanced state-matrix screenshots added.
-- [x] Validation: `:composeApp:compileKotlinDesktop` BUILD SUCCESSFUL after Phase 4 tweak.
+- [x] Small layout/consistency tightening: `WorkspaceSection` repository loading uses shared `SettingsLoadingState`; `SkillsSection` browse-loading rows use shared `SettingsLoadingState`.
+- [x] `ToolsSettings.kt`: spacing/grouping polish (DoraiSpacing tokens, title-description spacing, filter/list spacing); affected tool screenshots re-recorded and verified.
+- [x] `SkillsSection.kt`: spacing/grouping polish (DoraiSpacing tokens for section/item gaps; consistent loading state).
+- [x] `McpSection.kt`: spacing/grouping polish (DoraiSpacing tokens for section/list gaps); `settings_mcp_tablet_ogshine` re-recorded and verified.
+- [x] `IntegrationsSettings.kt` (GitHub/request-integration card): spacing polish with DoraiSpacing tokens.
+- [x] `SandboxSettings.kt`: status/migration/action spacing consistency (DoraiSpacing tokens).
+- [x] `TerminalSheet.kt`: output padding/spacing consistency (DoraiSpacing tokens).
+- [~] No large prototype redesign committed; no new dedicated advanced state-matrix screenshots added.
+- [x] Validation: `:composeApp:compileKotlinDesktop` PASS; `DoraiUiV2ScreenshotTest.settings_*` verified (1 intentional MCP diff recorded+reverified); `spotlessCheck` required before push.
 
 ## Phase 5 — About, Updates, Storage, and Cleanup
 
