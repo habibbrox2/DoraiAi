@@ -48,6 +48,7 @@ import dorai.composeapp.generated.resources.settings_daemon_mode_description
 import dorai.composeapp.generated.resources.settings_general_behavior
 import dorai.composeapp.generated.resources.settings_general_data_storage
 import dorai.composeapp.generated.resources.settings_general_language_region
+import dorai.composeapp.generated.resources.settings_general_privacy_notice
 import dorai.composeapp.generated.resources.settings_general_updates
 import dorai.composeapp.generated.resources.settings_general_voice_tts
 import dorai.composeapp.generated.resources.settings_language
@@ -138,6 +139,9 @@ internal fun GeneralContent(
                 GeneralSectionHeading(stringResource(Res.string.settings_general_updates))
                 androidUpdateContent.invoke()
             }
+            SettingsInfoCard(
+                message = stringResource(Res.string.settings_general_privacy_notice),
+            )
         },
     )
 }

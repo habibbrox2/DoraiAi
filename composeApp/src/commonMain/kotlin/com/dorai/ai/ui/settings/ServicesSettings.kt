@@ -204,6 +204,8 @@ import dorai.composeapp.generated.resources.settings_open_app_settings
 import dorai.composeapp.generated.resources.settings_openai_compatible_or_other_service
 import dorai.composeapp.generated.resources.settings_openai_compatible_providers
 import dorai.composeapp.generated.resources.settings_openai_compatible_setup_ollama
+import dorai.composeapp.generated.resources.settings_provider_credentials_section
+import dorai.composeapp.generated.resources.settings_provider_model_section
 import dorai.composeapp.generated.resources.settings_provider_remove_confirm
 import dorai.composeapp.generated.resources.settings_provider_remove_message
 import dorai.composeapp.generated.resources.settings_provider_remove_title
@@ -1222,6 +1224,12 @@ private fun ServiceSettings(
     onOpenAppPermissionSettings: () -> Unit = {},
 ) {
     val modelFetchErrorMessage = modelFetchErrorText ?: modelFetchError?.let { stringResource(it) }
+    Text(
+        text = stringResource(Res.string.settings_provider_credentials_section),
+        style = DoraiTypography.titleSmall,
+        color = LocalDesignColorTokens.current.textPrimary,
+    )
+    Spacer(Modifier.height(8.dp))
     ApiKeyField(
         apiKey = apiKey,
         onChangeApiKey = onChangeApiKey,
@@ -1257,6 +1265,12 @@ private fun ServiceSettings(
     )
 
     Spacer(Modifier.height(16.dp))
+    Text(
+        text = stringResource(Res.string.settings_provider_model_section),
+        style = DoraiTypography.titleSmall,
+        color = LocalDesignColorTokens.current.textPrimary,
+    )
+    Spacer(Modifier.height(8.dp))
 
     if (models.isNotEmpty()) {
         ModelFetchFeedback(
@@ -1450,6 +1464,13 @@ private fun OpenAICompatibleSettings(
 
     Spacer(Modifier.height(8.dp))
 
+    Text(
+        text = stringResource(Res.string.settings_provider_credentials_section),
+        style = DoraiTypography.titleSmall,
+        color = LocalDesignColorTokens.current.textPrimary,
+    )
+    Spacer(Modifier.height(8.dp))
+
     ApiKeyField(
         apiKey = apiKey,
         onChangeApiKey = onChangeApiKey,
@@ -1513,6 +1534,12 @@ private fun OpenAICompatibleSettings(
     }
 
     Spacer(Modifier.height(16.dp))
+    Text(
+        text = stringResource(Res.string.settings_provider_model_section),
+        style = DoraiTypography.titleSmall,
+        color = LocalDesignColorTokens.current.textPrimary,
+    )
+    Spacer(Modifier.height(8.dp))
 
     if (models.isNotEmpty()) {
         ModelFetchFeedback(

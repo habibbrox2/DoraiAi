@@ -6,6 +6,7 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -88,11 +89,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import com.dorai.ai.PlatformBackHandler
 import com.dorai.ai.Version
 import com.dorai.ai.data.AppSettings
 import com.dorai.ai.theme.data.ThemePresets
 import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.LocalDoraiColors
+import com.dorai.ai.theme.ui.DoraiAppearanceSettings
 import com.dorai.ai.ui.DoraiTypography
 import com.dorai.ai.ui.adaptive.DoraiListDetailPaneScaffold
 import com.dorai.ai.ui.adaptive.DoraiWindowWidthClass
@@ -108,6 +112,7 @@ import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.account_section_about
 import dorai.composeapp.generated.resources.account_section_data
 import dorai.composeapp.generated.resources.account_section_privacy
+import dorai.composeapp.generated.resources.account_section_security_notice
 import dorai.composeapp.generated.resources.action_cancel
 import dorai.composeapp.generated.resources.action_delete
 import dorai.composeapp.generated.resources.agent_activity_timeline
@@ -262,6 +267,15 @@ fun DoraiSettingsScreen(
     val colors = LocalDoraiColors.current
     var selectedCat by remember(activeCategory) { mutableStateOf(activeCategory) }
 
+    // The app shell owns destination-level back navigation. Once a compact
+    // settings category is open, settings must consume the first back press so
+    // it returns to the category landing page instead of jumping straight to
+    // the previous app destination.
+    PlatformBackHandler(enabled = widthClass.isCompact && selectedCat != null) {
+        selectedCat = null
+        onCategoryChanged(null)
+    }
+
     if (widthClass.isCompact) {
         if (selectedCat == null) {
             SettingsHome(
@@ -279,6 +293,13 @@ fun DoraiSettingsScreen(
                     .fillMaxSize()
                     .background(colors.background),
             ) {
+                SettingsCategoryStrip(
+                    selectedCategory = category,
+                    onCategorySelected = {
+                        selectedCat = it
+                        onCategoryChanged(it)
+                    },
+                )
                 Box(
                     modifier = Modifier
                         .weight(1f)
@@ -356,6 +377,63 @@ fun DoraiSettingsScreen(
             },
             modifier = modifier,
         )
+    }
+}
+
+/**
+ * Compact category navigation mirrors the prototype's horizontal category
+ * strip. It keeps category switching available without forcing users to back
+ * out to the landing page first.
+ */
+@Composable
+private fun SettingsCategoryStrip(
+    selectedCategory: SettingsCategory,
+    onCategorySelected: (SettingsCategory) -> Unit,
+) {
+    val colors = LocalDoraiColors.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = DoraiSpacing.SM, vertical = DoraiSpacing.XS),
+        horizontalArrangement = Arrangement.spacedBy(DoraiSpacing.XS),
+    ) {
+        SettingsCategory.entries.forEach { category ->
+            val selected = category == selectedCategory
+            Row(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .defaultMinSize(minHeight = 48.dp)
+                    .background(if (selected) colors.primary.copy(alpha = 0.14f) else colors.surface)
+                    .border(
+                        width = 1.dp,
+                        color = if (selected) colors.primary.copy(alpha = 0.42f) else colors.line,
+                        shape = RoundedCornerShape(50),
+                    )
+                    .selectable(
+                        selected = selected,
+                        onClick = { onCategorySelected(category) },
+                        role = Role.Tab,
+                    )
+                    .padding(horizontal = 11.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Icon(
+                    imageVector = category.icon,
+                    contentDescription = null,
+                    tint = if (selected) colors.primary else colors.muted,
+                    modifier = Modifier.size(15.dp),
+                )
+                Text(
+                    text = stringResource(category.titleRes),
+                    color = if (selected) colors.primary else colors.muted,
+                    fontSize = 12.sp,
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                    maxLines = 1,
+                )
+            }
+        }
     }
 }
 
@@ -741,11 +819,17 @@ private fun SettingsCategoryContent(
                         GeneralContent(uiState = uiState, actions = actions, androidUpdateContent = androidUpdateContent)
                     }
 
-                    SettingsCategory.Appearance -> AppearanceSettingsContent(
-                        selectedThemeId = selectedThemeId,
-                        onThemeSelected = onThemeSelected,
-                        appearanceActions = appearanceActions,
-                    )
+                    SettingsCategory.Appearance -> {
+                        if (LocalViewModelStoreOwner.current != null) {
+                            DoraiAppearanceSettings()
+                        } else {
+                            AppearanceSettingsFallback(
+                                selectedThemeId = selectedThemeId,
+                                onThemeSelected = onThemeSelected,
+                                appearanceActions = appearanceActions,
+                            )
+                        }
+                    }
 
                     SettingsCategory.Agent -> {
                         SettingsDetailSectionHeading(stringResource(Res.string.settings_agent_behavior))
@@ -823,11 +907,17 @@ private fun SettingsCategoryContent(
                 when (category) {
                     SettingsCategory.General -> GeneralContent(uiState = SettingsUiState(), actions = SettingsActions.NoOp)
 
-                    SettingsCategory.Appearance -> AppearanceSettingsContent(
-                        selectedThemeId = selectedThemeId,
-                        onThemeSelected = onThemeSelected,
-                        appearanceActions = appearanceActions,
-                    )
+                    SettingsCategory.Appearance -> {
+                        if (LocalViewModelStoreOwner.current != null) {
+                            DoraiAppearanceSettings()
+                        } else {
+                            AppearanceSettingsFallback(
+                                selectedThemeId = selectedThemeId,
+                                onThemeSelected = onThemeSelected,
+                                appearanceActions = appearanceActions,
+                            )
+                        }
+                    }
 
                     SettingsCategory.Agent -> {
                         SettingsDetailSectionHeading(stringResource(Res.string.settings_agent_behavior))
@@ -879,15 +969,8 @@ class AppearanceSettingsActions(
     val onMatchDeviceChanged: (Boolean) -> Unit,
 )
 
-/**
- * Appearance content entry point for the Runtime Settings screen.
- *
- * The preset grid is the original [AppearanceSettingsContent] implementation, extended
- * with Match Device, Flat/3D surface style and custom theme management sourced from the
- * same theme repository (no duplicate theme state is introduced).
- */
 @Composable
-private fun AppearanceSettingsContent(
+private fun AppearanceSettingsFallback(
     selectedThemeId: String,
     onThemeSelected: (String) -> Unit,
     appearanceActions: AppearanceSettingsActions? = null,
@@ -905,11 +988,15 @@ private fun AppearanceSettingsContent(
     }
 
     SettingsSectionCard {
-        Text(stringResource(Res.string.settings_theme_presets, ThemePresets.all.size), color = colors.text, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text(
+            stringResource(Res.string.settings_theme_presets, ThemePresets.all.size),
+            color = colors.text,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Bold,
+        )
         Spacer(modifier = Modifier.height(DoraiSpacing.SM))
 
         val presets = ThemePresets.all
-
         androidx.compose.foundation.layout.BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             val cols = when {
                 widthClass == DoraiWindowWidthClass.Compact -> 2
@@ -931,7 +1018,6 @@ private fun AppearanceSettingsContent(
                                 )
                             }
                         }
-                        // Fill remaining slots in last row
                         repeat(cols - rowPresets.size) {
                             Spacer(modifier = Modifier.weight(1f))
                         }
@@ -940,11 +1026,6 @@ private fun AppearanceSettingsContent(
             }
         }
     }
-}
-
-@Composable
-private fun AgentSettingsContent() {
-    AgentPolicyHeader()
 }
 
 @Composable
@@ -1218,113 +1299,6 @@ private fun SecurityCheckItem(passed: Boolean, label: String) {
 }
 
 @Composable
-private fun AccountSettingsContent() {
-    val colors = LocalDoraiColors.current
-    var syncEnabled by remember { mutableStateOf(false) }
-    var showDeleteConfirm by remember { mutableStateOf(false) }
-
-    // Card 1: Account Profile Header
-    SettingsSectionCard {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            LogoAnimation(size = 40.dp, animate = false)
-            Spacer(modifier = Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(stringResource(Res.string.v2_d1_account), color = colors.text, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                Text(stringResource(Res.string.v2_local_vault), color = colors.muted, fontSize = 12.5.sp)
-            }
-        }
-    }
-
-    // Card 2: Sync switch
-    SettingsSectionCard {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .defaultMinSize(minHeight = 48.dp)
-                .toggleable(
-                    value = syncEnabled,
-                    role = Role.Switch,
-                    onValueChange = { syncEnabled = it },
-                ),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(stringResource(Res.string.v2_sync_title), color = colors.text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                Text(stringResource(Res.string.v2_sync_desc), color = colors.muted, fontSize = 12.5.sp)
-            }
-            Switch(checked = syncEnabled, onCheckedChange = null)
-        }
-    }
-
-    // Card 2: Combined Data Actions (Prototype line 514)
-    SettingsSectionCard {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(stringResource(Res.string.v2_export_data), color = colors.text, fontSize = 14.sp)
-            TextButton(onClick = {}) {
-                Text(stringResource(Res.string.v2_export), color = colors.primary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            }
-        }
-        HorizontalDivider(color = colors.line.copy(alpha = 0.4f), thickness = 1.dp)
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(stringResource(Res.string.v2_delete_all_chats), color = colors.text, fontSize = 14.sp)
-            Button(
-                onClick = { showDeleteConfirm = true },
-                colors = ButtonDefaults.buttonColors(containerColor = colors.err.copy(alpha = 0.15f), contentColor = colors.err),
-                shape = RoundedCornerShape(8.dp),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-            ) {
-                Text(stringResource(Res.string.action_delete), fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
-            }
-        }
-    }
-
-    if (showDeleteConfirm) {
-        DoraiModalSheet(onDismissRequest = { showDeleteConfirm = false }) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(DoraiSpacing.LG),
-                verticalArrangement = Arrangement.spacedBy(DoraiSpacing.MD),
-            ) {
-                Text(stringResource(Res.string.v2_delete_all_chats_confirm_title), color = colors.text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Text(stringResource(Res.string.v2_delete_all_chats_confirm_body), color = colors.muted, fontSize = 13.sp)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Button(
-                        onClick = { showDeleteConfirm = false },
-                        colors = ButtonDefaults.buttonColors(containerColor = colors.surface2, contentColor = colors.text),
-                        shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp),
-                    ) {
-                        Text(stringResource(Res.string.action_cancel))
-                    }
-                    Button(
-                        onClick = { showDeleteConfirm = false },
-                        colors = ButtonDefaults.buttonColors(containerColor = colors.err, contentColor = colors.onPrimary),
-                        shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp),
-                    ) {
-                        Text(stringResource(Res.string.action_delete))
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
 private fun AgentPolicyHeader(
     appSettings: AppSettings = koinInject(),
 ) {
@@ -1467,6 +1441,10 @@ private fun AccountFlowContent(
                     fontSize = 12.5.sp,
                 )
             }
+
+            SettingsInfoCard(
+                message = stringResource(Res.string.account_section_security_notice),
+            )
         },
     )
 }
