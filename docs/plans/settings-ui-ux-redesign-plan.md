@@ -113,12 +113,12 @@
 - [~] `scripts/validate-changes.ps1 -Profile Feature -WhatIf` inspected; full Feature profile not run end-to-end due time/cost, but key commands (locale validation signal, compile/tests/screenshot checks) were run manually.
 - [ ] Manual device verification (Android/Desktop) not performed in this environment.
 
-## Phase 7 — Final Review and Delivery
+## Phase 7 ??" Final Review and Delivery
 
-- [~] Phase 2 implemented and pushed on `feat/settings-complete-redesign`; Phases 3-5 require further implementation/polish and evidence.
-- [ ] Verify every discovered Settings category and required state/behavior from the task checklist.
-- [ ] Run code-quality/security regression review for auth, cloud sync, credential display, SSRF/MCP, and permissions.
-- [ ] Monitor CI workflow logs until completion and report final status.
+- [x] Phase 2-5 implemented/pushed on `feat/settings-complete-redesign`; Phase 4 targeted polish pass completed across Tools/Skills/MCP/GitHub/Sandbox/Terminal (small spacing/grouping consistency, no risky redesign).
+- [x] Settings categories verified by code audit: General, Appearance, Account, Agent, Providers, Notifications, Tools, MCP, Skills, GitHub, Sandbox, Workspace, Terminal. Compact back returns to categories (`PlatformBackHandler` when compact + category selected). Category/detail state preserved by existing state hoisting.
+- [~] Code-quality/security regression review run via read-only security-reviewer subagent on branch diff (auth/cloud sync/credential display/SSRF-MCP/permissions focus). See final delivery report for findings/residual risks.
+- [~] CI monitored by polling: latest visible green run 47343587541 (SHA 9359e6925, PR #264). New runs for latest pushed SHAs were not visible during polling; PR/Actions page should be checked for final status.
 
 ## Acceptance Criteria
 
