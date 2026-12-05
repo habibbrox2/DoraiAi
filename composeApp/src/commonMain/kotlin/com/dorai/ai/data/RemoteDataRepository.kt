@@ -1074,7 +1074,7 @@ class RemoteDataRepository(
      */
     private suspend fun plainChat(
         service: Service,
-        credentials: ServiceCredentials,
+        rawCredentials: ServiceCredentials,
         messages: List<History>,
         systemPrompt: String?,
         requestTimeoutMs: Long? = null,
@@ -1083,6 +1083,12 @@ class RemoteDataRepository(
         stream: StreamedAssistantRow? = null,
     ): AssistantTurn {
         suspend fun <T> call(block: suspend () -> T): T = if (retry) retryApiCall(block) else block()
+        val credentials = if (service == Service.DoraiCloudAuto) {
+            val token = com.dorai.ai.cloud.DoraiFirebaseAuth().getSession(forceRefresh = false).getOrNull()?.accessToken.orEmpty()
+            rawCredentials.copy(apiKey = token)
+        } else {
+            rawCredentials
+        }
 
         return when (service) {
             Service.Gemini -> {
@@ -1690,19 +1696,25 @@ class RemoteDataRepository(
 
     private suspend fun handleOpenAICompatibleChatWithTools(
         service: Service,
-        credentials: ServiceCredentials,
+        rawCredentials: ServiceCredentials,
         @Suppress("UNUSED_PARAMETER") messages: List<History>,
         tools: List<Tool>,
         systemPrompt: String? = null,
         history: MutableStateFlow<List<History>> = chatHistory,
         stream: StreamedAssistantRow? = null,
     ): AssistantTurn {
+        val credentials = if (service == Service.DoraiCloudAuto) {
+            val token = com.dorai.ai.cloud.DoraiFirebaseAuth().getSession(forceRefresh = false).getOrNull()?.accessToken.orEmpty()
+            rawCredentials.copy(apiKey = token)
+        } else {
+            rawCredentials
+        }
         val contextWindowTokens = effectiveContextWindowTokens(service, credentials.modelId)
         val declaredToolNames = tools.map { it.schema.name }.toSet()
         // GPT-5.6 and friends reject function tools on chat completions; the same messages are
         // translated to Responses API items instead. Everything before the wire call — prompt
         // assembly, tool-call pairing, context trimming — is shared.
-        val useResponsesApi = requiresResponsesApi(service, credentials.modelId, credentials.baseUrl)
+        val useResponsesApi = service != Service.DoraiCloudAuto && requiresResponsesApi(service, credentials.modelId, credentials.baseUrl)
         val strategy = object : ToolLoopStrategy {
             override suspend fun chat(history: List<History>, systemPrompt: String?): LoopChatResult {
                 val msgs = trimMessagesForContext(buildOpenAIMessages(service, history, systemPrompt, credentials.modelId, declaredToolNames), contextWindowTokens)
@@ -3253,7 +3265,7 @@ class RemoteDataRepository(
 
         return plainChat(
             service = service,
-            credentials = creds,
+            rawCredentials = creds,
             messages = messages,
             systemPrompt = null,
             requestTimeoutMs = timeoutMs.takeIf { it > 0 },

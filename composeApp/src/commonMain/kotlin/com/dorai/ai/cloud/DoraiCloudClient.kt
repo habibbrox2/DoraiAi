@@ -2,6 +2,7 @@ package com.dorai.ai.cloud
 
 import com.dorai.ai.data.AppSettings
 import io.ktor.client.HttpClient
+import io.ktor.client.call.body
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.header
@@ -25,6 +26,8 @@ data class DoraiCloudUsageDto(
     val embedding: Int = 0,
     val memory_write: Int = 0,
     val vault_write: Int = 0,
+    val rag_search: Int = 0,
+    val rag_ai_search: Int = 0,
 )
 
 @Serializable
@@ -111,6 +114,37 @@ data class DoraiCloudDeviceResultDto(
 )
 
 @Serializable
+data class DoraiCloudRagChunkDto(
+    val score: Double? = null,
+    @SerialName("file_id") val fileId: String? = null,
+    val filename: String? = null,
+    val content: List<DoraiCloudRagContentDto> = emptyList(),
+)
+
+@Serializable
+data class DoraiCloudRagContentDto(
+    val text: String? = null,
+    val type: String? = null,
+)
+
+@Serializable
+data class DoraiCloudRagSearchResultDto(
+    @SerialName("search_query") val searchQuery: String? = null,
+    val data: List<DoraiCloudRagChunkDto> = emptyList(),
+    @SerialName("has_more") val hasMore: Boolean = false,
+    @SerialName("next_page") val nextPage: String? = null,
+)
+
+@Serializable
+data class DoraiCloudRagAiSearchResultDto(
+    val response: String? = null,
+    @SerialName("search_query") val searchQuery: String? = null,
+    val data: List<DoraiCloudRagChunkDto> = emptyList(),
+    @SerialName("has_more") val hasMore: Boolean = false,
+    @SerialName("next_page") val nextPage: String? = null,
+)
+
+@Serializable
 private data class DoraiCloudAckDto(
     val ok: Boolean = true,
     @SerialName("updated_at") val updatedAt: Long? = null,
@@ -158,6 +192,11 @@ private data class DeviceRegisterRequestDto(
     val platform: String,
     val label: String,
     val push_token: String? = null,
+)
+
+@Serializable
+private data class RagSearchRequestDto(
+    val query: String,
 )
 
 /**
@@ -296,6 +335,32 @@ class DoraiCloudClient(
         serializer = DoraiCloudDeviceResultDto.serializer(),
     ).map { it.device ?: DoraiCloudDeviceDto(platform = platform, label = label) }
 
+    suspend fun ragSearch(token: String, query: String): Result<DoraiCloudRagSearchResultDto> = post(
+        path = "$root/v1/rag/search",
+        token = token,
+        body = json.encodeToString(RagSearchRequestDto.serializer(), RagSearchRequestDto(query = query)),
+        serializer = DoraiCloudRagSearchResultDto.serializer(),
+    )
+
+    suspend fun ragAiSearch(token: String, query: String): Result<DoraiCloudRagAiSearchResultDto> = post(
+        path = "$root/v1/rag/ai-search",
+        token = token,
+        body = json.encodeToString(RagSearchRequestDto.serializer(), RagSearchRequestDto(query = query)),
+        serializer = DoraiCloudRagAiSearchResultDto.serializer(),
+    )
+
+    suspend fun nvidiaChatCompletions(token: String, body: String): Result<String> = postRaw("$root/v1/nvidia/chat/completions", token, body)
+    suspend fun nvidiaImageGenerations(token: String, body: String): Result<String> = postRaw("$root/v1/nvidia/images/generations", token, body)
+    suspend fun nvidiaAudioTranscriptions(token: String, body: String): Result<String> = postRaw("$root/v1/nvidia/audio/transcriptions", token, body)
+    suspend fun nvidiaAudioSpeech(token: String, body: String): Result<ByteArray> = postRawBytes("$root/v1/nvidia/audio/speech", token, body)
+    suspend fun nvidiaModels(token: String): Result<String> = getRaw("$root/v1/nvidia/models", token)
+
+    suspend fun googleChatCompletions(token: String, body: String): Result<String> = postRaw("$root/v1/google/chat/completions", token, body)
+    suspend fun googleModels(token: String): Result<String> = getRaw("$root/v1/google/models", token)
+
+    /** Unified chat route (backend auto-selects NVIDIA/Google with fallback). */
+    suspend fun aiChatCompletions(token: String, body: String): Result<String> = postRaw("$root/v1/ai/chat/completions", token, body)
+
     /* ------------------------------------------------------------- plumbing */
 
     private suspend inline fun <reified T> get(
@@ -356,6 +421,52 @@ class DoraiCloudClient(
         if (!status.isSuccessStatus()) {
             throw IllegalStateException("Dorai Cloud delete failed [$status]: ${text.take(200)}")
         }
+    }
+
+    private suspend fun getRaw(path: String, token: String): Result<String> = runCatching {
+        val (status, text) = execute(path, token, null, HttpMethod.Get)
+        if (status == 401) {
+            val refreshed = tokenRefresher?.invoke()
+            if (!refreshed.isNullOrBlank()) {
+                val retry = execute(path, refreshed, null, HttpMethod.Get)
+                if (!retry.first.isSuccessStatus()) throw IllegalStateException("Dorai Cloud request failed [${retry.first}]: ${retry.second.take(200)}")
+                return@runCatching retry.second
+            }
+        }
+        if (!status.isSuccessStatus()) throw IllegalStateException("Dorai Cloud request failed [$status]: ${text.take(200)}")
+        text
+    }
+
+    private suspend fun postRaw(path: String, token: String, body: String): Result<String> = runCatching {
+        val (status, text) = execute(path, token, body, HttpMethod.Post)
+        if (status == 401) {
+            val refreshed = tokenRefresher?.invoke()
+            if (!refreshed.isNullOrBlank()) {
+                val retry = execute(path, refreshed, body, HttpMethod.Post)
+                if (!retry.first.isSuccessStatus()) throw IllegalStateException("Dorai Cloud request failed [${retry.first}]: ${retry.second.take(200)}")
+                return@runCatching retry.second
+            }
+        }
+        if (!status.isSuccessStatus()) throw IllegalStateException("Dorai Cloud request failed [$status]: ${text.take(200)}")
+        text
+    }
+
+    private suspend fun postRawBytes(path: String, token: String, body: String): Result<ByteArray> = runCatching {
+        suspend fun executeBytes(t: String) = httpClient.post(path) {
+            authorize(t)
+            contentType(ContentType.Application.Json)
+            setBody(body)
+        }
+        var response = executeBytes(token)
+        if (response.status.value == 401) {
+            val refreshed = tokenRefresher?.invoke()
+            if (!refreshed.isNullOrBlank()) response = executeBytes(refreshed)
+        }
+        val bytes: ByteArray = response.body()
+        if (response.status.value !in 200..299) {
+            throw IllegalStateException("Dorai Cloud request failed [${response.status.value}]: ${bytes.decodeToString().take(200)}")
+        }
+        bytes
     }
 
     private suspend fun execute(

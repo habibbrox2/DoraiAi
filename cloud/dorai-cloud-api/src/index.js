@@ -1,5 +1,5 @@
-/**
- * DORAI AI Cloud API — edge facade in front of Supabase.
+﻿/**
+ * DORAI AI Cloud API â€” edge facade in front of Supabase.
  *
  * Responsibilities:
  *  - verify the end-user's Supabase Auth JWT (RS256, JWKS)
@@ -11,7 +11,7 @@
  * forwards the caller's own access token to PostgREST, so RLS stays the single
  * isolation boundary and the database can never be reached with elevated rights
  * from this code path. The caller's user id is taken only from the verified
- * token — never from a request body.
+ * token â€” never from a request body.
  */
 
 const API_VERSION = "v1";
@@ -24,6 +24,8 @@ const QUOTA = {
   embedding: 2000,
   memory_write: 500,
   vault_write: 50,
+  rag_search: 500,
+  rag_ai_search: 200,
 };
 
 const CORS_HEADERS = {
@@ -99,6 +101,35 @@ async function route(request, url, env, session) {
   if (path === "settings" && request.method === "PUT") return handleSettingsPut(request, env, session);
   if (path === "settings" && request.method === "GET") return handleSettingsGet(env, session);
   if (path === "devices" && request.method === "POST") return handleDeviceRegister(request, env, session);
+  if (path === "rag/search" && request.method === "POST") return handleRagSearch(request, env, session);
+  if (path === "rag/ai-search" && request.method === "POST") return handleRagAiSearch(request, env, session);
+  if (path === "kv" && request.method === "GET") return handleKvGet(url, env, session);
+  if (path === "kv" && request.method === "PUT") return handleKvPut(request, env, session);
+  if (path === "kv" && request.method === "DELETE") return handleKvDelete(url, env, session);
+  if (path === "blob" && request.method === "GET") return handleBlobGet(url, env, session);
+  if (path === "blob" && request.method === "PUT") return handleBlobPut(request, env, session);
+  if (path === "blob" && request.method === "DELETE") return handleBlobDelete(url, env, session);
+  if (path === "services" && request.method === "GET") return handleServices(env);
+  if (path === "d1/status" && request.method === "GET") return handleD1Status(env);
+  if (path === "vectorize/query" && request.method === "POST") return handleVectorizeQuery(request, env);
+  if (path === "queue/send" && request.method === "POST") return handleQueueSend(request, env);
+  if (path === "analytics/event" && request.method === "POST") return handleAnalyticsEvent(request, env, session);
+  if (path === "firebase/dataconnect" && request.method === "POST") return handleFirebaseDataConnect(request, env, session);
+  if (path === "firebase/firestore" && ["GET","PUT","DELETE"].includes(request.method)) return handleFirebaseFirestore(request, url, env, session);
+  if (path === "firebase/rtdb" && ["GET","PUT","DELETE"].includes(request.method)) return handleFirebaseRtdb(request, url, env, session);
+  if (path === "nvidia/chat/completions" && request.method === "POST") return handleNvidiaProxy(request, env, "chat/completions");
+  if (path === "nvidia/images/generations" && request.method === "POST") return handleNvidiaProxy(request, env, "images/generations");
+  if (path === "nvidia/audio/transcriptions" && request.method === "POST") return handleNvidiaProxy(request, env, "audio/transcriptions");
+  if (path === "nvidia/audio/speech" && request.method === "POST") return handleNvidiaProxy(request, env, "audio/speech");
+  if (path === "nvidia/models" && request.method === "GET") return handleNvidiaModels(env);
+  if (path === "google/chat/completions" && request.method === "POST") return handleGoogleProxy(request, env, "chat/completions");
+  if (path === "google/models" && request.method === "GET") return handleGoogleModels(env);
+  if (path.startsWith("google/generate/") && request.method === "POST") return handleGoogleGenerateContent(request, env, path.slice("google/generate/".length));
+  if (path === "ai/chat/completions" && request.method === "POST") return handleAiChatAuto(request, env, session);
+  if (path === "ai/images/generations" && request.method === "POST") return handleAiImageAuto(request, env);
+  if (path === "ai/audio/speech" && request.method === "POST") return handleAiSpeechAuto(request, env);
+  if (path === "ai/audio/transcriptions" && request.method === "POST") return handleAiTranscribeAuto(request, env);
+  if (path === "ai/omni/generate" && request.method === "POST") return handleAiOmniAuto(request, env);
   if (path === "usage" && request.method === "GET") return handleUsage(env, session);
 
   return json({ error: "not_found" }, 404);
@@ -382,6 +413,563 @@ async function handleUsage(env, session) {
   return json({ usage: await usageSummary(env, session), quota: QUOTA });
 }
 
+async function handleRagSearch(request, env, session) {
+  const body = await readJson(request);
+  const query = typeof body?.query === "string" ? body.query.trim() : "";
+  if (!query) return json({ error: "query_required" }, 400);
+
+  const quota = await enforceDailyQuota(env, session, "rag_search", QUOTA.rag_search);
+  if (!quota.ok) return json({ error: "quota_exceeded", limit: quota.limit }, 429);
+
+  const result = await autoragRequest(env, "search", body);
+  if (!result.ok) return json({ error: "autorag_failed", detail: result.detail }, result.status || 502);
+  await recordUsage(env, session, "rag_search");
+  return json(result.data);
+}
+
+async function handleRagAiSearch(request, env, session) {
+  const body = await readJson(request);
+  const query = typeof body?.query === "string" ? body.query.trim() : "";
+  if (!query) return json({ error: "query_required" }, 400);
+
+  const quota = await enforceDailyQuota(env, session, "rag_ai_search", QUOTA.rag_ai_search);
+  if (!quota.ok) return json({ error: "quota_exceeded", limit: quota.limit }, 429);
+
+  const result = await autoragRequest(env, "ai-search", body);
+  if (!result.ok) return json({ error: "autorag_failed", detail: result.detail }, result.status || 502);
+  await recordUsage(env, session, "rag_ai_search");
+  return json(result.data);
+}
+
+async function autoragRequest(env, action, body) {
+  const accountId = env.CLOUDFLARE_ACCOUNT_ID;
+  const token = env.CLOUDFLARE_API_TOKEN;
+  const autoragId = env.AUTORAG_ID || env.CLOUDFLARE_AUTORAG_ID;
+  if (!accountId || !token) return { ok: false, status: 500, detail: "cloudflare credentials not configured" };
+  if (!autoragId) return { ok: false, status: 500, detail: "autorag id not configured" };
+
+  const response = await fetch(
+    `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/autorag/rags/${encodeURIComponent(autoragId)}/${action}`,
+    {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${token}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify(body || {}),
+    },
+  );
+
+  const text = await response.text();
+  let payload = null;
+  try {
+    payload = text ? JSON.parse(text) : null;
+  } catch {
+    payload = null;
+  }
+
+  if (!response.ok) {
+    return {
+      ok: false,
+      status: response.status,
+      detail: payload?.errors?.[0]?.message || payload?.error || `http ${response.status}`,
+    };
+  }
+
+  // Cloudflare API wraps responses as { success, result, ... }.
+  const data = payload && typeof payload === "object" && "result" in payload ? payload.result : payload;
+  return { ok: true, data };
+}
+
+async function handleKvGet(url, env, session) {
+  if (!env.KV || typeof env.KV.get !== "function") return json({ error: "kv_not_configured" }, 500);
+  const key = scopedKey(session, url.searchParams.get("key"));
+  if (!key) return json({ error: "key_required" }, 400);
+  const value = await env.KV.get(key);
+  return json({ found: value !== null, key: url.searchParams.get("key"), value });
+}
+
+async function handleKvPut(request, env, session) {
+  if (!env.KV || typeof env.KV.put !== "function") return json({ error: "kv_not_configured" }, 500);
+  const body = await readJson(request);
+  const key = scopedKey(session, body?.key);
+  const value = typeof body?.value === "string" ? body.value : null;
+  if (!key) return json({ error: "key_required" }, 400);
+  if (value === null) return json({ error: "value_required" }, 400);
+  await env.KV.put(key, value);
+  return json({ ok: true });
+}
+
+async function handleKvDelete(url, env, session) {
+  if (!env.KV || typeof env.KV.delete !== "function") return json({ error: "kv_not_configured" }, 500);
+  const key = scopedKey(session, url.searchParams.get("key"));
+  if (!key) return json({ error: "key_required" }, 400);
+  await env.KV.delete(key);
+  return json({ ok: true });
+}
+
+async function handleBlobGet(url, env, session) {
+  if (!env.BUCKET || typeof env.BUCKET.get !== "function") return json({ error: "r2_not_configured" }, 500);
+  const key = scopedKey(session, url.searchParams.get("key"));
+  if (!key) return json({ error: "key_required" }, 400);
+  const object = await env.BUCKET.get(key);
+  if (!object) return json({ found: false });
+  const valueBase64 = arrayBufferToBase64(await object.arrayBuffer());
+  return json({ found: true, key: url.searchParams.get("key"), valueBase64, contentType: object.httpMetadata?.contentType || null });
+}
+
+async function handleBlobPut(request, env, session) {
+  if (!env.BUCKET || typeof env.BUCKET.put !== "function") return json({ error: "r2_not_configured" }, 500);
+  const body = await readJson(request);
+  const key = scopedKey(session, body?.key);
+  const valueBase64 = typeof body?.valueBase64 === "string" ? body.valueBase64 : null;
+  if (!key) return json({ error: "key_required" }, 400);
+  if (valueBase64 === null) return json({ error: "value_base64_required" }, 400);
+  const bytes = base64ToUint8Array(valueBase64);
+  await env.BUCKET.put(key, bytes, { httpMetadata: body?.contentType ? { contentType: String(body.contentType) } : undefined });
+  return json({ ok: true });
+}
+
+async function handleBlobDelete(url, env, session) {
+  if (!env.BUCKET || typeof env.BUCKET.delete !== "function") return json({ error: "r2_not_configured" }, 500);
+  const key = scopedKey(session, url.searchParams.get("key"));
+  if (!key) return json({ error: "key_required" }, 400);
+  await env.BUCKET.delete(key);
+  return json({ ok: true });
+}
+
+function arrayBufferToBase64(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let binary = "";
+  for (const b of bytes) binary += String.fromCharCode(b);
+  return btoa(binary);
+}
+
+function base64ToUint8Array(value) {
+  const binary = atob(String(value));
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+async function handleServices(env) {
+  return json({
+    services: {
+      workers_ai: Boolean(env.AI && typeof env.AI.run === "function"),
+        kv: Boolean(env.KV && typeof env.KV.get === "function"),
+      r2: Boolean(env.BUCKET && typeof env.BUCKET.get === "function"),
+      d1: Boolean(env.DB && typeof env.DB.prepare === "function"),
+      vectorize: Boolean(env.VECTORIZE && typeof env.VECTORIZE.query === "function"),
+      queues: Boolean(env.QUEUE && typeof env.QUEUE.send === "function"),
+      analytics_engine: Boolean(env.ANALYTICS && typeof env.ANALYTICS.writeDataPoint === "function"),
+      firebase_data_connect: Boolean(env.FIREBASE_DATA_CONNECT_URL),
+      firebase_firestore: Boolean(env.FIREBASE_PROJECT_ID || FIREBASE_PROJECT_ID),
+      firebase_rtdb: Boolean(env.FIREBASE_RTDB_URL),
+      nvidia: Boolean(env.NVIDIA_API_KEY),
+      google_ai: Boolean(env.GOOGLE_AI_API_KEY || env.GEMINI_API_KEY),
+    },
+  });
+}
+
+async function handleD1Status(env) {
+  if (!env.DB || typeof env.DB.prepare !== "function") return json({ error: "d1_not_configured" }, 500);
+  return json({ ok: true, service: "d1" });
+}
+
+async function handleVectorizeQuery(request, env) {
+  if (!env.VECTORIZE || typeof env.VECTORIZE.query !== "function") return json({ error: "vectorize_not_configured" }, 500);
+  const body = await readJson(request);
+  const vector = Array.isArray(body?.vector) ? body.vector : null;
+  if (!vector) return json({ error: "vector_required" }, 400);
+  const topK = clamp(Number(body?.topK) || 5, 1, 20);
+  const result = await env.VECTORIZE.query(vector, {
+    topK,
+    returnMetadata: body?.returnMetadata || "none",
+    returnValues: Boolean(body?.returnValues),
+  });
+  return json(result || { matches: [] });
+}
+
+async function handleQueueSend(request, env) {
+  if (!env.QUEUE || typeof env.QUEUE.send !== "function") return json({ error: "queue_not_configured" }, 500);
+  const body = await readJson(request);
+  if (!body || body.message === undefined) return json({ error: "message_required" }, 400);
+  await env.QUEUE.send(body.message);
+  return json({ ok: true });
+}
+
+async function handleAnalyticsEvent(request, env, session) {
+  if (!env.ANALYTICS || typeof env.ANALYTICS.writeDataPoint !== "function") return json({ error: "analytics_engine_not_configured" }, 500);
+  const body = await readJson(request);
+  const blobs = Array.isArray(body?.blobs) ? body.blobs.map((v) => String(v)) : [session.sub, String(body?.event || "event")];
+  const doubles = Array.isArray(body?.doubles) ? body.doubles.map((v) => Number(v) || 0) : [Date.now()];
+  const indexes = Array.isArray(body?.indexes) ? body.indexes.map((v) => String(v)) : [String(body?.index || session.sub)];
+  env.ANALYTICS.writeDataPoint({ blobs, doubles, indexes });
+  return json({ ok: true });
+}
+
+async function handleFirebaseDataConnect(request, env, session) {
+  const baseUrl = env.FIREBASE_DATA_CONNECT_URL;
+  if (!baseUrl) return json({ error: "firebase_data_connect_not_configured", detail: "Set FIREBASE_DATA_CONNECT_URL" }, 500);
+
+  const body = await readJson(request);
+  const operationName = typeof body?.operationName === "string" ? body.operationName : undefined;
+  const query = typeof body?.query === "string" ? body.query : undefined;
+  const variables = body?.variables && typeof body.variables === "object" ? body.variables : undefined;
+  if (!operationName && !query) return json({ error: "operation_required" }, 400);
+
+  const response = await fetch(String(baseUrl), {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      authorization: `Bearer ${session.token}`,
+      "x-dorai-user-id": session.sub,
+    },
+    body: JSON.stringify({ operationName, query, variables }),
+  });
+  const text = await response.text();
+  let payload = null;
+  try { payload = text ? JSON.parse(text) : null; } catch { payload = { raw: text.slice(0, 500) }; }
+  return json({ ok: response.ok, status: response.status, data: payload }, response.ok ? 200 : 502);
+}
+
+function firebaseUserPath(session, path) {
+  const clean = String(path || "").replace(/^\/+/, "").trim();
+  if (!clean) return null;
+  const prefix = `users/${session.sub}`;
+  if (clean === prefix || clean.startsWith(prefix + "/")) return clean;
+  return null;
+}
+
+async function handleFirebaseFirestore(request, url, env, session) {
+  const projectId = env.FIREBASE_PROJECT_ID || FIREBASE_PROJECT_ID;
+  const docPath = firebaseUserPath(session, url.searchParams.get("path"));
+  if (!docPath) return json({ error: "invalid_path", detail: "path must start with users/{your_uid}" }, 400);
+  const endpoint = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents/${docPath.split("/").map(encodeURIComponent).join("/")}`;
+  const method = request.method;
+  const init = { method, headers: { authorization: `Bearer ${session.token}` } };
+  if (method === "PUT") {
+    const body = await readJson(request);
+    init.headers["content-type"] = "application/json";
+    init.body = JSON.stringify(body || {});
+  }
+  const response = await fetch(endpoint, init);
+  const text = await response.text();
+  let payload = null;
+  try { payload = text ? JSON.parse(text) : null; } catch { payload = { raw: text.slice(0, 500) }; }
+  return json({ ok: response.ok, status: response.status, data: payload }, response.ok ? 200 : 502);
+}
+
+async function handleFirebaseRtdb(request, url, env, session) {
+  const base = env.FIREBASE_RTDB_URL;
+  if (!base) return json({ error: "firebase_rtdb_not_configured", detail: "Set FIREBASE_RTDB_URL" }, 500);
+  const path = firebaseUserPath(session, url.searchParams.get("path"));
+  if (!path) return json({ error: "invalid_path", detail: "path must start with users/{your_uid}" }, 400);
+  const endpoint = `${String(base).replace(/\/+$/, "")}/${path.split("/").map(encodeURIComponent).join("/")}.json?auth=${encodeURIComponent(session.token)}`;
+  const method = request.method;
+  const init = { method };
+  if (method === "PUT") {
+    const body = await readJson(request);
+    init.headers = { "content-type": "application/json" };
+    init.body = JSON.stringify(body ?? {});
+  }
+  const response = await fetch(endpoint, init);
+  const text = await response.text();
+  let payload = null;
+  try { payload = text ? JSON.parse(text) : null; } catch { payload = { raw: text.slice(0, 500) }; }
+  return json({ ok: response.ok, status: response.status, data: payload }, response.ok ? 200 : 502);
+}
+
+async function handleNvidiaProxy(request, env, subpath) {
+  const apiKey = env.NVIDIA_API_KEY;
+  if (!apiKey) return json({ error: "nvidia_not_configured", detail: "Set NVIDIA_API_KEY" }, 500);
+  const base = (env.NVIDIA_API_BASE_URL || "https://integrate.api.nvidia.com/v1").replace(/\/+$/, "");
+  const upstream = `${base}/${subpath}`;
+
+  const headers = {
+    authorization: `Bearer ${apiKey}`,
+    "content-type": request.headers.get("content-type") || "application/json",
+    accept: request.headers.get("accept") || "application/json",
+  };
+
+  const body = await request.arrayBuffer();
+  const response = await fetch(upstream, {
+    method: "POST",
+    headers,
+    body: body.byteLength > 0 ? body : undefined,
+  });
+
+  const contentType = response.headers.get("content-type") || "";
+  if (contentType.includes("application/json") || contentType.includes("text/")) {
+    const text = await response.text();
+    return new Response(text, {
+      status: response.status,
+      headers: { "content-type": contentType || "application/json", ...CORS_HEADERS },
+    });
+  }
+  const bytes = await response.arrayBuffer();
+  return new Response(bytes, {
+    status: response.status,
+    headers: { "content-type": contentType || "application/octet-stream", ...CORS_HEADERS },
+  });
+}
+
+async function handleNvidiaModels(env) {
+  const apiKey = env.NVIDIA_API_KEY;
+  if (!apiKey) return json({ error: "nvidia_not_configured", detail: "Set NVIDIA_API_KEY" }, 500);
+  const base = (env.NVIDIA_API_BASE_URL || "https://integrate.api.nvidia.com/v1").replace(/\/+$/, "");
+  const response = await fetch(`${base}/models`, {
+    headers: { authorization: `Bearer ${apiKey}` },
+  });
+  const text = await response.text();
+  return new Response(text, {
+    status: response.status,
+    headers: { "content-type": response.headers.get("content-type") || "application/json", ...CORS_HEADERS },
+  });
+}
+
+async function handleGoogleProxy(request, env, subpath) {
+  const apiKey = env.GOOGLE_AI_API_KEY || env.GEMINI_API_KEY;
+  if (!apiKey) return json({ error: "google_not_configured", detail: "Set GOOGLE_AI_API_KEY" }, 500);
+  const base = (env.GOOGLE_AI_API_BASE_URL || "https://generativelanguage.googleapis.com/v1beta/openai").replace(/\/+$/, "");
+  const upstream = `${base}/${subpath}`;
+  const body = await request.arrayBuffer();
+  const response = await fetch(upstream, {
+    method: "POST",
+    headers: {
+      authorization: `Bearer ${apiKey}`,
+      "content-type": request.headers.get("content-type") || "application/json",
+    },
+    body: body.byteLength > 0 ? body : undefined,
+  });
+  const text = await response.text();
+  return new Response(text, { status: response.status, headers: { "content-type": response.headers.get("content-type") || "application/json", ...CORS_HEADERS } });
+}
+
+async function handleGoogleModels(env) {
+  const apiKey = env.GOOGLE_AI_API_KEY || env.GEMINI_API_KEY;
+  if (!apiKey) return json({ error: "google_not_configured", detail: "Set GOOGLE_AI_API_KEY" }, 500);
+  const base = (env.GOOGLE_AI_API_BASE_URL || "https://generativelanguage.googleapis.com/v1beta/openai").replace(/\/+$/, "");
+  const response = await fetch(`${base}/models`, { headers: { authorization: `Bearer ${apiKey}` } });
+  const text = await response.text();
+  return new Response(text, { status: response.status, headers: { "content-type": response.headers.get("content-type") || "application/json", ...CORS_HEADERS } });
+}
+
+/**
+ * Generic Google Gemini generateContent proxy.
+ * Path segment is the model+method, e.g. "models/gemini-2.5-flash:generateContent".
+ * Keeps API key server-side.
+ */
+async function handleGoogleGenerateContent(request, env, modelPath) {
+  const apiKey = env.GOOGLE_AI_API_KEY || env.GEMINI_API_KEY;
+  if (!apiKey) return json({ error: "google_not_configured", detail: "Set GOOGLE_AI_API_KEY" }, 500);
+  if (!modelPath || !modelPath.startsWith("models/")) return json({ error: "invalid_model_path" }, 400);
+  const body = await request.arrayBuffer();
+  const upstream = `https://generativelanguage.googleapis.com/v1beta/${modelPath}`;
+  const response = await fetch(upstream, {
+    method: "POST",
+    headers: {
+      "content-type": request.headers.get("content-type") || "application/json",
+      "x-goog-api-key": apiKey,
+    },
+    body: body.byteLength > 0 ? body : undefined,
+  });
+  const text = await response.text();
+  return new Response(text, { status: response.status, headers: { "content-type": response.headers.get("content-type") || "application/json", ...CORS_HEADERS } });
+}
+
+async function handleAiChatAuto(request, env, session) {
+  const body = await readJson(request);
+  if (!body || typeof body !== "object") return json({ error: "invalid_body" }, 400);
+  const requested = String(body.provider || "").toLowerCase();
+  const { provider: _provider, model_nvidia, model_google, ...forwardBody } = body;
+  const hasNvidia = Boolean(env.NVIDIA_API_KEY);
+  const hasGoogle = Boolean(env.GOOGLE_AI_API_KEY || env.GEMINI_API_KEY);
+  if (!hasNvidia && !hasGoogle) return json({ error: "no_ai_provider_configured" }, 500);
+
+  let primary = requested === "google" ? "google" : requested === "nvidia" ? "nvidia" : null;
+  if (!primary) {
+    // simple demand/fallback split: alternate by user hash
+    const n = (session.sub || "").split("").reduce((a, c) => a + c.charCodeAt(0), 0);
+    primary = n % 2 === 0 ? "nvidia" : "google";
+  }
+  const order = primary === "google" ? ["google", "nvidia"] : ["nvidia", "google"];
+  const allowFallback = body.fallback !== false && body.fallback !== "false";
+  const available = (allowFallback ? order : [primary]).filter((p) => (p === "nvidia" ? hasNvidia : hasGoogle));
+  let last = null;
+  for (const provider of available) {
+    const bodyForProvider = { ...forwardBody };
+    const explicit = provider === "nvidia" ? model_nvidia : model_google;
+    const currentModel = String(bodyForProvider.model || "").trim();
+    if (explicit) bodyForProvider.model = explicit;
+    else if (!currentModel || currentModel === "auto" || (provider === "google" && currentModel.includes("/")) || (provider === "nvidia" && currentModel.startsWith("gemini-"))) {
+      bodyForProvider.model = provider === "google"
+        ? (env.GOOGLE_DEFAULT_MODEL || "gemini-3.5-flash-lite")
+        : (env.NVIDIA_DEFAULT_MODEL || "nvidia/nemotron-3.5-lightning-30b-a3b");
+    }
+    const proxyReq = new Request(request.url, { method: "POST", headers: request.headers, body: JSON.stringify(bodyForProvider) });
+    const res = provider === "nvidia" ? await handleNvidiaProxy(proxyReq, env, "chat/completions") : await handleGoogleProxy(proxyReq, env, "chat/completions");
+    // Fallback on server/rate/model-unavailable errors; return client errors from primary as-is only when no fallback remains.
+    const shouldFallback = res.status >= 500 || res.status === 429 || res.status === 404 || res.status === 410;
+    if (!shouldFallback) {
+      const text = await res.text();
+      return new Response(text, { status: res.status, headers: { "content-type": res.headers.get("content-type") || "application/json", "x-dorai-provider": provider, ...CORS_HEADERS } });
+    }
+    last = res;
+  }
+  if (last) {
+    const text = await last.text();
+    return new Response(text, { status: last.status, headers: { "content-type": last.headers.get("content-type") || "application/json", ...CORS_HEADERS } });
+  }
+  return json({ error: "no_ai_provider_available" }, 500);
+}
+
+function pickProvider(requested, env, allowFallback = true) {
+  const hasNvidia = Boolean(env.NVIDIA_API_KEY);
+  const hasGoogle = Boolean(env.GOOGLE_AI_API_KEY || env.GEMINI_API_KEY);
+  const pref = String(requested || "").toLowerCase();
+  const primary = pref === "google" ? "google" : pref === "nvidia" ? "nvidia" : (hasNvidia ? "nvidia" : "google");
+  const order = primary === "google" ? ["google", "nvidia"] : ["nvidia", "google"];
+  const available = order.filter((p) => (p === "nvidia" ? hasNvidia : hasGoogle));
+  return allowFallback ? available : available.filter((p) => p === primary);
+}
+
+async function handleAiImageAuto(request, env) {
+  const body = await readJson(request);
+  if (!body || typeof body !== "object") return json({ error: "invalid_body" }, 400);
+  const { provider, prompt, model_nvidia, model_google, ...rest } = body;
+  if (!prompt && !rest.prompt) return json({ error: "missing_prompt" }, 400);
+  const available = pickProvider(provider, env, body.fallback !== false && body.fallback !== "false");
+  if (available.length === 0) return json({ error: "no_ai_provider_configured" }, 500);
+  let last = null;
+  for (const p of available) {
+    let res;
+    if (p === "nvidia") {
+      const model = model_nvidia || body.model || env.NVIDIA_IMAGE_MODEL || "nvidia/nv-clip";
+      const proxyReq = new Request(request.url, { method: "POST", headers: request.headers, body: JSON.stringify({ ...rest, prompt: prompt || rest.prompt, model }) });
+      res = await handleNvidiaProxy(proxyReq, env, "images/generations");
+    } else {
+      const model = model_google || body.model || env.GOOGLE_IMAGE_MODEL || "gemini-3.1-flash-image-preview";
+      res = await handleGoogleGenerateContent(new Request(request.url, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt || rest.prompt }] }], generationConfig: { responseModalities: ["TEXT", "IMAGE"] } }),
+      }), env, `models/${model}:generateContent`);
+      if (res.status >= 200 && res.status < 300) {
+        const raw = await res.json().catch(() => null);
+        const parts = raw?.candidates?.[0]?.content?.parts || [];
+        const images = parts.filter((x) => x.inlineData?.data).map((x) => ({ b64_json: x.inlineData.data, mime_type: x.inlineData.mimeType || "image/png" }));
+        return json({ provider: "google", model, data: images, raw }, 200);
+      }
+    }
+    if (res.status < 500 && res.status !== 429 && res.status !== 404 && res.status !== 410) {
+      const text = await res.text();
+      return new Response(text, { status: res.status, headers: { "content-type": res.headers.get("content-type") || "application/json", "x-dorai-provider": p, ...CORS_HEADERS } });
+    }
+    if (res.status >= 200 && res.status < 300) {
+      const text = await res.text();
+      return new Response(text, { status: res.status, headers: { "content-type": res.headers.get("content-type") || "application/json", "x-dorai-provider": p, ...CORS_HEADERS } });
+    }
+    last = res;
+  }
+  if (last) { const text = await last.text(); return new Response(text, { status: last.status, headers: { "content-type": last.headers.get("content-type") || "application/json", ...CORS_HEADERS } }); }
+  return json({ error: "no_ai_provider_available" }, 500);
+}
+
+async function handleAiSpeechAuto(request, env) {
+  const body = await readJson(request);
+  if (!body || typeof body !== "object") return json({ error: "invalid_body" }, 400);
+  const { provider, input, text, voice, model_nvidia, model_google, ...rest } = body;
+  const prompt = input || text;
+  if (!prompt) return json({ error: "missing_input" }, 400);
+  const available = pickProvider(provider, env, body.fallback !== false && body.fallback !== "false");
+  if (available.length === 0) return json({ error: "no_ai_provider_configured" }, 500);
+  let last = null;
+  for (const p of available) {
+    if (p === "nvidia") {
+      const model = model_nvidia || body.model || env.NVIDIA_TTS_MODEL || "nvidia/personaplex-7b-v1";
+      const proxyReq = new Request(request.url, { method: "POST", headers: request.headers, body: JSON.stringify({ ...rest, input: prompt, voice, model }) });
+      const res = await handleNvidiaProxy(proxyReq, env, "audio/speech");
+      if (res.status >= 200 && res.status < 300) return new Response(res.body, { status: 200, headers: { "content-type": res.headers.get("content-type") || "application/octet-stream", "x-dorai-provider": "nvidia", ...CORS_HEADERS } });
+      if (!(res.status >= 500 || res.status === 429 || res.status === 404 || res.status === 410)) return res;
+      last = res;
+    } else {
+      const model = model_google || body.model || env.GOOGLE_TTS_MODEL || "gemini-3.8-flash-tts";
+      const res = await handleGoogleGenerateContent(new Request(request.url, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice || "Kore" } } } } }),
+      }), env, `models/${model}:generateContent`);
+      if (res.status >= 200 && res.status < 300) {
+        const raw = await res.json().catch(() => null);
+        const part = (raw?.candidates?.[0]?.content?.parts || []).find((x) => x.inlineData?.data);
+        if (part?.inlineData?.data) {
+          const bytes = Uint8Array.from(atob(part.inlineData.data), (c) => c.charCodeAt(0));
+          return new Response(bytes, { status: 200, headers: { "content-type": part.inlineData.mimeType || "audio/wav", "x-dorai-provider": "google", ...CORS_HEADERS } });
+        }
+        return json({ provider: "google", model, raw }, 200);
+      }
+      if (!(res.status >= 500 || res.status === 429 || res.status === 404 || res.status === 410)) return res;
+      last = res;
+    }
+  }
+  if (last) { const text = await last.text(); return new Response(text, { status: last.status, headers: { "content-type": last.headers.get("content-type") || "application/json", ...CORS_HEADERS } }); }
+  return json({ error: "no_ai_provider_available" }, 500);
+}
+
+async function handleAiTranscribeAuto(request, env) {
+  const body = await readJson(request);
+  if (!body || typeof body !== "object") return json({ error: "invalid_body" }, 400);
+  const { provider, file, file_name, audioBase64, model_nvidia, model_google, prompt, ...rest } = body;
+  const audio = file || audioBase64;
+  if (!audio) return json({ error: "missing_audio" }, 400);
+  const available = pickProvider(provider, env, body.fallback !== false && body.fallback !== "false");
+  if (available.length === 0) return json({ error: "no_ai_provider_configured" }, 500);
+  let last = null;
+  for (const p of available) {
+    if (p === "nvidia") {
+      const model = model_nvidia || body.model || env.NVIDIA_ASR_MODEL || "nvidia/parakeet-ctc-1.1b-asr";
+      const proxyReq = new Request(request.url, { method: "POST", headers: request.headers, body: JSON.stringify({ ...rest, model, file: audio, file_name: file_name || "audio.wav" }) });
+      const res = await handleNvidiaProxy(proxyReq, env, "audio/transcriptions");
+      if (res.status >= 200 && res.status < 300) { const text = await res.text(); return new Response(text, { status: 200, headers: { "content-type": res.headers.get("content-type") || "application/json", "x-dorai-provider": "nvidia", ...CORS_HEADERS } }); }
+      if (!(res.status >= 500 || res.status === 429 || res.status === 404 || res.status === 410)) return res;
+      last = res;
+    } else {
+      const model = model_google || body.model || env.GOOGLE_AUDIO_MODEL || "gemini-3.5-flash-lite";
+      const res = await handleGoogleGenerateContent(new Request(request.url, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt || "Transcribe this audio accurately." }, { inlineData: { mimeType: "audio/wav", data: audio } }] }] }),
+      }), env, `models/${model}:generateContent`);
+      if (res.status >= 200 && res.status < 300) {
+        const raw = await res.json().catch(() => null);
+        const textOut = (raw?.candidates?.[0]?.content?.parts || []).map((x) => x.text || "").join("").trim();
+        return json({ provider: "google", model, text: textOut, raw }, 200);
+      }
+      if (!(res.status >= 500 || res.status === 429 || res.status === 404 || res.status === 410)) return res;
+      last = res;
+    }
+  }
+  if (last) { const text = await last.text(); return new Response(text, { status: last.status, headers: { "content-type": last.headers.get("content-type") || "application/json", ...CORS_HEADERS } }); }
+  return json({ error: "no_ai_provider_available" }, 500);
+}
+
+async function handleAiOmniAuto(request, env) {
+  const body = await readJson(request);
+  if (!body || typeof body !== "object") return json({ error: "invalid_body" }, 400);
+  // Omni/video generation is Google-first (Gemini Omni). NVIDIA fallback not available.
+  const apiKey = env.GOOGLE_AI_API_KEY || env.GEMINI_API_KEY;
+  if (!apiKey) return json({ error: "google_not_configured", detail: "Set GOOGLE_AI_API_KEY for Omni/video generation" }, 500);
+  const model = body.model || env.GOOGLE_OMNI_MODEL || "gemini-omni-1.2-flash";
+  // Pass-through to Gemini generateContent (or Interactions API style body) as provided by caller.
+  const path = body.interactions ? "interactions" : `models/${model}:generateContent`;
+  const upstream = body.interactions ? `https://generativelanguage.googleapis.com/v1beta/interactions` : `https://generativelanguage.googleapis.com/v1beta/${path}`;
+  const response = await fetch(upstream, {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
+    body: JSON.stringify(body.request || body),
+  });
+  const text = await response.text();
+  return new Response(text, { status: response.status, headers: { "content-type": response.headers.get("content-type") || "application/json", "x-dorai-provider": "google", ...CORS_HEADERS } });
+}
+
 /* --------------------------------------------------------------- helpers */
 
 async function embed(env, text) {
@@ -478,7 +1066,13 @@ async function usageSummary(env, session) {
     session,
     `/rest/v1/usage_events?select=kind,units&created_at=gte.${since}`,
   );
-  const summary = { embedding: 0, memory_write: 0, vault_write: 0 };
+  const summary = {
+    embedding: 0,
+    memory_write: 0,
+    vault_write: 0,
+    rag_search: 0,
+    rag_ai_search: 0,
+  };
   for (const row of Array.isArray(rows) ? rows : []) {
     summary[row.kind] = (summary[row.kind] || 0) + (row.units || 0);
   }

@@ -2,12 +2,45 @@ name = "dorai-cloud-api"
 main = "src/index.js"
 compatibility_date = "2025-11-01"
 
+[ai]
+binding = "AI"
+
 # Secrets (never commit values):
 #   wrangler secret put SUPABASE_SERVICE_ROLE_KEY
 #   wrangler secret put SUPABASE_ANON_KEY
 #   wrangler secret put CLOUDFLARE_API_TOKEN
+#   wrangler secret put NVIDIA_API_KEY
+#   wrangler secret put GOOGLE_AI_API_KEY
 # Vars (non-sensitive):
-#   SUPABASE_URL, CLOUDFLARE_ACCOUNT_ID
-#
+#   SUPABASE_URL, CLOUDFLARE_ACCOUNT_ID, AUTORAG_ID, GOOGLE_DEFAULT_MODEL, NVIDIA_DEFAULT_MODEL
+
+# Free-tier Cloudflare bindings (IDs created via MCP).
+[[kv_namespaces]]
+binding = "KV"
+id = "cfc60837d32a4fb9acbc58201200d5ec"
+
+# R2 requires one-time enablement in Cloudflare Dashboard (account returned 10042).
+# [[r2_buckets]]
+# binding = "BUCKET"
+# bucket_name = "dorai-cloud-api-bucket"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "dorai-cloud-api-db"
+database_id = "1bed4741-33b0-44bd-8606-6e9a169e4480"
+
+[[vectorize]]
+binding = "VECTORIZE"
+index_name = "dorai-cloud-api-index"
+
+[[queues.producers]]
+binding = "QUEUE"
+queue = "dorai-cloud-api-queue"
+
+# Analytics Engine requires one-time enablement in Cloudflare Dashboard.
+# [[analytics_engine_datasets]]
+# binding = "ANALYTICS"
+# dataset = "dorai_cloud_events"
+
 # This package is intentionally outside the Gradle build and outside the
 # frontend pnpm workspace: it is deployed infrastructure, not app code.
