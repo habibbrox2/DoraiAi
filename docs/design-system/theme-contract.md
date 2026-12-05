@@ -69,15 +69,14 @@ Theme state is managed reactively and multiplatform-wide without restarting the 
 
 1. **Root Composition**: `DoraiTheme` (`DoraiThemeEngine.kt`) wraps the UI hierarchy, injecting the resolved `ColorScheme` into `MaterialTheme`.
 2. **State Storage**: `ThemeSettingsRepository` persists preferences in `multiplatform-settings`:
-   - `selected_theme_id` — ID of chosen preset or custom palette (`custom_*`).
+   - `selected_theme_id` — ID of the chosen built-in preset.
    - `is_system_theme` — Match Device toggle (follows OS appearance).
-   - `theme_style` — Surface treatment: `Flat` or `ThreeD`.
-   - `custom_themes_json` — Serialized custom palettes created via the theme builder.
+   - Stored ids that are no longer built-in presets fall back to the OG Shine default.
 3. **Legacy Migration**: Older `theme_mode` (`System`, `Light`, `Dark`) settings migrate seamlessly to `selected_theme_id` + `is_system_theme` on initial startup, while keeping tandem writes for Android system bar management.
 4. **Composition Locals**:
    - `LocalDoraiThemeState` — Global state object (`ThemeState`).
    - `LocalDoraiPalette` — The active rendered `ThemePalette`.
-   - `LocalDoraiThemeStyle` — Active surface treatment (`Flat` or `ThreeD`).
+   - `LocalDoraiThemeStyle` — Surface treatment, pinned to `Flat` (no user-facing style selector).
    - `LocalDesignColorTokens` — Scheme-aware semantic tokens (`from(ColorScheme)`).
    - `LocalDesignTokens` — Static Aurora constants for backward compatibility.
 

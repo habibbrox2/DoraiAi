@@ -1,6 +1,6 @@
 # Appearance
 
-**Last verified:** 2026-11-16
+**Last verified:** 2026-12-06
 
 DORAI AI ships a 2027 premium dynamic theme engine that runs identically on Android, iOS, Desktop (JVM) and Web (Wasm/JS). Appearance is configured from **Settings → Appearance** with a grid of live preview swatches; changes apply immediately — no restart, no Gradle rebuild.
 
@@ -32,8 +32,6 @@ The engine ships thirteen built-in presets in `ThemePresets.kt`, each defining `
 12. **Paper (`paper`)** — warm editorial light: background `#FAF7F2`, surface `#F5F3F0`, warm brown primary `#92400E`, terra-cotta accent `#D97757`.
 13. **Carbon (`carbon`)** — OLED true-black: zero-black base background `#000000`, surface `#0A0A0A`, luminous blue primary `#60A5FA`, accent `#3B82F6`.
 
-User-created custom themes sit alongside the presets in the same grid and are marked with a remove badge.
-
 ## Match Device (System Sync) & WCAG AA Contrast Guard
 
 The **Match Device** switch synchronizes dark/light modes with the OS setting (`isSystemInDarkTheme()`) while retaining the selected accent.
@@ -46,12 +44,7 @@ The **Match Device** switch synchronizes dark/light modes with the OS setting (`
 
 ## Surface style
 
-A **Flat / 3D** toggle controls premium surfaces via `Modifier.doraiSurfaceStyle(style, shape)`:
-
-- **Flat** — filled surface tier with a 1dp hairline outline.
-- **3D** — neumorphic depth: dual-toned outer shadow, vertical light gradient across the fill and a faint white top-edge highlight. Suitable for Web (Wasm), Desktop, Android and iOS.
-
-`Modifier.doraiEdgeStyle(...)` adds the UI v2 pressed-edge treatment on top of the same style switch: a 4dp solid bottom edge plus a soft ambient shadow, and a pressed state that moves the control down 3dp and shrinks the edge to 1dp. It uses `graphicsLayer` only, so it never changes layout size. Flat style is a no-op.
+There is no user-facing surface-style option. Premium surfaces always use the **Flat** treatment (filled surface tier with a 1dp hairline outline); the old Flat/3D selector and its persisted `theme_style` key are gone. The internal `Modifier.doraiSurfaceStyle(...)` / `Modifier.doraiEdgeStyle(...)` helpers remain available to Compose code, but the theme root pins the active style to Flat and the pressed-edge treatment is a no-op.
 
 ## UI v2 semantic tokens
 
@@ -65,22 +58,16 @@ UI v2 screens read colour, type and spacing from one token layer instead of raw 
 
 `DoraiTokensContrastTest` asserts, for all thirteen presets, that `text/background`, `text/surface`, `onPrimary/primary` and `muted/background` are at least 4.5:1, plus `surface2`/`codeBackground` and status-colour pairs. `PresetContrastTest` keeps the original preset-level WCAG checks.
 
-## User-created themes
-
-The **Create theme** builder takes a name plus three opaque HEX values (`background`, `surface`, `primary`). Each field shows a live RGB readout; Save stays disabled until all three parse. Custom palettes are stored locally under `custom_themes_json` and selected immediately (Match Device turns off).
-
 ## Persistence
 
 Engine state lives in `multiplatform-settings` (same store as the rest of app settings):
 
 | Key | Meaning |
 |---|---|
-| `selected_theme_id` | Preset id (e.g. `dark`, `midnight`, `carbon`) or a `custom_*` id |
+| `selected_theme_id` | Built-in preset id (e.g. `dark`, `midnight`, `carbon`) |
 | `is_system_theme` | Match Device switch |
-| `theme_style` | `Flat` / `ThreeD` |
-| `custom_themes_json` | JSON array of custom palettes |
 
-An existing legacy `theme_mode` (`System` / `Light` / `Dark`) migrates one-time into the new keys on first launch after the upgrade. `System` maps to Match Device **on**; `Light`/`Dark` map to the matching preset with Match Device off. The engine also writes `theme_mode` in tandem so Android system-bar icons keep their correct style — dark selection → dark bars, light selection → light bars, Match Device → system-driven.
+A stored `selected_theme_id` that is no longer a built-in preset (for example a removed custom theme id) falls back to the OG Shine default. An existing legacy `theme_mode` (`System` / `Light` / `Dark`) migrates one-time into the new keys on first launch after the upgrade. `System` maps to Match Device **on**; `Light`/`Dark` map to the matching preset with Match Device off. The engine also writes `theme_mode` in tandem so Android system-bar icons keep their correct style — dark selection → dark bars, light selection → light bars, Match Device → system-driven.
 
 `ThemeSettingsRepository` is the single authoritative owner of theme configuration. The older `AppSettings` theme accessors (`themeModeFlow`, `getThemeMode()`, `setThemeMode()`, the `ThemeMode` enum, and the `KEY_THEME_MODE` constant) have been removed so there is exactly one writer for the theme keys and no second source of truth that can drift from the engine state.
 
@@ -88,7 +75,7 @@ An existing legacy `theme_mode` (`System` / `Light` / `Dark`) migrates one-time 
 
 - **Reactivity** — selections recompose the whole app immediately; no app restart.
 - **System bars (Android)** — edge-to-edge; icon style follows the resolved theme as before.
-- **Material You** — dynamic wallpaper colors are **no longer applied**. The selected preset or custom theme is the app's identity on every platform. This is a deliberate change; if wallpaper-derived colors are wanted in Match Device on Android 12+, that needs an explicit product decision.
+- **Material You** — dynamic wallpaper colors are **no longer applied**. The selected preset is the app's identity on every platform. This is a deliberate change; if wallpaper-derived colors are wanted in Match Device on Android 12+, that needs an explicit product decision.
 - **KaiAppTheme** — removed. The engine root is `DoraiTheme` (`DoraiThemeEngine.kt`).
 
 ## Key Files
@@ -96,19 +83,18 @@ An existing legacy `theme_mode` (`System` / `Light` / `Dark`) migrates one-time 
 | File | Purpose |
 |------|---------|
 | `docs/design-system/theme-contract.md` | Source-of-truth theme contract and token definitions |
-| `composeApp/.../theme/data/ThemeModels.kt` | `ThemePalette`, `ThemeStyle`, `ThemeState`, `resolve()`, WCAG luminance & contrast calculations, hex utilities |
+| `composeApp/.../theme/data/ThemeModels.kt` | `ThemePalette`, `ThemeState`, `resolve()`, WCAG luminance & contrast calculations, hex utilities |
 | `composeApp/.../theme/data/ThemePresets.kt` | The thirteen built-in presets (`dark`, `light`, `og_shine`, `peach`, `midnight`, `lilac`, `dusk`, `seafoam`, `graphite`, `daybreak`, `sherbet`, `paper`, `carbon`) |
-| `composeApp/.../theme/data/ThemeSettingsRepository.kt` | Persistence (`selected_theme_id`, `is_system_theme`, `theme_style`, `custom_themes_json`), legacy `theme_mode` migration + tandem sync |
+| `composeApp/.../theme/data/ThemeSettingsRepository.kt` | Persistence (`selected_theme_id`, `is_system_theme`), legacy `theme_mode` migration + tandem sync |
 | `composeApp/.../theme/engine/DoraiThemeEngine.kt` | `DoraiTheme` root; maps palette → Material 3 `ColorScheme`, provides `LocalDoraiPalette`/`LocalDoraiThemeState`/`LocalDoraiThemeStyle` and `LocalDesignColorTokens` |
-| `composeApp/.../theme/engine/ElevationStyles.kt` | `Modifier.doraiSurfaceStyle(style, shape)` — Flat vs 3D surfaces; `Modifier.doraiEdgeStyle(...)` — UI v2 pressed edge |
+| `composeApp/.../theme/engine/ElevationStyles.kt` | Internal surface modifiers; theme root pins the active treatment to Flat |
 | `composeApp/.../theme/tokens/DoraiColors.kt` | UI v2 semantic colour tokens (`LocalDoraiColors`) derived from the active preset |
 | `composeApp/.../theme/tokens/DoraiSpacing.kt` | UI v2 4/8/12/16/24/32 dp spacing scale |
 | `composeApp/.../theme/tokens/DoraiTypography.kt` | UI v2 typography (16sp body, 1.6 line height, monospace code) |
 | `composeApp/.../theme/tokens/DoraiTokenPreview.kt` | Preview composables rendering the token set for all presets |
 | `composeApp/.../theme/ThemeViewModel.kt` | `StateFlow<ThemeState>` holder for the Appearance UI |
-| `composeApp/.../theme/ui/AppearanceSettingsScreen.kt` | Match Device, Flat/3D, preset grid, Create theme entry |
+| `composeApp/.../theme/ui/AppearanceSettingsScreen.kt` | Match Device and preset grid |
 | `composeApp/.../theme/ui/components/ThemeSwatchCard.kt` | Preview swatch with mockup bars, accent dots, accent pill, spring selection ring |
-| `composeApp/.../theme/ui/components/CreateThemeDialog.kt` | Hex/RGB theme builder dialog |
 | `composeApp/.../App.kt` | Root `DoraiTheme` wrapper (was `Theme(colorScheme = ...)`) |
 | `composeApp/.../ui/settings/DoraiSettingsScreen.kt` | Runtime Settings shell + Appearance content entry point (Match Device + preset grid) |
 | `composeApp/.../ui/settings/SettingsV2Components.kt` | Shared v2 primitives (`SettingsSectionCard`, `SettingsPageHeader`, `SettingsGroup`, `SettingsSwitchCard`, `SettingsChipRow`) |

@@ -774,30 +774,7 @@
     <!-- 2027 Premium theme engine (Appearance) -->
     <string name="appearance_match_device">Match Device</string>
     <string name="appearance_match_device_desc">Follow this device's light or dark appearance. Your accent color stays the same.</string>
-    <string name="appearance_surface_style">Surface style</string>
-    <string name="appearance_surface_style_desc">Flat keeps surfaces calm and bordered; 3D adds neumorphic depth and a top highlight.</string>
-    <string name="appearance_style_flat">Flat</string>
-    <string name="appearance_style_3d">3D</string>
     <string name="appearance_presets">Theme presets</string>
-    <string name="appearance_create_theme">Create theme</string>
-    <string name="appearance_delete_confirm_title">Remove theme?</string>
-    <string name="appearance_delete_confirm_body">This custom theme will be permanently deleted. Presets are not affected.</string>
-    <string name="appearance_delete_confirm_action">Remove</string>
-    <string name="create_theme_title">Create theme</string>
-    <string name="create_theme_name">Theme name</string>
-    <string name="create_theme_name_hint">My theme</string>
-    <string name="create_theme_background">Background</string>
-    <string name="create_theme_surface">Surface</string>
-    <string name="create_theme_primary">Primary accent</string>
-    <string name="create_theme_invalid_hex">Enter a valid HEX color, e.g. #1E1E2E</string>
-    <string name="create_theme_save">Save theme</string>
-    <string name="create_theme_cancel">Cancel</string>
-    <string name="create_theme_remove">Remove theme</string>
-    <string name="create_theme_preview">Preview</string>
-    <string name="create_theme_contrast_warning">This color combination may be hard to read.</string>
-    <string name="create_theme_contrast_primary_warning">Primary accent contrast is low. Buttons and highlighted text may be hard to read.</string>
-    <string name="create_theme_contrast_background_warning">Background contrast is low. Text on background may be hard to read.</string>
-    <string name="create_theme_contrast_critical">Contrast is below 3.0:1. The color combination is unreadable and cannot be saved.</string>
 
     <!-- Dashboard -->
     <string name="dashboard_title">DORAI AI</string>
@@ -1618,6 +1595,9 @@
     <string name="settings_dorai_cloud_provider_facebook">Continue with Facebook</string>
     <string name="settings_dorai_cloud_provider_github">Continue with GitHub</string>
     <string name="settings_dorai_cloud_oauth_failed">Could not open the sign-in page.</string>
+    <string name="settings_dorai_cloud_provider_sign_in_failed">Sign-in could not be completed. Please try again.</string>
+    <string name="settings_dorai_cloud_switch_to_register">Need an account? Create one</string>
+    <string name="settings_dorai_cloud_switch_to_sign_in">Already have an account? Sign in</string>
     <string name="settings_page_mcp_description">Model Context Protocol servers and developer integrations</string>
     <string name="export_warning_title">Security Notice: Plaintext Keys</string>
     <string name="export_warning_message">This export includes saved API keys and credentials in plain text. Keep the exported backup file in a safe location.</string>

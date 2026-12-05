@@ -37,19 +37,12 @@ class ScreenshotThemeRepositoryTest {
     }
 
     @Test
-    fun customPaletteIsPersistedAndSelected() {
-        val custom = ThemePresets.midnight.copy(
-            id = "custom_screenshot_test",
-            displayName = "Screenshot Custom",
-            primary = "#FF5A36",
-            isCustom = true,
-        )
-        val repository = screenshotThemeRepository(custom)
+    fun unknownPaletteFallsBackToBrandPreset() {
+        val unknown = ThemePresets.midnight.copy(id = "unknown_screenshot_palette")
+        val repository = screenshotThemeRepository(unknown)
 
-        assertEquals(custom.id, repository.state.value.selectedThemeId)
+        assertEquals(ThemePresets.OG_SHINE_ID, repository.state.value.selectedThemeId)
         assertFalse(repository.state.value.isSystemTheme)
-        assertTrue(repository.state.value.customThemes.any { it.id == custom.id })
-        assertEquals(custom.id, repository.state.value.resolve(systemInDark = false).id)
     }
 
     @Test

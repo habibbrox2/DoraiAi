@@ -67,7 +67,7 @@ The following table details the **actual composable rendered at runtime** on the
 | **Chat: dynamic UI response** | Legacy `ChatScreen` rendering | `ui/chat/ChatScreen.kt` | **NO** | `DoraiDynamicUiBlock` is in `DoraiChatScreen.kt:294` which is uncalled. |
 | **Chat: composer + modes** | Legacy `ChatScreen` composer | `ui/chat/ChatScreen.kt` | **NO** | `DoraiComposer` & `DoraiModeSelector` in `DoraiChatScreen` are uncalled. |
 | **Settings: General** | `GeneralSettingsContent` (Placeholder) | `ui/settings/DoraiSettingsScreen.kt` | **PARTIAL** | Rendered inside `DoraiSettingsScreen:281`, but contains only static hardcoded text; missing app update controls. |
-| **Settings: Appearance** | `AppearanceSettingsContent` | `ui/settings/DoraiSettingsScreen.kt` | **YES** | `DoraiSettingsScreen:288` renders Flat/3D toggle & 13 preset grid. |
+| **Settings: Appearance** | `AppearanceSettingsContent` | `ui/settings/DoraiSettingsScreen.kt` | **YES** | `DoraiSettingsScreen:288` renders Match Device & 13 preset grid (no surface-style toggle). |
 | **Settings: Agent** | `AgentSettingsContent` (Mock) | `ui/settings/DoraiSettingsScreen.kt` | **NO** | `DoraiSettingsScreen:371` has local `remember { mutableStateOf }` disconnected from `AppSettings` or `AgentSettings`. |
 | **Settings: AI Providers** | `ProvidersSettingsContent` (Mock) | `ui/settings/DoraiSettingsScreen.kt` | **NO** | `DoraiSettingsScreen:410` renders static hardcoded rows ("Free FAST", "Ollama Local"); real `ServicesSettings` is not wired! |
 | **Settings: Tools / Skills** | `ToolsSettingsContent` (Mock) | `ui/settings/DoraiSettingsScreen.kt` | **NO** | `DoraiSettingsScreen:445` renders static hardcoded cards ("edit_file", "run_shell"); real tools/skills unreached. |
@@ -158,7 +158,7 @@ The following composables were implemented in PR #48, tested in `screenshotTests
 | **Chat: dynamic UI response** | `DoraiDynamicUiBlock` | `ui/components/v2/DoraiDynamicUiBlock.kt` | **YES** | `DoraiChatScreen` -> `ChatMessageRow` -> `DoraiDynamicUiBlock` |
 | **Chat: composer + modes** | `DoraiComposer` & `DoraiModeSelector` | `ui/components/v2/` | **YES** | `DoraiChatScreen` -> `ChatDetailPane` -> `DoraiComposer` + `DoraiModeSelector` |
 | **Settings: General** | `GeneralContent` + Build Stamp | `ui/settings/GeneralSettings.kt` | **YES** | `App.kt` -> `DoraiSettingsScreenConnected` -> `DoraiSettingsScreen` -> `GeneralContent` + FOSS Update Card + Build Stamp |
-| **Settings: Appearance** | `AppearanceSettingsContent` | `ui/settings/DoraiSettingsScreen.kt` | **YES** | `DoraiSettingsScreen` -> `AppearanceSettingsContent` (Flat/3D + 13 ThemePresets) |
+| **Settings: Appearance** | `AppearanceSettingsContent` | `ui/settings/DoraiSettingsScreen.kt` | **YES** | `DoraiSettingsScreen` -> `AppearanceSettingsContent` (Match Device + 13 ThemePresets) |
 | **Settings: Agent** | `AgentContent` | `ui/settings/AgentSettings.kt` | **YES** | `DoraiSettingsScreen` -> `AgentContent` (Approval policy, Timeline, Memory, Automation tasks, Heartbeat) |
 | **Settings: AI Providers** | `ServicesContent` | `ui/settings/ServicesSettings.kt` | **YES** | `DoraiSettingsScreen` -> `ServicesContent` (Configured AI providers, API keys, test connection) |
 | **Settings: Tools / Skills** | `PluginsSection` & `SkillsSection` | `ui/settings/ToolsSettings.kt` | **YES** | `DoraiSettingsScreen` -> `PluginsSection` + `SkillsSection` (with GitHub skill installer) |

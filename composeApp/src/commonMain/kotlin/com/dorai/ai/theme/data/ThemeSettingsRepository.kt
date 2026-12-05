@@ -5,17 +5,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.json.Json
 
 /**
- * Multiplatform (multiplatform-settings) persistence for the 2027 premium theme engine.
+ * Multiplatform (multiplatform-settings) persistence for the theme engine.
  *
- * The four engine keys — `selected_theme_id`, `is_system_theme`, `theme_style` and
- * `custom_themes_json` — are the source of truth. The legacy `theme_mode` key
- * (`System` / `Light` / `Dark`) is written in tandem so Android system-bar styling and any
- * remaining legacy consumers keep behaving; on first launch the repository migrates an
- * existing `theme_mode` into the new keys instead of discarding it.
+ * The two engine keys — `selected_theme_id` and `is_system_theme` — are the source of truth.
+ * The legacy `theme_mode` key (`System` / `Light` / `Dark`) is written in tandem so Android
+ * system-bar styling and any remaining legacy consumers keep behaving; on first launch the
+ * repository migrates an existing `theme_mode` into the new keys instead of discarding it.
  */
 class ThemeSettingsRepository(private val settings: Settings) {
 
@@ -32,8 +29,7 @@ class ThemeSettingsRepository(private val settings: Settings) {
     }
 
     fun setSelectedThemeId(id: String) {
-        val known = _state.value.availablePresets.any { it.id == id }
-        if (!known) return
+        if (ThemePresets.find(id) == null) return
         settings.putString(KEY_SELECTED_THEME_ID, id)
         _state.update { it.copy(selectedThemeId = id) }
         syncLegacyThemeMode()
@@ -45,47 +41,17 @@ class ThemeSettingsRepository(private val settings: Settings) {
         syncLegacyThemeMode()
     }
 
-    fun setThemeStyle(style: ThemeStyle) {
-        settings.putString(KEY_THEME_STYLE, style.name)
-        _state.update { it.copy(style = style.name) }
-    }
-
-    /**
-     * Insert or replace a custom theme (matched by id), make it the active selection and turn
-     * Match Device off so the choice is visible immediately. [palette] is forced to
-     * [ThemePalette.isCustom] = true.
-     */
-    fun saveCustomTheme(palette: ThemePalette) {
-        val custom = palette.copy(isCustom = true)
-        val updated = _state.value.customThemes.filterNot { it.id == custom.id } + custom
-        settings.putString(KEY_CUSTOM_THEMES_JSON, encodeCustomThemes(updated))
-        settings.putString(KEY_SELECTED_THEME_ID, custom.id)
-        settings.putBoolean(KEY_IS_SYSTEM_THEME, false)
-        _state.update {
-            it.copy(customThemes = updated, selectedThemeId = custom.id, isSystemTheme = false)
-        }
-        syncLegacyThemeMode()
-    }
-
-    /** Remove a custom theme. If it was selected, the engine falls back to the OG Shine default. */
-    fun deleteCustomTheme(id: String) {
-        val updated = _state.value.customThemes.filterNot { it.id == id }
-        if (updated.size == _state.value.customThemes.size) return
-        val selection = if (_state.value.selectedThemeId == id) ThemePresets.OG_SHINE_ID else _state.value.selectedThemeId
-        settings.putString(KEY_CUSTOM_THEMES_JSON, encodeCustomThemes(updated))
-        settings.putString(KEY_SELECTED_THEME_ID, selection)
-        _state.update { it.copy(customThemes = updated, selectedThemeId = selection) }
-        syncLegacyThemeMode()
-    }
-
     private fun loadInitial(): ThemeState {
-        val styleRaw = settings.getStringOrNull(KEY_THEME_STYLE)
+        val storedId = settings.getStringOrNull(KEY_SELECTED_THEME_ID)
+        // A stale id from a removed custom theme (or an unknown value) falls back to the brand preset.
+        val selectedId = if (storedId != null && ThemePresets.find(storedId) != null) {
+            storedId
+        } else {
+            ThemePresets.OG_SHINE_ID
+        }
         return ThemeState(
-            // New installs default to OG Shine with Match Device off so the brand preset shows as-is.
-            selectedThemeId = settings.getStringOrNull(KEY_SELECTED_THEME_ID) ?: ThemePresets.OG_SHINE_ID,
+            selectedThemeId = selectedId,
             isSystemTheme = settings.getBoolean(KEY_IS_SYSTEM_THEME, false),
-            style = ThemeStyle.fromStorage(styleRaw).name,
-            customThemes = decodeCustomThemes(settings.getStringOrNull(KEY_CUSTOM_THEMES_JSON)),
         )
     }
 
@@ -128,25 +94,11 @@ class ThemeSettingsRepository(private val settings: Settings) {
         val current = _state.value
         settings.putString(KEY_SELECTED_THEME_ID, current.selectedThemeId)
         settings.putBoolean(KEY_IS_SYSTEM_THEME, current.isSystemTheme)
-        settings.putString(KEY_THEME_STYLE, current.style)
-        settings.putString(KEY_CUSTOM_THEMES_JSON, encodeCustomThemes(current.customThemes))
-    }
-
-    private fun encodeCustomThemes(themes: List<ThemePalette>): String = json.encodeToString(ListSerializer(ThemePalette.serializer()), themes)
-
-    private fun decodeCustomThemes(raw: String?): List<ThemePalette> {
-        if (raw.isNullOrBlank()) return emptyList()
-        return runCatching { json.decodeFromString(ListSerializer(ThemePalette.serializer()), raw) }
-            .getOrDefault(emptyList())
     }
 
     companion object {
         const val KEY_SELECTED_THEME_ID = "selected_theme_id"
         const val KEY_IS_SYSTEM_THEME = "is_system_theme"
-        const val KEY_THEME_STYLE = "theme_style"
-        const val KEY_CUSTOM_THEMES_JSON = "custom_themes_json"
         const val KEY_THEME_MODE = "theme_mode"
-
-        private val json = Json { ignoreUnknownKeys = true }
     }
 }

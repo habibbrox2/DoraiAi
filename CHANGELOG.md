@@ -1,3 +1,22 @@
+## DORAI AI - Appearance simplification (Unreleased)
+
+### Removed
+- **Surface style option**: the Appearance screen no longer offers Flat/3D; premium surfaces are always Flat, and the `theme_style` setting is gone.
+- **Custom theme system**: the "Create theme" button, hex builder dialog, remove badge/delete confirmation, and `custom_themes_json` persistence have been removed. Stored custom theme ids now fall back to the OG Shine preset.
+
+---
+
+## DORAI AI - Cloud sign-in flow (Unreleased)
+
+### Fixed
+- **Social sign-in no longer stalls in the browser**: the hosted relay page completes Firebase sign-in with a user-initiated popup instead of depending on a redirect result that can return null and leave the page on "Signing in". Failed callbacks now show a distinct localized message, and Retry reopens the same provider.
+
+### Changed
+- **Dorai Cloud card**: Google, Facebook and GitHub sign-in are now one row of icon-only official logos with localized accessibility labels and full touch targets; the email sheet has a direct switch to registration and back.
+- **Relay page**: the hosted sign-in page is now a dark, branded card with per-provider buttons, clear status/errors and a manual "Open Dorai AI" fallback.
+
+---
+
 ## DORAI AI - Runtime settings visual polish (Unreleased)
 
 ### Changed
