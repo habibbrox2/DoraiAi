@@ -1,5 +1,5 @@
-/**
- * DORAI AI Cloud API — edge facade in front of Supabase.
+﻿/**
+ * DORAI AI Cloud API â€” edge facade in front of Supabase.
  *
  * Responsibilities:
  *  - verify the end-user's Supabase Auth JWT (RS256, JWKS)
@@ -11,14 +11,13 @@
  * forwards the caller's own access token to PostgREST, so RLS stays the single
  * isolation boundary and the database can never be reached with elevated rights
  * from this code path. The caller's user id is taken only from the verified
- * token — never from a request body.
+ * token â€” never from a request body.
  */
 
 const API_VERSION = "v1";
 const EMBEDDING_MODEL = "@cf/baai/bge-small-en-v1.5";
 const EMBEDDING_DIMENSIONS = 384;
 const FIREBASE_PROJECT_ID = "dorai-ai-app";
-const AGENT_MEMORY_PROFILE_PREFIX = "dorai-user-";
 
 /** Free-tier guardrails (per user, rolling 24h). */
 const QUOTA = {
@@ -27,9 +26,6 @@ const QUOTA = {
   vault_write: 50,
   rag_search: 500,
   rag_ai_search: 200,
-  agent_memory_recall: 500,
-  agent_memory_ingest: 200,
-  agent_memory_remember: 500,
 };
 
 const CORS_HEADERS = {
@@ -107,19 +103,6 @@ async function route(request, url, env, session) {
   if (path === "devices" && request.method === "POST") return handleDeviceRegister(request, env, session);
   if (path === "rag/search" && request.method === "POST") return handleRagSearch(request, env, session);
   if (path === "rag/ai-search" && request.method === "POST") return handleRagAiSearch(request, env, session);
-  if (path === "agent-memory/recall" && request.method === "POST") return handleAgentMemoryRecall(request, env, session);
-  if (path === "agent-memory/ingest" && request.method === "POST") return handleAgentMemoryIngest(request, env, session);
-  if (path === "agent-memory/remember" && request.method === "POST") return handleAgentMemoryRemember(request, env, session);
-  if (path === "agent-memory/memories" && request.method === "GET") return handleAgentMemoryList(request, env, session);
-  if (path === "agent-memory/summary" && request.method === "GET") return handleAgentMemorySummary(request, env, session);
-  if (path === "agent-memory/delete-session" && request.method === "POST") return handleAgentMemoryDeleteSession(request, env, session);
-  if (path === "agent-memory/profile" && request.method === "DELETE") return handleAgentMemoryDeleteProfile(env, session);
-  if (path.startsWith("agent-memory/memories/")) {
-    const memoryId = decodeURIComponent(path.slice("agent-memory/memories/".length));
-    if (!memoryId) return json({ error: "memory_id_required" }, 400);
-    if (request.method === "GET") return handleAgentMemoryGet(env, session, memoryId);
-    if (request.method === "DELETE") return handleAgentMemoryDelete(env, session, memoryId);
-  }
   if (path === "kv" && request.method === "GET") return handleKvGet(url, env, session);
   if (path === "kv" && request.method === "PUT") return handleKvPut(request, env, session);
   if (path === "kv" && request.method === "DELETE") return handleKvDelete(url, env, session);
@@ -498,172 +481,6 @@ async function autoragRequest(env, action, body) {
   return { ok: true, data };
 }
 
-async function handleAgentMemoryRecall(request, env, session) {
-  const body = await readJson(request);
-  const query = typeof body?.query === "string" ? body.query.trim() : "";
-  if (!query) return json({ error: "query_required" }, 400);
-
-  const quota = await enforceDailyQuota(env, session, "agent_memory_recall", QUOTA.agent_memory_recall);
-  if (!quota.ok) return json({ error: "quota_exceeded", limit: quota.limit }, 429);
-
-  const profile = await getAgentMemoryProfile(env, session);
-  if (!profile.ok) return json({ error: "agent_memory_not_configured", detail: profile.detail }, 500);
-
-  const options = {};
-  if (body?.thinkingLevel) options.thinkingLevel = String(body.thinkingLevel);
-  if (body?.responseLength) options.responseLength = String(body.responseLength);
-  if (body?.referenceDate) options.referenceDate = String(body.referenceDate);
-  const result = await profile.profile.recall(query, options);
-  await recordUsage(env, session, "agent_memory_recall");
-  return json(result || { count: 0, answer: "", candidates: [] });
-}
-
-async function handleAgentMemoryIngest(request, env, session) {
-  const body = await readJson(request);
-  const messages = Array.isArray(body?.messages) ? body.messages : null;
-  if (!messages || messages.length === 0) return json({ error: "messages_required" }, 400);
-  if (messages.length > 500) return json({ error: "too_many_messages" }, 400);
-
-  const normalized = [];
-  for (const message of messages) {
-    const role = typeof message?.role === "string" ? message.role : "";
-    const content = typeof message?.content === "string" ? message.content : "";
-    if (!content || !["system", "user", "assistant"].includes(role)) {
-      return json({ error: "invalid_message" }, 400);
-    }
-    if (new TextEncoder().encode(content).length > 32768) return json({ error: "message_too_large" }, 400);
-    const entry = { role, content };
-    if (message?.timestamp) entry.timestamp = new Date(message.timestamp);
-    normalized.push(entry);
-  }
-
-  const quota = await enforceDailyQuota(env, session, "agent_memory_ingest", QUOTA.agent_memory_ingest);
-  if (!quota.ok) return json({ error: "quota_exceeded", limit: quota.limit }, 429);
-
-  const profile = await getAgentMemoryProfile(env, session);
-  if (!profile.ok) return json({ error: "agent_memory_not_configured", detail: profile.detail }, 500);
-
-  const options = {};
-  if (body?.sessionId !== undefined) options.sessionId = body.sessionId === null ? null : String(body.sessionId);
-  await profile.profile.ingest(normalized, options);
-  await recordUsage(env, session, "agent_memory_ingest");
-  return json({ ok: true, ingested: normalized.length });
-}
-
-async function handleAgentMemoryRemember(request, env, session) {
-  const body = await readJson(request);
-  const content = typeof body?.content === "string" ? body.content.trim() : "";
-  if (!content) return json({ error: "content_required" }, 400);
-
-  const quota = await enforceDailyQuota(env, session, "agent_memory_remember", QUOTA.agent_memory_remember);
-  if (!quota.ok) return json({ error: "quota_exceeded", limit: quota.limit }, 429);
-
-  const profile = await getAgentMemoryProfile(env, session);
-  if (!profile.ok) return json({ error: "agent_memory_not_configured", detail: profile.detail }, 500);
-
-  const memory = { content };
-  if (body?.sessionId !== undefined) memory.sessionId = body.sessionId === null ? null : String(body.sessionId);
-  const result = await profile.profile.remember(memory);
-  await recordUsage(env, session, "agent_memory_remember");
-  return json({ ok: true, memory: result });
-}
-
-async function handleAgentMemoryList(request, env, session) {
-  const profile = await getAgentMemoryProfile(env, session);
-  if (!profile.ok) return json({ error: "agent_memory_not_configured", detail: profile.detail }, 500);
-
-  const url = new URL(request.url);
-  const options = {};
-  const limit = Number(url.searchParams.get("limit"));
-  if (Number.isFinite(limit) && limit > 0) options.limit = clamp(limit, 1, 500);
-  const cursor = url.searchParams.get("cursor");
-  if (cursor) options.cursor = cursor;
-  const sessionId = url.searchParams.get("sessionId");
-  if (sessionId) options.sessionId = sessionId;
-  const type = url.searchParams.get("type");
-  if (type) options.type = type;
-
-  const result = await profile.profile.list(options);
-  return json(result || { memories: [] });
-}
-
-async function handleAgentMemoryGet(env, session, memoryId) {
-  const profile = await getAgentMemoryProfile(env, session);
-  if (!profile.ok) return json({ error: "agent_memory_not_configured", detail: profile.detail }, 500);
-  try {
-    const result = await profile.profile.get(memoryId);
-    return json({ memory: result });
-  } catch (error) {
-    return json({ error: "not_found", message: String(error?.message || error) }, 404);
-  }
-}
-
-async function handleAgentMemoryDelete(env, session, memoryId) {
-  const profile = await getAgentMemoryProfile(env, session);
-  if (!profile.ok) return json({ error: "agent_memory_not_configured", detail: profile.detail }, 500);
-  try {
-    const result = await profile.profile.delete(memoryId);
-    return json({ ok: true, memory: result });
-  } catch (error) {
-    return json({ error: "not_found", message: String(error?.message || error) }, 404);
-  }
-}
-
-async function handleAgentMemoryDeleteSession(request, env, session) {
-  const body = await readJson(request);
-  const sessionId = typeof body?.sessionId === "string" ? body.sessionId.trim() : "";
-  if (!sessionId) return json({ error: "session_id_required" }, 400);
-  if (sessionId.length > 64) return json({ error: "session_id_too_long" }, 400);
-
-  const profile = await getAgentMemoryProfile(env, session);
-  if (!profile.ok) return json({ error: "agent_memory_not_configured", detail: profile.detail }, 500);
-
-  await profile.profile.deleteSession(sessionId);
-  return json({ ok: true, sessionId });
-}
-
-async function handleAgentMemorySummary(request, env, session) {
-  const profile = await getAgentMemoryProfile(env, session);
-  if (!profile.ok) return json({ error: "agent_memory_not_configured", detail: profile.detail }, 500);
-
-  const url = new URL(request.url);
-  const options = {};
-  const sessionId = url.searchParams.get("sessionId");
-  if (sessionId) options.sessionId = sessionId;
-  const result = await profile.profile.getSummary(options);
-  return json(result || { summary: "" });
-}
-
-async function handleAgentMemoryDeleteProfile(env, session) {
-  const binding = env.AGENT_MEMORY || env.MEMORY;
-  if (!binding || typeof binding.deleteProfile !== "function") {
-    return json({ error: "agent_memory_not_configured", detail: "AGENT_MEMORY binding not configured" }, 500);
-  }
-  const profileName = `${AGENT_MEMORY_PROFILE_PREFIX}${session.sub}`;
-  await binding.deleteProfile(profileName);
-  return json({ ok: true, deleted: profileName });
-}
-
-async function getAgentMemoryProfile(env, session) {
-  const binding = env.AGENT_MEMORY || env.MEMORY;
-  if (!binding || typeof binding.getProfile !== "function") {
-    return { ok: false, detail: "AGENT_MEMORY binding not configured" };
-  }
-  const profileName = `${AGENT_MEMORY_PROFILE_PREFIX}${session.sub}`;
-  try {
-    const profile = await binding.getProfile(profileName);
-    return { ok: true, profile, profileName };
-  } catch (error) {
-    return { ok: false, detail: String(error?.message || error) };
-  }
-}
-
-function scopedKey(session, key) {
-  const safe = String(key || "").trim();
-  if (!safe) return null;
-  return `u/${session.sub}/${safe}`;
-}
-
 async function handleKvGet(url, env, session) {
   if (!env.KV || typeof env.KV.get !== "function") return json({ error: "kv_not_configured" }, 500);
   const key = scopedKey(session, url.searchParams.get("key"));
@@ -739,8 +556,7 @@ async function handleServices(env) {
   return json({
     services: {
       workers_ai: Boolean(env.AI && typeof env.AI.run === "function"),
-      agent_memory: Boolean((env.AGENT_MEMORY || env.MEMORY) && typeof (env.AGENT_MEMORY || env.MEMORY).getProfile === "function"),
-      kv: Boolean(env.KV && typeof env.KV.get === "function"),
+        kv: Boolean(env.KV && typeof env.KV.get === "function"),
       r2: Boolean(env.BUCKET && typeof env.BUCKET.get === "function"),
       d1: Boolean(env.DB && typeof env.DB.prepare === "function"),
       vectorize: Boolean(env.VECTORIZE && typeof env.VECTORIZE.query === "function"),
@@ -1256,9 +1072,6 @@ async function usageSummary(env, session) {
     vault_write: 0,
     rag_search: 0,
     rag_ai_search: 0,
-    agent_memory_recall: 0,
-    agent_memory_ingest: 0,
-    agent_memory_remember: 0,
   };
   for (const row of Array.isArray(rows) ? rows : []) {
     summary[row.kind] = (summary[row.kind] || 0) + (row.units || 0);
@@ -1365,3 +1178,5 @@ function pemToArrayBuffer(pem) {
 function log(entry) {
   console.log(JSON.stringify({ app: "dorai-cloud-api", ...entry }));
 }
+
+

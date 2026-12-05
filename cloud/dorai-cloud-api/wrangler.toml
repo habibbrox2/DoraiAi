@@ -9,15 +9,10 @@ binding = "AI"
 #   wrangler secret put SUPABASE_SERVICE_ROLE_KEY
 #   wrangler secret put SUPABASE_ANON_KEY
 #   wrangler secret put CLOUDFLARE_API_TOKEN
+#   wrangler secret put NVIDIA_API_KEY
+#   wrangler secret put GOOGLE_AI_API_KEY
 # Vars (non-sensitive):
-#   SUPABASE_URL, CLOUDFLARE_ACCOUNT_ID, AUTORAG_ID
-#
-# Agent Memory binding (Cloudflare Agent Memory). Create the namespace first:
-#   npx wrangler agent-memory namespace create dorai-agent-memory
-# Temporarily commented out so deploy can proceed without Agent Memory beta access.
-# [[agent_memory]]
-# binding = "AGENT_MEMORY"
-# namespace = "dorai-agent-memory"
+#   SUPABASE_URL, CLOUDFLARE_ACCOUNT_ID, AUTORAG_ID, GOOGLE_DEFAULT_MODEL, NVIDIA_DEFAULT_MODEL
 
 # Free-tier Cloudflare bindings (IDs created via MCP).
 [[kv_namespaces]]

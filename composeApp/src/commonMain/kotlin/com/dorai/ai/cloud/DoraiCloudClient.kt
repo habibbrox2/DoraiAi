@@ -28,9 +28,6 @@ data class DoraiCloudUsageDto(
     val vault_write: Int = 0,
     val rag_search: Int = 0,
     val rag_ai_search: Int = 0,
-    val agent_memory_recall: Int = 0,
-    val agent_memory_ingest: Int = 0,
-    val agent_memory_remember: Int = 0,
 )
 
 @Serializable
@@ -148,56 +145,6 @@ data class DoraiCloudRagAiSearchResultDto(
 )
 
 @Serializable
-data class DoraiAgentMemoryMessageDto(
-    val role: String,
-    val content: String,
-    val timestamp: String? = null,
-)
-
-@Serializable
-data class DoraiAgentMemoryRecallCandidateDto(
-    val id: String = "",
-    val summary: String = "",
-    @SerialName("sessionId") val sessionId: String? = null,
-    val score: Double? = null,
-)
-
-@Serializable
-data class DoraiAgentMemoryRecallResultDto(
-    val count: Int = 0,
-    val answer: String = "",
-    val candidates: List<DoraiAgentMemoryRecallCandidateDto> = emptyList(),
-)
-
-@Serializable
-data class DoraiAgentMemoryItemDto(
-    val id: String = "",
-    val type: String? = null,
-    val summary: String? = null,
-    val content: String? = null,
-    @SerialName("sessionId") val sessionId: String? = null,
-    @SerialName("createdAt") val createdAt: String? = null,
-    @SerialName("updatedAt") val updatedAt: String? = null,
-)
-
-@Serializable
-data class DoraiAgentMemoryListResultDto(
-    val memories: List<DoraiAgentMemoryItemDto> = emptyList(),
-    val cursor: String? = null,
-)
-
-@Serializable
-data class DoraiAgentMemoryMemoryResultDto(
-    val memory: DoraiAgentMemoryItemDto? = null,
-    val ok: Boolean? = null,
-)
-
-@Serializable
-data class DoraiAgentMemorySummaryResultDto(
-    val summary: String = "",
-)
-
-@Serializable
 private data class DoraiCloudAckDto(
     val ok: Boolean = true,
     @SerialName("updated_at") val updatedAt: Long? = null,
@@ -250,31 +197,6 @@ private data class DeviceRegisterRequestDto(
 @Serializable
 private data class RagSearchRequestDto(
     val query: String,
-)
-
-@Serializable
-private data class AgentMemoryRecallRequestDto(
-    val query: String,
-    @SerialName("thinkingLevel") val thinkingLevel: String? = null,
-    @SerialName("responseLength") val responseLength: String? = null,
-    @SerialName("referenceDate") val referenceDate: String? = null,
-)
-
-@Serializable
-private data class AgentMemoryIngestRequestDto(
-    val messages: List<DoraiAgentMemoryMessageDto>,
-    @SerialName("sessionId") val sessionId: String? = null,
-)
-
-@Serializable
-private data class AgentMemoryRememberRequestDto(
-    val content: String,
-    @SerialName("sessionId") val sessionId: String? = null,
-)
-
-@Serializable
-private data class AgentMemoryDeleteSessionRequestDto(
-    @SerialName("sessionId") val sessionId: String,
 )
 
 /**
@@ -426,100 +348,6 @@ class DoraiCloudClient(
         body = json.encodeToString(RagSearchRequestDto.serializer(), RagSearchRequestDto(query = query)),
         serializer = DoraiCloudRagAiSearchResultDto.serializer(),
     )
-
-    suspend fun agentMemoryRecall(
-        token: String,
-        query: String,
-        thinkingLevel: String? = null,
-        responseLength: String? = null,
-        referenceDate: String? = null,
-    ): Result<DoraiAgentMemoryRecallResultDto> = post(
-        path = "$root/v1/agent-memory/recall",
-        token = token,
-        body = json.encodeToString(
-            AgentMemoryRecallRequestDto.serializer(),
-            AgentMemoryRecallRequestDto(
-                query = query,
-                thinkingLevel = thinkingLevel,
-                responseLength = responseLength,
-                referenceDate = referenceDate,
-            ),
-        ),
-        serializer = DoraiAgentMemoryRecallResultDto.serializer(),
-    )
-
-    suspend fun agentMemoryIngest(
-        token: String,
-        messages: List<DoraiAgentMemoryMessageDto>,
-        sessionId: String? = null,
-    ): Result<Unit> = post(
-        path = "$root/v1/agent-memory/ingest",
-        token = token,
-        body = json.encodeToString(
-            AgentMemoryIngestRequestDto.serializer(),
-            AgentMemoryIngestRequestDto(messages = messages, sessionId = sessionId),
-        ),
-        serializer = DoraiCloudAckDto.serializer(),
-    ).map { }
-
-    suspend fun agentMemoryRemember(
-        token: String,
-        content: String,
-        sessionId: String? = null,
-    ): Result<DoraiAgentMemoryItemDto?> = post(
-        path = "$root/v1/agent-memory/remember",
-        token = token,
-        body = json.encodeToString(
-            AgentMemoryRememberRequestDto.serializer(),
-            AgentMemoryRememberRequestDto(content = content, sessionId = sessionId),
-        ),
-        serializer = DoraiAgentMemoryMemoryResultDto.serializer(),
-    ).map { it.memory }
-
-    suspend fun agentMemoryList(
-        token: String,
-        limit: Int? = null,
-        cursor: String? = null,
-        sessionId: String? = null,
-        type: String? = null,
-    ): Result<DoraiAgentMemoryListResultDto> {
-        val params = buildList {
-            if (limit != null) add("limit=$limit")
-            if (!cursor.isNullOrBlank()) add("cursor=${encodeKey(cursor)}")
-            if (!sessionId.isNullOrBlank()) add("sessionId=${encodeKey(sessionId)}")
-            if (!type.isNullOrBlank()) add("type=${encodeKey(type)}")
-        }
-        val suffix = if (params.isEmpty()) "" else "?${params.joinToString("&")}"
-        return get("$root/v1/agent-memory/memories$suffix", token, DoraiAgentMemoryListResultDto.serializer())
-    }
-
-    suspend fun agentMemoryGet(token: String, memoryId: String): Result<DoraiAgentMemoryItemDto?> = get(
-        "$root/v1/agent-memory/memories/${encodeKey(memoryId)}",
-        token,
-        DoraiAgentMemoryMemoryResultDto.serializer(),
-    ).map { it.memory }
-
-    suspend fun agentMemoryDelete(token: String, memoryId: String): Result<DoraiAgentMemoryItemDto?> = request(
-        path = "$root/v1/agent-memory/memories/${encodeKey(memoryId)}",
-        token = token,
-        body = null,
-        serializer = DoraiAgentMemoryMemoryResultDto.serializer(),
-        method = HttpMethod.Delete,
-    ).map { it.memory }
-
-    suspend fun agentMemoryDeleteSession(token: String, sessionId: String): Result<Unit> = post(
-        path = "$root/v1/agent-memory/delete-session",
-        token = token,
-        body = json.encodeToString(AgentMemoryDeleteSessionRequestDto.serializer(), AgentMemoryDeleteSessionRequestDto(sessionId = sessionId)),
-        serializer = DoraiCloudAckDto.serializer(),
-    ).map { }
-
-    suspend fun agentMemorySummary(token: String, sessionId: String? = null): Result<String> {
-        val suffix = if (sessionId.isNullOrBlank()) "" else "?sessionId=${encodeKey(sessionId)}"
-        return get("$root/v1/agent-memory/summary$suffix", token, DoraiAgentMemorySummaryResultDto.serializer()).map { it.summary }
-    }
-
-    suspend fun agentMemoryDeleteProfile(token: String): Result<Unit> = delete("$root/v1/agent-memory/profile", token)
 
     suspend fun nvidiaChatCompletions(token: String, body: String): Result<String> = postRaw("$root/v1/nvidia/chat/completions", token, body)
     suspend fun nvidiaImageGenerations(token: String, body: String): Result<String> = postRaw("$root/v1/nvidia/images/generations", token, body)
