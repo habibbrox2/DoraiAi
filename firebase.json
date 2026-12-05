@@ -11,5 +11,8 @@
         "supportEmail": "hrhabib.hrs@gmail.com"
       }
     }
+  },
+  "dataconnect": {
+    "source": "dataconnect"
   }
 }

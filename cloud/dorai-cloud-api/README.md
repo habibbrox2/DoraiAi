@@ -27,6 +27,23 @@ Supabase, GitHub) is a separate concern — see `docs/architecture/dorai-cloud-r
 | PUT | `/v1/settings` | Store the E2EE settings snapshot |
 | GET | `/v1/settings` | Latest E2EE settings snapshot |
 | POST | `/v1/devices` | Register / refresh a device and its push token |
+| POST | `/v1/rag/search` | `{query, ...}` -> AutoRAG search results (server-side Cloudflare token) |
+| POST | `/v1/rag/ai-search` | `{query, ...}` -> AutoRAG AI search response (server-side Cloudflare token) |
+| POST | `/v1/agent-memory/recall` | `{query, thinkingLevel?, responseLength?, referenceDate?}` -> recall from Cloudflare Agent Memory |
+| POST | `/v1/agent-memory/ingest` | `{messages, sessionId?}` -> extract/store durable memories from conversation |
+| POST | `/v1/agent-memory/remember` | `{content, sessionId?}` -> store one explicit memory |
+| GET | `/v1/agent-memory/memories` | List memories (`limit`, `cursor`, `sessionId`, `type`) |
+| GET | `/v1/agent-memory/memories/:id` | Get one memory by id |
+| DELETE | `/v1/agent-memory/memories/:id` | Delete one memory by id |
+| POST | `/v1/agent-memory/delete-session` | `{sessionId}` -> delete one session's memories/messages |
+| GET | `/v1/agent-memory/summary` | Profile summary (`sessionId` optional) |
+| DELETE | `/v1/agent-memory/profile` | Delete the authenticated user's Agent Memory profile |
+| GET | `/v1/kv?key=...` | Read user-scoped KV value (requires `KV` binding) |
+| PUT | `/v1/kv` | Write `{key,value}` to user-scoped KV |
+| DELETE | `/v1/kv?key=...` | Delete user-scoped KV key |
+| GET | `/v1/blob?key=...` | Read user-scoped R2 object as base64 (requires `BUCKET` binding) |
+| PUT | `/v1/blob` | Write `{key,valueBase64,contentType?}` to user-scoped R2 |
+| DELETE | `/v1/blob?key=...` | Delete user-scoped R2 object |
 | GET | `/v1/usage` | Usage counters + free-tier quotas |
 
 All `/v1/*` routes except `/v1/health` require `Authorization: Bearer <supabase-jwt>`.
@@ -48,8 +65,10 @@ All `/v1/*` routes except `/v1/health` require `Authorization: Bearer <supabase-
 | `SUPABASE_URL` | var | `https://<project-ref>.supabase.co` |
 | `SUPABASE_ANON_KEY` | secret | Used only to fetch the JWKS document |
 | `SUPABASE_SERVICE_ROLE_KEY` | secret | Server-side data access |
-| `CLOUDFLARE_ACCOUNT_ID` | var | Workers AI account |
-| `CLOUDFLARE_API_TOKEN` | secret | Workers AI call token |
+| `CLOUDFLARE_ACCOUNT_ID` | var | Workers AI / AutoRAG account |
+| `CLOUDFLARE_API_TOKEN` | secret | Workers AI / AutoRAG API token |
+| `AUTORAG_ID` | var | AutoRAG (AI Search) instance id used by `/v1/rag/*` |
+| `AGENT_MEMORY` binding | Wrangler binding | Cloudflare Agent Memory namespace binding used by `/v1/agent-memory/*` |
 
 ## Local development
 
