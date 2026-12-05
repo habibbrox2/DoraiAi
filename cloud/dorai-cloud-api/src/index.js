@@ -1178,5 +1178,3 @@ function pemToArrayBuffer(pem) {
 function log(entry) {
   console.log(JSON.stringify({ app: "dorai-cloud-api", ...entry }));
 }
-
-
