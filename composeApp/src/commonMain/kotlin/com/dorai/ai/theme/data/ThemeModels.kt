@@ -25,11 +25,9 @@ enum class ThemeStyle {
 }
 
 /**
- * Immutable theme palette. Every color is stored as a hex string so custom themes serialize
- * cleanly to JSON (`custom_themes_json`) and back.
+ * Immutable theme palette. Every color is stored as a hex string.
  *
- * Built-in presets live in [ThemePresets]; user-created palettes have [isCustom] = true and
- * follow the `custom_*` id convention.
+ * All selectable palettes are built-in presets in [ThemePresets].
  */
 @Serializable
 data class ThemePalette(
@@ -58,7 +56,6 @@ data class ThemePalette(
     val warning: String = "#F59E0B",
     val error: String = "#EF4444",
     val info: String = "#377CFF",
-    val isCustom: Boolean = false,
 ) {
     val backgroundColor: Color get() = parseHexColor(background) ?: Color(0xFF050A1C)
     val surfaceColor: Color get() = parseHexColor(surface) ?: Color(0xFF08132B)
@@ -79,29 +76,23 @@ data class ThemePalette(
 }
 
 /**
- * Persistence-facing engine state. [selectedThemeId] points at a preset id or a `custom_*` id;
+ * Persistence-facing engine state. [selectedThemeId] points at a built-in preset id;
  * [isSystemTheme] is the Match Device switch (follow the OS light/dark setting while retaining
- * the selected accent); [style] is the Flat/3D surface treatment.
+ * the selected accent).
  */
 @Serializable
 data class ThemeState(
     // New-install default: OG Shine brand preset, Match Device off so it shows as-is.
     val selectedThemeId: String = ThemePresets.OG_SHINE_ID,
     val isSystemTheme: Boolean = false,
-    val style: String = ThemeStyle.Flat.name,
-    val customThemes: List<ThemePalette> = emptyList(),
 ) {
-    /** The active flat/3D treatment. Unknown stored values degrade to [ThemeStyle.Flat]. */
-    val activeStyle: ThemeStyle
-        get() = ThemeStyle.fromStorage(style)
-
     /** Alias kept for call-site readability: this is the "Match Device" switch. */
     val matchDevice: Boolean
         get() = isSystemTheme
 
-    /** Built-in presets followed by the user's custom themes, in stable order. */
+    /** All selectable built-in presets, in stable order. */
     val availablePresets: List<ThemePalette>
-        get() = ThemePresets.all + customThemes
+        get() = ThemePresets.all
 
     /** The palette the user selected, regardless of the Match Device switch. */
     fun basePalette(): ThemePalette = availablePresets.firstOrNull { it.id == selectedThemeId } ?: ThemePresets.ogShine

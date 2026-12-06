@@ -36,8 +36,7 @@ internal object ModelCatalog {
 
     /** Raw id → info pairs, kept as a list so duplicate ids stay detectable (a Map would silently collapse them). */
     private val baseEntries: List<Pair<String, CuratedModelInfo>> = listOf(
-        "openrouter/auto" to CuratedModelInfo("Auto", 128_000, "2025-01"),
-        "auto" to CuratedModelInfo("Auto", 128_000, "2025-01"),
+        // "Auto" is a selector mode, not a model: it is never listed in the catalog.
         // ==============================================================
         // Anthropic Claude
         // ==============================================================
@@ -2059,8 +2058,8 @@ internal object ModelCatalog {
 
     /**
      * Keys defined more than once in [baseEntries]. The later definition would silently
-     * override the earlier one (HashMap.put semantics), which has already hidden real
-     * metadata once (`auto`), so duplicates are surfaced for tests/tooling to catch.
+     * override the earlier one (HashMap.put semantics), so duplicates are surfaced for
+     * tests/tooling to catch.
      */
     internal val duplicateKeys: List<String> = baseEntries
         .groupingBy { it.first }
@@ -2074,8 +2073,8 @@ internal object ModelCatalog {
 
     /**
      * Look up a model id. The full lowercase id is tried first (so provider-qualified
-     * ids like `openrouter/auto` and `kilo-auto/free` match their own entries), then the
-     * last path segment (`gemini/gemini-pro` → `gemini-pro`).
+     * ids like `kilo-auto/free` match their own entries), then the last path segment
+     * (`gemini/gemini-pro` → `gemini-pro`).
      *
      * If the id isn't in the catalog, log it once (per session) so missing
      * models can be added later. Grep logcat for `ModelCatalog miss:`.

@@ -29,7 +29,7 @@ import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import com.dorai.ai.ui.theme.LocalDesignTokens
 import org.koin.compose.koinInject
 
-/** The persisted engine state (selected theme, Match Device, Flat/3D style, custom themes). */
+/** The persisted engine state (selected theme and Match Device). */
 val LocalDoraiThemeState = staticCompositionLocalOf { ThemeState() }
 
 /** The palette that is actually rendered — Match Device aware. Default: OG Shine brand preset. */
@@ -41,8 +41,8 @@ val LocalDoraiThemeStyle = staticCompositionLocalOf { ThemeStyle.Flat }
 /**
  * Root theme for the 2027 Premium AI Agent Workspace.
  *
- * Resolves the selected preset / custom theme against the OS light-dark preference (Match
- * Device), maps it to a Material 3 [ColorScheme] and provides:
+ * Resolves the selected preset against the OS light-dark preference (Match Device), maps it to
+ * a Material 3 [ColorScheme] and provides:
  *  - [LocalDoraiThemeState] / [LocalDoraiPalette] / [LocalDoraiThemeStyle] for premium surfaces,
  *  - [LocalDoraiColors] (UI v2 semantic tokens) derived from the same palette — the single
  *    source v2 screens read from,
@@ -67,7 +67,7 @@ fun DoraiTheme(
     CompositionLocalProvider(
         LocalDoraiThemeState provides state,
         LocalDoraiPalette provides palette,
-        LocalDoraiThemeStyle provides state.activeStyle,
+        LocalDoraiThemeStyle provides ThemeStyle.Flat,
         LocalDoraiColors provides DoraiSemanticColors.from(palette),
         LocalDesignTokens provides DesignTokens,
         LocalDesignColorTokens provides DesignColorTokens.from(colorScheme, palette),

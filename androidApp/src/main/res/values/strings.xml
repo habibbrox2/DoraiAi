@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">DORAI AI</string>
+    <string name="appdistribution_feedback_notice">Your feedback and a screenshot will be sent to Firebase.</string>
 </resources>

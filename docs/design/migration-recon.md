@@ -33,10 +33,10 @@ Appearance/responsive: Midnight dark / Light (exists via presets), Phone/Tablet/
 ## Theme (real identifiers)
 
 - Presets: `theme/data/ThemePresets` (13: `dark`, `light`, `ogShine`, `peach`, `midnight`, `lilac`, `dusk`, `seafoam`, `graphite`, `daybreak`, `sherbet`, `paper`, `carbon`)
-- State: `theme/data/ThemeState`/`ThemePalette`/`ThemeStyle{Flat,ThreeD}`; engine `theme/engine/DoraiTheme` + `LocalDoraiThemeState`/`LocalDoraiPalette`/`LocalDoraiThemeStyle`; Flat/3D via `theme/engine/ElevationStyles:Modifier.doraiSurfaceStyle`
+- State: `theme/data/ThemeState`/`ThemePalette`; engine `theme/engine/DoraiTheme` + `LocalDoraiThemeState`/`LocalDoraiPalette`/`LocalDoraiThemeStyle` (pinned to Flat); internal helpers in `theme/engine/ElevationStyles:Modifier.doraiSurfaceStyle`
 - Legacy dual system: `ui/Theme.kt` (`*ColorScheme`, `DoraiTypography`, `DoraiShapes`, `Theme()` preview) vs `theme/engine/DoraiTheme` authoritative — `ThemeMode` deprecated in `AppSettings`/`SettingsUiState`
 - Tokens: `ui/theme/DesignTokens` (`DesignColorTokens`, `SpacingXxs..Xxxl`, `MinTouchTarget`, `Radius*`); typography `DoraiTypography` M3 57/45/36/32/28/24/22/16/14/12/11sp
-- Switch: `DoraiAppearanceSettings` → `ThemeViewModel.setThemeStyle()` → `LocalDoraiThemeStyle`
+- Selection: `DoraiAppearanceSettings` → `ThemeViewModel.selectTheme()` → `LocalDoraiPalette`; no surface-style switch (Flat only)
 
 Ownership mapping (spec `ui/theme/**` etc. adjusted to real layout):
 

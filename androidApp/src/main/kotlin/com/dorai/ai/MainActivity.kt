@@ -1,12 +1,16 @@
 package com.dorai.ai
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -27,6 +31,8 @@ import com.dorai.ai.theme.data.resolve
 import com.dorai.ai.updater.AndroidUpdateAutoUpdate
 import com.dorai.ai.updater.AndroidUpdateSettingsSection
 import com.google.firebase.Firebase
+import com.google.firebase.appdistribution.FirebaseAppDistribution
+import com.google.firebase.appdistribution.InterruptionLevel
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
 import io.github.vinceglb.filekit.FileKit
@@ -38,6 +44,11 @@ import nl.marc_apps.tts.TextToSpeechInstance
 import org.koin.android.ext.android.get
 
 class MainActivity : ComponentActivity() {
+
+    private val requestFeedbackNotificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) showAppDistributionFeedbackNotification()
+        }
 
     override fun attachBaseContext(newBase: Context) {
         // Resolves from LocaleManager on API 33+ (the system applies those locales to Resources
@@ -64,6 +75,7 @@ class MainActivity : ComponentActivity() {
         syncAndroidAppLocale(this)
         FileKit.init(this)
         handleDeepLinkIntent(intent)
+        initAppDistributionTesterFeatures()
 
         // Firebase Remote Config: set in-app defaults and fetch+activate in background.
         lifecycleScope.launch {
@@ -126,6 +138,36 @@ class MainActivity : ComponentActivity() {
                 },
             )
         }
+    }
+
+    /**
+     * App Distribution tester features only make sense in FOSS builds, which are the
+     * APKs uploaded to Firebase. The Play Store flavor ships the API-only stubs, and
+     * debug builds use `adb shell setprop debug.firebase.appdistro.devmode true`.
+     */
+    private fun initAppDistributionTesterFeatures() {
+        if (BuildConfig.FLAVOR != "foss" || BuildConfig.DEBUG) return
+        val distribution = FirebaseAppDistribution.getInstance()
+        if (
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestFeedbackNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            showAppDistributionFeedbackNotification()
+        }
+        // Basic in-app alerts: prompts the tester to sign in once, then offers the
+        // pre-built update dialog when a newer App Distribution release is available.
+        distribution.updateIfNewReleaseAvailable().addOnFailureListener { failure ->
+            android.util.Log.d("DoraiAppDistribution", "Update check unavailable: ${failure.message}")
+        }
+    }
+
+    private fun showAppDistributionFeedbackNotification() {
+        FirebaseAppDistribution.getInstance().showFeedbackNotification(
+            getString(R.string.appdistribution_feedback_notice),
+            InterruptionLevel.LOW,
+        )
     }
 
     override fun onDestroy() {

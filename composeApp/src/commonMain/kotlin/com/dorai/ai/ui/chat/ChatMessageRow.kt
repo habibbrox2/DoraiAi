@@ -170,6 +170,7 @@ import dorai.composeapp.generated.resources.chat_agent_activity_shell_many
 import dorai.composeapp.generated.resources.chat_agent_activity_shell_one
 import dorai.composeapp.generated.resources.chat_agent_activity_tools_many
 import dorai.composeapp.generated.resources.chat_agent_activity_tools_one
+import dorai.composeapp.generated.resources.chat_answered_by_model
 import dorai.composeapp.generated.resources.chat_attachment_image
 import dorai.composeapp.generated.resources.chat_choose_model
 import dorai.composeapp.generated.resources.chat_clear_cd
@@ -230,7 +231,6 @@ import dorai.composeapp.generated.resources.fallback_answered_by
 import dorai.composeapp.generated.resources.ic_file
 import dorai.composeapp.generated.resources.ic_image
 import dorai.composeapp.generated.resources.logo
-import dorai.composeapp.generated.resources.nav_brand_title
 import dorai.composeapp.generated.resources.new_chat_content_description
 import dorai.composeapp.generated.resources.qp_ask_1_prompt
 import dorai.composeapp.generated.resources.qp_ask_1_tag
@@ -671,6 +671,21 @@ internal fun ChatMessageRow(
                             )
                         }
                     }
+
+                    // Model attribution lives beside the response actions, and only when
+                    // the repository recorded which model actually answered this turn.
+                    val answeringModel = message.modelName?.takeIf { it.isNotBlank() }
+                    if (answeringModel != null) {
+                        Spacer(modifier = Modifier.weight(1f))
+                        Text(
+                            text = stringResource(Res.string.chat_answered_by_model, answeringModel),
+                            color = colors.muted,
+                            fontSize = 11.5.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.widthIn(max = 320.dp),
+                        )
+                    }
                 }
             }
 
@@ -693,8 +708,9 @@ internal fun ChatMessageRow(
 }
 
 /**
- * Assistant "who" row: brand mark + model name + local/badge + optional fallback note.
- * Extracted so consecutive assistant messages can omit it (see ChatMessageRow).
+ * Assistant "who" row: brand mark + local badge + optional fallback note. The model that
+ * answered is shown beside the response actions instead; extracted so consecutive assistant
+ * messages can omit it (see ChatMessageRow).
  */
 @Composable
 private fun AssistantWhoRow(message: ChatMessageItem) {
@@ -720,16 +736,6 @@ private fun AssistantWhoRow(message: ChatMessageItem) {
                 modifier = Modifier.size(20.dp),
             )
         }
-        Spacer(modifier = Modifier.width(6.dp))
-        Text(
-            text = message.modelName ?: stringResource(Res.string.nav_brand_title),
-            color = colors.muted,
-            fontSize = 13.5.sp,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false),
-        )
         Spacer(modifier = Modifier.width(6.dp))
         DoraiProviderBadge(isLocal = message.isModelLocal, iconOnly = true)
         if (message.fallbackServiceName != null) {

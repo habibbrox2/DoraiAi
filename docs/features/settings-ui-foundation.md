@@ -1,6 +1,6 @@
 # Settings UI/UX Foundation
 
-**Last verified:** 2026-12-03
+**Last verified:** 2026-12-06
 
 DOR AI settings screens share one consistent, accessible, reusable foundation so every detail page (General, Agent, Providers, Tools, MCP) fills in content instead of reinventing UI.
 
@@ -53,7 +53,7 @@ Buttons, switches, and rows show pressed, focused, disabled, loading, error, and
 
 A follow-up pass removed duplicated or ambiguous controls:
 
-- The model picker shows exactly one **Active** badge and one labelled **Auto (try all)** entry; the header pill uses the same label as the picker. Curated `auto` aliases are filtered out of the list.
+- The model picker shows exactly one **Active** badge and one labelled **Auto (try all)** entry; the header pill uses the same label as the picker. `Auto` is a selector mode, not a model: the `auto` / `openrouter/auto` aliases were removed from the catalog and service defaults, and any alias still discovered from a provider is filtered out of the list.
 - "Auto-run read-only tools" has a single control (the switch); it is no longer also offered as an approval-policy mode.
 - Workspace errors expose one authoritative **Connection failed** title plus a single detail banner with inline Retry; repository-empty copy no longer points at a Retry that may be hidden.
 - Character counters are labelled ("Characters: n/max") instead of bare numbers, and long catalog descriptions expand in place.

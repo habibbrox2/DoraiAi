@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
@@ -31,6 +32,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -49,7 +51,6 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dorai.ai.DeepLinks
 import com.dorai.ai.cloud.DoraiCloudClient
@@ -82,6 +83,7 @@ import dorai.composeapp.generated.resources.settings_dorai_cloud_profile
 import dorai.composeapp.generated.resources.settings_dorai_cloud_provider_facebook
 import dorai.composeapp.generated.resources.settings_dorai_cloud_provider_github
 import dorai.composeapp.generated.resources.settings_dorai_cloud_provider_google
+import dorai.composeapp.generated.resources.settings_dorai_cloud_provider_sign_in_failed
 import dorai.composeapp.generated.resources.settings_dorai_cloud_register
 import dorai.composeapp.generated.resources.settings_dorai_cloud_sign_in
 import dorai.composeapp.generated.resources.settings_dorai_cloud_sign_in_failed
@@ -89,6 +91,8 @@ import dorai.composeapp.generated.resources.settings_dorai_cloud_sign_in_with_em
 import dorai.composeapp.generated.resources.settings_dorai_cloud_sign_out
 import dorai.composeapp.generated.resources.settings_dorai_cloud_signed_in_as
 import dorai.composeapp.generated.resources.settings_dorai_cloud_social_title
+import dorai.composeapp.generated.resources.settings_dorai_cloud_switch_to_register
+import dorai.composeapp.generated.resources.settings_dorai_cloud_switch_to_sign_in
 import dorai.composeapp.generated.resources.settings_dorai_cloud_sync_conflict
 import dorai.composeapp.generated.resources.settings_dorai_cloud_sync_description
 import dorai.composeapp.generated.resources.settings_dorai_cloud_sync_disabled
@@ -150,6 +154,8 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
     var isRestoringSession by remember { mutableStateOf(!inspectionMode) }
     var isRefreshingUsage by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    // A social sign-in error can be retried by reopening the same provider relay.
+    var socialRetryProvider by remember { mutableStateOf<String?>(null) }
     var showEmailSignIn by remember { mutableStateOf(false) }
     var showEmailSignUp by remember { mutableStateOf(false) }
     var confirmPassword by remember { mutableStateOf("") }
@@ -177,7 +183,18 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
 
     val oauthFailedMessage = stringResource(Res.string.settings_dorai_cloud_oauth_failed)
     val signInFailedMessage = stringResource(Res.string.settings_dorai_cloud_sign_in_failed)
+    val providerSignInFailedMessage = stringResource(Res.string.settings_dorai_cloud_provider_sign_in_failed)
     val syncPassphraseRequiredMessage = stringResource(Res.string.settings_dorai_cloud_sync_passphrase)
+
+    fun clearError() {
+        errorMessage = null
+        socialRetryProvider = null
+    }
+
+    fun showError(message: String, retryProvider: String? = null) {
+        errorMessage = message
+        socialRetryProvider = retryProvider
+    }
 
     fun refreshUsage(active: DoraiCloudSession) {
         scope.launch {
@@ -196,7 +213,7 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
     fun signOut() {
         scope.launch {
             isBusy = true
-            errorMessage = null
+            clearError()
             authClient.signOut()
             appSettings.setDoraiCloudSession(null)
             session = null
@@ -231,16 +248,21 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
                     session = null
                 }
             }
-            .onFailure { errorMessage = signInFailedMessage }
+            .onFailure { showError(signInFailedMessage) }
         isRestoringSession = false
     }
 
     fun startSocialSignIn(providerId: String) {
         isBusy = true
-        errorMessage = null
+        clearError()
         scope.launch {
-            val result = runCatching {
-                val authUri = buildFirebaseProviderAuthUri(providerId)
+            val authUri = runCatching { buildFirebaseProviderAuthUri(providerId) }
+                .getOrElse {
+                    showError(oauthFailedMessage)
+                    isBusy = false
+                    return@launch
+                }
+            val pendingSaved = runCatching {
                 appSettings.setDoraiCloudOAuthPending(
                     DoraiCloudOAuthPending(
                         codeVerifier = providerId,
@@ -248,9 +270,14 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
                         redirectTo = DeepLinks.CLOUD_AUTH_RETURN_URI,
                     ),
                 )
-                if (!openUrl(authUri)) error(oauthFailedMessage)
+            }.isSuccess
+            if (!pendingSaved || !openUrl(authUri)) {
+                // Only a browser/persistent-state failure gets the old "could not open"
+                // message; a failed callback is a different, retryable problem.
+                showError(oauthFailedMessage, providerId)
+                isBusy = false
+                return@launch
             }
-            result.onFailure { errorMessage = oauthFailedMessage }
             isBusy = false
         }
     }
@@ -265,24 +292,31 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
     LaunchedEffect(pendingAuthUri) {
         val uri = pendingAuthUri ?: return@LaunchedEffect
         dataRepository?.consumeCloudAuthCallback()
-        val parsed = Url(uri)
+        val pending = appSettings.getDoraiCloudOAuthPending()
+        appSettings.setDoraiCloudOAuthPending(null)
+        val pendingProvider = pending?.state
+        val parsed = runCatching { Url(uri) }.getOrElse {
+            showError(providerSignInFailedMessage, pendingProvider)
+            return@LaunchedEffect
+        }
         val fragmentParams = parseUrlFragmentParams(parsed.fragment)
         val providerError = parsed.parameters["error_description"]
             ?: parsed.parameters["error"]
             ?: fragmentParams["error_description"]
             ?: fragmentParams["error"]
-        val pending = appSettings.getDoraiCloudOAuthPending()
-        appSettings.setDoraiCloudOAuthPending(null)
         if (providerError != null) {
-            errorMessage = oauthFailedMessage
+            showError(providerSignInFailedMessage, pendingProvider)
             return@LaunchedEffect
         }
         val idToken = parsed.parameters["id_token"] ?: fragmentParams["id_token"]
         val accessToken = parsed.parameters["access_token"] ?: fragmentParams["access_token"]
-        val provider = pending?.state ?: parsed.parameters["provider"]
-        if (provider.isNullOrBlank()) return@LaunchedEffect
+        val provider = pendingProvider ?: parsed.parameters["provider"]
+        if (provider.isNullOrBlank()) {
+            showError(providerSignInFailedMessage)
+            return@LaunchedEffect
+        }
         isBusy = true
-        errorMessage = null
+        clearError()
         val signInResult = when (provider) {
             "google" -> {
                 if (idToken.isNullOrBlank()) {
@@ -320,7 +354,7 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
                 syncEnabled = !appSettings.isLocalOnlyStorage() && syncPassphrase.length >= 8
                 syncIfEnabled(signedIn)
             }
-            .onFailure { errorMessage = oauthFailedMessage }
+            .onFailure { showError(providerSignInFailedMessage, provider) }
         isBusy = false
     }
 
@@ -361,7 +395,11 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
         if (!errorMessage.isNullOrBlank()) {
             SettingsErrorState(
                 message = errorMessage.orEmpty(),
-                onRetry = { errorMessage = null },
+                onRetry = {
+                    val retryProvider = socialRetryProvider
+                    clearError()
+                    if (retryProvider != null) startSocialSignIn(retryProvider)
+                },
             )
             Spacer(Modifier.height(SettingsSpacing.sm))
         }
@@ -378,24 +416,31 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
                     color = tokens.textPrimary,
                 )
                 Spacer(Modifier.height(SettingsSpacing.sm))
-                Column(verticalArrangement = Arrangement.spacedBy(SettingsSpacing.sm)) {
-                    SocialSignInButton(
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(SettingsSpacing.sm),
+                ) {
+                    SocialSignInIconButton(
                         icon = Res.drawable.google_mark,
                         label = stringResource(Res.string.settings_dorai_cloud_provider_google),
                         enabled = !isBusy,
+                        modifier = Modifier.weight(1f),
                         onClick = { startSocialSignIn(CloudSocialProvider.Google.id) },
                     )
-                    SocialSignInButton(
+                    SocialSignInIconButton(
                         icon = Res.drawable.facebook_mark,
                         label = stringResource(Res.string.settings_dorai_cloud_provider_facebook),
                         enabled = !isBusy,
+                        modifier = Modifier.weight(1f),
                         onClick = { startSocialSignIn(CloudSocialProvider.Facebook.id) },
                     )
-                    SocialSignInButton(
+                    SocialSignInIconButton(
                         icon = Res.drawable.github_mark,
                         label = stringResource(Res.string.settings_dorai_cloud_provider_github),
                         enabled = !isBusy,
-                        iconTint = LocalDesignColorTokens.current.textPrimary,
+                        modifier = Modifier.weight(1f),
+                        // The upstream mark is dark; tint it so it stays visible in both themes.
+                        iconTint = tokens.textPrimary,
                         onClick = { startSocialSignIn(CloudSocialProvider.GitHub.id) },
                     )
                 }
@@ -422,6 +467,7 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
                 ) {
                     Text(stringResource(Res.string.settings_dorai_cloud_sign_in_with_email))
                 }
+                Spacer(Modifier.height(SettingsSpacing.sm))
                 OutlinedButton(
                     onClick = { showEmailSignUp = true },
                     enabled = !isBusy,
@@ -491,7 +537,7 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
                                     appSettings.setLocalOnlyStorage(false)
                                     syncIfEnabled(activeSession)
                                 } else {
-                                    errorMessage = syncPassphraseRequiredMessage
+                                    showError(syncPassphraseRequiredMessage)
                                 }
                             },
                         )
@@ -560,7 +606,7 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
                 password = ""
                 confirmPassword = ""
                 showPassword = false
-                errorMessage = null
+                clearError()
             },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         ) {
@@ -625,16 +671,16 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
                 if (!errorMessage.isNullOrBlank()) {
                     SettingsErrorState(
                         message = errorMessage.orEmpty(),
-                        onRetry = { errorMessage = null },
+                        onRetry = ::clearError,
                     )
                 }
                 Button(
                     onClick = {
                         isBusy = true
-                        errorMessage = null
+                        clearError()
                         scope.launch {
                             if (registrationMode && password != confirmPassword) {
-                                errorMessage = signInFailedMessage
+                                showError(signInFailedMessage)
                                 isBusy = false
                                 return@launch
                             }
@@ -656,7 +702,7 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
                                     showEmailSignIn = false
                                     showEmailSignUp = false
                                 }
-                                .onFailure { errorMessage = signInFailedMessage }
+                                .onFailure { showError(signInFailedMessage) }
                             isBusy = false
                         }
                     },
@@ -674,6 +720,30 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
                     } else {
                         Text(stringResource(if (registrationMode) Res.string.settings_dorai_cloud_register else Res.string.settings_dorai_cloud_sign_in))
                     }
+                }
+                TextButton(
+                    onClick = {
+                        clearError()
+                        password = ""
+                        confirmPassword = ""
+                        showPassword = false
+                        showEmailSignIn = registrationMode
+                        showEmailSignUp = !registrationMode
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .defaultMinSize(minHeight = SettingsSpacing.minTouchTarget)
+                        .handCursor(),
+                ) {
+                    Text(
+                        text = stringResource(
+                            if (registrationMode) {
+                                Res.string.settings_dorai_cloud_switch_to_sign_in
+                            } else {
+                                Res.string.settings_dorai_cloud_switch_to_register
+                            },
+                        ),
+                    )
                 }
             }
         }
@@ -700,34 +770,32 @@ private fun AuthStatusChip(label: String, color: Color) {
 }
 
 @Composable
-private fun SocialSignInButton(
+private fun SocialSignInIconButton(
     icon: DrawableResource,
     label: String,
     enabled: Boolean,
+    modifier: Modifier = Modifier,
     iconTint: Color? = null,
     onClick: () -> Unit,
 ) {
     OutlinedButton(
         onClick = onClick,
         enabled = enabled,
-        modifier = Modifier
-            .fillMaxWidth()
-            .defaultMinSize(minHeight = SettingsSpacing.minTouchTarget)
+        shape = SettingsShapes.button,
+        contentPadding = PaddingValues(SettingsSpacing.sm),
+        modifier = modifier
+            .defaultMinSize(
+                minWidth = SettingsSpacing.minTouchTarget,
+                minHeight = SettingsSpacing.minTouchTarget,
+            )
             .handCursor(),
     ) {
         Image(
             painter = painterResource(icon),
-            contentDescription = null,
+            // Logo-only buttons still need a localized name for screen readers.
+            contentDescription = label,
             colorFilter = iconTint?.let { ColorFilter.tint(it) },
-            modifier = Modifier.size(20.dp),
-        )
-        Spacer(Modifier.width(SettingsSpacing.sm))
-        Text(
-            text = label,
-            style = DoraiTypography.labelLarge,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.size(24.dp),
         )
     }
 }
@@ -743,10 +811,10 @@ private fun parseUrlFragmentParams(fragment: String): Map<String, String> {
 }
 
 /**
- * The Firebase web auth handler returns to its caller with the result stored in
- * browser storage, not in the URL. The hosted relay page runs the Firebase Web
- * SDK on the project's own auth domain, collects the redirect result there and
- * forwards the ID/access token to the app's `dorai://cloud/auth` deep link.
+ * The hosted relay page runs the Firebase Web SDK on the project's own auth
+ * domain. It completes sign-in with a user-initiated popup (the redirect-result
+ * flow can return null and leave the page stuck) and forwards the ID/access
+ * token to the app's `dorai://cloud/auth` deep link.
  */
 private fun buildFirebaseProviderAuthUri(providerId: String): String {
     val provider = when (providerId) {

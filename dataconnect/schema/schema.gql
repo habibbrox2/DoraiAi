@@ -1,0 +1,25 @@
+﻿# Dorai AI - Firebase Data Connect schema
+# Stores non-encrypted app metadata/profile/preferences/activity.
+
+type UserProfile @table(key: "userId") {
+  userId: String!
+  email: String
+  displayName: String
+  plan: String
+  createdAt: Timestamp! @default(expr: "request.time")
+  updatedAt: Timestamp! @default(expr: "request.time")
+}
+
+type UserPreference @table {
+  userId: String!
+  key: String!
+  value: String
+  updatedAt: Timestamp! @default(expr: "request.time")
+}
+
+type ActivityLog @table {
+  userId: String!
+  kind: String!
+  message: String
+  createdAt: Timestamp! @default(expr: "request.time")
+}

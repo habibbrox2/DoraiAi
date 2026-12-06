@@ -752,7 +752,7 @@ fun Theme(
         LocalDesignColorTokens provides DesignColorTokens.from(colorScheme),
         com.dorai.ai.theme.engine.LocalDoraiPalette provides palette,
         com.dorai.ai.theme.engine.LocalDoraiThemeState provides themeState,
-        com.dorai.ai.theme.engine.LocalDoraiThemeStyle provides themeState.activeStyle,
+        com.dorai.ai.theme.engine.LocalDoraiThemeStyle provides com.dorai.ai.theme.data.ThemeStyle.Flat,
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

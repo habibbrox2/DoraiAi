@@ -1,12 +1,10 @@
 package com.dorai.ai.theme
 
-import androidx.compose.ui.graphics.Color
 import com.dorai.ai.theme.data.DefaultDarkText
 import com.dorai.ai.theme.data.DefaultLightText
 import com.dorai.ai.theme.data.ThemePalette
 import com.dorai.ai.theme.data.ThemePresets
 import com.dorai.ai.theme.data.ThemeSettingsRepository
-import com.dorai.ai.theme.data.ThemeStyle
 import com.dorai.ai.theme.data.contrastRatio
 import com.dorai.ai.theme.data.isValidHexColor
 import com.dorai.ai.theme.data.parseHexColor
@@ -25,12 +23,10 @@ class ThemeEngineTest {
     private fun repository(settings: MapSettings = MapSettings()) = ThemeSettingsRepository(settings)
 
     @Test
-    fun `defaults to OG Shine preset with Match Device off and flat style`() {
+    fun `defaults to OG Shine preset with Match Device off`() {
         val state = repository().state.value
         assertEquals(ThemePresets.OG_SHINE_ID, state.selectedThemeId)
         assertFalse(state.isSystemTheme)
-        assertEquals(ThemeStyle.Flat, state.activeStyle)
-        assertTrue(state.customThemes.isEmpty())
     }
 
     @Test
@@ -97,38 +93,6 @@ class ThemeEngineTest {
     }
 
     @Test
-    fun `custom theme is saved, selected and round-trips through JSON`() {
-        val settings = MapSettings()
-        val repo = repository(settings)
-        val custom = ThemePresets.dark.copy(
-            id = "custom_test1",
-            displayName = "Test",
-            isCustom = true,
-            primary = "#FF2E9A",
-        )
-        repo.saveCustomTheme(custom)
-
-        val reloaded = repository(settings).state.value
-        assertEquals(listOf("custom_test1"), reloaded.customThemes.map { it.id })
-        assertEquals("custom_test1", reloaded.selectedThemeId)
-        assertFalse(reloaded.isSystemTheme)
-        assertEquals("#FF2E9A", reloaded.customThemes.single().primary)
-    }
-
-    @Test
-    fun `deleting the selected custom theme falls back to OG Shine`() {
-        val settings = MapSettings()
-        val repo = repository(settings)
-        repo.saveCustomTheme(
-            ThemePresets.dark.copy(id = "custom_gone", displayName = "Gone", isCustom = true),
-        )
-        assertEquals("custom_gone", repo.state.value.selectedThemeId)
-        repo.deleteCustomTheme("custom_gone")
-        assertEquals(ThemePresets.OG_SHINE_ID, repo.state.value.selectedThemeId)
-        assertTrue(repo.state.value.customThemes.isEmpty())
-    }
-
-    @Test
     fun `unknown selected id resolves to OG Shine preset`() {
         val state = com.dorai.ai.theme.data.ThemeState(
             selectedThemeId = "does_not_exist",
@@ -147,16 +111,6 @@ class ThemeEngineTest {
         assertFalse(isValidHexColor(""))
         assertNotNull(parseHexColor("#1E1E2E"))
         assertNotEquals(null, parseHexColor("#1E1E2E"))
-    }
-
-    @Test
-    fun `style setter persists and parses back`() {
-        val repo = repository()
-        repo.setThemeStyle(ThemeStyle.ThreeD)
-        assertEquals(ThemeStyle.ThreeD, repo.state.value.activeStyle)
-        val reloaded = repository()
-        reloaded.setThemeStyle(ThemeStyle.ThreeD)
-        assertEquals(ThemeStyle.ThreeD, reloaded.state.value.activeStyle)
     }
 
     @Test
@@ -210,7 +164,6 @@ class ThemeEngineTest {
             onSurfaceVariant = "#C4D3E8",
             outline = "#25CDE2",
             outlineVariant = "#1AFFFFFF",
-            isCustom = true,
         )
         // Normal text contrast (>= 4.5:1)
         val onPrimaryRatio = contrastRatio(accessibleCustom.onPrimaryColor, accessibleCustom.primaryColor)
@@ -264,30 +217,10 @@ class ThemeEngineTest {
     }
 
     @Test
-    fun `ThemeViewModel creates accessible custom palette with compliant contrast`() {
-        val repo = repository()
-        val viewModel = ThemeViewModel(repo)
-        val saved = viewModel.saveCustomTheme(
-            displayName = "Cyan Cyberpunk",
-            backgroundHex = "#120824",
-            surfaceHex = "#1A0D33",
-            primaryHex = "#00F0FF",
-        )
-        assertTrue(saved)
-        val customTheme = repo.state.value.customThemes.single()
-        val onPrimaryRatio = contrastRatio(customTheme.onPrimaryColor, customTheme.primaryColor)
-        val onBgRatio = contrastRatio(customTheme.onBackgroundColor, customTheme.backgroundColor)
-        val onSurfaceRatio = contrastRatio(customTheme.onSurfaceColor, customTheme.surfaceColor)
-        val primaryBgRatio = contrastRatio(customTheme.primaryColor, customTheme.backgroundColor)
-        val primarySurfaceRatio = contrastRatio(customTheme.primaryColor, customTheme.surfaceColor)
-
-        // Normal text (>= 4.5:1)
-        assertTrue(onPrimaryRatio >= 4.5, "Derived onPrimary contrast $onPrimaryRatio should be >= 4.5:1")
-        assertTrue(onBgRatio >= 4.5, "Derived onBackground contrast $onBgRatio should be >= 4.5:1")
-        assertTrue(onSurfaceRatio >= 4.5, "Derived onSurface contrast $onSurfaceRatio should be >= 4.5:1")
-
-        // Large text (>= 3.0:1) & UI border (>= 3.0:1)
-        assertTrue(primaryBgRatio >= 3.0, "Derived primary on bg contrast $primaryBgRatio should be >= 3.0:1")
-        assertTrue(primarySurfaceRatio >= 3.0, "Derived primary on surface contrast $primarySurfaceRatio should be >= 3.0:1")
+    fun `stale custom theme id falls back to the brand preset`() {
+        val settings = MapSettings()
+        settings.putString("selected_theme_id", "custom_removed")
+        val state = repository(settings).state.value
+        assertEquals(ThemePresets.OG_SHINE_ID, state.selectedThemeId)
     }
 }

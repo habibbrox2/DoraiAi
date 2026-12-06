@@ -152,6 +152,26 @@ sealed class Service(
         apiKeyUrlDisplay = "atlascloud.ai/console/api-keys",
     )
 
+    data object DoraiCloudAuto : Service(
+        id = "dorai_cloud_auto",
+        displayName = "DORAI Cloud Auto",
+        icon = Res.drawable.ic_service_atlascloud,
+        requiresApiKey = false,
+        // "Auto" is a picker mode, not a model id. Cloud routing still falls back between
+        // the concrete models below when Auto is selected in the picker.
+        defaultModel = "nvidia/nemotron-3.5-lightning-30b-a3b",
+        defaultModels = listOf(
+            ModelDefinition(id = "nvidia/nemotron-3.5-lightning-30b-a3b", subtitle = "NVIDIA Nemotron 3.5 Lightning (free)"),
+            ModelDefinition(id = "gemini-3.5-flash-lite", subtitle = "Google Gemini 3.5 Flash Lite"),
+        ),
+        settingsKeyPrefix = "dorai_cloud_auto",
+        chatUrl = "https://dorai-cloud-api.hrhabib.workers.dev/v1/ai/chat/completions",
+        modelsUrl = "",
+        apiKeyUrl = "https://dorai-cloud-api.hrhabib.workers.dev/v1/health",
+        apiKeyUrlDisplay = "dorai-cloud-api.hrhabib.workers.dev",
+        executionLocation = ExecutionLocation.CLOUD,
+    )
+
     data object Groq : Service(
         id = "groqcloud",
         displayName = "GroqCloud",
@@ -186,11 +206,9 @@ sealed class Service(
         icon = Res.drawable.ic_service_openrouter,
         requiresApiKey = false,
         supportsOptionalApiKey = true,
-        defaultModel = "openrouter/auto",
+        defaultModel = null,
         settingsKeyPrefix = "openrouter",
-        defaultModels = listOf(
-            ModelDefinition(id = "openrouter/auto", subtitle = "Auto · Free models alias"),
-        ),
+        defaultModels = emptyList(),
         chatUrl = "https://openrouter.ai/api/v1/chat/completions",
         modelsUrl = "https://openrouter.ai/api/v1/models",
         apiKeyUrl = "https://openrouter.ai/settings/keys",
@@ -258,7 +276,13 @@ sealed class Service(
         requiresApiKey = true,
         defaultModel = null,
         settingsKeyPrefix = "nvidia",
-        defaultModels = emptyList(),
+        defaultModels = listOf(
+            ModelDefinition(id = "nvidia/nemotron-3.5-lightning-30b-a3b", subtitle = "Nemotron 3.5 Lightning (free endpoint)"),
+            ModelDefinition(id = "nvidia/nemotron-3.5-super-vl-120b-a12b", subtitle = "Nemotron 3.5 Super VL (vision/OCR)"),
+            ModelDefinition(id = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning", subtitle = "Nemotron 3 Nano Omni (multimodal reasoning)"),
+            ModelDefinition(id = "thinkingmachines/inkling-2-small", subtitle = "Inkling 2 Small (Thinking Machines)"),
+            ModelDefinition(id = "google/gemma-3-4b-it", subtitle = "Gemma 3 4B IT"),
+        ),
         chatUrl = "https://integrate.api.nvidia.com/v1/chat/completions",
         modelsUrl = "https://integrate.api.nvidia.com/v1/models",
         apiKeyUrl = "https://build.nvidia.com/settings/api-keys",
@@ -686,7 +710,7 @@ sealed class Service(
     )
 
     companion object {
-        val all: List<Service> get() = listOf(Free, AtlasCloud, Gemini, Anthropic, OpenAI, DeepSeek, Mistral, XAI, OpenRouter, Requesty, Cloudflare, CloudflareAIGateway, Groq, Nvidia, Cerebras, OllamaCloud, LongCat, Together, HuggingFace, Venice, Moonshot, Zai, ZaiCodingPlan, Minimax, AiHubMix, DeepInfra, FireworksAI, OpenCode, Kilo, PublicAI, AIHorde, OneMinAI, Perplexity, OpenAICompatible, LiteRT)
+        val all: List<Service> get() = listOf(Free, AtlasCloud, DoraiCloudAuto, Gemini, Anthropic, OpenAI, DeepSeek, Mistral, XAI, OpenRouter, Requesty, Cloudflare, CloudflareAIGateway, Groq, Nvidia, Cerebras, OllamaCloud, LongCat, Together, HuggingFace, Venice, Moonshot, Zai, ZaiCodingPlan, Minimax, AiHubMix, DeepInfra, FireworksAI, OpenCode, Kilo, PublicAI, AIHorde, OneMinAI, Perplexity, OpenAICompatible, LiteRT)
 
         const val DEFAULT_OPENAI_COMPATIBLE_BASE_URL = "http://localhost:11434/v1"
 

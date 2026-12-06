@@ -20,6 +20,8 @@ Before running a production release, ensure:
    - `KEYSTORE_B64`
    - `KEY_ALIAS`
    - `KEYSTORE_PASSWORD`
+   - `FIREBASE_SERVICE_ACCOUNT_JSON` (required when Firebase App Distribution is enabled — a service-account key with the **Firebase App Distribution Admin** role)
+   - At least one repository variable: `FIREBASE_APP_DISTRIBUTION_GROUPS` (comma-separated tester group aliases) or `FIREBASE_APP_DISTRIBUTION_TESTERS` (comma-separated emails)
 3. The workflow builds and attaches **both** Android APKs to the GitHub Release: the FOSS APK (`foss` flavor) and the Standard APK (`playStore` flavor, distributed via GitHub Release only — it is **not** uploaded to Google Play). Play Store publishing is intentionally not part of the release workflow; neither `DORAI_PLAY_STORE_ENABLED` nor any Play Store secrets are consulted.
 4. `gradle/libs.versions.toml` contains a valid `appVersion` and `android-versionCode` that match the latest strict semantic-version Git tag (`vMAJOR.MINOR.PATCH`). If they are behind, the workflow auto-bumps them via a `chore(release)` PR + auto-merge and waits for the merge before any build runs. The same PR keeps `iosApp/Configuration/Config.xcconfig`'s `APP_VERSION` in sync (Gradle rewrites that file from the catalog on every build), and the merge is verified before builds consume it.
 5. The target version/tag does not already exist.
@@ -44,6 +46,8 @@ Choose one of the following values for the `release_type` input:
 
 Default: `patch`.
 
+An additional boolean input `distribute_firebase` (default `true`) controls whether the production-signed FOSS APK is uploaded to Firebase App Distribution. Set it to `false` to skip distribution; preflight validation and the upload step are both skipped in that case.
+
 ### Step 3 — Run the workflow
 
 Click **Run workflow**. The pipeline executes five phases automatically:
@@ -53,6 +57,7 @@ Click **Run workflow**. The pipeline executes five phases automatically:
 | A — Preflight & Auto-Bump | `preflight` | Validates the `workflow_dispatch` event, the `main` branch, `origin/main` HEAD, the latest tag, and signing secrets; if the catalog version is behind, auto-bumps `appVersion`/`android-versionCode` via a `chore(release)` PR + auto-merge and **waits for the merge** so downstream builds read the bumped values. The decoded keystore is deleted immediately after validation. |
 | B — Build All | `apk`, `android-standard`, `windows`, `macos`, `linux-deb`, `linux-rpm`, `linux-tarball`, `flatpak`, `appimage` | Builds all release targets: signed Android FOSS APK, signed Android Standard APK (`playStore` flavor, attached to the GitHub Release only — no Play Store upload), Windows MSI + ZIP, macOS DMG, Linux DEB + RPM + AppImage + Flatpak + tarball. The signing keystore is removed (`if: always()`) when each Android job finishes. |
 | C — Signing & Metadata | (inside `apk`) | Verifies the APK signature via `apksigner`, extracts certificate SHA-256 and APK SHA-256, generates `update.json` with the full schema. |
+| C — Firebase App Distribution | (inside `apk`) | When `distribute_firebase` is enabled, builds release notes from `CHANGELOG.md`, then uploads the signed FOSS APK with a pinned Firebase CLI using the service-account secret and the configured tester groups/emails. The temporary service-account file is deleted at the end of the job. |
 | D — Tag & Publish Release | `release` | Runs only after the mandatory builds pass: creates and pushes the immutable `vX.Y.Z` tag on `origin/main` (never before), creates exactly one GitHub Release with verified artifacts, generates `SHA256SUMS`, and publishes/verifies the canonical root-level `update.json` on `main`. |
 
 If any mandatory job fails, no partial production release is published.
@@ -113,6 +118,7 @@ After a successful release:
 ## Credential hygiene on the runner
 
 - The decoded release keystore is deleted immediately after preflight validation and again (as a safety net, `if: always()`) after the `apk` and `android-standard` jobs finish — a production signing key should not linger on the runner for the remaining jobs.
+- The Firebase App Distribution service-account JSON is written only to the ephemeral runner temp directory with `0600` permissions and deleted via an `if: always()` step in the `apk` job. Preflight fails fast if distribution is enabled but the secret or tester destination is missing; set `distribute_firebase=false` to skip it entirely.
 - Google Play is not part of this workflow: no Play Store service-account key is decoded or used, and no AAB is built or uploaded. If Play Store publishing is reintroduced later, it must come back as a reviewed, separately-dispatchable lane with its own credential validation and cleanup.
 - Known limitation: `keytool` requires the keystore password via `-storepass` argv (it has no environment-variable or stdin option); the value is GitHub-masked in logs and the runner is ephemeral.
 

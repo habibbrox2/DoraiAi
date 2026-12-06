@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -23,10 +22,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,21 +42,17 @@ import com.dorai.ai.ui.DoraiShapes
 import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.theme.DesignTokens
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
-import dorai.composeapp.generated.resources.Res
-import dorai.composeapp.generated.resources.create_theme_remove
-import org.jetbrains.compose.resources.stringResource
 
 /**
  * Preview swatch for one theme palette: two mockup content bars, accent dots and a
  * bottom-right accent pill rendered in the palette's own colors. Selecting shows a cyan ring
- * animated with a spring. Custom themes get a small remove badge.
+ * animated with a spring.
  */
 @Composable
 fun ThemeSwatchCard(
     palette: ThemePalette,
     selected: Boolean,
     onClick: () -> Unit,
-    onDelete: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val shape = DoraiShapes.input
@@ -132,23 +123,6 @@ fun ThemeSwatchCard(
                             .height(15.dp)
                             .clip(RoundedCornerShape(8.dp))
                             .background(palette.accentColor),
-                    )
-                }
-            }
-
-            if (palette.isCustom && onDelete != null) {
-                IconButton(
-                    onClick = onDelete,
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-                        .handCursor(),
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Close,
-                        contentDescription = stringResource(Res.string.create_theme_remove),
-                        tint = palette.onSurfaceColor,
-                        modifier = Modifier.size(14.dp),
                     )
                 }
             }

@@ -154,6 +154,12 @@ dependencies {
     implementation(libs.firebase.messaging)
     implementation(libs.firebase.crashlytics)
     implementation(libs.firebase.perf)
+    // API-only in every variant so calls stay stubbed where the full SDK is absent.
+    implementation(libs.firebase.appdistribution.api)
+    // Self-update code is restricted to FOSS pre-release builds; the Play Store flavor
+    // must never package it (Google Play policy). Testers get in-app alerts + feedback
+    // only from the FOSS APK distributed through Firebase App Distribution.
+    "fossImplementation"(libs.firebase.appdistribution)
     debugImplementation(libs.firebase.appcheck.debug)
     "playStoreImplementation"(libs.firebase.appcheck.playintegrity)
     implementation(libs.compose.components.uiToolingPreview)

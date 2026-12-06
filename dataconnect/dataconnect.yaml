@@ -1,0 +1,11 @@
+﻿specVersion: "v1"
+serviceId: "dorai-cloud"
+location: "asia-south1"
+schema:
+  source: "./schema"
+  datasource:
+    postgresql:
+      database: "dorai-cloud-db"
+      cloudSql:
+        instanceId: "dorai-cloud-sql"
+connectorDirs: ["./connector"]

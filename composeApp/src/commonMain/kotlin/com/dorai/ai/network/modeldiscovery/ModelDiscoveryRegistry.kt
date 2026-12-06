@@ -23,6 +23,7 @@ class ModelDiscoveryRegistry(
          */
         private val openAICompatibleServices = listOf(
             Service.AtlasCloud,
+            Service.DoraiCloudAuto,
             Service.Groq,
             Service.XAI,
             Service.OpenRouter,

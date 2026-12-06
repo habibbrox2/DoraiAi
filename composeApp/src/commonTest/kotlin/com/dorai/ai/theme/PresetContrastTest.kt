@@ -141,7 +141,6 @@ class PresetContrastTest {
             onSurfaceVariant = "#C5B3E6",
             outline = "#00F0FF",
             outlineVariant = "#2B1A56",
-            isCustom = true,
         )
 
         // 1. Normal text assertions (>= 4.5:1)

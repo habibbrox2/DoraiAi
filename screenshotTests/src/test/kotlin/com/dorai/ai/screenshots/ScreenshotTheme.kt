@@ -11,10 +11,8 @@ internal fun screenshotThemeRepository(
     matchDevice: Boolean = false,
 ): ThemeSettingsRepository {
     val repository = ThemeSettingsRepository(MapSettings())
-    if (!palette.isCustom && ThemePresets.find(palette.id) != null) {
+    if (ThemePresets.find(palette.id) != null) {
         repository.setSelectedThemeId(palette.id)
-    } else {
-        repository.saveCustomTheme(palette.copy(isCustom = true))
     }
     repository.setMatchDevice(matchDevice)
     return repository

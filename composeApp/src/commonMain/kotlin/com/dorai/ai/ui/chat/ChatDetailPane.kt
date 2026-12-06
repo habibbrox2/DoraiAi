@@ -684,7 +684,8 @@ internal fun ChatDetailPane(
                         if (isStreaming) {
                             if (showStreamingTail) {
                                 item(key = "streaming-tail") {
-                                    // Meridian `.think` inline row: quiet typing dots + thinking label + stop
+                                    // Meridian `.think` inline row: quiet typing dots + thinking label + stop.
+                                    // No model or provider name here — attribution lives beside the response actions.
                                     Row(
                                         modifier = Modifier
                                             .fillMaxWidth()
@@ -694,7 +695,7 @@ internal fun ChatDetailPane(
                                     ) {
                                         AnimatedTypingDots(dotColor = colors.primary)
                                         Text(
-                                            text = "${stringResource(Res.string.waiting_thinking)} — $currentModelName",
+                                            text = stringResource(Res.string.waiting_thinking),
                                             color = colors.muted,
                                             fontSize = 13.5.sp,
                                             lineHeight = 20.sp,
