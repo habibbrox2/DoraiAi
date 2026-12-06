@@ -119,6 +119,7 @@ class ChatViewModel(
         clearError = ::clearError,
         startVoiceInput = ::startVoiceInput,
         stopVoiceInput = ::stopVoiceInput,
+        cancelVoiceInput = ::cancelVoiceInput,
         setVoiceSpeaking = ::setVoiceSpeaking,
         markVoiceReplySpoken = ::markVoiceReplySpoken,
     )
@@ -369,6 +370,14 @@ class ChatViewModel(
     /** Ends the current voice turn, keeping whatever was recognised so far. */
     private fun stopVoiceInput() {
         voiceModeController.stop()
+    }
+
+    /** Cancels the current voice turn and discards any pending voice reply. */
+    private fun cancelVoiceInput() {
+        awaitingVoiceReply = false
+        voiceReplyBaseline = emptySet()
+        voiceModeController.cancel()
+        _state.update { it.copy(voiceReplyToSpeak = null) }
     }
 
     /** Reports that the assistant's answer is being spoken, or has finished. */

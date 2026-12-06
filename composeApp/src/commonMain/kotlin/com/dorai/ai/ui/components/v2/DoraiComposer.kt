@@ -346,7 +346,7 @@ fun DoraiComposer(
                 }
             }
 
-            if (isVoiceRecording && voiceStatusText != null) {
+            if (voiceStatusText != null) {
                 Text(
                     text = voiceStatusText,
                     color = colors.muted,
