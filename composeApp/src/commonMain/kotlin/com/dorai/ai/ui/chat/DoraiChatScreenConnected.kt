@@ -446,6 +446,8 @@ fun DoraiChatScreenConnected(
                             } catch (_: Exception) {
                             }
                         }
+                        // Clear local speaking indicator immediately when cancelling a voice turn.
+                        uiState.actions.setIsSpeaking(false, uiState.isSpeakingContentId)
                         uiState.actions.cancelVoiceInput()
                     }
 
