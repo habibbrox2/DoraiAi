@@ -17,6 +17,7 @@ fun AppSettings.runMigrations(legacySettings: Settings?) {
     migrateInstanceSettingsIfNeeded()
     migrateBaseUrlsToV1PathIfNeeded()
     migrateCustomModelSettingsIfNeeded()
+    migrateAutoModelAliasesIfNeeded()
     seedDefaultServicesIfNeeded()
 }
 
@@ -219,4 +220,41 @@ fun AppSettings.migrateCustomModelSettingsIfNeeded() {
     }
 
     setCustomModelMigrationComplete(true)
+}
+
+private val legacyAutoModelIds = setOf(KeylessFreeTierFallback.AUTO_MODEL_ID, "openrouter/auto")
+
+/**
+ * "Auto" is a picker mode now, never a stored model id. Replace legacy aliases with a
+ * concrete selection: when the service declares a default (DORAI Cloud Auto), use it;
+ * otherwise clear the id so the next model discovery picks a concrete model from the
+ * provider's own list instead of sending an alias to the API.
+ */
+fun AppSettings.migrateAutoModelAliasesIfNeeded() {
+    if (isAutoModelAliasMigrationComplete()) return
+
+    fun concrete(service: Service, stored: String): String = if (stored.trim().lowercase() in legacyAutoModelIds) (service.defaultModel ?: "") else stored
+
+    for (instance in getConfiguredServiceInstances()) {
+        val service = Service.fromId(instance.serviceId)
+        val listModel = getInstanceModelId(instance.instanceId)
+        concrete(service, listModel).let {
+            if (it != listModel) setInstanceModelId(instance.instanceId, it)
+        }
+        val customModel = getInstanceCustomModelId(instance.instanceId)
+        concrete(service, customModel).let {
+            if (it != customModel) setInstanceCustomModelId(instance.instanceId, it)
+        }
+    }
+
+    // Legacy per-service keys can still hold an alias from before per-instance settings.
+    for (service in Service.all) {
+        val key = service.modelIdKey
+        val stored = settings.getString(key, "")
+        concrete(service, stored).let {
+            if (it != stored) settings.putString(key, it)
+        }
+    }
+
+    setAutoModelAliasMigrationComplete(true)
 }

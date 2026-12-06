@@ -923,6 +923,7 @@
     <string name="chat_older">Older</string>
     <string name="chat_copy_message">Copy</string>
     <string name="chat_regenerate_message">Regenerate</string>
+    <string name="chat_answered_by_model">Answered by %1$s</string>
     <string name="chat_model_picker_title">Select AI Model</string>
 <string name="chat_model_picker_empty">No providers configured yet — connect one in Settings.</string>
     <string name="chat_plan_title">Plan</string>

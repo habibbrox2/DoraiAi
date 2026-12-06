@@ -157,9 +157,10 @@ sealed class Service(
         displayName = "DORAI Cloud Auto",
         icon = Res.drawable.ic_service_atlascloud,
         requiresApiKey = false,
-        defaultModel = "auto",
+        // "Auto" is a picker mode, not a model id. Cloud routing still falls back between
+        // the concrete models below when Auto is selected in the picker.
+        defaultModel = "nvidia/nemotron-3.5-lightning-30b-a3b",
         defaultModels = listOf(
-            ModelDefinition(id = "auto", subtitle = "Auto (NVIDIA/Google fallback)"),
             ModelDefinition(id = "nvidia/nemotron-3.5-lightning-30b-a3b", subtitle = "NVIDIA Nemotron 3.5 Lightning (free)"),
             ModelDefinition(id = "gemini-3.5-flash-lite", subtitle = "Google Gemini 3.5 Flash Lite"),
         ),
@@ -205,11 +206,9 @@ sealed class Service(
         icon = Res.drawable.ic_service_openrouter,
         requiresApiKey = false,
         supportsOptionalApiKey = true,
-        defaultModel = "openrouter/auto",
+        defaultModel = null,
         settingsKeyPrefix = "openrouter",
-        defaultModels = listOf(
-            ModelDefinition(id = "openrouter/auto", subtitle = "Auto · Free models alias"),
-        ),
+        defaultModels = emptyList(),
         chatUrl = "https://openrouter.ai/api/v1/chat/completions",
         modelsUrl = "https://openrouter.ai/api/v1/models",
         apiKeyUrl = "https://openrouter.ai/settings/keys",

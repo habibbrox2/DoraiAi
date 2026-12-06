@@ -640,6 +640,7 @@
     <string name="chat_older">আগের</string>
     <string name="chat_copy_message">কপি করুন</string>
     <string name="chat_regenerate_message">পুনরায় তৈরি করুন</string>
+    <string name="chat_answered_by_model">%1$s দ্বারা উত্তর দেওয়া হয়েছে</string>
     <string name="chat_model_picker_title">এআই মডেল নির্বাচন করুন</string>
 <string name="chat_model_picker_empty">এখনও কোনো প্রোভাইডার যোগ করা হয়নি — সেটিংসে একটি যোগ করুন।</string>
     <string name="chat_plan_title">পরিকল্পনা</string>

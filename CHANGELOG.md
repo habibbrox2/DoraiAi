@@ -1,3 +1,24 @@
+## DORAI AI - Firebase App Distribution (Unreleased)
+
+### Added
+- **Release workflow distribution step**: the production release's Android job uploads the production-signed FOSS APK to Firebase App Distribution via a pinned Firebase CLI (`15.38.1`), gated by the `distribute_firebase` workflow input. Release notes are generated from `CHANGELOG.md`; preflight validates the service-account secret and tester groups/emails, and the temporary credential file is deleted after upload.
+- **Tester SDK**: FOSS builds include the full App Distribution SDK for the feedback notification and basic new-build alerts; the Play Store flavor keeps only the API-only artifact so self-update code never ships to Google Play. The feedback notice is localized in English and Bengali.
+- **Documentation**: `docs/release-procedure.md` lists the new secret/variables and credential handling; `docs/features/firebase-app-distribution.md` covers the pipeline, SDK variants, and console prerequisites.
+
+---
+
+## DORAI AI - Model selector & chat attribution (Unreleased)
+
+### Changed
+- **Auto is a selector mode, not a model**: removed the `auto` / `openrouter/auto` aliases from the curated model catalog and from service defaults. The picker still offers one **Auto (try all)** entry that walks every model in the active provider's Model List; the internal keyless Free-tier fallback is unchanged.
+- **DORAI Cloud Auto** now defaults to a concrete NVIDIA model instead of the `auto` alias; its fallback models remain selectable, and Auto in the picker still rotates through them.
+- **Thinking label is quiet**: the streaming Thinking row no longer appends the selected model or provider name.
+- **Model attribution moved**: an assistant response shows a localized "Answered by …" label beside its response actions (copy/speak/regenerate), and only when that attribution is recorded — the answer header no longer shows a model name.
+- **Legacy auto aliases migrated**: stored `auto` / `openrouter/auto` selections are rewritten once on startup — DORAI Cloud Auto gets a concrete default, and OpenRouter clears the alias so the next model discovery picks a concrete model. Regression tests cover both paths.
+- **UI coverage**: a Compose screenshot test renders the chat with Auto selected and verifies the responding model is named beside the feedback actions; EN/BN resource parity and the locale baseline were refreshed for the new label.
+
+---
+
 ## DORAI AI - Appearance simplification (Unreleased)
 
 ### Removed

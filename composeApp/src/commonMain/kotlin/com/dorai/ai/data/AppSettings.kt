@@ -599,6 +599,12 @@ class AppSettings(internal val settings: Settings) {
         settings.putBoolean(KEY_CUSTOM_MODEL_MIGRATION_COMPLETE, complete)
     }
 
+    fun isAutoModelAliasMigrationComplete(): Boolean = settings.getBoolean(KEY_AUTO_MODEL_ALIAS_MIGRATION_COMPLETE, false)
+
+    fun setAutoModelAliasMigrationComplete(complete: Boolean) {
+        settings.putBoolean(KEY_AUTO_MODEL_ALIAS_MIGRATION_COMPLETE, complete)
+    }
+
     fun getTtsRate(): Float = settings.getFloat(KEY_TTS_RATE, 1.0f)
     fun setTtsRate(rate: Float) {
         settings.putFloat(KEY_TTS_RATE, rate.coerceIn(0.5f, 2.0f))
@@ -1056,6 +1062,7 @@ class AppSettings(internal val settings: Settings) {
         const val KEY_INSTANCE_MIGRATION_COMPLETE = "instance_migration_complete_v1"
         const val KEY_BASE_URL_V1_MIGRATION_COMPLETE = "base_url_v1_migration_complete"
         const val KEY_CUSTOM_MODEL_MIGRATION_COMPLETE = "custom_model_migration_complete_v1"
+        const val KEY_AUTO_MODEL_ALIAS_MIGRATION_COMPLETE = "auto_model_alias_migration_complete_v1"
 
         const val KEY_TTS_RATE = "tts_rate"
         const val KEY_TTS_PITCH = "tts_pitch"

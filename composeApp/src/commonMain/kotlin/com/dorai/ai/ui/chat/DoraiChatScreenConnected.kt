@@ -495,8 +495,8 @@ fun DoraiChatScreenConnected(
 
     if (showModelPicker) {
         val colors = LocalDoraiColors.current
-        // F2: curated "auto" aliases duplicate the synthetic try-all row below. Hide them so
-        // the picker exposes exactly one "Auto" entry with one unambiguous label.
+        // "Auto" is a picker mode, never a model. Some providers still discover an "auto"
+        // alias; hide those rows so the picker exposes exactly one labelled Auto entry.
         val pickerModels = remember(uiState.availableModels) {
             uiState.availableModels.filterNot { model ->
                 model.id.equals("auto", ignoreCase = true) ||

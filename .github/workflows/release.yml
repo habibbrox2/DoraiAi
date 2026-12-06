@@ -28,6 +28,11 @@ on:
           - patch
           - minor
           - major
+      distribute_firebase:
+        description: 'Upload the signed FOSS APK to Firebase App Distribution'
+        required: false
+        default: true
+        type: boolean
 
 permissions:
   contents: write
@@ -40,6 +45,7 @@ concurrency:
 env:
   REPO_OWNER: habibbrox2
   REPO_NAME: DoraiAi
+  FIREBASE_CLI_VERSION: "15.38.1"
   KEYSTORE_PATH: ${{ github.workspace }}/dorai-release.jks
   # Build-time GitHub OAuth App client id for the Device Flow integration. The build reads
   # it from the environment; when the secret is absent the generated constant stays null and
@@ -134,6 +140,27 @@ jobs:
           keytool -list -keystore "$KEYSTORE_PATH" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
           rm -f "$KEYSTORE_PATH"
           echo "Production signing keystore and alias validated."
+
+      - name: Validate Firebase App Distribution configuration
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          FIREBASE_APP_DISTRIBUTION_GROUPS: ${{ vars.FIREBASE_APP_DISTRIBUTION_GROUPS }}
+          FIREBASE_APP_DISTRIBUTION_TESTERS: ${{ vars.FIREBASE_APP_DISTRIBUTION_TESTERS }}
+        run: |
+          set -euo pipefail
+          if [[ "${{ inputs.distribute_firebase }}" != "true" ]]; then
+            echo "Firebase App Distribution is disabled for this run."
+            exit 0
+          fi
+          if [[ -z "$FIREBASE_SERVICE_ACCOUNT_JSON" ]]; then
+            echo "::error::Firebase App Distribution requires the FIREBASE_SERVICE_ACCOUNT_JSON secret (Firebase App Distribution Admin service-account key)."
+            exit 1
+          fi
+          if [[ -z "$FIREBASE_APP_DISTRIBUTION_GROUPS" && -z "$FIREBASE_APP_DISTRIBUTION_TESTERS" ]]; then
+            echo "::error::Set at least one of the FIREBASE_APP_DISTRIBUTION_GROUPS or FIREBASE_APP_DISTRIBUTION_TESTERS variables."
+            exit 1
+          fi
+          echo "Firebase App Distribution configuration validated."
 
       - name: Confirm target version and bump version metadata
         id: bump
@@ -359,6 +386,74 @@ jobs:
           name: update-manifest
           path: update.json
           if-no-files-found: error
+
+      - name: Build Firebase release notes from CHANGELOG.md
+        if: ${{ inputs.distribute_firebase }}
+        env:
+          RELEASE_NOTES_VERSION: ${{ needs.preflight.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - "$RELEASE_NOTES_VERSION" "$RUNNER_TEMP/firebase-release-notes.txt" <<'PY'
+          import re
+          import sys
+
+          version, output = sys.argv[1], sys.argv[2]
+          text = open("CHANGELOG.md", encoding="utf-8").read()
+          exact = re.search(
+              rf"^## DORAI AI v{re.escape(version)}\b.*?(?=^## |\Z)",
+              text,
+              re.MULTILINE | re.DOTALL,
+          )
+          if exact:
+              body = exact.group(0).split("\n", 1)[1] if "\n" in exact.group(0) else ""
+          else:
+              # Pending work is recorded as "(Unreleased)" sections until a version
+              # section is written; those are the notes for the release being built.
+              body = "\n\n".join(
+                  re.findall(
+                      r"^## DORAI AI - .*?\(Unreleased\)\s*\n(.*?)(?=^## |\Z)",
+                      text,
+                      re.MULTILINE | re.DOTALL,
+                  )
+              )
+          notes = body.strip() or f"DORAI v{version}"
+          if len(notes) > 6000:
+              notes = notes[:6000].rstrip() + "\n…"
+          with open(output, "w", encoding="utf-8") as file:
+              file.write(notes + "\n")
+          PY
+          test -s "$RUNNER_TEMP/firebase-release-notes.txt"
+          echo "Release notes prepared from CHANGELOG.md."
+
+      - name: Distribute signed FOSS APK to Firebase App Distribution
+        if: ${{ inputs.distribute_firebase }}
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          FIREBASE_APP_DISTRIBUTION_GROUPS: ${{ vars.FIREBASE_APP_DISTRIBUTION_GROUPS }}
+          FIREBASE_APP_DISTRIBUTION_TESTERS: ${{ vars.FIREBASE_APP_DISTRIBUTION_TESTERS }}
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/firebase-service-account.json
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="androidApp/build/outputs/apk/foss/release/androidApp-foss-release.apk"
+          test -s "$APK"
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > "$GOOGLE_APPLICATION_CREDENTIALS"
+          chmod 600 "$GOOGLE_APPLICATION_CREDENTIALS"
+          APP_ID=$(jq -er '.client[0].client_info.mobilesdk_app_id' androidApp/google-services.json)
+          ARGS=(appdistribution:distribute "$APK" --app "$APP_ID" --release-notes-file "$RUNNER_TEMP/firebase-release-notes.txt")
+          if [[ -n "$FIREBASE_APP_DISTRIBUTION_GROUPS" ]]; then
+            ARGS+=(--groups "$FIREBASE_APP_DISTRIBUTION_GROUPS")
+          fi
+          if [[ -n "$FIREBASE_APP_DISTRIBUTION_TESTERS" ]]; then
+            ARGS+=(--testers "$FIREBASE_APP_DISTRIBUTION_TESTERS")
+          fi
+          npm install --global "firebase-tools@${FIREBASE_CLI_VERSION}" >/dev/null
+          firebase "${ARGS[@]}"
+
+      - name: Remove Firebase service account from runner
+        if: always() && inputs.distribute_firebase
+        run: rm -f "${{ runner.temp }}/firebase-service-account.json"
 
       - name: Remove signing keystore from runner
         if: always()

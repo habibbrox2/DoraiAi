@@ -3,6 +3,7 @@ package com.dorai.ai.data
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 
 /**
  * Regression coverage for curated [ModelCatalog] context windows.
@@ -36,12 +37,17 @@ class ModelCatalogTest {
     }
 
     @Test
+    fun `auto is a selector mode and never a catalog model`() {
+        assertNull(ModelCatalog.lookup("auto"), "bare Auto alias must not be a model")
+        assertNull(ModelCatalog.lookup("openrouter/auto"), "qualified Auto alias must not be a model")
+    }
+
+    @Test
     fun `lookup prefers the full provider-qualified id before the last segment`() {
         // Full id has its own entry and must not be shadowed by the bare-segment one.
-        val qualified = ModelCatalog.lookup("openrouter/auto")
-        assertNotNull(qualified, "openrouter/auto must resolve via its own entry")
-        assertEquals("Auto", qualified.displayName)
-        assertContext("auto", 128_000, "Auto")
+        val qualified = ModelCatalog.lookup("kilo-auto/free")
+        assertNotNull(qualified, "kilo-auto/free must resolve via its own entry")
+        assertEquals("Kilo Auto (Free)", qualified.displayName)
         // Unknown provider prefix still falls back to the last segment.
         assertNotNull(ModelCatalog.lookup("any-prefix/claude-opus-4-5"), "segment fallback broken")
     }
