@@ -1,9 +1,9 @@
 ## DORAI AI - Firebase App Distribution (Unreleased)
 
 ### Added
-- **Release workflow distribution step**: the production release's Android job uploads the production-signed FOSS APK to Firebase App Distribution via a pinned Firebase CLI (`15.38.1`), gated by the `distribute_firebase` workflow input. Release notes are generated from `CHANGELOG.md`; preflight validates the service-account secret and tester groups/emails, and the temporary credential file is deleted after upload.
+- **Firebase App Distribution workflow**: a separate manual workflow (`.github/workflows/firebase-app-distribution.yml`) uploads a published release's signed FOSS APK to Firebase App Distribution via a pinned Firebase CLI (`15.38.1`). It takes a `release_tag` input, validates the service-account secret and tester groups/emails, generates release notes from `CHANGELOG.md`, and deletes the temporary credential file after upload.
 - **Tester SDK**: FOSS builds include the full App Distribution SDK for the feedback notification and basic new-build alerts; the Play Store flavor keeps only the API-only artifact so self-update code never ships to Google Play. The feedback notice is localized in English and Bengali.
-- **Documentation**: `docs/release-procedure.md` lists the new secret/variables and credential handling; `docs/features/firebase-app-distribution.md` covers the pipeline, SDK variants, and console prerequisites.
+- **Documentation**: `docs/release-procedure.md` and `docs/features/firebase-app-distribution.md` cover the separate distribution workflow, required secret/variables, and console prerequisites.
 
 ---
 

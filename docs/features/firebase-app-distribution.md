@@ -6,7 +6,7 @@ Firebase App Distribution delivers pre-release DORAI AI builds to trusted tester
 
 ## Distribution pipeline
 
-The production release workflow (`.github/workflows/release.yml`) uploads the production-signed FOSS APK after the signature check. The `distribute_firebase` workflow input defaults to enabled; set it to `false` to skip distribution for a run. Preflight fails fast when the service-account secret or the tester destination is missing.
+Firebase App Distribution is handled by a separate manual workflow (`.github/workflows/firebase-app-distribution.yml`), not by the production release workflow. Run it after a GitHub Release exists: it downloads the signed FOSS APK from the selected release tag (`vX.Y.Z`), validates the service-account secret/tester destination, uploads the APK with the pinned Firebase CLI, and cleans up the temporary service-account file. This keeps a missing Firebase secret from blocking GitHub Release publishing.
 
 The Firebase CLI is pinned to `15.38.1` via `FIREBASE_CLI_VERSION` so repeated releases use the same uploader. Release notes are generated from `CHANGELOG.md`: an exact `## DORAI AI vX.Y.Z` section wins; otherwise all `(Unreleased)` sections describe the pending release. A short fallback line is used only when the file has no usable notes. The notes are capped at 6,000 characters on a Unicode code-point boundary before upload.
 
@@ -36,7 +36,8 @@ On a FOSS release build, the main activity requests `POST_NOTIFICATIONS` on Andr
 
 | File | Purpose |
 |---|---|
-| `.github/workflows/release.yml` | Distribution input, preflight validation, release-notes generation, CLI upload, credential cleanup |
+| `.github/workflows/firebase-app-distribution.yml` | Manual tag-based distribution, config validation, release-notes generation, CLI upload, credential cleanup |
+| `.github/workflows/release.yml` | Production GitHub Release build/publish (no Firebase distribution step) |
 | `androidApp/build.gradle.kts` | API-only SDK in all variants, full SDK restricted to FOSS pre-release builds |
 | `androidApp/src/main/kotlin/com/dorai/ai/MainActivity.kt` | Notification permission, feedback notification, new-build alert check |
 | `androidApp/src/main/res/values/strings.xml`, `values-bn/strings.xml` | Localized feedback notice |
