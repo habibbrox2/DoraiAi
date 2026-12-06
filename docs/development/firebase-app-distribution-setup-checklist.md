@@ -44,4 +44,4 @@ This checklist prepares the repository and Firebase project for the separate **F
 - [ ] A tester can tap the notification, sign in once, and submit feedback with a screenshot.
 - [ ] A newer release triggers the in-app update dialog; the Play Store flavor never shows App Distribution prompts.
 
-Related docs: [feature spec](../features/firebase-app-distribution.md), [release procedure](../release-procedure.md).
+Related docs: [feature spec](../features/firebase-app-distribution.md), [release procedure](../release-procedure.md), [runbook](firebase-app-distribution-runbook.md).
