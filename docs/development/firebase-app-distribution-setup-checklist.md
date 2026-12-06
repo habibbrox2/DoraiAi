@@ -1,6 +1,6 @@
 # Firebase App Distribution setup checklist
 
-This checklist prepares the repository and Firebase project for the production release workflow's `distribute_firebase` step. Nothing here is needed for local builds; the workflow skips distribution when the `distribute_firebase` input is `false`.
+This checklist prepares the repository and Firebase project for the separate **Firebase App Distribution** workflow (`.github/workflows/firebase-app-distribution.yml`). Nothing here is needed for local builds or for the production GitHub Release workflow.
 
 ## Firebase / Google Cloud
 
@@ -27,15 +27,16 @@ This checklist prepares the repository and Firebase project for the production r
   ```
 
 - [ ] The key file is not committed, attached to an issue, or printed in CI logs. If it leaks, revoke the key, create a new one, and replace the secret.
-- [ ] Reminder: the release workflow writes the key only to the ephemeral runner temp directory with `0600` permissions and deletes it in an `if: always()` step.
+- [ ] Reminder: the Firebase App Distribution workflow writes the key only to the ephemeral runner temp directory with `0600` permissions and deletes it in an `if: always()` step.
 
 ## Dry run and verification
 
-- [ ] Run **DORAI Production Release** from `main` with `release_type` set as intended and `distribute_firebase` left enabled.
-- [ ] Preflight passes (signing secrets, service-account secret, tester destination) and the Firebase CLI is pinned to `15.38.1`.
+- [ ] Confirm a GitHub Release tag exists (for example `v2.1.57`) with the `DORAI-AI-vX.Y.Z-Android.apk` asset.
+- [ ] Run **Firebase App Distribution** (`.github/workflows/firebase-app-distribution.yml`) manually with that `release_tag`.
+- [ ] Preflight passes (service-account secret, tester destination) and the Firebase CLI is pinned to `15.38.1`.
 - [ ] Release notes in the action log come from `CHANGELOG.md`, not the generic fallback.
 - [ ] The signed FOSS APK appears as a new release in the Firebase App Distribution console with the intended testers/groups.
-- [ ] If secrets or variables are not ready, re-run with `distribute_firebase=false`; the rest of the release is unaffected.
+- [ ] If secrets or variables are not ready, fix them and rerun only the Firebase App Distribution workflow; the GitHub Release is unaffected.
 
 ## Tester-device checks (FOSS build only)
 
