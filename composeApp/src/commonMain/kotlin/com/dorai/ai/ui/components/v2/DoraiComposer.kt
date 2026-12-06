@@ -346,13 +346,31 @@ fun DoraiComposer(
                 }
             }
 
-            if (isVoiceRecording && voiceStatusText != null) {
-                Text(
-                    text = voiceStatusText,
-                    color = colors.muted,
-                    fontSize = 12.sp,
-                    modifier = Modifier.padding(start = 48.dp, bottom = 4.dp),
-                )
+            if (voiceStatusText != null) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 48.dp, end = 8.dp, bottom = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = voiceStatusText,
+                        color = colors.muted,
+                        fontSize = 12.sp,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (isVoiceRecording && onMicClick != null) {
+                        Text(
+                            text = stringResource(Res.string.composer_stop_voice),
+                            color = colors.err,
+                            fontSize = 12.sp,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable { onMicClick() }
+                                .padding(horizontal = 8.dp, vertical = 4.dp),
+                        )
+                    }
+                }
             }
 
             if (value.isNotBlank() && (value.length > 120 || (maxContextTokens != null && maxContextTokens > 0))) {

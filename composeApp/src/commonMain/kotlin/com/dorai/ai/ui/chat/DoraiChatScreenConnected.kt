@@ -429,27 +429,52 @@ fun DoraiChatScreenConnected(
                 imagePickerLauncher.launch()
             },
             onMicClick = {
-                if (uiState.voiceState == VoiceModeState.LISTENING) {
-                    // Stop listening and send whatever was heard.
-                    uiState.actions.stopVoiceInput()
-                } else if (!isVoiceModeEnabled) {
-                    scope.launch {
-                        snackbarHostState.showSnackbar(voiceDisabledMessage, duration = SnackbarDuration.Short)
+                when (uiState.voiceState) {
+                    VoiceModeState.LISTENING,
+                    VoiceModeState.TRANSCRIBING,
+                    -> {
+                        // Stop listening/transcribing and send whatever was heard.
+                        uiState.actions.stopVoiceInput()
                     }
-                } else {
-                    scope.launch {
-                        if (recordAudioPermission.requestPermission()) {
-                            uiState.actions.startVoiceInput()
+
+                    VoiceModeState.THINKING,
+                    VoiceModeState.SPEAKING,
+                    -> {
+                        scope.launch {
+                            try {
+                                textToSpeech?.stop()
+                            } catch (_: Exception) {
+                            }
+                        }
+                        // Clear local speaking indicator immediately when cancelling a voice turn.
+                        uiState.actions.setIsSpeaking(false, uiState.isSpeakingContentId)
+                        uiState.actions.cancelVoiceInput()
+                    }
+
+                    VoiceModeState.IDLE -> {
+                        if (!isVoiceModeEnabled) {
+                            scope.launch {
+                                snackbarHostState.showSnackbar(
+                                    voiceDisabledMessage,
+                                    duration = SnackbarDuration.Short,
+                                )
+                            }
                         } else {
-                            snackbarHostState.showSnackbar(
-                                voicePermissionDeniedMessage,
-                                duration = SnackbarDuration.Short,
-                            )
+                            scope.launch {
+                                if (recordAudioPermission.requestPermission()) {
+                                    uiState.actions.startVoiceInput()
+                                } else {
+                                    snackbarHostState.showSnackbar(
+                                        voicePermissionDeniedMessage,
+                                        duration = SnackbarDuration.Short,
+                                    )
+                                }
+                            }
                         }
                     }
                 }
             },
-            isVoiceRecording = uiState.voiceState == VoiceModeState.LISTENING,
+            isVoiceRecording = uiState.voiceState != VoiceModeState.IDLE,
             voiceStatusText = voiceStatusText,
             hasUnreadHeartbeat = uiState.hasUnreadHeartbeat,
             onHeartbeatTap = {
