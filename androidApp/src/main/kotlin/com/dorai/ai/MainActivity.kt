@@ -142,11 +142,12 @@ class MainActivity : ComponentActivity() {
 
     /**
      * App Distribution tester features only make sense in FOSS builds, which are the
-     * APKs uploaded to Firebase. The Play Store flavor ships the API-only stubs, and
-     * debug builds use `adb shell setprop debug.firebase.appdistro.devmode true`.
+     * APKs uploaded to Firebase. The Play Store flavor ships the API-only stubs.
+     * Enabled for both debug and release FOSS builds for local testing.
      */
     private fun initAppDistributionTesterFeatures() {
-        if (BuildConfig.FLAVOR != "foss" || BuildConfig.DEBUG) return
+        // Enable for FOSS flavor in both debug and release builds
+        if (BuildConfig.FLAVOR != "foss") return
         val distribution = FirebaseAppDistribution.getInstance()
         if (
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&

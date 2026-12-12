@@ -143,6 +143,8 @@ import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.ui.adaptive.DoraiListDetailPaneScaffold
 import com.dorai.ai.ui.adaptive.LocalDoraiWindowWidthClass
 import com.dorai.ai.ui.chat.ChatSpacing
+import com.dorai.ai.ui.chat.ChatTypography
+import com.dorai.ai.isPlatformMobile
 import com.dorai.ai.ui.chat.composables.AnimatedTypingDots
 import com.dorai.ai.ui.chat.composables.ChatCommandPalette
 import com.dorai.ai.ui.chat.composables.FreeProviderSuggestionsPanel
@@ -508,7 +510,7 @@ internal fun ChatDetailPane(
                     Text(
                         text = currentModelName,
                         color = colors.text,
-                        fontSize = 13.sp,
+                        fontSize = ChatTypography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -551,7 +553,7 @@ internal fun ChatDetailPane(
                         Text(
                             text = activeMode?.let { stringResource(it.nameRes) } ?: selectedModeId.replaceFirstChar { it.uppercase() },
                             color = colors.muted,
-                            fontSize = 12.sp,
+                            fontSize = ChatTypography.labelSmall,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -603,8 +605,8 @@ internal fun ChatDetailPane(
             Text(
                 text = stringResource(warningRes),
                 color = colors.err,
-                fontSize = 13.sp,
-                lineHeight = 18.sp,
+                fontSize = ChatTypography.labelSmall,
+                lineHeight = ChatTypography.lineHeightTight,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = ChatSpacing.md, vertical = ChatSpacing.sm),
@@ -648,20 +650,40 @@ internal fun ChatDetailPane(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.TopCenter,
                 ) {
-                    LazyColumn(
-                        state = listState,
-                        modifier = Modifier
-                            .widthIn(max = ChatAdaptivePolicy.conversationColumnMax)
-                            .fillMaxSize()
-                            .padding(horizontal = ChatSpacing.md),
-                        contentPadding = PaddingValues(top = 16.dp, bottom = 28.dp),
-                        verticalArrangement = Arrangement.spacedBy(24.dp),
-                    ) {
+                    // Scrollbar affordance for desktop — shows scroll position on hover/focus
+                    val showScrollbar = !isPlatformMobile && listState.layoutInfo.visibleItemsInfo.isNotEmpty()
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        LazyColumn(
+                            state = listState,
+                            modifier = Modifier
+                                .widthIn(max = ChatAdaptivePolicy.conversationColumnMax)
+                                .fillMaxSize()
+                                .padding(horizontal = ChatSpacing.md),
+                            contentPadding = PaddingValues(top = 16.dp, bottom = 28.dp),
+                            verticalArrangement = Arrangement.spacedBy(24.dp),
+                        ) {
                         itemsIndexed(messages, key = { _, msg -> msg.id }) { index, msg ->
                             // Consecutive assistant messages render as one continued block:
                             // hide the repeated logo + model header on follow-ups.
                             val showHeader = index == 0 || messages[index - 1].isUser
                             val frozenForMessage = frozenByAssistantId[msg.id]
+                            // Visual connector for grouped assistant messages (no header = continuation)
+                            val showConnector = !showHeader && !msg.isUser
+                            if (showConnector) {
+                                // Thin vertical line connecting consecutive assistant messages
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = ChatSpacing.xxs, bottom = ChatSpacing.xxs, start = 26.dp),
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(width = 2.dp, height = 16.dp)
+                                            .background(colors.line.copy(alpha = 0.3f))
+                                            .align(Alignment.TopStart),
+                                    )
+                                }
+                            }
                             ChatMessageRow(
                                 message = msg,
                                 showHeader = showHeader,
@@ -697,8 +719,8 @@ internal fun ChatDetailPane(
                                         Text(
                                             text = stringResource(Res.string.waiting_thinking),
                                             color = colors.muted,
-                                            fontSize = 13.5.sp,
-                                            lineHeight = 20.sp,
+                                            fontSize = ChatTypography.labelSmall,
+                                            lineHeight = ChatTypography.lineHeightTight,
                                             fontWeight = FontWeight.Medium,
                                             modifier = Modifier.weight(1f, fill = false),
                                         )
@@ -722,6 +744,7 @@ internal fun ChatDetailPane(
                     }
                 }
             }
+            } // closes LazyColumn content lambda
 
             // Meridian `.jump` pill: icon + localized label
             androidx.compose.animation.AnimatedVisibility(
@@ -763,8 +786,8 @@ internal fun ChatDetailPane(
                         Text(
                             text = stringResource(Res.string.chat_jump_to_latest),
                             color = colors.text,
-                            fontSize = 12.5.sp,
-                            lineHeight = 17.sp,
+                            fontSize = ChatTypography.labelSmall,
+                            lineHeight = ChatTypography.lineHeightTight,
                             fontWeight = FontWeight.Medium,
                         )
                     }
@@ -804,10 +827,10 @@ internal fun ChatDetailPane(
                         Text(
                             text = uiErrorText(error),
                             color = colors.text,
-                            fontSize = 13.sp,
+                            fontSize = ChatTypography.labelSmall,
                             // Explicit line height keeps Bengali matras and conjuncts
                             // inside the line box instead of being clipped.
-                            lineHeight = 18.sp,
+                            lineHeight = ChatTypography.lineHeightTight,
                             maxLines = 3,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false),

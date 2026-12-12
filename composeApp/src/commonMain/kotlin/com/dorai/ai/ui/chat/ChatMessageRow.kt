@@ -139,6 +139,7 @@ import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.ui.adaptive.DoraiListDetailPaneScaffold
 import com.dorai.ai.ui.adaptive.LocalDoraiWindowWidthClass
 import com.dorai.ai.ui.chat.ChatSpacing
+import com.dorai.ai.ui.chat.ChatTypography
 import com.dorai.ai.ui.chat.composables.AnimatedTypingDots
 import com.dorai.ai.ui.chat.composables.ChatCommandPalette
 import com.dorai.ai.ui.chat.composables.FreeProviderSuggestionsPanel
@@ -395,7 +396,7 @@ internal fun ChatMessageRow(
                                         Text(
                                             text = att.fileName ?: att.mimeType,
                                             color = colors.text,
-                                            fontSize = 12.sp,
+                                            fontSize = ChatTypography.labelSmall,
                                         )
                                     }
                                 }
@@ -407,8 +408,8 @@ internal fun ChatMessageRow(
                             Text(
                                 text = message.text,
                                 color = colors.text,
-                                fontSize = 15.sp,
-                                lineHeight = 24.sp,
+                                fontSize = ChatTypography.bodyLarge,
+                                lineHeight = ChatTypography.lineHeightBody,
                             )
                         }
                     }
@@ -416,7 +417,7 @@ internal fun ChatMessageRow(
                         Text(
                             text = formatMessageTimestamp(message.sentAt),
                             color = colors.muted,
-                            fontSize = 11.sp,
+                            fontSize = ChatTypography.labelXSmall,
                             // Explicit line height so Bengali digits/matras are not clipped.
                             lineHeight = 15.sp,
                             modifier = Modifier
@@ -465,7 +466,7 @@ internal fun ChatMessageRow(
                 Text(
                     text = stringResource(Res.string.fallback_answered_by, message.fallbackServiceName),
                     color = colors.muted,
-                    fontSize = 12.sp,
+                    fontSize = ChatTypography.labelSmall,
                     modifier = Modifier.padding(bottom = 6.dp),
                 )
             }
@@ -680,7 +681,7 @@ internal fun ChatMessageRow(
                         Text(
                             text = stringResource(Res.string.chat_answered_by_model, answeringModel),
                             color = colors.muted,
-                            fontSize = 11.5.sp,
+                            fontSize = ChatTypography.labelXSmall,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.widthIn(max = 320.dp),
@@ -695,7 +696,7 @@ internal fun ChatMessageRow(
                 Text(
                     text = formatMessageTimestamp(message.sentAt),
                     color = colors.muted,
-                    fontSize = 11.sp,
+                    fontSize = ChatTypography.labelXSmall,
                     // Explicit line height so Bengali digits/matras are not clipped.
                     lineHeight = 15.sp,
                     modifier = Modifier

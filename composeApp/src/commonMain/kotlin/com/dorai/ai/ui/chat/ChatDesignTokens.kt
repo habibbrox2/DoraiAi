@@ -5,8 +5,33 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.dorai.ai.ui.theme.DesignTokens
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
+
+/**
+ * Shared design tokens for the DORAI AI chat workspace.
+ * Updated for Futuristic Midnight Glassmorphism design system.
+ */
+object ChatTypography {
+    /** Display/medium — empty state hero title */
+    val displayMedium = 26.sp
+    /** Display/small — empty state title, section headers */
+    val displaySmall = 20.sp
+    /** Body/large — message text, composer input */
+    val bodyLarge = 16.sp
+    /** Body/medium — quick prompts, secondary text */
+    val bodyMedium = 14.sp
+    /** Label/small — timestamps, badges, token counter */
+    val labelSmall = 12.sp
+    /** Label/xsmall — metadata, caps */
+    val labelXSmall = 11.sp
+
+    val lineHeightBody = 24.sp
+    val lineHeightTight = 20.sp
+    val lineHeightRelaxed = 28.sp
+    val lineHeightDisplay = 35.sp
+}
 
 /**
  * Shared design tokens for the DORAI AI chat workspace.
@@ -58,7 +83,8 @@ object ChatShapes {
 }
 
 /**
- * Status colors used by timeline cards and status pills. Updated for cyan accent theme.
+ * Status colors used by timeline cards, status pills, and composer actions.
+ * Unified cyan accent for all streaming/active states (per design-system drift D1).
  */
 object ChatStatusColors {
     val streaming = DesignTokens.PrimaryCyan
@@ -68,6 +94,9 @@ object ChatStatusColors {
     val retry = DesignTokens.Warning
     val success = DesignTokens.Success
     val glow = DesignTokens.PrimaryCyan
+
+    /** Stop/streaming control accent — unified with streaming cyan for visual consistency. */
+    val streamingControl = DesignTokens.PrimaryCyan
 }
 
 /**
