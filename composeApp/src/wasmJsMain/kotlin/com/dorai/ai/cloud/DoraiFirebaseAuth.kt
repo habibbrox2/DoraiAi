@@ -1,5 +1,6 @@
 package com.dorai.ai.cloud
 
+import com.dorai.ai.httpClient
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
