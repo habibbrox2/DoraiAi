@@ -144,7 +144,6 @@ import com.dorai.ai.ui.adaptive.DoraiListDetailPaneScaffold
 import com.dorai.ai.ui.adaptive.LocalDoraiWindowWidthClass
 import com.dorai.ai.ui.chat.ChatSpacing
 import com.dorai.ai.ui.chat.ChatTypography
-import com.dorai.ai.isPlatformMobile
 import com.dorai.ai.ui.chat.composables.AnimatedTypingDots
 import com.dorai.ai.ui.chat.composables.ChatCommandPalette
 import com.dorai.ai.ui.chat.composables.FreeProviderSuggestionsPanel
@@ -662,79 +661,80 @@ internal fun ChatDetailPane(
                             contentPadding = PaddingValues(top = 16.dp, bottom = 28.dp),
                             verticalArrangement = Arrangement.spacedBy(24.dp),
                         ) {
-                        itemsIndexed(messages, key = { _, msg -> msg.id }) { index, msg ->
-                            // Consecutive assistant messages render as one continued block:
-                            // hide the repeated logo + model header on follow-ups.
-                            val showHeader = index == 0 || messages[index - 1].isUser
-                            val frozenForMessage = frozenByAssistantId[msg.id]
-                            // Visual connector for grouped assistant messages (no header = continuation)
-                            val showConnector = !showHeader && !msg.isUser
-                            if (showConnector) {
-                                // Thin vertical line connecting consecutive assistant messages
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(top = ChatSpacing.xxs, bottom = ChatSpacing.xxs, start = 26.dp),
-                                ) {
+                            itemsIndexed(messages, key = { _, msg -> msg.id }) { index, msg ->
+                                // Consecutive assistant messages render as one continued block:
+                                // hide the repeated logo + model header on follow-ups.
+                                val showHeader = index == 0 || messages[index - 1].isUser
+                                val frozenForMessage = frozenByAssistantId[msg.id]
+                                // Visual connector for grouped assistant messages (no header = continuation)
+                                val showConnector = !showHeader && !msg.isUser
+                                if (showConnector) {
+                                    // Thin vertical line connecting consecutive assistant messages
                                     Box(
                                         modifier = Modifier
-                                            .size(width = 2.dp, height = 16.dp)
-                                            .background(colors.line.copy(alpha = 0.3f))
-                                            .align(Alignment.TopStart),
-                                    )
-                                }
-                            }
-                            ChatMessageRow(
-                                message = msg,
-                                showHeader = showHeader,
-                                showStreamingCaret = isStreaming && index == messages.lastIndex && !msg.isUser,
-                                onRegenerate = if (msg.id == lastAssistantId) onRegenerate else null,
-                                onSpeak = onSpeak,
-                                onAllowOnce = onAllowOnce,
-                                onAllowSession = onAllowSession,
-                                onDeny = onDeny,
-                                onRetryTool = onRetryTool,
-                                onAskFixTool = onAskFixTool,
-                                onDynamicUiOptionSelected = onDynamicUiOptionSelected,
-                                onDynamicUiSubmit = onDynamicUiSubmit,
-                                isInteractive = isInteractiveMode && !isStreaming && index == lastAssistantIndex && frozenForMessage == null,
-                                frozen = frozenForMessage,
-                                onUiCallback = onUiCallback,
-                                onRunPlan = onRunPlan,
-                            )
-                        }
-                        if (isStreaming) {
-                            if (showStreamingTail) {
-                                item(key = "streaming-tail") {
-                                    // Meridian `.think` inline row: quiet typing dots + thinking label + stop.
-                                    // No model or provider name here — attribution lives beside the response actions.
-                                    Row(
-                                        modifier = Modifier
                                             .fillMaxWidth()
-                                            .padding(vertical = ChatSpacing.xs),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                            .padding(top = ChatSpacing.xxs, bottom = ChatSpacing.xxs, start = 26.dp),
                                     ) {
-                                        AnimatedTypingDots(dotColor = colors.primary)
-                                        Text(
-                                            text = stringResource(Res.string.waiting_thinking),
-                                            color = colors.muted,
-                                            fontSize = ChatTypography.labelSmall,
-                                            lineHeight = ChatTypography.lineHeightTight,
-                                            fontWeight = FontWeight.Medium,
-                                            modifier = Modifier.weight(1f, fill = false),
+                                        Box(
+                                            modifier = Modifier
+                                                .size(width = 2.dp, height = 16.dp)
+                                                .background(colors.line.copy(alpha = 0.3f))
+                                                .align(Alignment.TopStart),
                                         )
-                                        if (onStopStreaming != null) {
-                                            IconButton(
-                                                onClick = onStopStreaming,
-                                                modifier = Modifier.size(48.dp),
-                                            ) {
-                                                Icon(
-                                                    imageVector = Icons.Default.Stop,
-                                                    contentDescription = stringResource(Res.string.composer_stop),
-                                                    tint = colors.muted,
-                                                    modifier = Modifier.size(18.dp),
-                                                )
+                                    }
+                                }
+                                ChatMessageRow(
+                                    message = msg,
+                                    showHeader = showHeader,
+                                    showStreamingCaret = isStreaming && index == messages.lastIndex && !msg.isUser,
+                                    onRegenerate = if (msg.id == lastAssistantId) onRegenerate else null,
+                                    onSpeak = onSpeak,
+                                    onAllowOnce = onAllowOnce,
+                                    onAllowSession = onAllowSession,
+                                    onDeny = onDeny,
+                                    onRetryTool = onRetryTool,
+                                    onAskFixTool = onAskFixTool,
+                                    onDynamicUiOptionSelected = onDynamicUiOptionSelected,
+                                    onDynamicUiSubmit = onDynamicUiSubmit,
+                                    isInteractive = isInteractiveMode && !isStreaming && index == lastAssistantIndex && frozenForMessage == null,
+                                    frozen = frozenForMessage,
+                                    onUiCallback = onUiCallback,
+                                    onRunPlan = onRunPlan,
+                                )
+                            }
+                            if (isStreaming) {
+                                if (showStreamingTail) {
+                                    item(key = "streaming-tail") {
+                                        // Meridian `.think` inline row: quiet typing dots + thinking label + stop.
+                                        // No model or provider name here — attribution lives beside the response actions.
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(vertical = ChatSpacing.xs),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                        ) {
+                                            AnimatedTypingDots(dotColor = colors.primary)
+                                            Text(
+                                                text = stringResource(Res.string.waiting_thinking),
+                                                color = colors.muted,
+                                                fontSize = ChatTypography.labelSmall,
+                                                lineHeight = ChatTypography.lineHeightTight,
+                                                fontWeight = FontWeight.Medium,
+                                                modifier = Modifier.weight(1f, fill = false),
+                                            )
+                                            if (onStopStreaming != null) {
+                                                IconButton(
+                                                    onClick = onStopStreaming,
+                                                    modifier = Modifier.size(48.dp),
+                                                ) {
+                                                    Icon(
+                                                        imageVector = Icons.Default.Stop,
+                                                        contentDescription = stringResource(Res.string.composer_stop),
+                                                        tint = colors.muted,
+                                                        modifier = Modifier.size(18.dp),
+                                                    )
+                                                }
                                             }
                                         }
                                     }
@@ -743,7 +743,6 @@ internal fun ChatDetailPane(
                         }
                     }
                 }
-            }
             } // closes LazyColumn content lambda
 
             // Meridian `.jump` pill: icon + localized label
