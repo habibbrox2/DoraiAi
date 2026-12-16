@@ -168,7 +168,7 @@ kotlin {
                 implementation(libs.mlkit.text.recognition.devanagari)
                 implementation(libs.mlkit.text.recognition.japanese)
                 implementation(libs.mlkit.text.recognition.korean)
-                implementation("org.jetbrains.kotlinx:atomicfu-jvm:0.28.0")
+                implementation(libs.kotlinx.atomicfu.jvm)
             }
         }
         getByName("desktopMain") {
@@ -184,7 +184,7 @@ kotlin {
                 implementation(libs.jna.core)
                 implementation(libs.gitlive.firebase.app)
                 implementation(libs.gitlive.firebase.auth)
-                implementation("org.jetbrains.kotlinx:atomicfu-jvm:0.28.0")
+                implementation(libs.kotlinx.atomicfu.jvm)
             }
         }
         iosMain.dependencies {
@@ -197,6 +197,7 @@ kotlin {
         }
         wasmJsMain.dependencies {
             implementation(libs.ktor.client.js)
+            implementation(libs.kotlinx.atomicfu.wasm.js)
         }
     }
 }
