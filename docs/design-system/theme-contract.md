@@ -34,6 +34,21 @@ In addition to the core brand colors, the default obsidian workspace (`Dark` pre
 | Primary Accent | `DesignTokens.PrimaryCyan` | `#25CDE2` | Interactive actions, active selection |
 | Agent Accent | `DesignTokens.AgentViolet` | `#8B78FF` | Agent activity, streaming indicators |
 
+### Selection and status token rules
+
+Selection state has exactly one meaning across all presets: **user-selected = `primary` + `onPrimary`** from `DoraiSemanticColors`. Selected pills, chips, segmented controls and radio rows must read those two tokens as a pair (foreground comes from `onPrimary`, never hardcoded white) so contrast stays valid when the accent changes per preset. Magenta/pink is **not** a selection color and is off-contract.
+
+Status colors are reserved for system state, not user choice:
+
+| Token | Meaning | Dark | Light |
+|---|---|---|---|
+| `ok` | success / connected / ready | `#34D399` | `#0B7A52` |
+| `warn` | caution / fallback routing | `#FBBF24` | `#8F5A00` |
+| `err` | failure / connection failed | `#FB7185` | `#C0262D` |
+| `info` | informational / neutral status | `#22D3EE` | `#1D5FBF` |
+
+These are defined once in `DoraiSemanticColors` (`theme/tokens/DoraiColors.kt`) and validated against every preset by `PresetContrastTest`. Do not introduce a separate color for "Active" — use the selection rule above.
+
 ---
 
 ## The 13 Built-in Presets

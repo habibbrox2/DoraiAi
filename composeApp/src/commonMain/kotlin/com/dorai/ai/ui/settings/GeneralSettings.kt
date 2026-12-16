@@ -27,7 +27,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -36,11 +35,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dorai.ai.data.AppLanguage
 import com.dorai.ai.data.AppSettings
+import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.ui.DoraiTypography
 import com.dorai.ai.ui.components.DoraiSlider
 import com.dorai.ai.ui.components.v2.AppSlider
 import com.dorai.ai.ui.handCursor
-import com.dorai.ai.ui.theme.DesignTokens
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.settings_daemon_mode
@@ -216,8 +215,12 @@ private fun ThemeModeButton(
     isSelected: Boolean,
     onClick: () -> Unit,
 ) {
-    val selectedBg = DesignTokens.AccentPrimary
-    val selectedText = Color.White
+    // Selected state uses the theme's semantic primary token (canonical cyan on the
+    // dark presets) with its paired onPrimary text. Avoids the off-contract magenta
+    // and keeps text contrast valid when the accent changes per preset.
+    val semanticColors = LocalDoraiColors.current
+    val selectedBg = semanticColors.primary
+    val selectedText = semanticColors.onPrimary
     val unselectedBg = LocalDesignColorTokens.current.surfaceRaised
     val unselectedText = LocalDesignColorTokens.current.textPrimary
     val unselectedBorder = LocalDesignColorTokens.current.borderSubtle
@@ -234,7 +237,7 @@ private fun ThemeModeButton(
                 if (!isSelected) {
                     BorderStroke(1.dp, unselectedBorder)
                 } else {
-                    BorderStroke(1.dp, DesignTokens.AccentPrimary)
+                    BorderStroke(1.dp, semanticColors.primary)
                 },
                 SettingsShapes.pill,
             ),
