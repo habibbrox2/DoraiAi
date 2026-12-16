@@ -63,6 +63,21 @@ kotlin {
             // .app whose embedded framework shares its parent's identifier (MIInstaller
             // error 57 / DuplicateIdentifier).
             binaryOption("bundleId", "com.dorai.ai.composeapp")
+            // SPM (Firebase) frameworks live under Xcode DerivedData, outside
+            // Gradle's knowledge, so the Kotlin framework link cannot find
+            // FirebaseCore. CI resolves packages first, collects every
+            // .framework slice parent dir into DORAI_FIREBASE_FRAMEWORK_DIRS,
+            // and the Xcode script phase inherits it for the link task.
+            val firebaseFrameworkDirs =
+                providers
+                    .environmentVariable("DORAI_FIREBASE_FRAMEWORK_DIRS")
+                    .orNull
+                    ?.split(File.pathSeparator)
+                    ?.filter { it.isNotBlank() }
+                    .orEmpty()
+            if (firebaseFrameworkDirs.isNotEmpty()) {
+                linkerOpts(firebaseFrameworkDirs.flatMap { listOf("-F", it) })
+            }
         }
     }
 
