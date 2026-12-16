@@ -10,7 +10,7 @@ import platform.Security.kSecRandomDefault
 internal actual fun secureRandomBytes(size: Int): ByteArray {
     val bytes = ByteArray(size)
     bytes.usePinned { pinned ->
-        val status = SecRandomCopyBytes(kSecRandomDefault, size, pinned.addressOf(0))
+        val status = SecRandomCopyBytes(kSecRandomDefault, size.toULong(), pinned.addressOf(0))
         check(status == 0) { "SecRandomCopyBytes failed with status $status" }
     }
     return bytes
