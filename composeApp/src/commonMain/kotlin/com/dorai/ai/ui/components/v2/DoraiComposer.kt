@@ -64,6 +64,8 @@ import com.dorai.ai.isPlatformMobile
 import com.dorai.ai.theme.engine.doraiEdgeStyle
 import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.LocalDoraiColors
+import com.dorai.ai.ui.chat.ChatStatusColors
+import com.dorai.ai.ui.chat.ChatTypography
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.composer_attach_content_description
 import dorai.composeapp.generated.resources.composer_hint_newline
@@ -232,8 +234,8 @@ fun DoraiComposer(
                         Text(
                             text = placeholder,
                             color = colors.muted,
-                            fontSize = 15.sp,
-                            lineHeight = 22.sp,
+                            fontSize = ChatTypography.bodyLarge,
+                            lineHeight = ChatTypography.lineHeightBody,
                         )
                     }
 
@@ -245,8 +247,8 @@ fun DoraiComposer(
                         },
                         textStyle = TextStyle(
                             color = colors.text,
-                            fontSize = 15.sp,
-                            lineHeight = 22.sp,
+                            fontSize = ChatTypography.bodyLarge,
+                            lineHeight = ChatTypography.lineHeightBody,
                         ),
                         cursorBrush = SolidColor(colors.primary),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Default),
@@ -290,7 +292,7 @@ fun DoraiComposer(
                         modifier = Modifier
                             .size(48.dp)
                             .clip(CircleShape)
-                            .background(colors.err),
+                            .background(ChatStatusColors.streamingControl),
                     ) {
                         Icon(
                             imageVector = Icons.Default.Stop,
@@ -322,7 +324,7 @@ fun DoraiComposer(
                         Modifier
                             .size(48.dp)
                             .clip(CircleShape)
-                            .background(colors.err)
+                            .background(ChatStatusColors.streamingControl)
                     } else {
                         Modifier.size(48.dp)
                     }
@@ -356,14 +358,14 @@ fun DoraiComposer(
                     Text(
                         text = voiceStatusText,
                         color = colors.muted,
-                        fontSize = 12.sp,
+                        fontSize = ChatTypography.labelSmall,
                         modifier = Modifier.weight(1f),
                     )
                     if (isVoiceRecording && onMicClick != null) {
                         Text(
                             text = stringResource(Res.string.composer_stop_voice),
                             color = colors.err,
-                            fontSize = 12.sp,
+                            fontSize = ChatTypography.labelSmall,
                             modifier = Modifier
                                 .clip(RoundedCornerShape(8.dp))
                                 .clickable { onMicClick() }
@@ -373,7 +375,7 @@ fun DoraiComposer(
                 }
             }
 
-            if (value.isNotBlank() && (value.length > 120 || (maxContextTokens != null && maxContextTokens > 0))) {
+            if (value.isNotBlank() && (value.length > 500 || (maxContextTokens != null && maxContextTokens > 0))) {
                 val estimatedTokens = ((value.length + 3) / 4).coerceAtLeast(1)
                 val tokenText = if (maxContextTokens != null && maxContextTokens > 0) {
                     val limitDisplay = if (maxContextTokens >= 1_000_000) {
@@ -390,7 +392,7 @@ fun DoraiComposer(
                 Text(
                     text = tokenText,
                     color = colors.muted,
-                    fontSize = 11.sp,
+                    fontSize = ChatTypography.labelXSmall,
                     fontFamily = FontFamily.Monospace,
                     modifier = Modifier.padding(start = 48.dp, bottom = 4.dp),
                 )
@@ -417,7 +419,7 @@ fun DoraiComposer(
                         Text(
                             text = stringResource(Res.string.composer_key_enter),
                             color = colors.muted,
-                            fontSize = 10.sp,
+                            fontSize = ChatTypography.labelXSmall,
                             fontFamily = FontFamily.Monospace,
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
                         )
@@ -425,7 +427,7 @@ fun DoraiComposer(
                     Text(
                         text = stringResource(Res.string.composer_hint_send),
                         color = colors.muted,
-                        fontSize = 11.sp,
+                        fontSize = ChatTypography.labelSmall,
                     )
                 }
                 Row(
@@ -440,7 +442,7 @@ fun DoraiComposer(
                         Text(
                             text = stringResource(Res.string.composer_key_shift_enter),
                             color = colors.muted,
-                            fontSize = 10.sp,
+                            fontSize = ChatTypography.labelXSmall,
                             fontFamily = FontFamily.Monospace,
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
                         )
@@ -448,7 +450,7 @@ fun DoraiComposer(
                     Text(
                         text = stringResource(Res.string.composer_hint_newline),
                         color = colors.muted,
-                        fontSize = 11.sp,
+                        fontSize = ChatTypography.labelSmall,
                     )
                 }
             }

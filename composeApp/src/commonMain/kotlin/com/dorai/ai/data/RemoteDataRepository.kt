@@ -120,6 +120,7 @@ import kotlinx.serialization.json.putJsonObject
 import org.jetbrains.compose.resources.getString
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
+import kotlin.random.Random
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -3015,7 +3016,7 @@ class RemoteDataRepository(
     override suspend fun login(email: String, password: String): Result<Unit> = try {
         // Legacy local profile fields; Dorai Cloud sign-in uses Firebase Auth in the settings UI.
         appSettings.setUserLoggedIn(true)
-        appSettings.setUserId(java.util.UUID.randomUUID().toString())
+        appSettings.setUserId(Random.nextLong().toString(36))
         appSettings.setUserEmail(email)
         appSettings.setUserDisplayName(email.split("@").firstOrNull()?.capitalize() ?: "User")
         appSettings.setSupabaseAccessToken("")

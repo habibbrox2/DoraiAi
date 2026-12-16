@@ -138,6 +138,7 @@ import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.ui.adaptive.DoraiListDetailPaneScaffold
 import com.dorai.ai.ui.chat.ChatSpacing
+import com.dorai.ai.ui.chat.ChatTypography
 import com.dorai.ai.ui.chat.composables.AnimatedTypingDots
 import com.dorai.ai.ui.chat.composables.ChatCommandPalette
 import com.dorai.ai.ui.chat.composables.FreeProviderSuggestionsPanel
@@ -347,8 +348,8 @@ private fun QuickPromptCard(
             Text(
                 text = prompt,
                 color = colors.muted,
-                fontSize = 14.5.sp,
-                lineHeight = 22.sp,
+                fontSize = ChatTypography.bodyMedium,
+                lineHeight = ChatTypography.lineHeightTight,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
@@ -399,7 +400,7 @@ private fun ActionShortcutPill(
         Text(
             text = label,
             color = colors.text,
-            fontSize = 12.5.sp,
+            fontSize = ChatTypography.labelSmall,
             fontWeight = FontWeight.Medium,
         )
     }
@@ -501,8 +502,8 @@ internal fun ChatEmptyState(
                 Text(
                     text = modeBadge,
                     color = colors.primary,
-                    fontSize = 12.sp,
-                    lineHeight = 17.sp,
+                    fontSize = ChatTypography.labelSmall,
+                    lineHeight = ChatTypography.lineHeightTight,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier
                         .clip(RoundedCornerShape(999.dp))
@@ -517,8 +518,8 @@ internal fun ChatEmptyState(
             Text(
                 text = welcomeTitle,
                 color = colors.text,
-                fontSize = 26.sp,
-                lineHeight = 35.sp,
+                fontSize = ChatTypography.displayMedium,
+                lineHeight = ChatTypography.lineHeightDisplay,
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = (-0.4).sp,
             )
@@ -528,8 +529,8 @@ internal fun ChatEmptyState(
             Text(
                 text = stringResource(Res.string.chat_empty_subtitle),
                 color = colors.muted,
-                fontSize = 15.sp,
-                lineHeight = 23.sp,
+                fontSize = ChatTypography.bodyLarge,
+                lineHeight = ChatTypography.lineHeightRelaxed,
             )
 
             // F14: build mode needs explicit guidance — the quick prompts alone did
@@ -539,8 +540,8 @@ internal fun ChatEmptyState(
                 Text(
                     text = stringResource(Res.string.chat_empty_build_guidance),
                     color = colors.muted,
-                    fontSize = 12.5.sp,
-                    lineHeight = 18.sp,
+                    fontSize = ChatTypography.labelSmall,
+                    lineHeight = ChatTypography.lineHeightTight,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
