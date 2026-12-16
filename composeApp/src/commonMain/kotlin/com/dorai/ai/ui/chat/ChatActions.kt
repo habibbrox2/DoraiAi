@@ -45,6 +45,8 @@ data class ChatActions(
     val startVoiceInput: () -> Unit = {},
     /** Ends the current voice turn, keeping whatever was recognised so far. */
     val stopVoiceInput: () -> Unit = {},
+    /** Cancels the current voice turn and discards any pending voice reply. */
+    val cancelVoiceInput: () -> Unit = {},
     /** Reports that the assistant's answer is being spoken, or has finished. */
     val setVoiceSpeaking: (Boolean) -> Unit = {},
     /** Marks the pending voice reply as spoken so it is not repeated. */
