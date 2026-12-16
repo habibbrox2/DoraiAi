@@ -92,7 +92,7 @@ fun ThemeSwatchCard(
                 .border(BorderStroke(ringWidth, ringColor), shape)
                 .semantics {
                     contentDescription = palette.displayName
-                    selected = selected
+                    this.selected = selected
                 },
         ) {
             // Mockup content: title bar + secondary bar, accent dots, accent pill bottom-right.
