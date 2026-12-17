@@ -91,7 +91,10 @@ jobs:
           xcodebuild -showsdks | grep -E 'iOS|Simulator' || true
 
       - name: Resolve Xcode package dependencies
-        run: xcodebuild -resolvePackageDependencies -project iosApp/iosApp.xcodeproj -scheme iosApp
+        run: >-
+          xcodebuild -resolvePackageDependencies
+          -project iosApp/iosApp.xcodeproj -scheme iosApp
+          -derivedDataPath build/ios-derived-data
 
       # The Kotlin framework link (Gradle, run from the Xcode script phase)
       # needs -F search paths for SPM-built frameworks such as FirebaseCore;
@@ -111,6 +114,33 @@ jobs:
           echo "DORAI_FIREBASE_FRAMEWORK_DIRS=$(paste -sd: /tmp/fw-dirs.txt)" >> "$GITHUB_ENV"
           echo "Framework search dirs ($(wc -l < /tmp/fw-dirs.txt)):"
           grep -i firebase /tmp/fw-dirs.txt || true
+          ./gradlew --stop || true
+
+      # Firebase is built from source by SPM, so its .framework products do
+      # not exist until Xcode builds them - but the Kotlin script phase can
+      # run before them. Pass 1 builds the SPM products (its Kotlin link
+      # failure is expected and ignored); pass 2 then finds the built
+      # frameworks and the Kotlin link succeeds.
+      - name: Build iOS Simulator app (pass 1 - build SPM products)
+        run: >-
+          xcodebuild
+          -project iosApp/iosApp.xcodeproj
+          -scheme iosApp
+          -configuration Debug
+          -destination 'generic/platform=iOS Simulator'
+          -derivedDataPath build/ios-derived-data
+          ARCHS=arm64
+          ONLY_ACTIVE_ARCH=YES
+          CODE_SIGNING_ALLOWED=NO
+          build || true
+
+      - name: Locate built framework search paths for Kotlin link (pass 2)
+        run: |
+          find build/ios-derived-data -type d -name '*.framework' -prune \
+            | xargs -n1 dirname | sort -u > /tmp/fw-dirs2.txt
+          echo "DORAI_FIREBASE_FRAMEWORK_DIRS=$(paste -sd: /tmp/fw-dirs2.txt)" >> "$GITHUB_ENV"
+          echo "Framework search dirs ($(wc -l < /tmp/fw-dirs2.txt)):"
+          grep -i firebase /tmp/fw-dirs2.txt || true
           ./gradlew --stop || true
 
       - name: Build iOS Simulator app without code signing
