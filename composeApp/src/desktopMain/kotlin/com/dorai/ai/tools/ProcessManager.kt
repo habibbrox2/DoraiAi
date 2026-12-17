@@ -4,6 +4,7 @@ import com.dorai.ai.source.GitCommandPolicy
 import java.io.File
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -28,6 +29,17 @@ class ProcessManager {
 
     private val sessions = ConcurrentHashMap<String, Session>()
     private val nextId = AtomicInteger(1)
+
+    /**
+     * Dedicated pool for drain/monitor tasks. The common ForkJoinPool must not be used here: on
+     * few-core machines its parallelism can be consumed by blocking drain threads from earlier
+     * sessions, delaying a monitor task until after the process already finished on its own —
+     * which silently turns a timeout into a normal completion. A cached pool starts every
+     * monitor immediately; threads are daemon so they never block JVM shutdown.
+     */
+    private val ioExecutor = Executors.newCachedThreadPool { runnable ->
+        Thread(runnable, "process-manager-io").apply { isDaemon = true }
+    }
 
     fun startBackground(
         command: String,
@@ -125,45 +137,58 @@ class ProcessManager {
         sessions[sessionId] = session
 
         // Drain stdout/stderr in background threads with bounded buffers
-        val stdoutDrain = CompletableFuture.runAsync {
-            process.inputStream.bufferedReader(Charsets.UTF_8).forEachLine { line ->
-                synchronized(session.stdoutBuffer) {
-                    if (session.stdoutBuffer.length < MAX_OUTPUT_LENGTH) {
-                        session.stdoutBuffer.appendLine(line)
+        val stdoutDrain = CompletableFuture.runAsync(
+            Runnable {
+                process.inputStream.bufferedReader(Charsets.UTF_8).forEachLine { line ->
+                    synchronized(session.stdoutBuffer) {
+                        if (session.stdoutBuffer.length < MAX_OUTPUT_LENGTH) {
+                            session.stdoutBuffer.appendLine(line)
+                        }
                     }
                 }
-            }
-        }
-        val stderrDrain = CompletableFuture.runAsync {
-            process.errorStream.bufferedReader(Charsets.UTF_8).forEachLine { line ->
-                synchronized(session.stderrBuffer) {
-                    if (session.stderrBuffer.length < MAX_OUTPUT_LENGTH) {
-                        session.stderrBuffer.appendLine(line)
+            },
+            ioExecutor,
+        )
+        val stderrDrain = CompletableFuture.runAsync(
+            Runnable {
+                process.errorStream.bufferedReader(Charsets.UTF_8).forEachLine { line ->
+                    synchronized(session.stderrBuffer) {
+                        if (session.stderrBuffer.length < MAX_OUTPUT_LENGTH) {
+                            session.stderrBuffer.appendLine(line)
+                        }
                     }
                 }
-            }
-        }
+            },
+            ioExecutor,
+        )
 
-        // Monitor for completion/timeout
-        CompletableFuture.runAsync {
-            val completed = process.waitFor(timeoutSeconds, TimeUnit.SECONDS)
-            if (!completed) {
-                process.destroyForcibly()
-                session.timedOut = true
-                session.exitCode = -1
-            } else {
-                session.exitCode = process.exitValue()
-            }
-            try {
-                stdoutDrain.get(5, TimeUnit.SECONDS)
-            } catch (_: Exception) {
-            }
-            try {
-                stderrDrain.get(5, TimeUnit.SECONDS)
-            } catch (_: Exception) {
-            }
-            session.finished = true
-        }
+        // Monitor for completion/timeout. The deadline is measured from process start, not
+        // from whenever this task happens to be scheduled: if scheduling is delayed, the
+        // remaining budget shrinks instead of silently extending the allowed runtime.
+        CompletableFuture.runAsync(
+            Runnable {
+                val elapsedMs = System.currentTimeMillis() - session.startTime
+                val remainingMs = (timeoutSeconds * 1_000 - elapsedMs).coerceAtLeast(0)
+                val completed = process.waitFor(remainingMs, TimeUnit.MILLISECONDS)
+                if (!completed) {
+                    process.destroyForcibly()
+                    session.timedOut = true
+                    session.exitCode = -1
+                } else {
+                    session.exitCode = process.exitValue()
+                }
+                try {
+                    stdoutDrain.get(5, TimeUnit.SECONDS)
+                } catch (_: Exception) {
+                }
+                try {
+                    stderrDrain.get(5, TimeUnit.SECONDS)
+                } catch (_: Exception) {
+                }
+                session.finished = true
+            },
+            ioExecutor,
+        )
 
         return mapOf(
             "success" to true,
