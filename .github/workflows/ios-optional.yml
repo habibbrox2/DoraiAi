@@ -105,6 +105,7 @@ jobs:
       - name: Integrate SwiftPM linkage package into Xcode project
         run: |
           export XCODEPROJ_PATH="$PWD/iosApp/iosApp.xcodeproj"
+          export GRADLE_PROJECT_PATH=:composeApp
           ./gradlew :composeApp:integrateLinkagePackage
           ./gradlew :composeApp:integrateEmbedAndSign
           ./gradlew --stop || true
