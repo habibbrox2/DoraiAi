@@ -6,6 +6,7 @@ import com.dorai.ai.network.tools.Tool
 import com.dorai.ai.network.tools.ToolInfo
 import com.dorai.ai.network.tools.ToolSchema
 import com.dorai.ai.tools.isBlockedFetchHost
+import com.dorai.ai.tools.resolveRedirect
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.tool_define_word_description
 import dorai.composeapp.generated.resources.tool_define_word_name
@@ -63,11 +64,13 @@ import dorai.composeapp.generated.resources.tool_search_js_libraries_description
 import dorai.composeapp.generated.resources.tool_search_js_libraries_name
 import dorai.composeapp.generated.resources.tool_search_openalex_works_description
 import dorai.composeapp.generated.resources.tool_search_openalex_works_name
+import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsChannel
+import io.ktor.http.HttpHeaders
 import io.ktor.http.Url
 import io.ktor.http.isSuccess
 import io.ktor.utils.io.readRemaining
@@ -201,11 +204,28 @@ internal const val MAX_RESPONSE_BYTES = 128L * 1024
 // and made the tool fail. The downstream 20K tool-result truncation still bounds
 // what reaches the model, so only this tool gets the larger read cap.
 internal const val OPENFDA_MAX_RESPONSE_BYTES = 512L * 1024
+
+/** Manual redirect hops allowed per call; every hop re-runs [validatePublicApiUrl]. */
+internal const val MAX_REDIRECTS = 3
+
+/** Cap on any model-supplied argument value, in characters (before percent-encoding). */
+internal const val MAX_QUERY_CHARS = 1_000
+
+internal const val FAKE_DATA_NOTICE =
+    "FAKE placeholder data from JSONPlaceholder, for API testing only — never present it as real-world facts or news."
+
+internal const val OPENFDA_DISCLAIMER =
+    "openFDA disclaimer: do not rely on openFDA to make decisions regarding medical care; results are unvalidated."
+
 private const val USER_AGENT = "Mozilla/5.0 (compatible; DORAI-AI/1.0)"
 
 private val json = Json { ignoreUnknownKeys = true }
 
 private val client = httpClient {
+    // Redirects are followed by hand in fetchJson so every hop re-runs the host
+    // validation — automatic following let an allowlisted host bounce the request
+    // to an arbitrary host/scheme (same pattern as FetchUrlTool).
+    followRedirects = false
     install(HttpTimeout) {
         requestTimeoutMillis = 12_000
         connectTimeoutMillis = 8_000
@@ -226,20 +246,57 @@ private class PublicApiTool(
 }
 
 /**
+ * Re-check scheme, exact host, absence of URL credentials, default port and the shared SSRF
+ * host guard. Runs on the initial URL and again on every redirect hop — [expectedHost] is
+ * always the original allowlisted host, so redirects are same-host-only by construction.
+ */
+internal fun validatePublicApiUrl(url: Url, expectedHost: String) {
+    require(url.protocol.name.equals("https", ignoreCase = true)) { "only https is allowed" }
+    require(url.host.equals(expectedHost, ignoreCase = true)) { "unexpected host: ${url.host}" }
+    require(url.port == 443) { "unexpected port: ${url.port}" }
+    require(url.encodedUser.isNullOrEmpty() && url.encodedPassword.isNullOrEmpty()) { "credentials in the URL are not allowed" }
+    require(!isBlockedFetchHost(url.host)) { "blocked host: ${url.host}" }
+}
+
+private suspend fun sendPublicApiRequest(httpClient: HttpClient, url: Url): HttpResponse = httpClient.get(url) {
+    header("User-Agent", USER_AGENT)
+    header("Accept", "application/json")
+}
+
+/**
  * Fetch a JSON document from a fixed host. The host is an exact-match allowlist entry owned by
  * this file; [url] is built from constants plus encoded user values, never from raw model input.
+ * Automatic redirects are disabled on the client; 3xx responses are followed manually (at most
+ * [MAX_REDIRECTS] hops) only when the Location target passes [validatePublicApiUrl] against the
+ * same original host. [httpClient] is injectable for MockEngine redirect tests.
  */
-private suspend fun fetchJson(host: String, url: String, maxBytes: Long = MAX_RESPONSE_BYTES): Map<String, Any?> {
-    val parsed = runCatching { Url(url) }.getOrNull()
+internal suspend fun fetchJson(
+    host: String,
+    url: String,
+    maxBytes: Long = MAX_RESPONSE_BYTES,
+    httpClient: HttpClient = client,
+): Map<String, Any?> {
+    var current = runCatching { Url(url) }.getOrNull()
         ?: error("invalid public API URL")
-    require(parsed.protocol.name.equals("https", ignoreCase = true)) { "only https is allowed" }
-    require(parsed.host.equals(host, ignoreCase = true)) { "unexpected host: ${parsed.host}" }
-    require(parsed.encodedUser.isNullOrEmpty() && parsed.encodedPassword.isNullOrEmpty()) { "credentials in the URL are not allowed" }
-    require(!isBlockedFetchHost(parsed.host)) { "blocked host: ${parsed.host}" }
+    validatePublicApiUrl(current, host)
+    // The manual hop loop below is only sound when the client does not auto-follow
+    // redirects behind it; the production client sets followRedirects=false.
 
-    val response: HttpResponse = client.get(parsed) {
-        header("User-Agent", USER_AGENT)
-        header("Accept", "application/json")
+    var response = sendPublicApiRequest(httpClient, current)
+    var hops = 0
+    while (response.status.value in 300..399) {
+        val location = response.headers[HttpHeaders.Location] ?: break
+        if (++hops > MAX_REDIRECTS) {
+            return mapOf(
+                "success" to false,
+                "status" to response.status.value,
+                "error" to "too many redirects",
+            )
+        }
+        current = runCatching { resolveRedirect(current, location) }.getOrNull()
+            ?: error("invalid redirect")
+        validatePublicApiUrl(current, host)
+        response = sendPublicApiRequest(httpClient, current)
     }
     val raw = response.bodyAsChannel()
         .readRemaining(maxBytes)
@@ -312,13 +369,25 @@ private fun encode(value: String, spaceAsPlus: Boolean): String = buildString {
     }
 }
 
-private fun Map<String, Any>.required(name: String): String = this[name]?.toString()?.trim()
-    ?.takeIf { it.isNotEmpty() }
-    ?: error("$name is required")
+private fun checkedLength(name: String, value: String): String {
+    require(value.length <= MAX_QUERY_CHARS) { "$name is too long (max $MAX_QUERY_CHARS characters)" }
+    return value
+}
 
-private fun Map<String, Any>.optional(name: String, default: String = ""): String = this[name]?.toString()?.trim()?.takeIf { it.isNotEmpty() } ?: default
+private fun Map<String, Any>.required(name: String): String = checkedLength(
+    name,
+    this[name]?.toString()?.trim()?.takeIf { it.isNotEmpty() } ?: error("$name is required"),
+)
 
-private fun numberArg(args: Map<String, Any>, name: String): String? = args[name]?.toString()?.trim()?.takeIf { it.toDoubleOrNull() != null }
+private fun Map<String, Any>.optional(name: String, default: String = ""): String = this[name]?.toString()?.trim()?.takeIf { it.isNotEmpty() }?.let { checkedLength(name, it) } ?: default
+
+private fun numberArg(args: Map<String, Any>, name: String): String? = args[name]?.toString()?.trim()?.takeIf { it.length <= MAX_QUERY_CHARS && it.toDoubleOrNull() != null }
+
+/**
+ * Prepend disclosure [markers] to a successful [fetchJson] result. Markers come first so they
+ * survive the downstream 20K tool-result truncation; failed results pass through unchanged.
+ */
+internal fun withDataMarkers(result: Map<String, Any?>, markers: Map<String, Any>): Map<String, Any?> = if (result["success"] != true) result else markers + result
 
 /** Accept both JSON `2026` and `2026.0` from models that emit every number as a double. */
 private fun fourDigitYearArg(args: Map<String, Any>): String? = args["year"]?.toString()?.trim()
@@ -834,7 +903,10 @@ private val testPostTool = PublicApiTool(
     run = { args ->
         val id = args.optional("id").removeSuffix(".0").toIntOrNull()
         require(id != null && id in 1..100) { "id must be an integer in 1..100" }
-        fetchJson("jsonplaceholder.typicode.com", testPostUrl(id))
+        withDataMarkers(
+            fetchJson("jsonplaceholder.typicode.com", testPostUrl(id)),
+            mapOf("fake_data" to true, "data_notice" to FAKE_DATA_NOTICE),
+        )
     },
 )
 
@@ -891,5 +963,10 @@ private val openFdaDrugLabelTool = PublicApiTool(
             "search" to ParameterSchema("string", "Drug or condition search text, e.g. 'aspirin'. Matches label fields including brand and generic names.", true),
         ),
     ),
-    run = { args -> fetchJson("api.fda.gov", openFdaDrugLabelUrl(args.required("search")), OPENFDA_MAX_RESPONSE_BYTES) },
+    run = { args ->
+        withDataMarkers(
+            fetchJson("api.fda.gov", openFdaDrugLabelUrl(args.required("search")), OPENFDA_MAX_RESPONSE_BYTES),
+            mapOf("medical_disclaimer" to OPENFDA_DISCLAIMER, "unvalidated" to true),
+        )
+    },
 )
