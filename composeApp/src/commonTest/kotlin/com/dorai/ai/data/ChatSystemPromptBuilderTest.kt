@@ -1,5 +1,6 @@
 package com.dorai.ai.data
 
+import com.dorai.ai.bangladesh.BANGLADESH_PRIORITY_SECTION
 import com.dorai.ai.network.dtos.supabase.SupabaseMatchMemoryResultDto
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -162,7 +163,7 @@ class ChatSystemPromptBuilderTest {
     @Test
     fun `CHAT_REMOTE default emits soul + Structured Learning + Automation + context`() {
         val out = build(SystemPromptVariant.CHAT_REMOTE)
-        assertTrue(out.startsWith("You are DORAI AI."))
+        assertTrue("You are DORAI AI." in out)
         assertTrue("## Structured Learning" in out)
         assertTrue("## Automation" in out)
         assertTrue("## Context" in out)
@@ -270,7 +271,8 @@ class ChatSystemPromptBuilderTest {
             memoryEnabled = false,
             schedulingEnabled = false,
         )
-        val expected = "You're a personal assistant.\n\n" +
+        val expected = BANGLADESH_PRIORITY_SECTION + "\n\n" +
+            "You're a personal assistant.\n\n" +
             DEFAULT_LANGUAGE_POINTER + "\n\n" +
             DEFAULT_HONESTY_RULE + "\n\n" +
             DEFAULT_ACTING_SECTION + "\n\n" +
@@ -482,7 +484,7 @@ class ChatSystemPromptBuilderTest {
     @Test
     fun `CHAT_LOCAL default emits only soul + context`() {
         val out = build(SystemPromptVariant.CHAT_LOCAL)
-        assertTrue(out.startsWith("You are DORAI AI."))
+        assertTrue("You are DORAI AI." in out)
         assertTrue("## Context" in out)
         assertFalse("## Structured Learning" in out)
     }
@@ -651,6 +653,15 @@ class ChatSystemPromptBuilderTest {
 
     // endregion
 
+    @Test
+    fun `Bangladesh priority section is the first instruction in both variants`() {
+        for (variant in SystemPromptVariant.entries) {
+            val out = build(variant)
+            assertTrue(out.startsWith(BANGLADESH_PRIORITY_SECTION), "Variant $variant must open with the Bangladesh priority section")
+            assertTrue(out.indexOf("Bangladesh Priority") < out.indexOf("You are DORAI AI."))
+        }
+    }
+
     // region Golden snapshots
 
     @Test
@@ -665,7 +676,8 @@ class ChatSystemPromptBuilderTest {
             pendingTasks = listOf(task(description = "ignored task")),
             uiMode = ChatPromptUiMode.DYNAMIC_UI,
         )
-        val expected = "You are DORAI AI, a helpful assistant.\n\n" +
+        val expected = BANGLADESH_PRIORITY_SECTION + "\n\n" +
+            "You are DORAI AI, a helpful assistant.\n\n" +
             DEFAULT_LANGUAGE_POINTER + "\n\n" +
             DEFAULT_HONESTY_RULE + "\n\n" +
             DEFAULT_TOOL_USE_SECTION + "\n\n" +

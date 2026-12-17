@@ -11,6 +11,7 @@ import com.dorai.ai.network.tools.Tool
 import com.dorai.ai.network.tools.ToolInfo
 import com.dorai.ai.network.tools.ToolSchema
 import com.dorai.ai.openUrl
+import com.dorai.ai.tools.publicapi.PublicApiTools
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.tool_check_bd_sim_balance_description
 import dorai.composeapp.generated.resources.tool_check_bd_sim_balance_name
@@ -534,7 +535,9 @@ object CommonTools {
         dialUssdToolInfo,
         checkBdSimBalanceToolInfo,
         detectSimOperatorToolInfo,
+        PublicApiTools.groupInfo,
     ) +
+        PublicApiTools.toolInfos +
         listOf(memoryStoreToolInfo, memoryForgetToolInfo, memoryLearnToolInfo, memoryReinforceToolInfo) +
         SchedulingTools.schedulingToolDefinitions +
         HeartbeatTools.heartbeatToolDefinitions +
@@ -575,6 +578,9 @@ object CommonTools {
         }
         if (isToolEnabled(appSettings, detectSimOperatorToolInfo)) {
             add(detectSimOperatorTool)
+        }
+        if (isToolEnabled(appSettings, PublicApiTools.groupInfo)) {
+            addAll(PublicApiTools.all)
         }
     }
 

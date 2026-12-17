@@ -8,6 +8,7 @@
 
 package com.dorai.ai.data
 
+import com.dorai.ai.bangladesh.BANGLADESH_PRIORITY_SECTION
 import com.dorai.ai.network.dtos.supabase.SupabaseMatchMemoryResultDto
 import com.dorai.ai.skills.SkillManifest
 import kotlin.time.Instant
@@ -213,6 +214,10 @@ internal fun buildChatSystemPrompt(
     agentMode: String = "build",
     retrievedMemories: List<SupabaseMatchMemoryResultDto> = emptyList(),
 ): String = buildString {
+    // Bangladesh-first policy is deliberately the very first instruction in the prompt.
+    append(BANGLADESH_PRIORITY_SECTION)
+    if (isNotEmpty()) append("\n\n")
+
     agentModeSection(agentMode)?.let { section ->
         append(section)
         if (isNotEmpty()) append("\n\n")

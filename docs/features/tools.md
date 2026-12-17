@@ -1,6 +1,6 @@
 # Tools
 
-**Last verified:** 2026-11-22
+**Last verified:** 2026-12-17
 
 DORAI AI's tools feature allows the AI to execute external functions during conversations — web search, notifications, calendar events, device actions, shell commands, memory operations, and more. Tools are defined with a schema, executed with safety guards, and managed through per-tool toggles in settings.
 
@@ -37,6 +37,42 @@ An argument explicitly sent as JSON `null` is treated as not provided, so the to
 | `get_location_from_ip` | Get estimated location from IP address | Disabled on fresh install (opt-in) |
 | `open_url` | Open a URL, link, or local file on the device | Enabled |
 | `fetch_url` | Fetch an http(s) URL and return the response body to the agent (GET, POST, HEAD). Blocks loopback, private, link-local and CGNAT addresses (including IPv4-mapped IPv6 and numeric shorthands like `2130706433`), checked again on every redirect hop (GET/HEAD follow up to 5 redirects; POST never redirects). Hostnames that only resolve to private addresses are not detected. Reads at most 512 KB of the body, which is then subject to the global 20K tool-result truncation. Used for reading pages and acting on links from emails (e.g. RFC 8058 one-click unsubscribe). | Enabled |
+
+### Public API tools (key-free)
+
+A curated starter pack of twenty-one genuinely free HTTPS REST APIs is available behind one master switch (`public_api_tools`) in Settings → Tools. The individual tools have no separate toggles. They are all read-only, need no API key, and are exposed only when the group switch is on. Tool names and descriptions are localized in English and Bengali Compose Resources:
+
+| Tool | Source | Description |
+|---|---|---|
+| `get_weather` | Open-Meteo | Current weather and 3-day forecast for a city or coordinates |
+| `get_country_info` | REST Countries | Country facts including capital, population, currencies and flag |
+| `get_exchange_rates` | Frankfurter / ECB | Currency rates, optionally filtered to target codes |
+| `get_public_holidays` | Nager.Date | Public holidays for a country code and year |
+| `define_word` | Free Dictionary API | English definitions, phonetics and examples |
+| `search_books` | Open Library | Book title/author/subject search |
+| `get_cat_fact` | Cat Fact Ninja | A random cat fact |
+| `get_random_joke` | Chuck Norris API | A random joke |
+| `get_coin_price` | CoinGecko | Crypto prices (public demo, rate limited) |
+| `predict_age` | Agify | Statistical age estimate for a first name |
+| `get_banglapedia_article` | Banglapedia | Bangladesh encyclopedia article extract via its public MediaWiki `/api.php` (no key, bounded extract). `language=bn` uses the Bengali edition (`bn.banglapedia.org`) |
+| `get_us_treasury_debt` | US FiscalData | Latest US public debt outstanding and holdings (no key) |
+| `get_india_mutual_fund` | MFAPI | Indian mutual fund scheme search and latest NAV (no key) |
+| `lookup_card_bin` | Binlist | Card BIN/IIN issuer, network and country from the first 6-8 digits (no key; never a full card number) |
+| `get_metal_price` | goldprice.dev | Delayed spot metal prices, keyless tier (rate-limited) |
+| `get_billionaire_rankings` | Billionaire Tracker | Live richest-people net worth, free top 25 (attribution required) |
+| `search_federal_register` | Federal Register | Search US Federal Register documents (no key) |
+| `get_us_agency_spending` | USAspending.gov | Federal agency overview by toptier code (no key) |
+| `lookup_brazil_postal_code` | BrasilAPI | Brazilian CEP postal-code address lookup (no key) |
+| `get_us_labor_stats` | Bureau of Labor Statistics | US labor time series by series id, public v1 API (no key for occasional lookups) |
+| `get_fbi_wanted` | FBI Wanted | FBI wanted persons list from `api.fbi.gov` (no key observed 2026-12-17) |
+
+`get_weather` resolves common Bangladeshi cities (Dhaka, Chattogram/Chittagong/CTG, Sylhet, Rajshahi, Khulna, Barisal/Barishal, Rangpur, Mymensingh, Narayanganj, Gazipur) from offline coordinate presets before trying Open-Meteo geocoding, so Bangladesh queries do not depend on a second network hop. No public API could be verified for WeatherBD, so Open-Meteo remains the weather source.
+
+Security posture: hosts are a fixed allowlist compiled into `PublicApiTools.kt`; the model never supplies a URL or a host, only typed values which are percent-encoded before they enter a path or query. Every request is re-checked for HTTPS, exact host match, absence of URL credentials and the shared SSRF host guard. Responses are capped at 128 KB before the global 20K tool-result truncation. APIs needing authentication or non-GET methods remain an MCP concern.
+
+`fetch_url` is still the tool for arbitrary URLs. MCP servers remain the extension point for authenticated or stateful integrations.
+
+Bangladesh-first behavior is documented in `docs/features/bangladesh-priority.md`: the `## Bangladesh Priority (highest)` section is composed first in the chat system prompt, and these tools supply the data it asks the agent to gather.
 
 #### open_url platform behavior
 
@@ -268,7 +304,7 @@ Tool availability is controlled at multiple levels:
 - **Sandbox install gate (Android)** — `execute_shell_command`, `manage_process`, and `ssh_configure_host` are surfaced only when the Linux sandbox is actually installed (Ready) *and* the sandbox toggle is on. Until the sandbox is installed these tools are not sent to the model at all; the sandbox toggle itself is hidden until install completes, so there is no state in which they ride along without a working sandbox behind them
 - **Per-tool toggles** — individual tools can be enabled or disabled in settings, persisted with a `tool_enabled_` key prefix
 - **Default state** — most tools default to enabled; desktop's `execute_shell_command` defaults to disabled. On Android the shell has no per-tool switch — it follows the sandbox switch, which is on by default once the sandbox is installed
-- **Master-toggle-only** — memory, scheduling, heartbeat, email, SMS, and notification tools have no individual per-tool toggle; they are on whenever their master switch in Settings → Agent is on (heartbeat is bundled with the scheduling switch). The Android sandbox tools and desktop's `manage_process` are gated the same way — by the sandbox switch and the shell switch respectively — and likewise carry no switch of their own
+- **Master-toggle-only** — memory, scheduling, heartbeat, email, SMS, and notification tools have no individual per-tool toggle; they are on whenever their master switch in Settings → Agent is on (heartbeat is bundled with the scheduling switch). The twenty-one public-API tools are gated the same way by the `public_api_tools` switch in Settings → Tools. The Android sandbox tools and desktop's `manage_process` are gated the same way — by the sandbox switch and the shell switch respectively — and likewise carry no switch of their own
 - **Approval classification** — MCP-only approval (as of 2026-11-13): only MCP connector tools ask the user before running, using the confirmation card as before. **Every non-MCP tool — shell commands, file writes/deletes, GitHub write tools (`github_commit`, `github_push`, `github_create_pull_request`), device actions, SMS/USSD, email, everything — executes without a prompt.** Memory tools (`memory_store`, `memory_forget`, `memory_learn`, `memory_reinforce`) were already prompt-free; they remain governed by the memory master switch. (Earlier builds asked for approval on some non-MCP tools; that policy was deliberately retired — see CHANGELOG.)
 - **On-device (LiteRT) allowlist** — when the active model is an on-device LiteRT model, only a small allowlist of tools is exposed regardless of which other tools are enabled. The current allowlist is: `get_local_time`, `get_location_from_ip`, `web_search`, `open_url`, `memory_store`, `memory_forget`, `memory_reinforce`, `execute_shell_command`, and the device actions (`flashlight_on`, `flashlight_off`, `create_contact`, `send_email`, `show_location_on_map`, `open_wifi_settings`, `create_calendar_event`). Memory tools beyond the three listed, email tools, scheduling tools, and heartbeat tools are not surfaced to local models even when their master switches are on.
 
@@ -344,6 +380,8 @@ The interactive-mode top bar shows only the static title — loading is surfaced
 | `composeApp/src/commonMain/.../tools/AgentToolSet.kt` | Shared gating every platform's available-tools list is built from |
 | `composeApp/src/commonMain/.../tools/WebSearchTool.kt` | `web_search` |
 | `composeApp/src/commonMain/.../tools/FetchUrlTool.kt` | `fetch_url` with private-address and redirect checks |
+| `composeApp/src/commonMain/.../tools/publicapi/PublicApiTools.kt` | Curated key-free public-API tools, fixed host allowlist, BD city presets, encoding and JSON flattening |
+| `composeApp/src/commonTest/.../tools/publicapi/PublicApiToolsTest.kt` | URL building, encoding, JSON conversion and group-toggle regression tests |
 | `composeApp/src/commonMain/.../tools/SchedulingTools.kt` | `schedule_task`, `list_tasks`, `cancel_task` |
 | `composeApp/src/commonMain/.../tools/HeartbeatTools.kt` | `promote_learning` |
 | `composeApp/src/commonMain/.../tools/EmailTools.kt` | Email tools |
