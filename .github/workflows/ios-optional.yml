@@ -96,56 +96,19 @@ jobs:
           -project iosApp/iosApp.xcodeproj -scheme iosApp
           -derivedDataPath build/ios-derived-data
 
-      # The Kotlin framework link (Gradle, run from the Xcode script phase)
-      # needs -F search paths for SPM-built frameworks such as FirebaseCore;
-      # Gradle cannot know the DerivedData locations on its own. Collect every
-      # .framework slice parent dir (plus future build-products dirs) and pass
-      # them through the environment; composeApp/build.gradle.kts turns them
-      # into linkerOpts. The Gradle daemon is stopped so it re-reads the env.
-      - name: Locate SPM framework search paths for Kotlin link
+      # GitLive 3.x publishes its firebase-ios-sdk dependency as SwiftPM
+      # metadata; the Kotlin plugin generates a synthetic linkage package
+      # and links Firebase itself during the Xcode build, but the package
+      # must be integrated into the Xcode project first (this edits
+      # project.pbxproj in the ephemeral CI workspace; locally on macOS,
+      # run the same command once and commit the pbxproj change).
+      - name: Integrate SwiftPM linkage package into Xcode project
         run: |
-          find "$PWD/build/ios-derived-data/SourcePackages" -type d -name '*.framework' -prune \
-            | xargs -n1 dirname | sort -u > /tmp/fw-dirs.txt
-          for cfg in Debug Release; do
-            for sdk in iphonesimulator iphoneos; do
-              echo "$PWD/build/ios-derived-data/Build/Products/$cfg-$sdk" >> /tmp/fw-dirs.txt
-            done
-          done
-          echo "DORAI_FIREBASE_FRAMEWORK_DIRS=$(paste -sd: /tmp/fw-dirs.txt)" >> "$GITHUB_ENV"
-          mkdir -p composeApp/build && cp /tmp/fw-dirs.txt composeApp/build/firebase-fw-dirs.txt
-          echo "Framework search dirs ($(wc -l < /tmp/fw-dirs.txt)):"
-          grep -i firebase /tmp/fw-dirs.txt || true
+          export XCODEPROJ_PATH="$PWD/iosApp/iosApp.xcodeproj"
+          ./gradlew :composeApp:integrateLinkagePackage
+          ./gradlew :composeApp:integrateEmbedAndSign
           ./gradlew --stop || true
-
-      # Firebase is built from source by SPM, so its .framework products do
-      # not exist until Xcode builds them - but the Kotlin script phase can
-      # run before them. Pass 1 builds the SPM products (its Kotlin link
-      # failure is expected and ignored); pass 2 then finds the built
-      # frameworks and the Kotlin link succeeds.
-      - name: Build iOS Simulator app (pass 1 - build SPM products)
-        run: >-
-          xcodebuild
-          -project iosApp/iosApp.xcodeproj
-          -scheme iosApp
-          -configuration Debug
-          -destination 'generic/platform=iOS Simulator'
-          -derivedDataPath build/ios-derived-data
-          ARCHS=arm64
-          ONLY_ACTIVE_ARCH=YES
-          CODE_SIGNING_ALLOWED=NO
-          build || true
-
-      - name: Locate built framework search paths for Kotlin link (pass 2)
-        run: |
-          find "$PWD/build/ios-derived-data" -type d -name '*.framework' -prune \
-            | xargs -n1 dirname | sort -u > /tmp/fw-dirs2.txt
-          echo "DORAI_FIREBASE_FRAMEWORK_DIRS=$(paste -sd: /tmp/fw-dirs2.txt)" >> "$GITHUB_ENV"
-          mkdir -p composeApp/build && cp /tmp/fw-dirs2.txt composeApp/build/firebase-fw-dirs.txt
-          echo "Framework search dirs ($(wc -l < /tmp/fw-dirs2.txt)):"
-          grep -i firebase /tmp/fw-dirs2.txt || true
-          echo "FirebaseCore locations:"
-          find "$PWD/build/ios-derived-data" -maxdepth 8 \( -name 'FirebaseCore.xcframework' -o -name 'FirebaseCore.framework' \) | head -10 || true
-          ./gradlew --stop || true
+          git status --short | head -20
 
       - name: Build iOS Simulator app without code signing
         run: >-
