@@ -74,7 +74,7 @@ A curated starter pack of twenty-seven genuinely free HTTPS REST APIs is availab
 
 `get_weather` resolves common Bangladeshi cities (Dhaka, Chattogram/Chittagong/CTG, Sylhet, Rajshahi, Khulna, Barisal/Barishal, Rangpur, Mymensingh, Narayanganj, Gazipur) from offline coordinate presets before trying Open-Meteo geocoding, so Bangladesh queries do not depend on a second network hop. No public API could be verified for WeatherBD, so Open-Meteo remains the weather source.
 
-Security posture: hosts are a fixed allowlist compiled into `PublicApiTools.kt`; the model never supplies a URL or a host, only typed values which are percent-encoded before they enter a path or query. Every request is re-checked for HTTPS, exact host match, absence of URL credentials and the shared SSRF host guard. Responses are capped at 128 KB before the global 20K tool-result truncation. APIs needing authentication or non-GET methods remain an MCP concern.
+Security posture: hosts are a fixed allowlist compiled into `PublicApiTools.kt`; the model never supplies a URL or a host, only typed values which are percent-encoded before they enter a path or query. Every request is re-checked for HTTPS, exact host match, absence of URL credentials and the shared SSRF host guard. Responses are capped at 128 KB before the global 20K tool-result truncation (`get_openfda_drug_label` reads up to 512 KB because single label payloads exceed the shared cap — e.g. one `aspirin` label measured ~132 KB — and the 20K truncation still bounds what reaches the model). APIs needing authentication or non-GET methods remain an MCP concern.
 
 `fetch_url` is still the tool for arbitrary URLs. MCP servers remain the extension point for authenticated or stateful integrations.
 

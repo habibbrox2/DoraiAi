@@ -194,7 +194,13 @@ object PublicApiTools {
 // Shared HTTP + JSON plumbing
 // ---------------------------------------------------------------------------
 
-private const val MAX_RESPONSE_BYTES = 128L * 1024
+internal const val MAX_RESPONSE_BYTES = 128L * 1024
+
+// openFDA drug label payloads routinely exceed the shared 128 KB cap (a single
+// aspirin label was measured at ~132 KB), which truncated the JSON mid-document
+// and made the tool fail. The downstream 20K tool-result truncation still bounds
+// what reaches the model, so only this tool gets the larger read cap.
+internal const val OPENFDA_MAX_RESPONSE_BYTES = 512L * 1024
 private const val USER_AGENT = "Mozilla/5.0 (compatible; DORAI-AI/1.0)"
 
 private val json = Json { ignoreUnknownKeys = true }
@@ -223,7 +229,7 @@ private class PublicApiTool(
  * Fetch a JSON document from a fixed host. The host is an exact-match allowlist entry owned by
  * this file; [url] is built from constants plus encoded user values, never from raw model input.
  */
-private suspend fun fetchJson(host: String, url: String): Map<String, Any?> {
+private suspend fun fetchJson(host: String, url: String, maxBytes: Long = MAX_RESPONSE_BYTES): Map<String, Any?> {
     val parsed = runCatching { Url(url) }.getOrNull()
         ?: error("invalid public API URL")
     require(parsed.protocol.name.equals("https", ignoreCase = true)) { "only https is allowed" }
@@ -236,7 +242,7 @@ private suspend fun fetchJson(host: String, url: String): Map<String, Any?> {
         header("Accept", "application/json")
     }
     val raw = response.bodyAsChannel()
-        .readRemaining(MAX_RESPONSE_BYTES)
+        .readRemaining(maxBytes)
         .readByteArray()
         .decodeToString()
 
@@ -885,5 +891,5 @@ private val openFdaDrugLabelTool = PublicApiTool(
             "search" to ParameterSchema("string", "Drug or condition search text, e.g. 'aspirin'. Matches label fields including brand and generic names.", true),
         ),
     ),
-    run = { args -> fetchJson("api.fda.gov", openFdaDrugLabelUrl(args.required("search"))) },
+    run = { args -> fetchJson("api.fda.gov", openFdaDrugLabelUrl(args.required("search")), OPENFDA_MAX_RESPONSE_BYTES) },
 )

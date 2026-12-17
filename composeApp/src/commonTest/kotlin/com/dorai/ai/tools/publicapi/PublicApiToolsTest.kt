@@ -111,6 +111,10 @@ class PublicApiToolsTest {
         assertTrue("fl%5B%5D=identifier&fl%5B%5D=title" in archive)
 
         assertEquals("https://api.fda.gov/drug/label.json?search=aspirin&limit=1", openFdaDrugLabelUrl("aspirin"))
+
+        // openFDA label payloads exceed the shared 128 KB cap; the tool uses its own larger cap.
+        assertEquals(512L * 1024, OPENFDA_MAX_RESPONSE_BYTES)
+        assertTrue(OPENFDA_MAX_RESPONSE_BYTES > MAX_RESPONSE_BYTES)
     }
 
     @Test
