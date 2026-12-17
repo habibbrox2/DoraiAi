@@ -24,6 +24,7 @@ Only **OpenRouter** and **Ollama Cloud** are curated. Free-ness is **per service
 
 * [OpenRouter free-tier models](openrouter.md) — $0 prompt + completion pricing (chat-oriented)
 * [Ollama Cloud free-tier models](ollama-cloud.md) — free-plan / light-usage cloud models
+* [Free provider routes (verified from runtime code)](providers.md) — keyless / optional-key services already shipped in `Service.kt`
 
 ## Playbooks
 

@@ -1,3 +1,13 @@
+## DORAI AI - Public APIs & Bangladesh priority (Unreleased)
+
+### Added
+- **Curated key-free public APIs**: twenty-one read-only agent tools behind one `public_api_tools` switch in Settings → Tools — weather, countries, exchange rates, holidays, dictionary, books, facts, jokes, coin prices, age prediction and Banglapedia, plus five finance tools (`get_us_treasury_debt`, `get_india_mutual_fund`, `lookup_card_bin`, `get_metal_price`, `get_billionaire_rankings`) and five government tools (`search_federal_register`, `get_us_agency_spending`, `lookup_brazil_postal_code`, `get_us_labor_stats`, `get_fbi_wanted`). Hosts are a fixed HTTPS allowlist, user values are percent-encoded/validated, and the shared SSRF host guard still applies. Tool names/descriptions are localized in EN and BN. `get_banglapedia_article` now supports `language=bn` for the Bengali edition (`bn.banglapedia.org`).
+- **Bangladesh sources in the agent tool pack**: `get_banglapedia_article` reads Bangladesh encyclopedia entries from Banglapedia's public MediaWiki API with a bounded extract. `get_weather` now uses offline coordinate presets for ten Bangladeshi cities (with Chittagong/CTG and Barishal aliases) before geocoding. WeatherBD has no verifiable public API, so Open-Meteo remains the weather source.
+- **Bangladesh-first agent policy**: a dedicated `BangladeshPriority.kt` now composes the first instruction in every chat system prompt, prioritizing Bangladesh context, key-free data gathering and Bengali responses unless the user explicitly asks otherwise. Detection helper and regression tests included.
+- **Knowledge**: `docs/knowledge/free-tier/providers.md` records the already-shipped keyless/optional-key provider routes verified from `Service.kt` and `FreeTierModels.kt`; no new provider was added.
+
+---
+
 ## DORAI AI - Firebase App Distribution (Unreleased)
 
 ### Added
