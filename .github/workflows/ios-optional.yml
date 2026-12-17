@@ -104,7 +104,7 @@ jobs:
       # into linkerOpts. The Gradle daemon is stopped so it re-reads the env.
       - name: Locate SPM framework search paths for Kotlin link
         run: |
-          find build/ios-derived-data/SourcePackages -type d -name '*.framework' -prune \
+          find "$PWD/build/ios-derived-data/SourcePackages" -type d -name '*.framework' -prune \
             | xargs -n1 dirname | sort -u > /tmp/fw-dirs.txt
           for cfg in Debug Release; do
             for sdk in iphonesimulator iphoneos; do
@@ -136,11 +136,13 @@ jobs:
 
       - name: Locate built framework search paths for Kotlin link (pass 2)
         run: |
-          find build/ios-derived-data -type d -name '*.framework' -prune \
+          find "$PWD/build/ios-derived-data" -type d -name '*.framework' -prune \
             | xargs -n1 dirname | sort -u > /tmp/fw-dirs2.txt
           echo "DORAI_FIREBASE_FRAMEWORK_DIRS=$(paste -sd: /tmp/fw-dirs2.txt)" >> "$GITHUB_ENV"
           echo "Framework search dirs ($(wc -l < /tmp/fw-dirs2.txt)):"
           grep -i firebase /tmp/fw-dirs2.txt || true
+          echo "FirebaseCore locations:"
+          find "$PWD/build/ios-derived-data" -maxdepth 8 \( -name 'FirebaseCore.xcframework' -o -name 'FirebaseCore.framework' \) | head -10 || true
           ./gradlew --stop || true
 
       - name: Build iOS Simulator app without code signing
