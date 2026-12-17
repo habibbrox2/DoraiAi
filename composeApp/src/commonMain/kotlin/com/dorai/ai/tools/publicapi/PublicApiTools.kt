@@ -27,10 +27,14 @@ import dorai.composeapp.generated.resources.tool_get_india_mutual_fund_descripti
 import dorai.composeapp.generated.resources.tool_get_india_mutual_fund_name
 import dorai.composeapp.generated.resources.tool_get_metal_price_description
 import dorai.composeapp.generated.resources.tool_get_metal_price_name
+import dorai.composeapp.generated.resources.tool_get_openfda_drug_label_description
+import dorai.composeapp.generated.resources.tool_get_openfda_drug_label_name
 import dorai.composeapp.generated.resources.tool_get_public_holidays_description
 import dorai.composeapp.generated.resources.tool_get_public_holidays_name
 import dorai.composeapp.generated.resources.tool_get_random_joke_description
 import dorai.composeapp.generated.resources.tool_get_random_joke_name
+import dorai.composeapp.generated.resources.tool_get_test_post_description
+import dorai.composeapp.generated.resources.tool_get_test_post_name
 import dorai.composeapp.generated.resources.tool_get_us_agency_spending_description
 import dorai.composeapp.generated.resources.tool_get_us_agency_spending_name
 import dorai.composeapp.generated.resources.tool_get_us_labor_stats_description
@@ -47,10 +51,18 @@ import dorai.composeapp.generated.resources.tool_predict_age_description
 import dorai.composeapp.generated.resources.tool_predict_age_name
 import dorai.composeapp.generated.resources.tool_public_api_tools_description
 import dorai.composeapp.generated.resources.tool_public_api_tools_name
+import dorai.composeapp.generated.resources.tool_search_archive_items_description
+import dorai.composeapp.generated.resources.tool_search_archive_items_name
 import dorai.composeapp.generated.resources.tool_search_books_description
 import dorai.composeapp.generated.resources.tool_search_books_name
+import dorai.composeapp.generated.resources.tool_search_crossref_works_description
+import dorai.composeapp.generated.resources.tool_search_crossref_works_name
 import dorai.composeapp.generated.resources.tool_search_federal_register_description
 import dorai.composeapp.generated.resources.tool_search_federal_register_name
+import dorai.composeapp.generated.resources.tool_search_js_libraries_description
+import dorai.composeapp.generated.resources.tool_search_js_libraries_name
+import dorai.composeapp.generated.resources.tool_search_openalex_works_description
+import dorai.composeapp.generated.resources.tool_search_openalex_works_name
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.get
 import io.ktor.client.request.header
@@ -96,7 +108,7 @@ object PublicApiTools {
     val groupInfo = ToolInfo(
         id = "public_api_tools",
         name = "Public API Tools",
-        description = "Master switch for curated key-free public APIs (weather, countries, exchange rates, holidays, dictionary, books, facts, jokes, coin prices, age prediction, Banglapedia, finance data, government data)",
+        description = "Master switch for curated key-free public APIs (weather, countries, exchange rates, holidays, dictionary, books, facts, jokes, coin prices, age prediction, Banglapedia, finance data, government data, scholarly search, archives)",
         nameRes = Res.string.tool_public_api_tools_name,
         descriptionRes = Res.string.tool_public_api_tools_description,
     )
@@ -123,6 +135,12 @@ object PublicApiTools {
         brazilPostalCodeTool,
         usLaborStatsTool,
         fbiWantedTool,
+        jsLibraryTool,
+        testPostTool,
+        openAlexWorksTool,
+        crossrefWorksTool,
+        archiveItemsTool,
+        openFdaDrugLabelTool,
     )
 
     val toolInfos: List<ToolInfo> = listOf(
@@ -147,6 +165,12 @@ object PublicApiTools {
         info("lookup_brazil_postal_code", "Brazil Postal Code", "Look up a Brazilian CEP postal code address from BrasilAPI", Res.string.tool_lookup_brazil_postal_code_name, Res.string.tool_lookup_brazil_postal_code_description),
         info("get_us_labor_stats", "US Labor Statistics", "US labor series (unemployment, inflation) from Bureau of Labor Statistics", Res.string.tool_get_us_labor_stats_name, Res.string.tool_get_us_labor_stats_description),
         info("get_fbi_wanted", "FBI Wanted", "FBI wanted persons list from api.fbi.gov", Res.string.tool_get_fbi_wanted_name, Res.string.tool_get_fbi_wanted_description),
+        info("search_js_libraries", "JS Library Search", "Latest version and CDN links for JS libraries from CDNJS", Res.string.tool_search_js_libraries_name, Res.string.tool_search_js_libraries_description),
+        info("get_test_post", "Test Post (Fake Data)", "Fake placeholder post from JSONPlaceholder for testing", Res.string.tool_get_test_post_name, Res.string.tool_get_test_post_description),
+        info("search_openalex_works", "OpenAlex Works", "Search scholarly works from OpenAlex", Res.string.tool_search_openalex_works_name, Res.string.tool_search_openalex_works_description),
+        info("search_crossref_works", "Crossref Works", "Search scholarly works and DOIs from Crossref", Res.string.tool_search_crossref_works_name, Res.string.tool_search_crossref_works_description),
+        info("search_archive_items", "Internet Archive Search", "Search Internet Archive items by keyword", Res.string.tool_search_archive_items_name, Res.string.tool_search_archive_items_description),
+        info("get_openfda_drug_label", "FDA Drug Labels", "Search US FDA drug label data from openFDA", Res.string.tool_get_openfda_drug_label_name, Res.string.tool_get_openfda_drug_label_description),
     )
 
     private fun info(
@@ -170,7 +194,13 @@ object PublicApiTools {
 // Shared HTTP + JSON plumbing
 // ---------------------------------------------------------------------------
 
-private const val MAX_RESPONSE_BYTES = 128L * 1024
+internal const val MAX_RESPONSE_BYTES = 128L * 1024
+
+// openFDA drug label payloads routinely exceed the shared 128 KB cap (a single
+// aspirin label was measured at ~132 KB), which truncated the JSON mid-document
+// and made the tool fail. The downstream 20K tool-result truncation still bounds
+// what reaches the model, so only this tool gets the larger read cap.
+internal const val OPENFDA_MAX_RESPONSE_BYTES = 512L * 1024
 private const val USER_AGENT = "Mozilla/5.0 (compatible; DORAI-AI/1.0)"
 
 private val json = Json { ignoreUnknownKeys = true }
@@ -199,7 +229,7 @@ private class PublicApiTool(
  * Fetch a JSON document from a fixed host. The host is an exact-match allowlist entry owned by
  * this file; [url] is built from constants plus encoded user values, never from raw model input.
  */
-private suspend fun fetchJson(host: String, url: String): Map<String, Any?> {
+private suspend fun fetchJson(host: String, url: String, maxBytes: Long = MAX_RESPONSE_BYTES): Map<String, Any?> {
     val parsed = runCatching { Url(url) }.getOrNull()
         ?: error("invalid public API URL")
     require(parsed.protocol.name.equals("https", ignoreCase = true)) { "only https is allowed" }
@@ -212,7 +242,7 @@ private suspend fun fetchJson(host: String, url: String): Map<String, Any?> {
         header("Accept", "application/json")
     }
     val raw = response.bodyAsChannel()
-        .readRemaining(MAX_RESPONSE_BYTES)
+        .readRemaining(maxBytes)
         .readByteArray()
         .decodeToString()
 
@@ -414,6 +444,37 @@ internal fun fbiWantedUrl(pageSize: Int): String = "https://api.fbi.gov/wanted/v
     "format" to "json",
     "pageSize" to pageSize.toString(),
     "page" to "1",
+)
+
+internal fun cdnjsLibraryUrl(name: String): String = "https://api.cdnjs.com/libraries/${encodePathValue(name)}?" + buildQuery(
+    "fields" to "name,version,latest,description,homepage,license",
+)
+
+internal fun testPostUrl(id: Int): String = "https://jsonplaceholder.typicode.com/posts/${encodePathValue(id.toString())}"
+
+internal fun openAlexWorksUrl(query: String, limit: Int): String = "https://api.openalex.org/works?" + buildQuery(
+    "search" to encodeQueryValue(query),
+    "per-page" to limit.toString(),
+    "select" to "id,title,doi,publication_year,cited_by_count,type",
+)
+
+internal fun crossrefWorksUrl(query: String, limit: Int): String = "https://api.crossref.org/works?" + buildQuery(
+    "query" to encodeQueryValue(query),
+    "rows" to limit.toString(),
+    "select" to "DOI,title,author,published,type",
+)
+
+internal fun archiveItemsUrl(query: String, limit: Int): String = "https://archive.org/advancedsearch.php?" + buildQuery(
+    "q" to encodeQueryValue(query),
+    "fl%5B%5D" to "identifier",
+    "fl%5B%5D" to "title",
+    "output" to "json",
+    "rows" to limit.toString(),
+)
+
+internal fun openFdaDrugLabelUrl(search: String): String = "https://api.fda.gov/drug/label.json?" + buildQuery(
+    "search" to encodeQueryValue(search),
+    "limit" to "1",
 )
 
 // ---------------------------------------------------------------------------
@@ -745,4 +806,90 @@ private val fbiWantedTool = PublicApiTool(
         val limit = args.optional("limit").toIntOrNull()?.coerceIn(1, 5) ?: 2
         fetchJson("api.fbi.gov", fbiWantedUrl(limit))
     },
+)
+
+private val jsLibraryTool = PublicApiTool(
+    schema = ToolSchema(
+        name = "search_js_libraries",
+        description = "Look up a JavaScript library on CDNJS: latest version, CDN file URL, description and license. No API key needed. Use for library version/CDN questions.",
+        parameters = mapOf(
+            "name" to ParameterSchema("string", "CDNJS library slug, e.g. 'jquery', 'react', 'lodash'.", true),
+        ),
+    ),
+    run = { args ->
+        val name = args.required("name").lowercase()
+        require(name.matches(Regex("^[a-z0-9][a-z0-9._-]{0,60}$"))) { "invalid library name: $name" }
+        fetchJson("api.cdnjs.com", cdnjsLibraryUrl(name))
+    },
+)
+
+private val testPostTool = PublicApiTool(
+    schema = ToolSchema(
+        name = "get_test_post",
+        description = "Fetch a FAKE placeholder post from JSONPlaceholder (posts 1-100). This is sample test data for API testing only — never present it as real-world facts or news.",
+        parameters = mapOf(
+            "id" to ParameterSchema("number", "Post id, 1-100.", true),
+        ),
+    ),
+    run = { args ->
+        val id = args.optional("id").removeSuffix(".0").toIntOrNull()
+        require(id != null && id in 1..100) { "id must be an integer in 1..100" }
+        fetchJson("jsonplaceholder.typicode.com", testPostUrl(id))
+    },
+)
+
+private val openAlexWorksTool = PublicApiTool(
+    schema = ToolSchema(
+        name = "search_openalex_works",
+        description = "Search scholarly works (title, DOI, year, citation count) in OpenAlex. No API key needed, but keyless requests share a small daily budget per IP, so keep queries purposeful. Results are field-limited to stay compact.",
+        parameters = mapOf(
+            "query" to ParameterSchema("string", "Title/abstract search text, e.g. 'artificial intelligence'.", true),
+            "limit" to ParameterSchema("number", "Number of works, 1-5 (default 3).", false),
+        ),
+    ),
+    run = { args ->
+        val limit = args.optional("limit").toIntOrNull()?.coerceIn(1, 5) ?: 3
+        fetchJson("api.openalex.org", openAlexWorksUrl(args.required("query"), limit))
+    },
+)
+
+private val crossrefWorksTool = PublicApiTool(
+    schema = ToolSchema(
+        name = "search_crossref_works",
+        description = "Search scholarly works and DOIs in Crossref. No API key needed.",
+        parameters = mapOf(
+            "query" to ParameterSchema("string", "Title/author search text, e.g. 'artificial intelligence'.", true),
+            "limit" to ParameterSchema("number", "Number of works, 1-5 (default 3).", false),
+        ),
+    ),
+    run = { args ->
+        val limit = args.optional("limit").toIntOrNull()?.coerceIn(1, 5) ?: 3
+        fetchJson("api.crossref.org", crossrefWorksUrl(args.required("query"), limit))
+    },
+)
+
+private val archiveItemsTool = PublicApiTool(
+    schema = ToolSchema(
+        name = "search_archive_items",
+        description = "Search Internet Archive items (identifier and title) by keyword. No API key needed.",
+        parameters = mapOf(
+            "query" to ParameterSchema("string", "Search text, e.g. 'mediation' or 'dhaka'.", true),
+            "limit" to ParameterSchema("number", "Number of items, 1-10 (default 5).", false),
+        ),
+    ),
+    run = { args ->
+        val limit = args.optional("limit").toIntOrNull()?.coerceIn(1, 10) ?: 5
+        fetchJson("archive.org", archiveItemsUrl(args.required("query"), limit))
+    },
+)
+
+private val openFdaDrugLabelTool = PublicApiTool(
+    schema = ToolSchema(
+        name = "get_openfda_drug_label",
+        description = "Search US FDA drug label data (indications, dosage, warnings) in openFDA. No API key needed, one label per call because payloads are large. Disclaimer from openFDA: do not rely on openFDA to make decisions regarding medical care; results are unvalidated.",
+        parameters = mapOf(
+            "search" to ParameterSchema("string", "Drug or condition search text, e.g. 'aspirin'. Matches label fields including brand and generic names.", true),
+        ),
+    ),
+    run = { args -> fetchJson("api.fda.gov", openFdaDrugLabelUrl(args.required("search")), OPENFDA_MAX_RESPONSE_BYTES) },
 )

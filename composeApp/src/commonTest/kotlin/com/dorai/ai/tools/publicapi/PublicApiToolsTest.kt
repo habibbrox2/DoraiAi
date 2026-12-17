@@ -90,6 +90,31 @@ class PublicApiToolsTest {
         assertEquals("https://api.bls.gov/publicAPI/v1/timeseries/data/LNS14000000", blsSeriesUrl("LNS14000000"))
         assertTrue(fbiWantedUrl(2).startsWith("https://api.fbi.gov/wanted/v1/list?"))
         assertTrue("pageSize=2" in fbiWantedUrl(2))
+
+        assertEquals(
+            "https://api.cdnjs.com/libraries/jquery?fields=name,version,latest,description,homepage,license",
+            cdnjsLibraryUrl("jquery"),
+        )
+        assertEquals("https://jsonplaceholder.typicode.com/posts/42", testPostUrl(42))
+
+        val openAlex = openAlexWorksUrl("artificial intelligence", 3)
+        assertTrue(openAlex.startsWith("https://api.openalex.org/works?"))
+        assertTrue("search=artificial+intelligence" in openAlex)
+        assertTrue("select=id,title,doi,publication_year,cited_by_count,type" in openAlex)
+
+        val crossref = crossrefWorksUrl("deep learning", 5)
+        assertTrue(crossref.startsWith("https://api.crossref.org/works?"))
+        assertTrue("rows=5" in crossref)
+
+        val archive = archiveItemsUrl("dhaka", 5)
+        assertTrue(archive.startsWith("https://archive.org/advancedsearch.php?"))
+        assertTrue("fl%5B%5D=identifier&fl%5B%5D=title" in archive)
+
+        assertEquals("https://api.fda.gov/drug/label.json?search=aspirin&limit=1", openFdaDrugLabelUrl("aspirin"))
+
+        // openFDA label payloads exceed the shared 128 KB cap; the tool uses its own larger cap.
+        assertEquals(512L * 1024, OPENFDA_MAX_RESPONSE_BYTES)
+        assertTrue(OPENFDA_MAX_RESPONSE_BYTES > MAX_RESPONSE_BYTES)
     }
 
     @Test
@@ -117,9 +142,9 @@ class PublicApiToolsTest {
     }
 
     @Test
-    fun `tool pack has twenty one uniquely named low risk tools behind one switch`() {
+    fun `tool pack has twenty seven uniquely named low risk tools behind one switch`() {
         val names = PublicApiTools.all.map { it.schema.name }
-        assertEquals(21, names.size)
+        assertEquals(27, names.size)
         assertEquals(names.toSet().size, names.size)
         assertTrue(names.all { it.isNotBlank() })
 
