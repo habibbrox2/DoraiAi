@@ -5,6 +5,7 @@
 - **Bangladesh sources in the agent tool pack**: `get_banglapedia_article` reads Bangladesh encyclopedia entries from Banglapedia's public MediaWiki API with a bounded extract. `get_weather` now uses offline coordinate presets for ten Bangladeshi cities (with Chittagong/CTG and Barishal aliases) before geocoding. WeatherBD has no verifiable public API, so Open-Meteo remains the weather source.
 - **Bangladesh-first agent policy**: a dedicated `BangladeshPriority.kt` now composes the first instruction in every chat system prompt, prioritizing Bangladesh context, key-free data gathering and Bengali responses unless the user explicitly asks otherwise. Detection helper and regression tests included.
 - **Knowledge**: `docs/knowledge/free-tier/providers.md` records the already-shipped keyless/optional-key provider routes verified from `Service.kt` and `FreeTierModels.kt`; no new provider was added.
+- **Development & Open Data APIs**: six more key-free tools (`search_js_libraries`, `get_test_post` with fake-data labeling, `search_openalex_works`, `search_crossref_works`, `search_archive_items`, `get_openfda_drug_label`) bring the pack to twenty-seven tools. Candidates were live-verified; the backlog note in `docs/features/public-api-expansion-notes.md` now records the shipped status and exclusions.
 
 ---
 

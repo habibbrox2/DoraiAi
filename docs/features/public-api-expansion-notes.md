@@ -1,7 +1,7 @@
 # Public API Expansion Notes — Development & Open Data
 
 **Last verified:** 2026-12-17
-**Status:** Backlog note only. None of the APIs below are integrated yet. Endpoint behavior was live-checked on the date above; re-verify before implementing, because keyless tiers and paths change.
+**Status:** Implemented 2026-12-17 — all six verified candidates below shipped as agent tools in `PublicApiTools.kt` (27-tool pack). Endpoint behavior was live-checked on the date above; re-verify before extending, because keyless tiers and paths change.
 
 Source list: <https://github.com/public-apis/public-apis> (Development and Open Data sections). Integration target if approved: `composeApp/src/commonMain/kotlin/com/dorai/ai/tools/publicapi/PublicApiTools.kt` — fixed HTTPS host allowlist, percent-encoded/validated inputs, EN+BN `Res.string.*` names/descriptions, group switch `public_api_tools`, bounded responses (128 KB read cap, 20K tool-result truncation downstream).
 
@@ -40,8 +40,8 @@ Other Development entries from the list that still need endpoint verification be
 3. Add EN + BN Compose Resources strings (`tool_<name>_name/_description`) and refresh `scripts/locale-coverage-baseline.json` (EN and BN counts must stay equal; Bengali strings must be NFC-stable — decomposed `য়/ড়/ঢ়`).
 4. Add URL-builder/encoding tests in `PublicApiToolsTest.kt`; update the tool count.
 5. Update `docs/features/tools.md` table and `CHANGELOG.md`.
-6. Run focused tests (`PublicApiToolsTest`, locale parity/coverage), then `spotlessApply`/`spotlessCheck` once on the final tree. Note the known pre-existing `ProcessManagerTest.backgroundProcessTimesOut` failure on Windows — do not attribute it to this change.
+6. Run focused tests (`PublicApiToolsTest`, locale parity/coverage), then `spotlessApply`/`spotlessCheck` once on the final tree.
 
 ## Related shipped tools
 
-See `docs/features/tools.md` ("Public API tools (key-free)") for the 21 tools already integrated, including Finance and Government batches added 2026-12-17.
+See `docs/features/tools.md` ("Public API tools (key-free)") for the 27 tools already integrated, including Finance, Government, Development and Open Data batches added 2026-12-17.

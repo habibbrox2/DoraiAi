@@ -40,7 +40,7 @@ An argument explicitly sent as JSON `null` is treated as not provided, so the to
 
 ### Public API tools (key-free)
 
-A curated starter pack of twenty-one genuinely free HTTPS REST APIs is available behind one master switch (`public_api_tools`) in Settings → Tools. The individual tools have no separate toggles. They are all read-only, need no API key, and are exposed only when the group switch is on. Tool names and descriptions are localized in English and Bengali Compose Resources:
+A curated starter pack of twenty-seven genuinely free HTTPS REST APIs is available behind one master switch (`public_api_tools`) in Settings → Tools. The individual tools have no separate toggles. They are all read-only, need no API key, and are exposed only when the group switch is on. Tool names and descriptions are localized in English and Bengali Compose Resources:
 
 | Tool | Source | Description |
 |---|---|---|
@@ -65,6 +65,12 @@ A curated starter pack of twenty-one genuinely free HTTPS REST APIs is available
 | `lookup_brazil_postal_code` | BrasilAPI | Brazilian CEP postal-code address lookup (no key) |
 | `get_us_labor_stats` | Bureau of Labor Statistics | US labor time series by series id, public v1 API (no key for occasional lookups) |
 | `get_fbi_wanted` | FBI Wanted | FBI wanted persons list from `api.fbi.gov` (no key observed 2026-12-17) |
+| `search_js_libraries` | CDNJS | JS library latest version/CDN info by slug (Development) |
+| `get_test_post` | JSONPlaceholder | **Fake** placeholder post 1–100 for API testing only — never real facts (Development/test-data) |
+| `search_openalex_works` | OpenAlex | Scholarly work search (Open Data); field-limited via `select`, keyless shared budget applies |
+| `search_crossref_works` | Crossref | Scholarly work/DOI search (Open Data) |
+| `search_archive_items` | Internet Archive | Item search by keyword (Open Data) |
+| `get_openfda_drug_label` | openFDA | US drug label search (Open Data), one label per call; carries the openFDA not-for-medical-decisions disclaimer |
 
 `get_weather` resolves common Bangladeshi cities (Dhaka, Chattogram/Chittagong/CTG, Sylhet, Rajshahi, Khulna, Barisal/Barishal, Rangpur, Mymensingh, Narayanganj, Gazipur) from offline coordinate presets before trying Open-Meteo geocoding, so Bangladesh queries do not depend on a second network hop. No public API could be verified for WeatherBD, so Open-Meteo remains the weather source.
 
@@ -304,7 +310,7 @@ Tool availability is controlled at multiple levels:
 - **Sandbox install gate (Android)** — `execute_shell_command`, `manage_process`, and `ssh_configure_host` are surfaced only when the Linux sandbox is actually installed (Ready) *and* the sandbox toggle is on. Until the sandbox is installed these tools are not sent to the model at all; the sandbox toggle itself is hidden until install completes, so there is no state in which they ride along without a working sandbox behind them
 - **Per-tool toggles** — individual tools can be enabled or disabled in settings, persisted with a `tool_enabled_` key prefix
 - **Default state** — most tools default to enabled; desktop's `execute_shell_command` defaults to disabled. On Android the shell has no per-tool switch — it follows the sandbox switch, which is on by default once the sandbox is installed
-- **Master-toggle-only** — memory, scheduling, heartbeat, email, SMS, and notification tools have no individual per-tool toggle; they are on whenever their master switch in Settings → Agent is on (heartbeat is bundled with the scheduling switch). The twenty-one public-API tools are gated the same way by the `public_api_tools` switch in Settings → Tools. The Android sandbox tools and desktop's `manage_process` are gated the same way — by the sandbox switch and the shell switch respectively — and likewise carry no switch of their own
+- **Master-toggle-only** — memory, scheduling, heartbeat, email, SMS, and notification tools have no individual per-tool toggle; they are on whenever their master switch in Settings → Agent is on (heartbeat is bundled with the scheduling switch). The twenty-seven public-API tools are gated the same way by the `public_api_tools` switch in Settings → Tools. The Android sandbox tools and desktop's `manage_process` are gated the same way — by the sandbox switch and the shell switch respectively — and likewise carry no switch of their own
 - **Approval classification** — MCP-only approval (as of 2026-11-13): only MCP connector tools ask the user before running, using the confirmation card as before. **Every non-MCP tool — shell commands, file writes/deletes, GitHub write tools (`github_commit`, `github_push`, `github_create_pull_request`), device actions, SMS/USSD, email, everything — executes without a prompt.** Memory tools (`memory_store`, `memory_forget`, `memory_learn`, `memory_reinforce`) were already prompt-free; they remain governed by the memory master switch. (Earlier builds asked for approval on some non-MCP tools; that policy was deliberately retired — see CHANGELOG.)
 - **On-device (LiteRT) allowlist** — when the active model is an on-device LiteRT model, only a small allowlist of tools is exposed regardless of which other tools are enabled. The current allowlist is: `get_local_time`, `get_location_from_ip`, `web_search`, `open_url`, `memory_store`, `memory_forget`, `memory_reinforce`, `execute_shell_command`, and the device actions (`flashlight_on`, `flashlight_off`, `create_contact`, `send_email`, `show_location_on_map`, `open_wifi_settings`, `create_calendar_event`). Memory tools beyond the three listed, email tools, scheduling tools, and heartbeat tools are not surfaced to local models even when their master switches are on.
 
