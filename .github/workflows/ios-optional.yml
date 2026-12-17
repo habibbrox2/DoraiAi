@@ -112,6 +112,7 @@ jobs:
             done
           done
           echo "DORAI_FIREBASE_FRAMEWORK_DIRS=$(paste -sd: /tmp/fw-dirs.txt)" >> "$GITHUB_ENV"
+          mkdir -p composeApp/build && cp /tmp/fw-dirs.txt composeApp/build/firebase-fw-dirs.txt
           echo "Framework search dirs ($(wc -l < /tmp/fw-dirs.txt)):"
           grep -i firebase /tmp/fw-dirs.txt || true
           ./gradlew --stop || true
@@ -139,6 +140,7 @@ jobs:
           find "$PWD/build/ios-derived-data" -type d -name '*.framework' -prune \
             | xargs -n1 dirname | sort -u > /tmp/fw-dirs2.txt
           echo "DORAI_FIREBASE_FRAMEWORK_DIRS=$(paste -sd: /tmp/fw-dirs2.txt)" >> "$GITHUB_ENV"
+          mkdir -p composeApp/build && cp /tmp/fw-dirs2.txt composeApp/build/firebase-fw-dirs.txt
           echo "Framework search dirs ($(wc -l < /tmp/fw-dirs2.txt)):"
           grep -i firebase /tmp/fw-dirs2.txt || true
           echo "FirebaseCore locations:"

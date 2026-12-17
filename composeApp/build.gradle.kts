@@ -66,15 +66,27 @@ kotlin {
             // SPM (Firebase) frameworks live under Xcode DerivedData, outside
             // Gradle's knowledge, so the Kotlin framework link cannot find
             // FirebaseCore. CI resolves packages first, collects every
-            // .framework slice parent dir into DORAI_FIREBASE_FRAMEWORK_DIRS,
-            // and the Xcode script phase inherits it for the link task.
-            val firebaseFrameworkDirs =
+            // .framework slice parent dir into build/firebase-fw-dirs.txt
+            // (one absolute path per line; tracked via providers.fileContents
+            // so configuration cache invalidates when it changes), with the
+            // DORAI_FIREBASE_FRAMEWORK_DIRS environment variable as fallback.
+            val firebaseFrameworkDirsFromFile =
                 providers
-                    .environmentVariable("DORAI_FIREBASE_FRAMEWORK_DIRS")
+                    .fileContents(layout.projectDirectory.file("build/firebase-fw-dirs.txt"))
+                    .asText
                     .orNull
-                    ?.split(File.pathSeparator)
+                    ?.lines()
                     ?.filter { it.isNotBlank() }
                     .orEmpty()
+            val firebaseFrameworkDirs =
+                firebaseFrameworkDirsFromFile.ifEmpty {
+                    providers
+                        .environmentVariable("DORAI_FIREBASE_FRAMEWORK_DIRS")
+                        .orNull
+                        ?.split(File.pathSeparator)
+                        ?.filter { it.isNotBlank() }
+                        .orEmpty()
+                }
             if (firebaseFrameworkDirs.isNotEmpty()) {
                 linkerOpts(firebaseFrameworkDirs.flatMap { listOf("-F", it) })
             }
