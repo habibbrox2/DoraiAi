@@ -54,7 +54,7 @@ mlkit-text-recognition-devanagari = "16.0.1"
 mlkit-text-recognition-japanese = "16.0.1"
 mlkit-text-recognition-korean = "16.0.1"
 mlkit-genai-prompt = "1.0.0-beta5"
-gitlive-firebase = "2.8.0"
+gitlive-firebase = "3.0.0"
 
 [libraries]
 jna-core = { module = "net.java.dev.jna:jna", version.ref = "jna" }

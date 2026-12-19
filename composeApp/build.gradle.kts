@@ -55,14 +55,21 @@ kotlin {
     ).forEach { iosTarget ->
         iosTarget.binaries.framework {
             baseName = "ComposeApp"
-            // Dynamic so LiteRT-LM's `-Xlinker -all_load` (in its Package.swift) doesn't
-            // sweep up ComposeApp's static archive too and trip thousands of duplicate
-            // symbols at link time. Each framework gets its own link context.
-            isStatic = false
+            // Static so the SwiftPM Firebase products inherited from the GitLive
+            // 3.x publication metadata are embedded and linked at the final
+            // Xcode link (a dynamic Firebase load command would fail at runtime
+            // with dyld "Library not loaded"). LiteRT-LM linkage is handled by
+            // its own package product in the Xcode project.
+            isStatic = true
             // Must differ from the iosApp bundle identifier — iOS refuses to install a
             // .app whose embedded framework shares its parent's identifier (MIInstaller
             // error 57 / DuplicateIdentifier).
             binaryOption("bundleId", "com.dorai.ai.composeapp")
+            // Firebase linkage itself is handled by the Kotlin plugin's SwiftPM
+            // import: GitLive 3.x publishes its firebase-ios-sdk dependency as
+            // SwiftPM metadata, Gradle resolves it transitively, and the
+            // embed/linkage integration tasks link it during the Xcode build.
+            // No manual -F/linkerOpts are needed (or correct) anymore.
         }
     }
 
