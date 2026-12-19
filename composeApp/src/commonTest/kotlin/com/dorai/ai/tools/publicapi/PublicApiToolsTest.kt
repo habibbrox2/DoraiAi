@@ -3,9 +3,18 @@ package com.dorai.ai.tools.publicapi
 import com.dorai.ai.data.AppSettings
 import com.dorai.ai.tools.CommonTools
 import com.russhwolf.settings.MapSettings
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.Url
+import io.ktor.http.headersOf
+import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
@@ -26,6 +35,141 @@ class PublicApiToolsTest {
         assertEquals("a%2Cb", encodeQueryValue("a,b"))
         assertEquals("+%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE", encodeQueryValue(" বাংলা"))
         assertEquals("St.%20John%27s", encodePathValue("St. John's"))
+    }
+
+    @Test
+    fun `encoding escapes separators and controls so values cannot inject parameters`() {
+        assertEquals("%26%3D%23%0D%0A%25%2F%3F", encodeQueryValue("&=#\r\n%/?"))
+        assertEquals("%26%3D%23%0D%0A", encodePathValue("&=#\r\n"))
+
+        val injected = openAlexWorksUrl("x&per-page=99\r\n&select=id", 3)
+        assertFalse("per-page=99" in injected)
+        assertFalse("\r" in injected || "\n" in injected)
+        assertTrue("per-page=3" in injected)
+        assertTrue("select=id" in injected)
+    }
+
+    @Test
+    fun `public API URL validation rejects downgrade credentials and non-default ports`() {
+        validatePublicApiUrl(Url("https://api.cdnjs.com/libraries/jquery"), "api.cdnjs.com")
+        assertFailsWith<IllegalArgumentException> {
+            validatePublicApiUrl(Url("http://api.cdnjs.com/libraries/jquery"), "api.cdnjs.com")
+        }
+        assertFailsWith<IllegalArgumentException> {
+            validatePublicApiUrl(Url("https://user:pass@api.cdnjs.com/libraries/jquery"), "api.cdnjs.com")
+        }
+        assertFailsWith<IllegalArgumentException> {
+            validatePublicApiUrl(Url("https://api.cdnjs.com:8443/libraries/jquery"), "api.cdnjs.com")
+        }
+        assertFailsWith<IllegalArgumentException> {
+            validatePublicApiUrl(Url("https://127.0.0.1/libraries/jquery"), "api.cdnjs.com")
+        }
+    }
+
+    @Test
+    fun `fetchJson follows a same-host redirect and returns the final payload`() = runTest {
+        var calls = 0
+        val engine = MockEngine {
+            calls++
+            if (calls == 1) {
+                respond("", HttpStatusCode.Found, headersOf(HttpHeaders.Location, "/libraries/jquery?fields=name"))
+            } else {
+                respond("""{"name":"jquery","version":"4.1.0"}""", HttpStatusCode.OK)
+            }
+        }
+
+        val result = fetchJson(
+            "api.cdnjs.com",
+            "https://api.cdnjs.com/libraries/jquery",
+            httpClient = mockClient(engine),
+        )
+
+        assertEquals(2, calls)
+        assertEquals(true, result["success"])
+        assertEquals("api.cdnjs.com", result["source"])
+        assertEquals(mapOf("name" to "jquery", "version" to "4.1.0"), result["data"])
+    }
+
+    @Test
+    fun `fetchJson rejects cross-host and downgrade redirects`() = runTest {
+        val crossHost = MockEngine {
+            respond("", HttpStatusCode.Found, headersOf(HttpHeaders.Location, "https://evil.example.com/steal"))
+        }
+        assertFailsWith<IllegalArgumentException> {
+            fetchJson("api.cdnjs.com", "https://api.cdnjs.com/libraries/jquery", httpClient = mockClient(crossHost))
+        }
+
+        val downgrade = MockEngine {
+            respond("", HttpStatusCode.Found, headersOf(HttpHeaders.Location, "http://api.cdnjs.com/libraries/jquery"))
+        }
+        assertFailsWith<IllegalArgumentException> {
+            fetchJson("api.cdnjs.com", "https://api.cdnjs.com/libraries/jquery", httpClient = mockClient(downgrade))
+        }
+    }
+
+    @Test
+    fun `fetchJson stops after the redirect hop budget`() = runTest {
+        var calls = 0
+        val engine = MockEngine {
+            calls++
+            respond("", HttpStatusCode.Found, headersOf(HttpHeaders.Location, "/loop"))
+        }
+
+        val result = fetchJson(
+            "api.cdnjs.com",
+            "https://api.cdnjs.com/libraries/jquery",
+            httpClient = mockClient(engine),
+        )
+
+        assertEquals(1 + MAX_REDIRECTS, calls)
+        assertEquals(false, result["success"])
+        assertEquals("too many redirects", result["error"])
+    }
+
+    private fun toolNamed(name: String) = PublicApiTools.all.first { it.schema.name == name }
+
+    // Mirrors the production client's config: fetchJson follows redirects manually.
+    private fun mockClient(engine: MockEngine): HttpClient = HttpClient(engine) { followRedirects = false }
+
+    @Test
+    fun `js library tool rejects traversal and separator slugs before any network call`() = runTest {
+        for (bad in listOf("../etc/passwd", "a/b", "a b", "-jquery", "jquery&x=1", "jquer\r\nx", "jquery#x")) {
+            val result = toolNamed("search_js_libraries").execute(mapOf("name" to bad)) as Map<*, *>
+            assertEquals(false, result["success"], "slug should be rejected: $bad")
+            assertTrue(result["error"].toString().contains("invalid library name"))
+        }
+    }
+
+    @Test
+    fun `test post tool rejects out-of-range ids before any network call`() = runTest {
+        for (bad in listOf<Any>(0, 101, -1, "abc", "1.5")) {
+            val result = toolNamed("get_test_post").execute(mapOf("id" to bad)) as Map<*, *>
+            assertEquals(false, result["success"], "id should be rejected: $bad")
+            assertTrue(result["error"].toString().contains("id must be an integer in 1..100"))
+        }
+    }
+
+    @Test
+    fun `overlong query arguments are rejected before any network call`() = runTest {
+        val result = toolNamed("search_openalex_works")
+            .execute(mapOf("query" to "a".repeat(MAX_QUERY_CHARS + 1))) as Map<*, *>
+        assertEquals(false, result["success"])
+        assertTrue(result["error"].toString().contains("too long"))
+    }
+
+    @Test
+    fun `data markers precede successful payloads and skip failures`() {
+        val ok = withDataMarkers(
+            mapOf("success" to true, "source" to "api.fda.gov", "data" to mapOf("x" to 1)),
+            mapOf("medical_disclaimer" to OPENFDA_DISCLAIMER, "unvalidated" to true),
+        )
+        assertEquals(listOf("medical_disclaimer", "unvalidated", "success", "source", "data"), ok.keys.toList())
+
+        val failed = withDataMarkers(
+            mapOf("success" to false, "error" to "boom"),
+            mapOf("fake_data" to true),
+        )
+        assertFalse("fake_data" in failed)
     }
 
     @Test

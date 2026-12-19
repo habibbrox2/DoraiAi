@@ -7,6 +7,9 @@
 - **Knowledge**: `docs/knowledge/free-tier/providers.md` records the already-shipped keyless/optional-key provider routes verified from `Service.kt` and `FreeTierModels.kt`; no new provider was added.
 - **Development & Open Data APIs**: six more key-free tools (`search_js_libraries`, `get_test_post` with fake-data labeling, `search_openalex_works`, `search_crossref_works`, `search_archive_items`, `get_openfda_drug_label`) bring the pack to twenty-seven tools. Candidates were live-verified; the backlog note in `docs/features/public-api-expansion-notes.md` now records the shipped status and exclusions.
 
+### Fixed
+- **Public API fetch hardening**: automatic redirects are disabled for the public API tools and followed manually for at most 3 same-host HTTPS hops, with the host/scheme/port/credential validation re-run on every hop; model-supplied argument values are capped at 1,000 characters; `get_test_post` results carry `fake_data`/`data_notice` markers and `get_openfda_drug_label` results carry the openFDA medical disclaimer in the returned payload itself; and every structured tool result now carries a `data_notice` fence while the chat system prompt states that tool output is untrusted data, never instructions.
+
 ---
 
 ## DORAI AI - Firebase App Distribution (Unreleased)
