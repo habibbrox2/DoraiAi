@@ -72,6 +72,17 @@ class DesktopWorkspaceControllerTest {
     }
 
     @Test
+    fun `gitCommit rejects traversing file paths without running git`() = runTest {
+        val mock = MockGitRunner()
+        val controller = DesktopWorkspaceController(gitRunner = mock)
+
+        val result = controller.gitCommit("my-project", listOf("../escape.txt"), "msg")
+
+        assertEquals(WorkspaceGitError.Failed, result.error)
+        assertEquals(emptyList(), mock.lastArgs)
+    }
+
+    @Test
     fun `gitPush delegates push arguments with writeEnabled to gitRunner`() = runTest {
         val mock = MockGitRunner()
         val controller = DesktopWorkspaceController(gitRunner = mock)

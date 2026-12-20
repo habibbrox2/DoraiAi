@@ -84,7 +84,14 @@ class DesktopWorkspaceController(
     }
 
     override suspend fun gitCommit(project: String, files: List<String>, message: String): WorkspaceGitResult {
-        if (!GitUrlValidator.isValidProjectName(project) || files.isEmpty() || message.isBlank()) {
+        // Explicit, non-traversing relative paths only — same contract as the Android
+        // workspace manager; GitCommandPolicy's `add` rule deliberately leaves path
+        // validation to the caller.
+        if (!GitUrlValidator.isValidProjectName(project) ||
+            files.isEmpty() ||
+            files.any { !GitUrlValidator.isSafeRelativePath(it) } ||
+            message.isBlank()
+        ) {
             return WorkspaceGitResult(error = WorkspaceGitError.Failed, isRepository = true)
         }
 

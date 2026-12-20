@@ -343,7 +343,7 @@ interface DataRepository {
 
     /**
      * Pulse that fires when the app is re-opened after a GitHub authorization completed
-     * (the `dorai://github/done` deep link). `true` means "show the GitHub settings now",
+     * (the `dorai://workspace/done` deep link). `true` means "show the GitHub settings now",
      * then call [consumeOpenGitHubSettingsRequest].
      */
     val openGitHubSettingsRequested: StateFlow<Boolean>

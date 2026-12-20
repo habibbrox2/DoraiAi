@@ -1,3 +1,19 @@
+## DORAI AI - Workspace/GitHub runtime audit (Unreleased)
+
+### Fixed
+- **Workspace connect** now always uses the Device Flow. The OAuth authorization-code path submitted the CSRF `state` value as the authorization `code`, no callback ever delivered the real code, and the build carries no client secret to exchange one — so that path could only fail.
+- **Workspace waiting card**: leaving it after a successful or failed authorization no longer resets the just-reached Connected/Error state back to NotConnected (cancel is now a no-op unless the flow is actually waiting).
+- **Workspace git actions** (status, sync, commit, push) target the folder actually cloned; the clone dialog allows a different project name than the repository name, and the old code silently operated on the repository name instead.
+- **Workspace git failures**: an exception thrown by a platform git runner is reported as a failed result instead of leaving the UI stuck in "Cloning" with disabled buttons; a pull-request network exception now surfaces an error instead of dying silently.
+- **Desktop git runner** drains stdout and stderr concurrently, so a chatty command can no longer deadlock on a full pipe, and the timeout now actually applies.
+- **Desktop git commit** validates staged paths (explicit, non-traversing relative paths) exactly like the Android workspace manager.
+- **Git credential helper**: releasing one command's helper deletes only its own token sidecar/script (concurrent git commands no longer delete each other's credentials), and the Android helper now answers only for host `github.com` like the desktop one.
+- **Android Workspace clone** removes the destination directory it created when the clone fails, so a retry no longer fails with "destination already exists"; `git log` count is clamped like the desktop controller.
+- **Workspace API client** returns `Failed` for a malformed page instead of throwing a decoding exception.
+- **GitHub URL validation** rejects `.`/`..` owner or repository segments that the HTTP client would normalize away.
+
+---
+
 ## DORAI AI - Public APIs & Bangladesh priority (Unreleased)
 
 ### Added

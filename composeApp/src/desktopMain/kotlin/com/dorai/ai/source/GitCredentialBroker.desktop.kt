@@ -11,12 +11,6 @@ private class DesktopGitCredentialBroker(
     private val vault: GitHubTokenVault = createGitHubTokenVault(),
 ) : GitCredentialBroker {
 
-    @Volatile
-    private var helperScript: File? = null
-
-    @Volatile
-    private var tokenFile: File? = null
-
     override fun credentialGitConfigArgs(command: List<String>): GitCredentialBroker.CredentialContext {
         val token = vault.readAccessToken() ?: error("No GitHub access token in vault")
         val appDir = File(getAppFilesDirectory())
@@ -41,19 +35,17 @@ private class DesktopGitCredentialBroker(
             ownerOnly(newHelperScript)
         }
 
-        helperScript = newHelperScript
-        tokenFile = newTokenFile
-
         val helperPath = newHelperScript.absolutePath.replace('\\', '/')
         val gitArgs = listOf("-c", "credential.helper=!\"$helperPath\"")
 
         return GitCredentialBroker.CredentialContext(
             gitArgs = gitArgs,
             release = {
-                helperScript?.delete()
-                tokenFile?.delete()
-                helperScript = null
-                tokenFile = null
+                // Delete only the files this call created. Concurrent git commands each
+                // have their own pair; a shared "latest" reference would let the first
+                // release delete the second command's credentials (and leak its own).
+                newHelperScript.delete()
+                newTokenFile.delete()
             },
         )
     }

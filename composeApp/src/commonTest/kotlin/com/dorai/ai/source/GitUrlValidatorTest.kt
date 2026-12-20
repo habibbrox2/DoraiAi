@@ -90,4 +90,19 @@ class GitUrlValidatorTest {
     fun `GitHub Enterprise URL returns false`() = assertFalse(
         GitUrlValidator.isValidGitHubUrl("https://github.mycompany.com/owner/repo"),
     )
+
+    @Test
+    fun `owner segment of dot-dot returns false`() = assertFalse(
+        GitUrlValidator.isValidGitHubUrl("https://github.com/../repo"),
+    )
+
+    @Test
+    fun `repo segment of dot-dot returns false`() = assertFalse(
+        GitUrlValidator.isValidGitHubUrl("https://github.com/owner/.."),
+    )
+
+    @Test
+    fun `repo name containing dots is still accepted`() = assertTrue(
+        GitUrlValidator.isValidGitHubUrl("https://github.com/owner/my.repo.name"),
+    )
 }

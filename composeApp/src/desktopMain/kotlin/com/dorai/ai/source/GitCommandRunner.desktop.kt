@@ -4,6 +4,7 @@ import com.dorai.ai.getAppFilesDirectory
 import java.io.File
 import java.io.InputStream
 import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
 
 private const val PROJECTS_ROOT_NAME = ".dorai/projects"
 private val NETWORK_COMMANDS = setOf("clone", "fetch", "pull", "push")
@@ -81,14 +82,24 @@ class DesktopGitCommandRunner(
         restrictEnvironment(processBuilder.environment())
 
         val process = processBuilder.start()
-        val stdout = readFully(process.inputStream)
-        val stderr = readFully(process.errorStream)
+
+        // Drain both pipes concurrently: reading them one after the other deadlocks as soon
+        // as the process fills the pipe we are not reading, and it would also block the
+        // timeout below from ever being applied while a stream stays open.
+        var stdout = ""
+        var stderr = ""
+        // A forced kill can close a stream mid-read; keep whatever was read so far.
+        val stdoutReader = thread(isDaemon = true) { stdout = runCatching { readFully(process.inputStream) }.getOrDefault("") }
+        val stderrReader = thread(isDaemon = true) { stderr = runCatching { readFully(process.errorStream) }.getOrDefault("") }
 
         val completed = process.waitFor(timeoutSeconds, TimeUnit.SECONDS)
         val timedOut = !completed
         if (timedOut) {
             process.destroyForcibly()
         }
+        // After exit (or a forced kill) both pipes reach EOF, so the readers finish.
+        stdoutReader.join(5_000)
+        stderrReader.join(5_000)
         val exitCode = if (timedOut) -1 else process.exitValue()
 
         return GitCommandResult(

@@ -1228,12 +1228,16 @@ class WorkspaceEnvironmentManager(
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (_: Exception) {
+            // Remove the directory this call created: leaving it behind makes every
+            // retry fail the "destination already exists" guard above.
+            runCatching { dest.deleteRecursively() }
             return@withContext WorkspaceGitResult(
                 error = WorkspaceGitError.Failed,
                 isRepository = false,
             )
         }
         if (!result.success) {
+            runCatching { dest.deleteRecursively() }
             WorkspaceGitResult(
                 error = WorkspaceGitError.Failed,
                 isRepository = false,
@@ -1251,9 +1255,12 @@ class WorkspaceEnvironmentManager(
             return@withContext emptyList()
         }
         val root = "/root/projects/$project"
+        // Same clamp as the desktop controller: a caller-supplied count must never turn
+        // into an option-like token (negative) or an unbounded read.
+        val count = maxCount.coerceIn(1, 100)
         val result = try {
             executor().execute(
-                command = "git log --oneline -$maxCount",
+                command = "git log --oneline -$count",
                 timeoutSeconds = 30,
                 workingDir = root,
             )
