@@ -1,7 +1,9 @@
 # Execution Runtime — Codespaces → E2B → Local (automatic, backend-only)
 
-**Status:** Proposed (Phase 0 audit + Phase 1/2 foundation implemented on
-`feat/codespaces-runtime`; cloud execution transports not yet proven)
+**Status:** Proposed (Phase 0 audit + Phase 1/2 foundation merged in #296,
+Phase 5 Android local wiring merged in #296; Codespaces transport PoC proven
+from desktop gh CLI 2026-12-20 — Android transport, E2B SDK, and agent
+routing to cloud providers still pending)
 
 **Last verified:** 2026-12-20
 
@@ -41,15 +43,23 @@ output, progress, and task results as they do today.
    silently change the App, create a second App, or widen OAuth scope
    without owner approval. Until granted, the Codespaces provider probes
    `PERMISSION_MISSING` and stays off.
-2. **Execution transport (proof required; PoC blocked 2026-12-20).** A
-   read-only probe from this machine (`gh api user/codespaces`,
-   `gh codespace list`) returned **HTTP 403 — "Must have admin rights to
-   Repository" / "This API operation needs the `codespace` scope"**: the
-   current `gh`/OAuth token was never granted `codespace`. Unblocking needs
-   an interactive owner re-auth (`gh auth refresh -h github.com -s codespace`
-   — and, for the app, the GitHub App permission change in gate 1); no
-   Codespace was created and no command was executed. Until then transport
-   stays `TRANSPORT_UNPROVEN` and routing fails closed. The Codespaces REST API manages
+2. **Execution transport (PoC proven from desktop gh CLI, 2026-12-20; Android
+   transport still unproven).** After the owner granted the `codespace`
+   scope (`gh auth refresh -h github.com -s codespace`), a minimal PoC
+   codespace (`dorai-runtime-poc`, `basicLinux32gb`, repo `.devcontainer`)
+   was created and verified end-to-end from the Windows desktop via
+   `gh codespace ssh`/`cp`: harmless command output (`echo`, `uname -sr`,
+   `pwd`), stdout/stderr separation with remote exit codes surfaced as
+   `shell closed: exit status <n>` (gh maps them to process exit 1 — an
+   exact-exit-code adapter should use `gh codespace ssh --config` + system
+   OpenSSH), cancellation (killing the local gh/ssh client terminated the
+   remote `sleep 120`), and a file round-trip with matching SHA-256.
+   Provisioning took ~16 minutes (devcontainer feature image build:
+   Node 22, Java 21, PHP 8.3, GitHub CLI). The codespace was stopped after
+   the PoC (storage retained, 72h retention). **Not yet proven:** the same
+   transport from the Android Proot client (needs OpenSSH + token handling
+   inside the sandbox, with the token still device-vault-only), which is
+   why the provider probe remains fail-closed in-app. The Codespaces REST API manages
    lifecycle; it is not an arbitrary-command API. A secure transport must be
    proven end-to-end first: create/reuse → connect (GitHub CLI SSH or an
    authenticated runtime bridge; short-lived per-task credentials, replay
