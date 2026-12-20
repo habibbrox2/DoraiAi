@@ -60,12 +60,12 @@ object ChatSpacing {
 }
 
 object ChatShapes {
-    /** User message bubble. */
+    /** User message bubble — soft all-round with a tight bottom-end "tail" corner. */
     val userBubble = RoundedCornerShape(
-        topStart = 20.dp,
-        topEnd = 8.dp,
-        bottomStart = 20.dp,
-        bottomEnd = 20.dp,
+        topStart = 18.dp,
+        topEnd = 18.dp,
+        bottomStart = 18.dp,
+        bottomEnd = 4.dp,
     )
 
     /** Assistant message surface. */

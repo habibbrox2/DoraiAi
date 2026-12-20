@@ -1,6 +1,6 @@
 # Chat & Conversations
 
-**Last verified:** 2026-12-06
+**Last verified:** 2026-12-20
 
 DORAI AI's chat system manages the message history, conversation persistence, file attachments, and speech output. Conversations are service-independent — switching providers does not affect which conversation is loaded or restored. Multiple conversations are persisted and browsable via the chat drawer (compact) or an inline history pane (expanded).
 
@@ -80,7 +80,7 @@ Auto-derived from the first user message when a conversation is saved for the fi
 - Tool rows with a label instead of a command preview (e.g. `web.search`) render an Input/Output key-value section inside the expanded body: the tool label as the row header, the Bengali query as Input, and the retrieved results as Output; agent rows render the agents list instead of Input/Output blocks
 - Only the last assistant message in the timeline shows the regenerate button; earlier ones keep copy/speak actions
 - User messages carry a trailing copy button (next to the bubble) with the same 2-second copied feedback as the assistant copy action
-- Timestamps (HH:mm, local 24h) render under user bubbles and assistant replies; they are persisted per-message in the conversation JSON blob (`Conversation.Message.sentAt`) so restored conversations show times too (messages saved before this field existed render without a timestamp)
+- Timestamps (HH:mm, local 24h) render in the quiet meta row beside each message's actions (next to Copy on user bubbles; trailing-edge with the model attribution on assistant replies) instead of inside the bubble or on their own line; they are persisted per-message in the conversation JSON blob (`Conversation.Message.sentAt`) so restored conversations show times too (messages saved before this field existed render without a timestamp)
 - Markdown images in assistant replies: a standalone `![alt](url)` block renders `Fit`-scaled (max 360.dp, aspect-ratio preserving, rounded corners), shows a loading placeholder while fetching and an "Image unavailable" fallback on error, and opens a full-screen viewer (pinch/double-tap zoom) on tap; images inline with text render as a horizontal thumbnail strip under the paragraph instead
 - Markdown tables in assistant replies render at most 100 rows; longer model-emitted tables are truncated with a "… and N more rows" footer instead of expanding into thousands of composables
 - Markdown link URLs are scheme-allow-listed (`https://`, `http://`, `mailto:…`); other schemes render as plain text (no clickable link)
@@ -187,6 +187,7 @@ On compact screens the chat opens a modal navigation drawer from the top-bar ham
 | `composeApp/src/commonMain/.../ui/chat/ChatMessageRow.kt` | Message rendering: user bubbles, assistant who-row, streaming caret, image attachments |
 | `composeApp/src/commonMain/.../ui/chat/ChatReasoning.kt` | Reasoning blocks, plan card, worked-for indicator, agent-activity accordion |
 | `composeApp/src/commonMain/.../ui/chat/ChatEmptyState.kt` | Empty state: welcome hero and mode-dependent quick-start prompts |
+| `composeApp/src/commonMain/.../ui/chat/composables/MessageActionRow.kt` | Assistant message action strip (copy/speak/regenerate) with chip hover-press feedback and copied/speaking states |
 | `composeApp/src/commonMain/.../ui/chat/ToolEventGrouper.kt` | Groups conversation history into chat messages; propagates the active service's `executionLocation` (Local/Cloud) and provider icon onto assistant messages; fallback-answered messages are always Cloud; computes the agent-turn wall-clock span used by the "Worked for Xs" indicator |
 | `composeApp/src/commonMain/.../ui/chat/composables/ChatCommandPalette.kt` | Ctrl/Cmd+K command palette: jump actions + conversation search |
 | `composeApp/src/commonMain/.../ui/chat/composables/ChatHistorySheet.kt` | Bottom sheet listing saved conversations — **not wired into the v2 UI** |
