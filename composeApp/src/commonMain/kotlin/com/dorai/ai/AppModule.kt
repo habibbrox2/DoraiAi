@@ -26,6 +26,10 @@ import com.dorai.ai.mcp.McpServerManager
 import com.dorai.ai.network.Requests
 import com.dorai.ai.network.modeldiscovery.ModelDiscoveryRegistry
 import com.dorai.ai.notifications.NotificationReader
+import com.dorai.ai.runtime.CodespacesRuntimeProvider
+import com.dorai.ai.runtime.E2BRuntimeProvider
+import com.dorai.ai.runtime.LocalRuntimeProvider
+import com.dorai.ai.runtime.RuntimeProviderRegistry
 import com.dorai.ai.skills.SkillManager
 import com.dorai.ai.sms.SmsPoller
 import com.dorai.ai.sms.SmsReader
@@ -184,6 +188,14 @@ val appModule = module {
     single<DaemonController> { createDaemonController() }
     single<SandboxController> { createSandboxController() }
     single<WorkspaceController> { createWorkspaceController() }
+    // Execution-runtime foundation (docs/architecture/execution-runtime.md):
+    // providers are fail-closed until permission/transport/credential probes
+    // and the local host executor are wired; no execution path consults this yet.
+    single<RuntimeProviderRegistry> {
+        RuntimeProviderRegistry(
+            listOf(CodespacesRuntimeProvider(), E2BRuntimeProvider(), LocalRuntimeProvider()),
+        )
+    }
     viewModel { SettingsViewModel(get<DataRepository>(), get<DaemonController>(), get(permissionQualifier(AppPermission.POST_NOTIFICATIONS)), get<TaskScheduler>(), localNetworkPermissionController = get(permissionQualifier(AppPermission.LOCAL_NETWORK))) }
     viewModel { SandboxViewModel(get<DataRepository>(), get<SandboxController>()) }
     viewModel { SandboxFileBrowserViewModel(get<SandboxController>()) }
