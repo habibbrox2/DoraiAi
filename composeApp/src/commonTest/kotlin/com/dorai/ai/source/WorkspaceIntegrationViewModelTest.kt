@@ -67,7 +67,7 @@ class WorkspaceIntegrationViewModelTest {
                 ),
             )
         var pollForTokenResult: GitHubDeviceFlowState =
-            GitHubDeviceFlowState.Success(login = "dorai-user")
+            GitHubDeviceFlowState.Success(login = "dorai-user", accessToken = "ghs_default_token")
 
         var requestCalled = false
 
@@ -88,15 +88,6 @@ class WorkspaceIntegrationViewModelTest {
         }
     }
 
-    /** OAuth flow that returns canned states. Not configured by default so existing
-     * device-flow tests keep running; set clientId + exchangeResult to test OAuth. */
-    private class FakeOAuthFlow : GitHubOAuthFlow(clientId = null, redirectUri = "test://callback") {
-        var exchangeResult: GitHubAuthResult =
-            GitHubAuthResult.Success(login = "dorai-user", accessToken = "test-token", refreshToken = null)
-
-        override suspend fun exchangeCode(code: String): GitHubAuthResult = exchangeResult
-    }
-
     /** API client that returns canned results. */
     private class FakeApiClient : WorkspaceApiClient(vault = FakeVault()) {
         var installations: List<GitHubInstallation>? = null
@@ -111,6 +102,7 @@ class WorkspaceIntegrationViewModelTest {
                 ),
             )
         var createPullRequestCalls = 0
+        var createPullRequestException: Exception? = null
 
         override suspend fun listInstallations(): WorkspaceApiResult<List<GitHubInstallation>> = WorkspaceApiResult.Success(installations ?: defaultInstallations())
 
@@ -132,6 +124,7 @@ class WorkspaceIntegrationViewModelTest {
             writeEnabled: Boolean,
         ): WorkspaceApiResult<GitHubPullRequest> {
             createPullRequestCalls += 1
+            createPullRequestException?.let { throw it }
             return createPullRequestResult
         }
 
@@ -152,6 +145,7 @@ class WorkspaceIntegrationViewModelTest {
         val gitCommitCalls = mutableListOf<Triple<String, List<String>, String>>()
         val gitPushCalls = mutableListOf<String>()
         var cloneResult: WorkspaceGitResult = WorkspaceGitResult(isRepository = true)
+        var cloneException: Exception? = null
         var gitStatusResult: WorkspaceGitResult = WorkspaceGitResult()
         var fetchResult: WorkspaceGitResult = WorkspaceGitResult(isRepository = true)
         var pullResult: WorkspaceGitResult = WorkspaceGitResult(isRepository = true)
@@ -160,6 +154,7 @@ class WorkspaceIntegrationViewModelTest {
 
         override suspend fun gitClone(project: String, url: String): WorkspaceGitResult {
             gitCloneCalls += project to url
+            cloneException?.let { throw it }
             return cloneResult
         }
         override suspend fun gitStatus(project: String): WorkspaceGitResult {
@@ -187,10 +182,9 @@ class WorkspaceIntegrationViewModelTest {
     private fun buildVm(
         vault: GitHubTokenVault = FakeVault(),
         deviceFlow: GitHubDeviceFlow = FakeDeviceFlow(),
-        oAuthFlow: GitHubOAuthFlow = FakeOAuthFlow(),
         apiClient: WorkspaceApiClient = FakeApiClient(),
         workspaceController: WorkspaceController = FakeWorkspaceController(),
-    ): WorkspaceIntegrationViewModel = WorkspaceIntegrationViewModel(vault, deviceFlow, oAuthFlow, apiClient, workspaceController, Dispatchers.Unconfined)
+    ): WorkspaceIntegrationViewModel = WorkspaceIntegrationViewModel(vault, deviceFlow, apiClient, workspaceController, Dispatchers.Unconfined)
 
     @Test
     fun `vault initialization failure does not crash settings ViewModel`() {
@@ -526,8 +520,9 @@ class WorkspaceIntegrationViewModelTest {
         vm.selectAndClone(repo, "myproject")
         vm.sync()
 
-        assertEquals(listOf("repo"), controller.gitFetchCalls)
-        assertEquals(listOf("repo"), controller.gitPullCalls)
+        // Actions target the folder actually cloned (the user-edited name), not the repo name.
+        assertEquals(listOf("myproject"), controller.gitFetchCalls)
+        assertEquals(listOf("myproject"), controller.gitPullCalls)
         assertNotNull(vm.state.value.lastSync)
         assertNull(vm.state.value.lastError)
     }
@@ -543,7 +538,7 @@ class WorkspaceIntegrationViewModelTest {
         vm.selectAndClone(repo, "myproject")
         vm.refreshGitStatus()
 
-        assertEquals(listOf("repo"), controller.gitStatusCalls)
+        assertEquals(listOf("myproject"), controller.gitStatusCalls)
         assertEquals("NotRepository", vm.state.value.lastError)
     }
 
@@ -593,7 +588,7 @@ class WorkspaceIntegrationViewModelTest {
 
         vm.gitCommit(listOf("file.txt", "src/Main.kt"), "feat: thing")
 
-        assertEquals(listOf(Triple("repo", listOf("file.txt", "src/Main.kt"), "feat: thing")), controller.gitCommitCalls)
+        assertEquals(listOf(Triple("myproject", listOf("file.txt", "src/Main.kt"), "feat: thing")), controller.gitCommitCalls)
         assertNull(vm.state.value.lastError)
     }
 
@@ -605,7 +600,7 @@ class WorkspaceIntegrationViewModelTest {
 
         vm.gitPush()
 
-        assertEquals(listOf("repo"), controller.gitPushCalls)
+        assertEquals(listOf("myproject"), controller.gitPushCalls)
     }
 
     @Test
@@ -678,5 +673,81 @@ class WorkspaceIntegrationViewModelTest {
 
         assertEquals(0, api.createPullRequestCalls)
         assertEquals("Select a repository first", vm.state.value.lastError)
+    }
+
+    @Test
+    fun `createPullRequest network exception surfaces an error instead of crashing`() {
+        val (vm, api, _) = writeVm(writePermission = true)
+        api.createPullRequestException = IllegalStateException("network down")
+        vm.selectAndClone(testRepo(), "myproject")
+        vm.setWriteOperationsEnabled(true)
+
+        vm.createPullRequest("My PR", "feat/branch", "main", "body")
+
+        assertEquals(1, api.createPullRequestCalls)
+        assertEquals("Failed to create pull request", vm.state.value.lastError)
+    }
+
+    @Test
+    fun `cancelDeviceFlow after a successful connect keeps the connected state`() {
+        val vault = FakeVault()
+        val deviceFlow = FakeDeviceFlow()
+        deviceFlow.pollForTokenResult = GitHubDeviceFlowState.Success(
+            login = "dorai-user",
+            accessToken = "ghs_token_123",
+            refreshToken = null,
+        )
+        val vm = buildVm(vault, deviceFlow)
+
+        vm.connect()
+        assertEquals(GitHubConnectionStatus.Connected, vm.state.value.connectionStatus)
+
+        // The waiting card's dispose handler fires when the flow finishes; it must not
+        // reset the terminal state the flow just reached.
+        vm.cancelDeviceFlow()
+
+        assertEquals(GitHubConnectionStatus.Connected, vm.state.value.connectionStatus)
+        assertEquals("ghs_token_123", vault.accessToken)
+    }
+
+    @Test
+    fun `cancelDeviceFlow keeps a terminal error visible`() {
+        val deviceFlow = FakeDeviceFlow()
+        deviceFlow.pollForTokenResult = GitHubDeviceFlowState.Error(GitHubDeviceFlowError.AccessDenied)
+        val vm = buildVm(deviceFlow = deviceFlow)
+
+        vm.connect()
+        assertEquals(GitHubConnectionStatus.Error, vm.state.value.connectionStatus)
+
+        vm.cancelDeviceFlow()
+
+        assertEquals(GitHubConnectionStatus.Error, vm.state.value.connectionStatus)
+        assertIs<GitHubDeviceFlowError.AccessDenied>(vm.state.value.error)
+    }
+
+    @Test
+    fun `success without an access token never marks connected`() {
+        val vault = FakeVault()
+        val deviceFlow = FakeDeviceFlow()
+        deviceFlow.pollForTokenResult = GitHubDeviceFlowState.Success(login = "dorai-user", accessToken = null)
+        val vm = buildVm(vault, deviceFlow)
+
+        vm.connect()
+
+        assertEquals(GitHubConnectionStatus.Error, vm.state.value.connectionStatus)
+        assertNull(vault.accessToken)
+    }
+
+    @Test
+    fun `workspace controller exception during clone surfaces failure instead of staying in Cloning`() {
+        val controller = FakeWorkspaceController().apply {
+            cloneException = IllegalStateException("runner crashed")
+        }
+        val (vm, _) = connectedVm(controller)
+
+        vm.selectAndClone(testRepo(), "myproject")
+
+        assertIs<CloneState.Failure>(vm.state.value.cloneState)
+        assertNull(vm.state.value.selectedRepository)
     }
 }

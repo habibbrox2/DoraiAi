@@ -11,12 +11,6 @@ private class AndroidGitCredentialBroker : GitCredentialBroker {
 
     private val context: Context by inject(Context::class.java)
 
-    @Volatile
-    private var helperScript: File? = null
-
-    @Volatile
-    private var tokenFile: File? = null
-
     override fun credentialGitConfigArgs(command: List<String>): GitCredentialBroker.CredentialContext {
         val vault = createGitHubTokenVault()
         val token = vault.readAccessToken() ?: error("No GitHub access token in vault")
@@ -27,11 +21,21 @@ private class AndroidGitCredentialBroker : GitCredentialBroker {
         val tFile = File(dir, "git-credential-token-$random")
         ownerOnly(tFile)
         tFile.writeText(token)
-        tokenFile = tFile
 
         val hFile = File(dir, "git-credential-helper-$random.sh")
+        // Same host check as the desktop helper: answer only for github.com, so a repo
+        // `insteadOf` redirect or proxy target cannot siphon the token.
         hFile.writeText(
             """#!/bin/sh
+host=""
+while IFS='=' read -r key value; do
+    case "${'$'}key" in
+        host) host="${'$'}value" ;;
+    esac
+done
+if [ "${'$'}host" != "github.com" ]; then
+    exit 0
+fi
 printf 'username=x-access-token\n'
 printf 'password=%s\n' "$(cat '${tFile.absolutePath}')"
             """.trimIndent(),
@@ -40,17 +44,15 @@ printf 'password=%s\n' "$(cat '${tFile.absolutePath}')"
         // chmod 0600 equivalent: owner read/write/execute only.
         ownerOnly(hFile)
         hFile.setExecutable(true, false)
-        helperScript = hFile
 
         val gitArgs = listOf("-c", "credential.helper=!${hFile.absolutePath}")
 
         return GitCredentialBroker.CredentialContext(
             gitArgs = gitArgs,
             release = {
-                helperScript?.delete()
-                tokenFile?.delete()
-                helperScript = null
-                tokenFile = null
+                // Only this call's files: concurrent git commands own separate pairs.
+                hFile.delete()
+                tFile.delete()
             },
         )
     }

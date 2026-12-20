@@ -170,6 +170,17 @@ class WorkspaceApiClientTest {
     }
 
     @Test
+    fun `listInstallations returns Failed on a malformed page instead of throwing`() = runTest {
+        val vault = FakeVault("access-token-123")
+        val client = WorkspaceApiClient(
+            vault,
+            clientFor(HttpStatusCode.OK, """[{"id":"not-a-number"}]""", captured = mutableListOf()),
+        )
+
+        assertSame(WorkspaceApiResult.Failed, client.listInstallations())
+    }
+
+    @Test
     fun `getRepository decodes repository payload`() = runTest {
         val vault = FakeVault("access-token-123")
         val client = WorkspaceApiClient(

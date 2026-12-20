@@ -166,10 +166,14 @@ open class WorkspaceApiClient(
                 response.status == HttpStatusCode.Forbidden -> return rateLimitedOrForbidden(response)
                 !response.status.isSuccess() -> return WorkspaceApiResult.Failed
             }
-            val array = json.decodeFromString<JsonArray>(response.bodyAsText())
-            for (element in array) {
-                collected += json.decodeFromString(serializer, element.toString())
-            }
+            // A malformed page (or one entity that does not match the schema) is a decoding
+            // failure, not an exception callers must catch: report Failed like every other
+            // non-success outcome.
+            val page = runCatching {
+                val array = json.decodeFromString<JsonArray>(response.bodyAsText())
+                array.map { element -> json.decodeFromString(serializer, element.toString()) }
+            }.getOrElse { return WorkspaceApiResult.Failed }
+            collected += page
             nextUrl = nextPageUrl(response.headers["Link"])
         }
         return WorkspaceApiResult.Success(collected)

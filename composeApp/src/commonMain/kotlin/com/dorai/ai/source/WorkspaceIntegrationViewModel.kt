@@ -22,7 +22,6 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import kotlin.coroutines.CoroutineContext
-import kotlin.random.Random
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 
@@ -40,7 +39,6 @@ import kotlin.time.Duration.Companion.seconds
 class WorkspaceIntegrationViewModel(
     private val vault: GitHubTokenVault,
     private val deviceFlow: GitHubDeviceFlow,
-    private val oAuthFlow: GitHubOAuthFlow,
     private val apiClient: WorkspaceApiClient = WorkspaceApiClient(vault, httpClient()),
     private val workspaceController: WorkspaceController = NoOpWorkspaceController(),
     private val dispatcher: CoroutineContext = Dispatchers.Main,
@@ -86,21 +84,10 @@ class WorkspaceIntegrationViewModel(
         )
         scope.launch {
             runCatching { notificationPermissionController?.requestPermission() }
-            if (oAuthFlow.isConfigured) {
-                // Default: OAuth authorization-code flow. Show the authorize URL so the user
-                // can open it in a browser; polling below picks up the token once they return.
-                val state = Random.nextLong().toString(36)
-                val url = oAuthFlow.authorizationUrl(state)
-                _state.value = _state.value.copy(
-                    connectionStatus = GitHubConnectionStatus.WaitingForDevice,
-                    isLoading = false,
-                    userCode = null,
-                    verificationUri = url,
-                )
-                pollOAuthCode(url, state)
-                return@launch
-            }
-            // Fallback: Device Flow when OAuth is not configured.
+            // Device Flow is the only connect path: it is the flow documented for this
+            // integration, and it needs no client secret. (The authorization-code flow
+            // cannot work here: the app has no client secret to exchange the code, and
+            // no callback plumbing delivers the code from the browser redirect.)
             if (!deviceFlow.isConfigured) {
                 _state.value = _state.value.copy(
                     connectionStatus = GitHubConnectionStatus.Error,
@@ -129,64 +116,7 @@ class WorkspaceIntegrationViewModel(
                 userCode = awaiting.userCode,
                 verificationUri = awaiting.verificationUri,
             )
-            pollDeviceCode(awaiting.deviceCode, awaiting.verificationUri, awaiting.expiresIn, awaiting.interval)
-        }
-    }
-
-    /**
-     * Polls GitHub to exchange the OAuth authorization code once the user has returned
-     * from GitHub with `?code=...` in the callback URL. Runs once per connect attempt.
-     */
-    private fun pollOAuthCode(authorizeUrl: String, state: String) {
-        val deadlineMs = Clock.System.now().toEpochMilliseconds() + 300_000 // 5 minutes
-        pollingJob = scope.launch {
-            while (coroutineContext.isActive) {
-                if (Clock.System.now().toEpochMilliseconds() >= deadlineMs) {
-                    _state.value = _state.value.copy(
-                        connectionStatus = GitHubConnectionStatus.Error,
-                        error = GitHubDeviceFlowError.ExpiredToken,
-                        userCode = null,
-                        verificationUri = null,
-                    )
-                    return@launch
-                }
-                val result = oAuthFlow.exchangeCode(state)
-                when (result) {
-                    is GitHubAuthResult.Success -> {
-                        vault.store(
-                            accessToken = result.accessToken,
-                            refreshToken = result.refreshToken,
-                            expiresAtEpochMs = null,
-                            refreshExpiresAtEpochMs = null,
-                            login = result.login,
-                            installationIds = emptyList(),
-                        )
-                        _state.value = _state.value.copy(
-                            connectionStatus = GitHubConnectionStatus.Connected,
-                            error = null,
-                            userCode = null,
-                            verificationUri = null,
-                        )
-                        scope.launch { refreshInstallations() }
-                        return@launch
-                    }
-
-                    is GitHubAuthResult.Error -> {
-                        val deviceError = when (result.error) {
-                            is GitHubAuthError.Network -> GitHubDeviceFlowError.Network(result.error.message)
-                            else -> GitHubDeviceFlowError.Network(result.error.toString())
-                        }
-                        _state.value = _state.value.copy(
-                            connectionStatus = GitHubConnectionStatus.Error,
-                            error = deviceError,
-                            userCode = null,
-                            verificationUri = null,
-                        )
-                        return@launch
-                    }
-                }
-                kotlinx.coroutines.delay(2.seconds)
-            }
+            pollDeviceCode(awaiting.deviceCode, awaiting.expiresIn, awaiting.interval)
         }
     }
 
@@ -199,7 +129,6 @@ class WorkspaceIntegrationViewModel(
      */
     private fun pollDeviceCode(
         deviceCode: String,
-        verificationUri: String,
         expiresIn: Long,
         initialInterval: Long,
     ) {
@@ -228,46 +157,56 @@ class WorkspaceIntegrationViewModel(
                         val accessToken = state.accessToken
                         val refreshToken = state.refreshToken
                         val login = state.login
-                        if (accessToken != null) {
-                            // A vault write that throws (Keystore invalidation after backup/restore,
-                            // disk pressure, tamper) must not crash this coroutine nor mark the app
-                            // connected while nothing was persisted.
-                            try {
-                                vault.store(
-                                    accessToken = accessToken,
-                                    refreshToken = refreshToken,
-                                    expiresAtEpochMs = null,
-                                    refreshExpiresAtEpochMs = null,
-                                    login = login,
-                                    installationIds = emptyList(),
-                                )
-                            } catch (e: kotlinx.coroutines.CancellationException) {
-                                throw e
-                            } catch (e: Exception) {
-                                println("WorkspaceIntegrationViewModel: vault store failed (${e.message?.take(120)})")
-                                _state.value = _state.value.copy(
-                                    connectionStatus = GitHubConnectionStatus.Error,
-                                    error = GitHubDeviceFlowError.Network("token could not be saved"),
-                                    isLoading = false,
-                                    userCode = null,
-                                    verificationUri = null,
-                                )
-                                return@launch
-                            }
-                            // Only mark Connected when the vault actually holds a readable token —
-                            // a platform vault that silently no-ops must surface an error, not a
-                            // fake Connected state.
-                            val persisted = runCatching { vault.isConnected() }.getOrDefault(false)
-                            if (!persisted) {
-                                _state.value = _state.value.copy(
-                                    connectionStatus = GitHubConnectionStatus.Error,
-                                    error = GitHubDeviceFlowError.Network("token could not be saved"),
-                                    isLoading = false,
-                                    userCode = null,
-                                    verificationUri = null,
-                                )
-                                return@launch
-                            }
+                        // A Success without a token would mark the app Connected while nothing
+                        // was persisted; treat it as a failed exchange instead.
+                        if (accessToken == null) {
+                            _state.value = _state.value.copy(
+                                connectionStatus = GitHubConnectionStatus.Error,
+                                error = GitHubDeviceFlowError.Network("token missing from authorization response"),
+                                isLoading = false,
+                                userCode = null,
+                                verificationUri = null,
+                            )
+                            return@launch
+                        }
+                        // A vault write that throws (Keystore invalidation after backup/restore,
+                        // disk pressure, tamper) must not crash this coroutine nor mark the app
+                        // connected while nothing was persisted.
+                        try {
+                            vault.store(
+                                accessToken = accessToken,
+                                refreshToken = refreshToken,
+                                expiresAtEpochMs = null,
+                                refreshExpiresAtEpochMs = null,
+                                login = login,
+                                installationIds = emptyList(),
+                            )
+                        } catch (e: kotlinx.coroutines.CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            println("WorkspaceIntegrationViewModel: vault store failed (${e.message?.take(120)})")
+                            _state.value = _state.value.copy(
+                                connectionStatus = GitHubConnectionStatus.Error,
+                                error = GitHubDeviceFlowError.Network("token could not be saved"),
+                                isLoading = false,
+                                userCode = null,
+                                verificationUri = null,
+                            )
+                            return@launch
+                        }
+                        // Only mark Connected when the vault actually holds a readable token —
+                        // a platform vault that silently no-ops must surface an error, not a
+                        // fake Connected state.
+                        val persisted = runCatching { vault.isConnected() }.getOrDefault(false)
+                        if (!persisted) {
+                            _state.value = _state.value.copy(
+                                connectionStatus = GitHubConnectionStatus.Error,
+                                error = GitHubDeviceFlowError.Network("token could not be saved"),
+                                isLoading = false,
+                                userCode = null,
+                                verificationUri = null,
+                            )
+                            return@launch
                         }
                         _state.value = _state.value.copy(
                             connectionStatus = GitHubConnectionStatus.Connected,
@@ -322,14 +261,24 @@ class WorkspaceIntegrationViewModel(
     /** Clears the vault and resets all UI state. */
     fun disconnect() {
         stopPolling()
-        vault.clear()
+        // A throwing platform vault (Keystore/disk failure) must not crash the click handler;
+        // the UI state is reset either way.
+        runCatching { vault.clear() }
         _state.value = WorkspaceIntegrationState(
             connectionStatus = GitHubConnectionStatus.NotConnected,
         )
     }
 
-    /** Cancels the device flow (user pressed Cancel) and returns to a clean NotConnected state. */
+    /**
+     * Cancels a waiting device flow (user pressed Cancel, or the waiting card left
+     * composition) and returns to a clean NotConnected state.
+     *
+     * No-op unless the flow is actually waiting: the waiting card's dispose handler also
+     * fires when the flow *finishes* (Connected/Error), and that must never wipe the
+     * terminal state it just reached.
+     */
     fun cancelDeviceFlow() {
+        if (_state.value.connectionStatus != GitHubConnectionStatus.WaitingForDevice) return
         stopPolling()
         _state.value = WorkspaceIntegrationState(
             connectionStatus = GitHubConnectionStatus.NotConnected,
@@ -468,7 +417,7 @@ class WorkspaceIntegrationViewModel(
             lastError = null,
         )
         scope.launch {
-            val result: WorkspaceGitResult = workspaceController.gitClone(projectName, cloneUrl)
+            val result: WorkspaceGitResult = runGitCall { workspaceController.gitClone(projectName, cloneUrl) }
             _state.value = when (result.error) {
                 null -> _state.value.copy(
                     cloneState = CloneState.Success(projectName),
@@ -490,7 +439,7 @@ class WorkspaceIntegrationViewModel(
         if (project.isNullOrBlank()) return
         _state.value = _state.value.copy(lastError = null)
         scope.launch {
-            val result: WorkspaceGitResult = workspaceController.gitStatus(project)
+            val result: WorkspaceGitResult = runGitCall { workspaceController.gitStatus(project) }
             if (result.error != null) {
                 _state.value = _state.value.copy(lastError = result.error.toString())
             }
@@ -506,12 +455,12 @@ class WorkspaceIntegrationViewModel(
         if (project.isNullOrBlank()) return
         _state.value = _state.value.copy(lastError = null)
         scope.launch {
-            val fetch = workspaceController.gitFetch(project)
+            val fetch = runGitCall { workspaceController.gitFetch(project) }
             if (fetch.error != null) {
                 _state.value = _state.value.copy(lastError = fetch.error.toString())
                 return@launch
             }
-            val pull = workspaceController.gitPullFfOnly(project)
+            val pull = runGitCall { workspaceController.gitPullFfOnly(project) }
             _state.value = when (pull.error) {
                 null -> _state.value.copy(lastSync = Clock.System.now())
                 else -> _state.value.copy(lastError = pull.error.toString())
@@ -519,7 +468,26 @@ class WorkspaceIntegrationViewModel(
         }
     }
 
-    private fun projectNameForSelected(): String? = _state.value.selectedRepository?.name?.takeIf { it.isNotBlank() }
+    /**
+     * The project folder the git actions must target: the name actually used for the
+     * clone (the user can edit it in the clone dialog), falling back to the repository
+     * name only when no clone has completed. Using the repository name after a clone
+     * under a different folder silently ran status/sync/commit/push in the wrong place.
+     */
+    private fun projectNameForSelected(): String? = (_state.value.cloneState as? CloneState.Success)?.project?.takeIf { it.isNotBlank() }
+        ?: _state.value.selectedRepository?.name?.takeIf { it.isNotBlank() }
+
+    /**
+     * Runs one workspace git call, converting a thrown exception into a failed result so a
+     * crashing runner can never leave the UI stuck in Cloning / with buttons disabled.
+     */
+    private suspend fun runGitCall(block: suspend () -> WorkspaceGitResult): WorkspaceGitResult = try {
+        block()
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        WorkspaceGitResult(error = WorkspaceGitError.Failed, isRepository = false)
+    }
 
     /** Retries from an error state by restarting the Device Flow. */
     fun retry() {
@@ -561,7 +529,7 @@ class WorkspaceIntegrationViewModel(
         }
         _state.value = _state.value.copy(lastError = null)
         scope.launch {
-            val result: WorkspaceGitResult = workspaceController.gitCommit(project, files, trimmed)
+            val result: WorkspaceGitResult = runGitCall { workspaceController.gitCommit(project, files, trimmed) }
             if (result.error != null) {
                 _state.value = _state.value.copy(lastError = result.error.toString())
             }
@@ -614,15 +582,21 @@ class WorkspaceIntegrationViewModel(
 
         _state.value = _state.value.copy(lastError = null)
         scope.launch {
-            val result = apiClient.createPullRequest(
-                owner = owner,
-                repo = name,
-                title = trimmedTitle,
-                head = head.trim(),
-                base = base.trim(),
-                body = body.trim(),
-                writeEnabled = true,
-            )
+            val result = try {
+                apiClient.createPullRequest(
+                    owner = owner,
+                    repo = name,
+                    title = trimmedTitle,
+                    head = head.trim(),
+                    base = base.trim(),
+                    body = body.trim(),
+                    writeEnabled = true,
+                )
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                WorkspaceApiResult.Failed
+            }
             _state.value = when (result) {
                 is WorkspaceApiResult.Success -> _state.value.copy(lastPullRequestUrl = result.data.htmlUrl, lastError = null)
 
@@ -653,7 +627,7 @@ class WorkspaceIntegrationViewModel(
         if (project.isNullOrBlank()) return
         _state.value = _state.value.copy(lastError = null)
         scope.launch {
-            val result: WorkspaceGitResult = workspaceController.gitPush(project)
+            val result: WorkspaceGitResult = runGitCall { workspaceController.gitPush(project) }
             _state.value = when (result.error) {
                 null -> _state.value.copy(lastSync = Clock.System.now())
                 else -> _state.value.copy(lastError = result.error.toString())

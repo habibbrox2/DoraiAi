@@ -43,7 +43,11 @@ object GitUrlValidator {
         // Reject URLs with embedded credentials (user:pass@)
         if (credentialInUrlPattern.containsMatchIn(url)) return false
         // Must match the GitHub.com host pattern
-        return githubHostPattern.matches(url)
+        if (!githubHostPattern.matches(url)) return false
+        // "." and ".." satisfy the segment charset but are not repositories: the HTTP
+        // client normalizes them away, so the clone would silently target another path.
+        val segments = url.substringAfter("://").substringAfter("/").split('/')
+        return segments.none { it == "." || it == ".." }
     }
 
     /** Returns true only when [name] is a safe project folder name (no path traversal). */

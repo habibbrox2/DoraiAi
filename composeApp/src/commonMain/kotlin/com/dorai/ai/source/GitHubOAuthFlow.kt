@@ -21,12 +21,12 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlin.time.Clock
 
 /**
- * GitHub OAuth 2.0 authorization-code flow for the Workspace integration.
+ * GitHub OAuth 2.0 authorization-code flow.
  *
- * Default (preferred) sign-in method. The user is redirected to GitHub in the system
- * browser, authorises DORAI AI, and GitHub redirects back with a code which is exchanged
- * for an access token. Falls through to [GitHubDeviceFlow] when the OAuth client ID is
- * missing or the web flow cannot complete.
+ * **Not wired into the app.** The Workspace integration connects through [GitHubDeviceFlow]
+ * only: the code exchange below sends no client secret (the app ships none), and nothing
+ * delivers the browser redirect's `code` back to the app. Do not re-enable this path in
+ * `WorkspaceIntegrationViewModel` without solving both.
  */
 open class GitHubOAuthFlow(
     private val clientId: String?,
