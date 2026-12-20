@@ -7,12 +7,17 @@ import com.dorai.ai.network.tools.ParameterSchema
 import com.dorai.ai.network.tools.Tool
 import com.dorai.ai.network.tools.ToolInfo
 import com.dorai.ai.network.tools.ToolSchema
+import com.dorai.ai.runtime.AndroidLocalShellExecutor
+import com.dorai.ai.runtime.LocalRuntimeProvider
+import com.dorai.ai.runtime.RuntimeExecutionRequest
+import com.dorai.ai.runtime.RuntimeProvider
 import com.dorai.ai.sandbox.LinuxSandboxManager
 import com.dorai.ai.sandbox.SandboxState
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.tool_execute_shell_command_description
 import dorai.composeapp.generated.resources.tool_execute_shell_command_name
 import org.koin.java.KoinJavaComponent.inject
+import java.util.UUID
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -55,8 +60,17 @@ Install extra packages with: $install
 To show a file you produced in /root/projects to the user, call open_file with the path relative to /root (e.g. open_file path="projects/my-app/index.html"). File needs to be self-contained."""
 }
 
-object ShellCommandTool : Tool {
-    private val sandboxManager: LinuxSandboxManager by inject(LinuxSandboxManager::class.java)
+/**
+ * Provider-backed shell tool (execution-runtime Phase 5/6). The persistent
+ * path delegates to the injected [RuntimeProvider] keyed by conversation id;
+ * `fresh` one-shot and `background` modes stay on the existing local paths.
+ * [com.dorai.ai.data.ToolExecutor] is untouched — this is still just a [Tool]
+ * behind the same name/schema.
+ */
+class ProviderShellCommandTool(
+    private val provider: RuntimeProvider,
+    private val sandboxManager: LinuxSandboxManager,
+) : Tool {
 
     // The executor's default 30s would cut off the advertised 60s max; the shell enforces the
     // per-call timeout itself and needs a few seconds more to interrupt or reset a hung command.
@@ -115,30 +129,54 @@ object ShellCommandTool : Tool {
         // another. Tools invoked outside a conversation context fall through to
         // a shared default session.
         val sessionId = currentConversationIdOrNull() ?: SandboxSessions.DEFAULT
-        // Apply env as a per-command prefix (FOO=bar BAR=baz user_command) so
-        // the env doesn't bleed into the session. cd is intentionally persistent:
-        // the LLM is told that's the case in the tool description.
-        val prefix = buildString {
-            if (workingDir != null) {
-                append("cd ").append(shellSingleQuote(workingDir)).append(" && ")
-            }
-            envMap.forEach { (k, v) ->
-                if (k.matches(Regex("^[a-zA-Z_][a-zA-Z0-9_]*$"))) {
-                    append(k).append('=').append(shellSingleQuote(v)).append(' ')
-                }
-            }
-        }
-        val wrapped = if (prefix.isEmpty()) command else "$prefix$command"
-        // Pass the unwrapped command as displayCommand so the Terminal UI shows
-        // what the agent asked for, not the cd/env scaffolding we add.
-        return sandboxManager.shellFor(sessionId).run(
-            command = wrapped,
-            timeoutSeconds = timeoutSeconds,
-            displayCommand = command,
+        // Env stays a per-command prefix and cd intentionally persists (the
+        // executor renders both); the Terminal UI shows the unwrapped command
+        // via the provider's display form. Session affinity = conversation id,
+        // so per-call tool instances still share one persistent shell.
+        val attemptId = UUID.randomUUID().toString()
+        val result = provider.execute(
+            RuntimeExecutionRequest(
+                sessionId = sessionId,
+                command = listOf(command),
+                workingDir = workingDir ?: ".",
+                env = envMap,
+                timeoutSeconds = timeoutSeconds.toInt(),
+                idempotencyKey = attemptId,
+                attemptId = attemptId,
+            ),
         )
+        val map = mutableMapOf<String, Any>(
+            "success" to result.success,
+            "stdout" to result.stdout,
+            "stderr" to result.stderr,
+            "exit_code" to (result.exitCode ?: -1),
+            "timed_out" to result.timedOut,
+            "cwd" to (result.cwd ?: ""),
+        )
+        if (result.blockedReason != null) {
+            map["error"] = result.stderr.ifBlank { result.blockedReason.name }
+        }
+        return map
     }
+}
 
-    private fun shellSingleQuote(value: String): String = "'" + value.replace("'", "'\\''") + "'"
+/** Per-toolset factory: binds the local runtime provider to the sandbox manager. */
+fun createShellCommandTool(sandboxManager: LinuxSandboxManager): ProviderShellCommandTool = ProviderShellCommandTool(
+    provider = LocalRuntimeProvider(
+        executor = AndroidLocalShellExecutor(sandboxManager),
+        installed = { sandboxManager.state.value is SandboxState.Ready },
+    ),
+    sandboxManager = sandboxManager,
+)
+
+object ShellCommandTool : Tool {
+    private val sandboxManager: LinuxSandboxManager by inject(LinuxSandboxManager::class.java)
+
+    override val timeout: Duration get() = createShellCommandTool(sandboxManager).timeout
+
+    override val schema: ToolSchema get() = createShellCommandTool(sandboxManager).schema
+
+    override suspend fun execute(args: Map<String, Any>): Any = createShellCommandTool(sandboxManager).execute(args)
 
     val toolInfo = ToolInfo(
         id = "execute_shell_command",

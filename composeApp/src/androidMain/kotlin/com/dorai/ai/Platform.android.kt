@@ -75,6 +75,7 @@ import com.dorai.ai.tools.SshConfigureHostTool
 import com.dorai.ai.tools.WorkflowTool
 import com.dorai.ai.tools.WorkflowToolImpl
 import com.dorai.ai.tools.buildAgentToolSet
+import com.dorai.ai.tools.createShellCommandTool
 import com.russhwolf.settings.Settings
 import com.russhwolf.settings.SharedPreferencesSettings
 import dev.spght.encryptedprefs.EncryptedSharedPreferences
@@ -306,7 +307,7 @@ actual fun getAvailableTools(): List<Tool> {
         if (appSettings.isSandboxEnabled()) {
             val sandboxManager: LinuxSandboxManager by inject(LinuxSandboxManager::class.java)
             if (sandboxManager.state.value is SandboxState.Ready) {
-                add(ShellCommandTool)
+                add(createShellCommandTool(sandboxManager))
                 add(ProcessManagerTool)
                 add(SshConfigureHostTool)
             }
