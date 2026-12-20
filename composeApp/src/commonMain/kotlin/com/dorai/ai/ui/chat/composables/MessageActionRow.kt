@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.ThumbDown
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material.icons.outlined.ThumbDown
@@ -39,10 +40,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.dorai.ai.ui.AccentPrimary
+import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.ui.chat.ChatSpacing
 import com.dorai.ai.ui.handCursor
-import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import dorai.composeapp.generated.resources.*
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
@@ -68,6 +68,8 @@ fun MessageActionRow(
     thumbsUpSelected: Boolean = false,
     thumbsDownSelected: Boolean = false,
     onFlag: (() -> Unit)? = null,
+    /** True while read-aloud is playing: the speak action shows Stop and the selected tint. */
+    isSpeaking: Boolean = false,
 ) {
     var isCopied by remember { mutableStateOf(false) }
 
@@ -100,8 +102,9 @@ fun MessageActionRow(
         }
         if (onSpeak != null) {
             ActionButton(
-                icon = Icons.AutoMirrored.Filled.VolumeUp,
-                contentDescription = stringResource(Res.string.chat_read_aloud),
+                icon = if (isSpeaking) Icons.Default.Stop else Icons.AutoMirrored.Filled.VolumeUp,
+                contentDescription = stringResource(if (isSpeaking) Res.string.chat_stop_speaking else Res.string.chat_read_aloud),
+                selected = isSpeaking,
                 onClick = onSpeak,
             )
         }
@@ -154,15 +157,18 @@ private fun ActionButton(
     val pressed by interactionSource.collectIsPressedAsState()
     val hovered by interactionSource.collectIsHoveredAsState()
 
+    // Same v2 palette the message rows render with, so the action strip follows
+    // the active theme preset instead of a second, divergent token set.
+    val colors = LocalDoraiColors.current
     val tint = when {
-        selected -> AccentPrimary
-        hovered || pressed -> LocalDesignColorTokens.current.textPrimary
-        else -> LocalDesignColorTokens.current.textSecondary
+        selected -> colors.primary
+        hovered || pressed -> colors.text
+        else -> colors.muted
     }
     val chipColor = when {
-        selected -> AccentPrimary.copy(alpha = 0.16f)
-        pressed -> AccentPrimary.copy(alpha = 0.10f)
-        hovered -> LocalDesignColorTokens.current.surfaceRaised
+        selected -> colors.primary.copy(alpha = 0.16f)
+        pressed -> colors.primary.copy(alpha = 0.10f)
+        hovered -> colors.surface2
         else -> Color.Transparent
     }
 

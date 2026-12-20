@@ -338,16 +338,26 @@ private fun QuickPromptCard(
                 .padding(horizontal = 4.dp, vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                imageVector = spec.icon,
-                contentDescription = null,
-                tint = colors.muted.copy(alpha = 0.78f),
-                modifier = Modifier.size(16.dp),
-            )
-            Spacer(modifier = Modifier.width(14.dp))
+            // Tinted chip gives each suggestion a stable visual anchor at a glance;
+            // the prompt itself carries full text emphasis (it is the tap target).
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(colors.primary.copy(alpha = 0.10f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = spec.icon,
+                    contentDescription = null,
+                    tint = colors.primary,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+            Spacer(modifier = Modifier.width(12.dp))
             Text(
                 text = prompt,
-                color = colors.muted,
+                color = colors.text,
                 fontSize = ChatTypography.bodyMedium,
                 lineHeight = ChatTypography.lineHeightTight,
                 maxLines = 2,

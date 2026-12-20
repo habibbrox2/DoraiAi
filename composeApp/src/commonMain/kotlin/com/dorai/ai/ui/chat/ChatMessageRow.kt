@@ -47,12 +47,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.automirrored.filled.CompareArrows
 import androidx.compose.material.icons.automirrored.filled.Rule
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Code
@@ -66,11 +66,9 @@ import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.PushPin
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.Widgets
@@ -144,6 +142,7 @@ import com.dorai.ai.ui.chat.composables.AnimatedTypingDots
 import com.dorai.ai.ui.chat.composables.ChatCommandPalette
 import com.dorai.ai.ui.chat.composables.FreeProviderSuggestionsPanel
 import com.dorai.ai.ui.chat.composables.HeartbeatBanner
+import com.dorai.ai.ui.chat.composables.MessageActionRow
 import com.dorai.ai.ui.chat.composables.PendingSmsBanners
 import com.dorai.ai.ui.chat.composables.uiErrorText
 import com.dorai.ai.ui.components.LocalShowFullScreenImage
@@ -210,15 +209,12 @@ import dorai.composeapp.generated.resources.chat_quick_project_desc
 import dorai.composeapp.generated.resources.chat_quick_project_title
 import dorai.composeapp.generated.resources.chat_quick_review_desc
 import dorai.composeapp.generated.resources.chat_quick_review_title
-import dorai.composeapp.generated.resources.chat_read_aloud
 import dorai.composeapp.generated.resources.chat_reasoning_label
-import dorai.composeapp.generated.resources.chat_regenerate_message
 import dorai.composeapp.generated.resources.chat_rename_cd
 import dorai.composeapp.generated.resources.chat_rename_hint
 import dorai.composeapp.generated.resources.chat_rename_title
 import dorai.composeapp.generated.resources.chat_retry
 import dorai.composeapp.generated.resources.chat_search_placeholder
-import dorai.composeapp.generated.resources.chat_stop_speaking
 import dorai.composeapp.generated.resources.chat_tagline
 import dorai.composeapp.generated.resources.chat_thought_steps
 import dorai.composeapp.generated.resources.chat_today
@@ -343,19 +339,14 @@ internal fun ChatMessageRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.End,
         ) {
-            val userBubbleShape = RoundedCornerShape(
-                topStart = 18.dp,
-                topEnd = 18.dp,
-                bottomStart = 18.dp,
-                bottomEnd = 4.dp,
-            )
+            val userBubbleShape = ChatShapes.userBubble
             Box(
                 modifier = Modifier
                     .widthIn(max = 520.dp)
                     .clip(userBubbleShape)
                     .background(colors.surface2)
                     .border(1.dp, colors.line, userBubbleShape)
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
             ) {
                 Column {
                     // Image attachments
@@ -413,6 +404,17 @@ internal fun ChatMessageRow(
                             )
                         }
                     }
+                }
+            }
+            // Quiet meta row under the bubble: sent time beside Copy, so neither
+            // clutters the message text itself. Copy keeps a 48dp hit target and
+            // flips to a check while the confirmation window is showing.
+            if (message.text.isNotEmpty() || message.sentAt != null) {
+                Row(
+                    modifier = Modifier.padding(top = 2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(ChatSpacing.xs),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     if (message.sentAt != null) {
                         Text(
                             text = formatMessageTimestamp(message.sentAt),
@@ -420,34 +422,24 @@ internal fun ChatMessageRow(
                             fontSize = ChatTypography.labelXSmall,
                             // Explicit line height so Bengali digits/matras are not clipped.
                             lineHeight = 15.sp,
-                            modifier = Modifier
-                                .align(Alignment.End)
-                                .padding(top = ChatSpacing.xs)
-                                .semantics { if (sentAtCd != null) contentDescription = sentAtCd },
+                            modifier = Modifier.semantics { if (sentAtCd != null) contentDescription = sentAtCd },
                         )
                     }
-                }
-            }
-            // Message action row — copy lives with the bubble and keeps a 48dp hit target.
-            if (message.text.isNotEmpty()) {
-                Row(
-                    modifier = Modifier.padding(top = ChatSpacing.xs),
-                    horizontalArrangement = Arrangement.spacedBy(ChatSpacing.sm),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    IconButton(
-                        onClick = {
-                            copyToClipboard(message.text)
-                            isUserCopied = true
-                        },
-                        modifier = Modifier.size(48.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.ContentCopy,
-                            contentDescription = stringResource(Res.string.chat_copy_message),
-                            tint = if (isUserCopied) colors.ok else colors.muted,
-                            modifier = Modifier.size(18.dp),
-                        )
+                    if (message.text.isNotEmpty()) {
+                        IconButton(
+                            onClick = {
+                                copyToClipboard(message.text)
+                                isUserCopied = true
+                            },
+                            modifier = Modifier.size(48.dp),
+                        ) {
+                            Icon(
+                                imageVector = if (isUserCopied) Icons.Default.Check else Icons.Default.ContentCopy,
+                                contentDescription = stringResource(Res.string.chat_copy_message),
+                                tint = if (isUserCopied) colors.ok else colors.muted,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
                     }
                 }
             }
@@ -615,94 +607,50 @@ internal fun ChatMessageRow(
                 )
             }
 
-            // Action row (copy, text-to-speech speaker, regenerate) for assistant response
-            if (message.text.isNotEmpty()) {
+            // Action strip (copy / speak / regenerate) with chip hover-press feedback,
+            // plus one quiet meta block at the trailing edge: model attribution over
+            // the sent time. Metadata stays on the action row's line instead of
+            // stacking a second full-width line under every reply.
+            if (message.text.isNotEmpty() || message.sentAt != null) {
                 Row(
-                    modifier = Modifier
-                        .padding(top = ChatSpacing.xs),
-                    horizontalArrangement = Arrangement.spacedBy(ChatSpacing.sm),
+                    modifier = Modifier.padding(top = ChatSpacing.xxs),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    var isCopied by remember { mutableStateOf(false) }
-                    LaunchedEffect(isCopied) {
-                        if (isCopied) {
-                            delay(2000)
-                            isCopied = false
-                        }
-                    }
-                    IconButton(
-                        onClick = {
-                            copyToClipboard(message.text)
-                            isCopied = true
-                        },
-                        modifier = Modifier.size(48.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.ContentCopy,
-                            contentDescription = stringResource(Res.string.chat_copy_message),
-                            tint = if (isCopied) colors.ok else colors.muted,
-                            modifier = Modifier.size(20.dp),
+                    if (message.text.isNotEmpty()) {
+                        MessageActionRow(
+                            onCopy = { copyToClipboard(message.text) },
+                            onRetry = onRegenerate,
+                            onSpeak = onSpeak?.let { speak -> { speak(message.id) } },
+                            isSpeaking = message.isSpeaking,
                         )
                     }
-
-                    if (onSpeak != null && message.text.isNotEmpty()) {
-                        IconButton(
-                            onClick = { onSpeak(message.id) },
-                            modifier = Modifier.size(48.dp),
-                        ) {
-                            Icon(
-                                imageVector = if (message.isSpeaking) Icons.Default.Stop else Icons.AutoMirrored.Filled.VolumeUp,
-                                contentDescription = stringResource(if (message.isSpeaking) Res.string.chat_stop_speaking else Res.string.chat_read_aloud),
-                                tint = if (message.isSpeaking) colors.primary else colors.muted,
-                                modifier = Modifier.size(20.dp),
-                            )
-                        }
-                    }
-
-                    if (onRegenerate != null) {
-                        IconButton(
-                            onClick = onRegenerate,
-                            modifier = Modifier.size(48.dp),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Refresh,
-                                contentDescription = stringResource(Res.string.chat_regenerate_message),
-                                tint = colors.muted,
-                                modifier = Modifier.size(20.dp),
-                            )
-                        }
-                    }
-
-                    // Model attribution lives beside the response actions, and only when
-                    // the repository recorded which model actually answered this turn.
                     val answeringModel = message.modelName?.takeIf { it.isNotBlank() }
-                    if (answeringModel != null) {
+                    if (answeringModel != null || message.sentAt != null) {
                         Spacer(modifier = Modifier.weight(1f))
-                        Text(
-                            text = stringResource(Res.string.chat_answered_by_model, answeringModel),
-                            color = colors.muted,
-                            fontSize = ChatTypography.labelXSmall,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.widthIn(max = 320.dp),
-                        )
+                        Column(horizontalAlignment = Alignment.End) {
+                            if (answeringModel != null) {
+                                Text(
+                                    text = stringResource(Res.string.chat_answered_by_model, answeringModel),
+                                    color = colors.muted,
+                                    fontSize = ChatTypography.labelXSmall,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.widthIn(max = 320.dp),
+                                )
+                            }
+                            if (message.sentAt != null) {
+                                Text(
+                                    text = formatMessageTimestamp(message.sentAt),
+                                    color = colors.muted,
+                                    fontSize = ChatTypography.labelXSmall,
+                                    // Explicit line height so Bengali digits/matras are not clipped.
+                                    lineHeight = 15.sp,
+                                    modifier = Modifier.semantics { contentDescription = sentAtCd ?: "" },
+                                )
+                            }
+                        }
                     }
                 }
-            }
-
-            // Timestamp — always visible under the reply (kept out of the who-row so
-            // grouped consecutive assistant messages still get their time)
-            if (message.sentAt != null) {
-                Text(
-                    text = formatMessageTimestamp(message.sentAt),
-                    color = colors.muted,
-                    fontSize = ChatTypography.labelXSmall,
-                    // Explicit line height so Bengali digits/matras are not clipped.
-                    lineHeight = 15.sp,
-                    modifier = Modifier
-                        .padding(top = ChatSpacing.xxs)
-                        .semantics { contentDescription = sentAtCd ?: "" },
-                )
             }
         }
     }
