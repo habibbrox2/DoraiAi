@@ -50,10 +50,20 @@ object GitUrlValidator {
         return segments.none { it == "." || it == ".." }
     }
 
-    /** Returns true only when [name] is a safe project folder name (no path traversal). */
+    /**
+     * Returns true only when [name] is a safe project folder name.
+     *
+     * Must stay a single path segment: no `/` or `\`, no `.`/`..` traversal, no leading dot
+     * (hidden folders are not project names), no control characters. The remaining character
+     * set is intentionally broad because the projects directory is a plain listing that can
+     * hold folders made by a guest shell; newly created projects are sanitized to
+     * `[A-Za-z0-9._-]` by the workspace manager.
+     */
     fun isValidProjectName(name: String?): Boolean {
         if (name == null || name.isBlank()) return false
-        return name.isNotEmpty() && !name.contains('/') && !name.contains('\\') && name != "." && name != ".."
+        if (name.startsWith(".")) return false
+        if (name.contains('/') || name.contains('\\')) return false
+        return name.none { it == '\u0000' || it == '\n' || it == '\r' }
     }
 
     /**

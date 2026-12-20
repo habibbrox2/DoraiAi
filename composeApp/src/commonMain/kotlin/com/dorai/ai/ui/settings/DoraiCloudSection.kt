@@ -36,7 +36,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,6 +51,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dorai.ai.DeepLinks
 import com.dorai.ai.cloud.DoraiCloudClient
 import com.dorai.ai.cloud.DoraiCloudOAuthPending
@@ -283,7 +283,7 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
     }
 
     val pendingAuthUriState = if (dataRepository != null) {
-        dataRepository.pendingCloudAuthUri.collectAsState()
+        dataRepository.pendingCloudAuthUri.collectAsStateWithLifecycle()
     } else {
         remember { mutableStateOf(null) }
     }

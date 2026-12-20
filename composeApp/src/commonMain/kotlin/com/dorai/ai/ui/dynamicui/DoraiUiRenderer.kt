@@ -1328,7 +1328,7 @@ private fun RenderCode(node: CodeNode) {
                         text = node.language,
                         style = DoraiTypography.labelSmall,
                         color = LocalDesignColorTokens.current.textSecondary,
-                        modifier = Modifier.padding(bottom = 4.dp, end = 32.dp),
+                        modifier = Modifier.padding(bottom = 4.dp, end = 48.dp),
                     )
                 }
                 Text(
@@ -1338,17 +1338,17 @@ private fun RenderCode(node: CodeNode) {
                         fontFeatureSettings = "tnum",
                     ),
                     color = LocalDesignColorTokens.current.textSecondary,
-                    modifier = Modifier.horizontalScroll(rememberScrollState()).padding(end = 32.dp),
+                    modifier = Modifier.horizontalScroll(rememberScrollState()).padding(end = 48.dp),
                 )
             }
             IconButton(
                 onClick = { copyToClipboard(node.code) },
+                // 48dp keeps the minimum touch target; the icon inside stays 16dp.
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .size(28.dp)
+                    .size(48.dp)
                     .clip(DoraiShapes.xs)
-                    .handCursor()
-                    .semantics { contentDescription = copyCodeDescription },
+                    .handCursor(),
             ) {
                 Icon(
                     imageVector = Icons.Filled.ContentCopy,

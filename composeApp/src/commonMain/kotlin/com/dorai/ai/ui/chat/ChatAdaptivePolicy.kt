@@ -1,6 +1,5 @@
 package com.dorai.ai.ui.chat
 
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 

@@ -176,9 +176,10 @@ internal fun SettingsCard(
  * The two-column-on-wide, one-column-on-narrow arrangement the settings tabs share.
  *
  * Each section is declared exactly once. [start] and [end] are the two columns a window of at
- * least 600.dp gets; below that they run into a single column, [start] first. Writing a tab as
- * two independent branches instead is what let the same section drift into two different
- * argument lists, so the branch lives here and the tabs only say what goes in which column.
+ * least [minSplitWidth] gets (760.dp by default, measured on the pane, not the whole window);
+ * below that they run into a single column, [start] first. Writing a tab as two independent
+ * branches instead is what let the same section drift into two different argument lists, so
+ * the branch lives here and the tabs only say what goes in which column.
  */
 @Composable
 internal fun StaggeredSettingsColumns(
