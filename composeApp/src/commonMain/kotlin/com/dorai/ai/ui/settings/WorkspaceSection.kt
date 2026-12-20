@@ -169,6 +169,15 @@ internal fun WorkspaceSection() {
         showConfirm.value = false
     }
 
+    // Disconnecting (or losing the session) clears the repository list, so the local
+    // pick must go too — otherwise the clone controls stay visible for a repo that is
+    // no longer listed and every clone attempt fails with "Not connected".
+    LaunchedEffect(state.connectionStatus) {
+        if (state.connectionStatus != GitHubConnectionStatus.Connected) {
+            repositoryToClone.value = null
+        }
+    }
+
     StaggeredSettingsColumns(
         minSplitWidth = 920.dp,
         start = {

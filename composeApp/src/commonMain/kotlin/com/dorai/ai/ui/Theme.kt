@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -50,6 +51,9 @@ import com.dorai.ai.ui.theme.DesignColorTokens
 import com.dorai.ai.ui.theme.DesignTokens
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import com.dorai.ai.ui.theme.LocalDesignTokens
+import dorai.composeapp.generated.resources.Res
+import dorai.composeapp.generated.resources.action_clear
+import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 // ================================================================
@@ -719,15 +723,21 @@ fun DoraiClearableTextField(
         keyboardActions = keyboardActions,
         visualTransformation = visualTransformation,
         trailingIcon = {
+            // Only a focused, non-empty field shows (and accepts) the clear action. The
+            // button keeps its slot while hidden to avoid a layout jump, but it is
+            // disabled and removed from the semantics tree so it is neither tappable
+            // nor announced while invisible.
+            val showClear = focused && value.isNotEmpty()
             IconButton(
                 onClick = { onValueChange("") },
                 modifier = Modifier.handCursor()
-                    .alpha(if (focused && value.isNotEmpty()) 1f else 0f),
-                enabled = value.isNotEmpty(),
+                    .alpha(if (showClear) 1f else 0f)
+                    .then(if (showClear) Modifier else Modifier.clearAndSetSemantics {}),
+                enabled = showClear,
             ) {
                 Icon(
                     imageVector = Icons.Default.Clear,
-                    contentDescription = null,
+                    contentDescription = stringResource(Res.string.action_clear),
                     tint = LocalDesignColorTokens.current.textSecondary,
                 )
             }

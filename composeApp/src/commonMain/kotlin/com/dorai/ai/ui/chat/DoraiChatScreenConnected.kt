@@ -53,7 +53,6 @@ import com.dorai.ai.exitApp
 import com.dorai.ai.getBackgroundDispatcher
 import com.dorai.ai.permissionQualifier
 import com.dorai.ai.text.graphemeSafeTruncateWithEllipsis
-import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.tools.AppPermission
 import com.dorai.ai.tools.PermissionController
@@ -61,10 +60,6 @@ import com.dorai.ai.ui.chat.ChatSpacing
 import com.dorai.ai.ui.components.v2.DoraiModalSheet
 import com.dorai.ai.ui.components.v2.DoraiProviderBadge
 import com.dorai.ai.ui.components.v2.DoraiStatusBadge
-import com.dorai.ai.ui.components.v2.DynamicUiModel
-import com.dorai.ai.ui.components.v2.DynamicUiOption
-import com.dorai.ai.ui.components.v2.ToolExecutionModel
-import com.dorai.ai.ui.components.v2.ToolExecutionState
 import com.dorai.ai.ui.dynamicui.toSpeakableText
 import com.dorai.ai.voice.VoiceError
 import com.dorai.ai.voice.VoiceModeState

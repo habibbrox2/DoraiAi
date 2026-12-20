@@ -105,4 +105,20 @@ class GitUrlValidatorTest {
     fun `repo name containing dots is still accepted`() = assertTrue(
         GitUrlValidator.isValidGitHubUrl("https://github.com/owner/my.repo.name"),
     )
+
+    @Test
+    fun `project name is one non-hidden path segment`() {
+        assertTrue(GitUrlValidator.isValidProjectName("my-project"))
+        // The projects directory can hold folders a guest shell created.
+        assertTrue(GitUrlValidator.isValidProjectName("My Project"))
+
+        assertFalse(GitUrlValidator.isValidProjectName(".hidden"))
+        assertFalse(GitUrlValidator.isValidProjectName(".."))
+        assertFalse(GitUrlValidator.isValidProjectName("../evil"))
+        assertFalse(GitUrlValidator.isValidProjectName("a/b"))
+        assertFalse(GitUrlValidator.isValidProjectName("a\\b"))
+        assertFalse(GitUrlValidator.isValidProjectName("line\nbreak"))
+        assertFalse(GitUrlValidator.isValidProjectName(""))
+        assertFalse(GitUrlValidator.isValidProjectName(null))
+    }
 }
