@@ -246,11 +246,24 @@ class WorkspaceViewModel(
         dataRepository.setWorkspaceLaunchAgent(agentId)
     }
 
-    /** Opens the project on the shells it already had, or starts its first one. */
+    /**
+     * Opens the project on the shells it already had, or starts its first one.
+     *
+     * A picked launch agent must actually start: if the project only has plain
+     * shells from an earlier visit, resuming them would silently swallow the
+     * agent pick and the user would land in a bare shell. A fresh agent session
+     * is started instead (and becomes active); when no agent is picked, or one
+     * with that agent is already running, the existing shells are resumed.
+     */
     fun openProject(name: String) {
         openProject.value = name
-        if (!controller.resumeProject(name)) {
-            controller.startSession(name, launchAgentId.value.installedIn(controller.state.value))
+        val launchAgent = launchAgentId.value.installedIn(controller.state.value)
+        val agentAlreadyRunning = launchAgent != null &&
+            controller.state.value.sessions.any { it.project == name && it.agentId == launchAgent }
+        if (launchAgent != null && !agentAlreadyRunning) {
+            controller.startSession(name, launchAgent)
+        } else if (!controller.resumeProject(name)) {
+            controller.startSession(name, launchAgent)
         }
     }
 
