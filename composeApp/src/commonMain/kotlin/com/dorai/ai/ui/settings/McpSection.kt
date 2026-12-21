@@ -20,9 +20,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -46,6 +50,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
@@ -53,13 +58,17 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.dorai.ai.mcp.PopularMcpServer
 import com.dorai.ai.mcp.authorizationHeaderValue
 import com.dorai.ai.mcp.matchesPopularMcpUrl
 import com.dorai.ai.mcp.mcpServerIconFor
 import com.dorai.ai.mcp.popularMcpServers
+import com.dorai.ai.mcp.resolveMcpConnectUrl
 import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.ui.CardFill
 import com.dorai.ai.ui.DangerAlert
@@ -100,15 +109,29 @@ import dorai.composeapp.generated.resources.settings_mcp_auth_headers
 import dorai.composeapp.generated.resources.settings_mcp_auth_oauth
 import dorai.composeapp.generated.resources.settings_mcp_authorize
 import dorai.composeapp.generated.resources.settings_mcp_authorized
+import dorai.composeapp.generated.resources.settings_mcp_cancel
+import dorai.composeapp.generated.resources.settings_mcp_connect
+import dorai.composeapp.generated.resources.settings_mcp_connection_info_reach
+import dorai.composeapp.generated.resources.settings_mcp_connection_info_title
+import dorai.composeapp.generated.resources.settings_mcp_connection_info_use
+import dorai.composeapp.generated.resources.settings_mcp_display_name
+import dorai.composeapp.generated.resources.settings_mcp_display_name_help
 import dorai.composeapp.generated.resources.settings_mcp_error_endpoint
+import dorai.composeapp.generated.resources.settings_mcp_get_api_key
 import dorai.composeapp.generated.resources.settings_mcp_header_key
 import dorai.composeapp.generated.resources.settings_mcp_header_value
+import dorai.composeapp.generated.resources.settings_mcp_new_connection
+import dorai.composeapp.generated.resources.settings_mcp_new_connection_title
 import dorai.composeapp.generated.resources.settings_mcp_no_tools
+import dorai.composeapp.generated.resources.settings_mcp_oauth2_help
 import dorai.composeapp.generated.resources.settings_mcp_popular_servers
 import dorai.composeapp.generated.resources.settings_mcp_reconnect
 import dorai.composeapp.generated.resources.settings_mcp_refresh
 import dorai.composeapp.generated.resources.settings_mcp_remove
 import dorai.composeapp.generated.resources.settings_mcp_revoke
+import dorai.composeapp.generated.resources.settings_mcp_security_api_key
+import dorai.composeapp.generated.resources.settings_mcp_security_oauth2
+import dorai.composeapp.generated.resources.settings_mcp_security_title
 import dorai.composeapp.generated.resources.settings_mcp_server_name
 import dorai.composeapp.generated.resources.settings_mcp_server_url
 import dorai.composeapp.generated.resources.settings_mcp_status_connected
@@ -117,6 +140,8 @@ import dorai.composeapp.generated.resources.settings_mcp_status_disabled
 import dorai.composeapp.generated.resources.settings_mcp_status_error
 import dorai.composeapp.generated.resources.settings_mcp_tool_count
 import dorai.composeapp.generated.resources.settings_mcp_tool_enabled_count
+import dorai.composeapp.generated.resources.sp_hide_password
+import dorai.composeapp.generated.resources.sp_show_password
 import dorai.composeapp.generated.resources.state_collapsed
 import dorai.composeapp.generated.resources.state_expanded
 import dorai.composeapp.generated.resources.status_not_checked
@@ -137,6 +162,13 @@ internal fun McpServersSection(
     showAddDialog: Boolean,
     onShowAddDialog: (Boolean) -> Unit,
     onAddPopularMcpServer: (PopularMcpServer) -> Unit,
+    /** (+) on an auth-required popular connector: OAuth when supported, manual screen otherwise. */
+    onConnectPopularMcpServer: (PopularMcpServer) -> Unit = onAddPopularMcpServer,
+    /** Connector awaiting manual API-key entry, or null when no manual screen is open. */
+    manualConnectServer: PopularMcpServer? = null,
+    /** Name of the popular connector currently probing/starting OAuth from its (+) row. */
+    connectingPopularName: String? = null,
+    onConsumeManualConnect: () -> Unit = {},
     onAuthorizeMcpServer: (String) -> Unit,
     onRevokeMcpServerOAuth: (String) -> Unit,
 ) {
@@ -256,14 +288,16 @@ internal fun McpServersSection(
                             description = server.description,
                             meta = meta,
                             isAdded = isAdded,
+                            isConnecting = connectingPopularName == server.name,
                             icon = mcpServerIconFor(server.name, server.url),
                             addContentDescription = stringResource(
                                 Res.string.settings_connectors_add,
                             ),
                             onAdd = {
                                 if (server.requiresAuth) {
-                                    prefillPopular = server
-                                    onShowAddDialog(true)
+                                    // Direct OAuth when the endpoint advertises it;
+                                    // the manual connection screen otherwise.
+                                    onConnectPopularMcpServer(server)
                                 } else {
                                     onAddPopularMcpServer(server)
                                 }
@@ -306,6 +340,21 @@ internal fun McpServersSection(
             onAddWithOAuth = onAddMcpServerWithOAuth,
             onAddPopular = onAddPopularMcpServer,
             initialPopular = prefillPopular,
+        )
+    }
+
+    manualConnectServer?.let { server ->
+        NewMcpConnectionSheet(
+            server = server,
+            onDismiss = onConsumeManualConnect,
+            onConnectApiKey = { name, url, headers ->
+                onAddMcpServer(name, url, headers)
+                onConsumeManualConnect()
+            },
+            onConnectOAuth = { name, url ->
+                onAddMcpServerWithOAuth(name, url)
+                onConsumeManualConnect()
+            },
         )
     }
 }
@@ -630,6 +679,269 @@ private fun McpServerCard(
                 }
             }
         }
+    }
+}
+
+/**
+ * Manual connection screen for a popular connector whose endpoint does not
+ * advertise OAuth (the (+) probe found nothing). Security is picked up front:
+ * API key (Authorization header) or OAuth 2.0 — Generic/Universal OAuth, which
+ * adds the server and immediately runs the browser authorization flow.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun NewMcpConnectionSheet(
+    server: PopularMcpServer,
+    onDismiss: () -> Unit,
+    onConnectApiKey: (String, String, Map<String, String>) -> Unit,
+    onConnectOAuth: (String, String) -> Unit,
+) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) {
+        NewMcpConnectionContent(
+            server = server,
+            onDismiss = onDismiss,
+            onConnectApiKey = onConnectApiKey,
+            onConnectOAuth = onConnectOAuth,
+        )
+    }
+}
+
+/**
+ * Body of [NewMcpConnectionSheet], split out so screenshot tests can render the
+ * exact production content (ModalBottomSheet itself does not render in Paparazzi).
+ * [initialUseOAuth]/[initialApiKey] only preset the starting tab/field for those
+ * captures; production always starts on the API-key tab with an empty key.
+ */
+@Composable
+fun NewMcpConnectionContent(
+    server: PopularMcpServer,
+    onDismiss: () -> Unit,
+    onConnectApiKey: (String, String, Map<String, String>) -> Unit,
+    onConnectOAuth: (String, String) -> Unit,
+    initialUseOAuth: Boolean = false,
+    initialApiKey: String = "",
+    modifier: Modifier = Modifier,
+) {
+    var displayName by remember(server) { mutableStateOf(server.name) }
+    var connectUrl by remember(server) { mutableStateOf(server.url) }
+    var apiKey by remember(server) { mutableStateOf(initialApiKey) }
+    var keyVisible by remember(server) { mutableStateOf(false) }
+    var useOAuth by remember(server, initialUseOAuth) { mutableStateOf(initialUseOAuth) }
+    val uriHandler = LocalUriHandler.current
+    val colors = LocalDesignColorTokens.current
+
+    Column(
+        modifier = modifier
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            IconButton(onClick = onDismiss, modifier = Modifier.handCursor()) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(Res.string.settings_mcp_cancel),
+                    tint = colors.textPrimary,
+                )
+            }
+            Text(
+                text = stringResource(Res.string.settings_connectors) + " / " + server.name + " / " +
+                    stringResource(Res.string.settings_mcp_new_connection),
+                style = DoraiTypography.bodyMedium,
+                color = colors.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        Spacer(Modifier.height(16.dp))
+
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            ConnectorAvatar(name = server.name, icon = mcpServerIconFor(server.name, server.url), size = 34.dp)
+            Spacer(Modifier.width(12.dp))
+            Text(
+                text = stringResource(Res.string.settings_mcp_new_connection_title, server.name),
+                style = DoraiTypography.titleLarge,
+                color = colors.textPrimary,
+                modifier = Modifier.weight(1f),
+            )
+            server.apiKeyUrl?.let { keyUrl ->
+                TextButton(onClick = { uriHandler.openUri(keyUrl) }, modifier = Modifier.handCursor()) {
+                    Text(stringResource(Res.string.settings_mcp_get_api_key))
+                    Spacer(Modifier.width(4.dp))
+                    Icon(Icons.Default.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
+                }
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp))
+                .background(colors.surfaceElevated)
+                .border(1.dp, colors.borderSubtle, RoundedCornerShape(16.dp))
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = stringResource(Res.string.settings_mcp_connection_info_title),
+                style = DoraiTypography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = colors.textPrimary,
+            )
+            Text(
+                text = "•  " + stringResource(Res.string.settings_mcp_connection_info_use, server.name),
+                style = DoraiTypography.bodyMedium,
+                color = colors.textSecondary,
+            )
+            Text(
+                text = "•  " + stringResource(Res.string.settings_mcp_connection_info_reach),
+                style = DoraiTypography.bodyMedium,
+                color = colors.textSecondary,
+            )
+        }
+        Spacer(Modifier.height(20.dp))
+
+        Text(
+            text = stringResource(Res.string.settings_mcp_security_title),
+            style = DoraiTypography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = colors.textPrimary,
+        )
+        Spacer(Modifier.height(8.dp))
+        SettingsChipRow(
+            options = listOf(
+                SettingsChip("api_key", stringResource(Res.string.settings_mcp_security_api_key)),
+                SettingsChip("oauth2", stringResource(Res.string.settings_mcp_security_oauth2)),
+            ),
+            selectedId = if (useOAuth) "oauth2" else "api_key",
+            onSelect = { useOAuth = it == "oauth2" },
+        )
+        Spacer(Modifier.height(12.dp))
+
+        if (useOAuth) {
+            Text(
+                text = stringResource(Res.string.settings_mcp_oauth2_help),
+                style = DoraiTypography.bodyMedium,
+                color = colors.textSecondary,
+            )
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(Res.string.settings_mcp_security_api_key),
+                    style = DoraiTypography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.textPrimary,
+                    modifier = Modifier.weight(1f),
+                )
+                server.apiKeyUrl?.let { keyUrl ->
+                    TextButton(onClick = { uriHandler.openUri(keyUrl) }, modifier = Modifier.handCursor()) {
+                        Text(stringResource(Res.string.settings_mcp_get_api_key))
+                        Spacer(Modifier.width(4.dp))
+                        Icon(Icons.Default.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
+                    }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            DoraiOutlinedTextField(
+                value = apiKey,
+                onValueChange = { apiKey = it },
+                singleLine = true,
+                visualTransformation = if (keyVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                trailingIcon = {
+                    IconButton(onClick = { keyVisible = !keyVisible }, modifier = Modifier.handCursor()) {
+                        Icon(
+                            imageVector = if (keyVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                            contentDescription = stringResource(
+                                if (keyVisible) Res.string.sp_hide_password else Res.string.sp_show_password,
+                            ),
+                            tint = colors.textSecondary,
+                        )
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = server.description,
+                style = DoraiTypography.bodySmall,
+                color = colors.textSecondary,
+            )
+            Spacer(Modifier.height(16.dp))
+        }
+
+        Text(
+            text = stringResource(Res.string.settings_mcp_server_url),
+            style = DoraiTypography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = colors.textPrimary,
+        )
+        Spacer(Modifier.height(8.dp))
+        DoraiOutlinedTextField(
+            value = connectUrl,
+            onValueChange = { connectUrl = it },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(Modifier.height(16.dp))
+
+        Text(
+            text = stringResource(Res.string.settings_mcp_display_name),
+            style = DoraiTypography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = colors.textPrimary,
+        )
+        Spacer(Modifier.height(8.dp))
+        DoraiOutlinedTextField(
+            value = displayName,
+            onValueChange = { displayName = it },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = stringResource(Res.string.settings_mcp_display_name_help),
+            style = DoraiTypography.bodySmall,
+            color = colors.textSecondary,
+        )
+        Spacer(Modifier.height(24.dp))
+
+        Button(
+            onClick = {
+                val name = displayName.trim()
+                val targetUrl = connectUrl.trim()
+                if (useOAuth) {
+                    onConnectOAuth(name, targetUrl)
+                } else {
+                    val headers = buildMap {
+                        putAll(server.headers)
+                        if (apiKey.isNotBlank()) {
+                            keys.filter { it.equals("Authorization", ignoreCase = true) }
+                                .toList()
+                                .forEach { remove(it) }
+                            put("Authorization", authorizationHeaderValue(apiKey))
+                        }
+                    }
+                    // Per-key endpoints (e.g. Firecrawl) scope the key into the URL
+                    // path; the header above stays for header-auth servers.
+                    onConnectApiKey(name, resolveMcpConnectUrl(targetUrl, apiKey), headers)
+                }
+            },
+            enabled = displayName.isNotBlank() && connectUrl.isNotBlank(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = 52.dp)
+                .handCursor(),
+        ) {
+            Text(stringResource(Res.string.settings_mcp_connect))
+        }
+        Spacer(Modifier.height(24.dp))
     }
 }
 

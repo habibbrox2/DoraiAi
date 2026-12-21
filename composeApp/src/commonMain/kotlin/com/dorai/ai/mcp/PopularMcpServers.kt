@@ -40,6 +40,8 @@ data class PopularMcpServer(
      * instead of one-tap adding.
      */
     val requiresAuth: Boolean = false,
+    /** Where the user can mint the API key shown on the manual connection screen; null hides the link. */
+    val apiKeyUrl: String? = null,
 )
 
 /**
@@ -87,6 +89,7 @@ val popularMcpServers = listOf(
         url = "https://mcp.jina.ai/v1",
         description = "Convert URLs to markdown, web search, image search",
         requiresAuth = true,
+        apiKeyUrl = "https://jina.ai/api-dashboard",
     ),
     PopularMcpServer(
         name = "Open-Meteo Weather",
@@ -123,6 +126,7 @@ val popularMcpServers = listOf(
         url = "https://api.githubcopilot.com/mcp/",
         description = "GitHub repos, issues, PRs, and code search (requires a GitHub token)",
         requiresAuth = true,
+        apiKeyUrl = "https://github.com/settings/tokens",
     ),
     PopularMcpServer(
         name = "Notion",
@@ -159,12 +163,14 @@ val popularMcpServers = listOf(
         url = "https://mcp.tavily.com/mcp",
         description = "Advanced web search and research (requires a Tavily API key)",
         requiresAuth = true,
+        apiKeyUrl = "https://app.tavily.com/home",
     ),
     PopularMcpServer(
         name = "Firecrawl",
         url = "https://mcp.firecrawl.dev/v2/mcp",
         description = "Web scraping and crawling. Note: Firecrawl uses a per-key URL (https://mcp.firecrawl.dev/<API_KEY>/v2/mcp) — paste your full URL in the add form",
         requiresAuth = true,
+        apiKeyUrl = "https://firecrawl.dev/app/api-keys",
     ),
 )
 
@@ -218,6 +224,24 @@ internal fun applyPopularDefaultHeaders(
         }
     }
     return if (changed) updated else servers
+}
+
+/**
+ * Resolves the endpoint to connect to for a manual API-key connection.
+ *
+ * Some vendors scope the key into the URL path instead of a header — Firecrawl's
+ * endpoint is `https://mcp.firecrawl.dev/<API_KEY>/v2/mcp`. When [apiKey] is
+ * present it substitutes a literal `<API_KEY>` placeholder, and expands the
+ * known generic Firecrawl URL to its per-key form; every other URL (and a blank
+ * key) is returned unchanged, so header-auth servers are unaffected.
+ */
+internal fun resolveMcpConnectUrl(url: String, apiKey: String): String {
+    val key = apiKey.trim()
+    if (key.isEmpty()) return url
+    if (url.contains("<API_KEY>")) return url.replace("<API_KEY>", key)
+    val firecrawl = Regex("^https://mcp\\.firecrawl\\.dev/(v[12])/mcp/?$")
+    val match = firecrawl.matchEntire(url.trim()) ?: return url
+    return "https://mcp.firecrawl.dev/$key/${match.groupValues[1]}/mcp"
 }
 
 /** Normalize a pasted API key into an Authorization header value. */

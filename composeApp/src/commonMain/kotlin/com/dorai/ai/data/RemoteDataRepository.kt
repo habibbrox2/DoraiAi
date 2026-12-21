@@ -2691,6 +2691,8 @@ class RemoteDataRepository(
     }
 
     override suspend fun authorizeMcpServer(serverId: String): Result<Unit> = mcpServerManager.authorize(serverId)
+
+    override suspend fun supportsMcpOAuth(url: String): Boolean = mcpServerManager.supportsOAuth(url)
     override fun revokeMcpServerOAuth(serverId: String) = mcpServerManager.revokeOAuth(serverId)
 
     // Skills

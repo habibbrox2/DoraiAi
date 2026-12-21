@@ -885,6 +885,10 @@ private fun SettingsCategoryContent(
                             showAddDialog = uiState.showAddMcpServerDialog,
                             onShowAddDialog = actions.onShowAddMcpServerDialog,
                             onAddPopularMcpServer = actions.onAddPopularMcpServer,
+                            onConnectPopularMcpServer = actions.onConnectPopularMcpServer,
+                            manualConnectServer = uiState.pendingManualMcpConnect,
+                            connectingPopularName = uiState.connectingPopularMcpName,
+                            onConsumeManualConnect = actions.onConsumeManualMcpConnect,
                             onAuthorizeMcpServer = actions.onAuthorizeMcpServer,
                             onRevokeMcpServerOAuth = actions.onRevokeMcpServerOAuth,
                         )

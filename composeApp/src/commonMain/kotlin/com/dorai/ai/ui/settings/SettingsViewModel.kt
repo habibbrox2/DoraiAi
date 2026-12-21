@@ -243,6 +243,8 @@ class SettingsViewModel(
         onRefreshMcpServer = ::onRefreshMcpServer,
         onShowAddMcpServerDialog = ::onShowAddMcpServerDialog,
         onAddPopularMcpServer = ::onAddPopularMcpServer,
+        onConnectPopularMcpServer = ::onConnectPopularMcpServer,
+        onConsumeManualMcpConnect = ::onConsumeManualMcpConnect,
         onAuthorizeMcpServer = ::onAuthorizeMcpServer,
         onRevokeMcpServerOAuth = ::onRevokeMcpServerOAuth,
         onUninstallSkill = ::onUninstallSkill,
@@ -1175,18 +1177,53 @@ class SettingsViewModel(
 
     private fun onAddMcpServerWithOAuth(name: String, url: String) {
         viewModelScope.launch(backgroundDispatcher) {
-            val config = dataRepository.addMcpServer(name, url, emptyMap())
-            refreshMcpServers()
-            updateMcpConnectionStatus(config.id, McpConnectionStatus.Connecting)
-            val result = dataRepository.authorizeMcpServer(config.id)
-            if (result.isSuccess) {
-                connectMcpServerWithStatus(config.id)
-            } else {
-                updateMcpConnectionStatus(config.id, McpConnectionStatus.Error)
-                refreshMcpServers()
-            }
+            addAndAuthorize(name, url)
         }
         _state.update { it.copy(showAddMcpServerDialog = false) }
+    }
+
+    /** Adds the server, then runs its OAuth flow and connects once authorized. */
+    private suspend fun addAndAuthorize(name: String, url: String) {
+        val config = dataRepository.addMcpServer(name, url, emptyMap())
+        refreshMcpServers()
+        updateMcpConnectionStatus(config.id, McpConnectionStatus.Connecting)
+        val result = dataRepository.authorizeMcpServer(config.id)
+        if (result.isSuccess) {
+            connectMcpServerWithStatus(config.id)
+        } else {
+            updateMcpConnectionStatus(config.id, McpConnectionStatus.Error)
+            refreshMcpServers()
+        }
+    }
+
+    /**
+     * (+) on a popular connector. Auth-required entries go straight to the OAuth
+     * flow when the endpoint advertises one (discovery probe); when it does not,
+     * the manual connection screen is requested via [SettingsUiState.pendingManualMcpConnect].
+     * No-auth entries keep the existing one-tap add.
+     */
+    private fun onConnectPopularMcpServer(server: PopularMcpServer) {
+        if (!server.requiresAuth) {
+            onAddPopularMcpServer(server)
+            return
+        }
+        if (_state.value.connectingPopularMcpName != null) return
+        _state.update { it.copy(connectingPopularMcpName = server.name) }
+        viewModelScope.launch(backgroundDispatcher) {
+            try {
+                if (dataRepository.supportsMcpOAuth(server.url)) {
+                    addAndAuthorize(server.name, server.url)
+                } else {
+                    _state.update { it.copy(pendingManualMcpConnect = server) }
+                }
+            } finally {
+                _state.update { it.copy(connectingPopularMcpName = null) }
+            }
+        }
+    }
+
+    private fun onConsumeManualMcpConnect() {
+        _state.update { it.copy(pendingManualMcpConnect = null) }
     }
 
     private fun onRemoveMcpServer(serverId: String) {

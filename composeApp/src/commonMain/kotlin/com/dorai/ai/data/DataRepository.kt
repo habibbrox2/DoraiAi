@@ -117,6 +117,9 @@ interface DataRepository {
     /** OAuth flow for an MCP server; opens the system browser. Result reports success/failure to the user. */
     suspend fun authorizeMcpServer(serverId: String): Result<Unit>
 
+    /** True when the MCP endpoint at [url] advertises OAuth (discovery succeeds). */
+    suspend fun supportsMcpOAuth(url: String): Boolean
+
     /** Drop the OAuth session for [serverId]; the server stays but its tools fail until re-authorized. */
     fun revokeMcpServerOAuth(serverId: String)
 

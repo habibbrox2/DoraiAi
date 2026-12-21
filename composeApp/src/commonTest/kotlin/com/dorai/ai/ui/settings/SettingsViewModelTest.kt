@@ -5,6 +5,7 @@ import com.dorai.ai.DaemonController
 import com.dorai.ai.data.Conversation
 import com.dorai.ai.data.Service
 import com.dorai.ai.data.TaskScheduler
+import com.dorai.ai.mcp.popularMcpServers
 import com.dorai.ai.testutil.FakeDataRepository
 import com.dorai.ai.tools.AppPermission
 import com.dorai.ai.tools.PermissionController
@@ -20,6 +21,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -301,6 +303,54 @@ class SettingsViewModelTest {
             requireNotNull(lastState)
             assertTrue(lastState.mcpServers[0].oauthAuthorized)
             assertEquals(McpConnectionStatus.Error, lastState.mcpServers[0].connectionStatus)
+        }
+    }
+
+    @Test
+    fun `connect popular starts OAuth directly when the endpoint supports it`() = runTest {
+        val github = popularMcpServers.first { it.name == "GitHub" }
+        fakeRepository.oauthCapableUrls = setOf(github.url)
+        val viewModel = SettingsViewModel(fakeRepository, fakeDaemonController, fakeNotificationPermissionController, noOpScheduler, testDispatcher)
+
+        viewModel.state.test {
+            awaitItem()
+
+            viewModel.actions.onConnectPopularMcpServer(github)
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            val updates = cancelAndConsumeRemainingEvents()
+            val lastState = updates.filterIsInstance<app.cash.turbine.Event.Item<SettingsUiState>>().lastOrNull()?.value
+            requireNotNull(lastState)
+            assertNull(lastState.pendingManualMcpConnect)
+            assertNull(lastState.connectingPopularMcpName)
+            assertEquals(1, lastState.mcpServers.size)
+            assertTrue(lastState.mcpServers[0].oauthAuthorized)
+        }
+    }
+
+    @Test
+    fun `connect popular opens the manual screen when OAuth is not advertised`() = runTest {
+        val tavily = popularMcpServers.first { it.name == "Tavily" }
+        val viewModel = SettingsViewModel(fakeRepository, fakeDaemonController, fakeNotificationPermissionController, noOpScheduler, testDispatcher)
+
+        viewModel.state.test {
+            awaitItem()
+
+            viewModel.actions.onConnectPopularMcpServer(tavily)
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            val updates = cancelAndConsumeRemainingEvents()
+            val lastState = updates.filterIsInstance<app.cash.turbine.Event.Item<SettingsUiState>>().lastOrNull()?.value
+            requireNotNull(lastState)
+            assertEquals(tavily, lastState.pendingManualMcpConnect)
+            assertNull(lastState.connectingPopularMcpName)
+            assertTrue(lastState.mcpServers.isEmpty())
+
+            viewModel.actions.onConsumeManualMcpConnect()
+            testDispatcher.scheduler.advanceUntilIdle()
+            val cleared = cancelAndConsumeRemainingEvents()
+                .filterIsInstance<app.cash.turbine.Event.Item<SettingsUiState>>().lastOrNull()?.value
+            assertNull(cleared?.pendingManualMcpConnect)
         }
     }
 

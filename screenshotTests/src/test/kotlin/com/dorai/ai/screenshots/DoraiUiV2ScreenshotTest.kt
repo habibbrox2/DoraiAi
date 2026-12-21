@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.Density
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import com.dorai.ai.data.Service
+import com.dorai.ai.mcp.popularMcpServers
 import com.dorai.ai.theme.data.ThemePalette
 import com.dorai.ai.theme.data.ThemePresets
 import com.dorai.ai.theme.engine.DoraiTheme
@@ -28,6 +29,7 @@ import com.dorai.ai.ui.settings.ConnectionStatus
 import com.dorai.ai.ui.settings.DoraiSettingsScreen
 import com.dorai.ai.ui.settings.McpConnectionStatus
 import com.dorai.ai.ui.settings.McpServerUiState
+import com.dorai.ai.ui.settings.NewMcpConnectionContent
 import com.dorai.ai.ui.settings.SettingsActions
 import com.dorai.ai.ui.settings.SettingsCategory
 import com.dorai.ai.ui.settings.SettingsModel
@@ -663,6 +665,36 @@ class DoraiUiV2ScreenshotTest {
                 ),
             ),
             actions = SettingsActions.NoOp,
+        )
+    }
+
+    // The manual connection sheet in both security states. Rendered via its content
+    // composable: ModalBottomSheet itself does not render under Paparazzi/layoutlib.
+    @Test
+    fun settings_mcp_new_connection_api_key_compact_ogshine() = snap(
+        device = DeviceConfig.PIXEL_9A,
+        palette = ThemePresets.ogShine,
+    ) {
+        NewMcpConnectionContent(
+            server = popularMcpServers.first { it.name == "Firecrawl" },
+            onDismiss = {},
+            onConnectApiKey = { _, _, _ -> },
+            onConnectOAuth = { _, _ -> },
+            initialApiKey = "fc-1234567890abcdef",
+        )
+    }
+
+    @Test
+    fun settings_mcp_new_connection_oauth2_compact_ogshine() = snap(
+        device = DeviceConfig.PIXEL_9A,
+        palette = ThemePresets.ogShine,
+    ) {
+        NewMcpConnectionContent(
+            server = popularMcpServers.first { it.name == "Tavily" },
+            onDismiss = {},
+            onConnectApiKey = { _, _, _ -> },
+            onConnectOAuth = { _, _ -> },
+            initialUseOAuth = true,
         )
     }
 
