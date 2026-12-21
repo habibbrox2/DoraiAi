@@ -121,4 +121,21 @@ class GitUrlValidatorTest {
         assertFalse(GitUrlValidator.isValidProjectName(""))
         assertFalse(GitUrlValidator.isValidProjectName(null))
     }
+
+    @Test
+    fun `project name must be a valid folder on windows too`() {
+        listOf("a:b", "a?b", "a*b", "a|b", "a<b", "a>b", "a\"b").forEach { name ->
+            assertFalse(GitUrlValidator.isValidProjectName(name), name)
+        }
+        // Windows strips these, so two projects would collide.
+        assertFalse(GitUrlValidator.isValidProjectName("project."))
+        assertFalse(GitUrlValidator.isValidProjectName("project "))
+        // Device names cannot be folders on Windows, even with an extension.
+        assertFalse(GitUrlValidator.isValidProjectName("CON"))
+        assertFalse(GitUrlValidator.isValidProjectName("nul.txt"))
+        assertFalse(GitUrlValidator.isValidProjectName("COM1"))
+        // A name that merely starts with a device name is fine.
+        assertTrue(GitUrlValidator.isValidProjectName("console"))
+        assertTrue(GitUrlValidator.isValidProjectName("com10"))
+    }
 }
