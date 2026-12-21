@@ -76,6 +76,10 @@ data class SettingsActions(
     val onRefreshMcpServer: (String) -> Unit,
     val onShowAddMcpServerDialog: (Boolean) -> Unit,
     val onAddPopularMcpServer: (PopularMcpServer) -> Unit,
+    /** (+) on a popular connector: direct OAuth when supported, manual connection screen otherwise. */
+    val onConnectPopularMcpServer: (PopularMcpServer) -> Unit = {},
+    /** Dismisses the manual connection screen after connect/cancel. */
+    val onConsumeManualMcpConnect: () -> Unit = {},
     val onAuthorizeMcpServer: (String) -> Unit,
     val onRevokeMcpServerOAuth: (String) -> Unit,
     val onUninstallSkill: (String) -> Unit,

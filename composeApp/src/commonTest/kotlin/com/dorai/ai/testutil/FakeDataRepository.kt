@@ -447,6 +447,11 @@ class FakeDataRepository : DataRepository {
         return Result.success(mcpTools[serverId] ?: emptyList())
     }
 
+    /** URLs the fake reports as OAuth-capable in [supportsMcpOAuth]. */
+    var oauthCapableUrls: Set<String> = emptySet()
+
+    override suspend fun supportsMcpOAuth(url: String): Boolean = url in oauthCapableUrls
+
     override suspend fun authorizeMcpServer(serverId: String): Result<Unit> {
         // Mirror the real implementation: a successful handshake persists an OAuth session
         // on the stored config before the reconnect attempt.

@@ -82,6 +82,21 @@ class McpServerManager(private val appSettings: AppSettings) {
         return config
     }
 
+    /**
+     * True when [url]'s resource advertises a full OAuth authorization server
+     * (protected-resource metadata + authorization/token endpoints). This is the
+     * same discovery [authorize] performs first, so a true here means the
+     * browser flow can actually start; anything else needs manual credentials.
+     */
+    suspend fun supportsOAuth(url: String): Boolean = try {
+        McpOAuth.discover(url, com.dorai.ai.httpClient())
+        true
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        false
+    }
+
     /** Run the OAuth flow against [serverId] and persist the resulting session on the server. */
     suspend fun authorize(serverId: String): Result<Unit> {
         val server = getServers().find { it.id == serverId }

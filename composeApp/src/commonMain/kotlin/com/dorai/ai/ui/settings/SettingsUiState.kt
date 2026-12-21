@@ -14,6 +14,7 @@ import com.dorai.ai.data.SmsSyncState
 import com.dorai.ai.inference.DownloadError
 import com.dorai.ai.inference.LocalModel
 import com.dorai.ai.inference.ModelImportError
+import com.dorai.ai.mcp.PopularMcpServer
 import com.dorai.ai.network.dtos.SponsorsResponseDto
 import com.dorai.ai.network.tools.ToolInfo
 import com.dorai.ai.skills.RegistrySkillEntry
@@ -126,6 +127,13 @@ data class SettingsUiState(
     val showUiScale: Boolean = false,
     val mcpServers: ImmutableList<McpServerUiState> = persistentListOf(),
     val showAddMcpServerDialog: Boolean = false,
+    /**
+     * Popular connector picked with (+) whose endpoint does not advertise OAuth:
+     * the UI opens the manual connection screen for it instead of the OAuth flow.
+     */
+    val pendingManualMcpConnect: PopularMcpServer? = null,
+    /** Name of the popular connector currently probing/OAuth-starting from its (+) row. */
+    val connectingPopularMcpName: String? = null,
     val skills: ImmutableList<SkillManifest> = persistentListOf(),
     val showAddSkillDialog: Boolean = false,
     val isInstallingSkill: Boolean = false,

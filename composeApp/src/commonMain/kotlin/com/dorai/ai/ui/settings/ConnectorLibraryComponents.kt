@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconToggleButton
@@ -316,6 +317,8 @@ internal fun ConnectorDiscoverRow(
     addContentDescription: String,
     modifier: Modifier = Modifier,
     icon: DrawableResource? = null,
+    /** True while this row's (+) is probing OAuth support / starting the flow. */
+    isConnecting: Boolean = false,
 ) {
     var expanded by remember { mutableStateOf(false) }
 
@@ -323,7 +326,7 @@ internal fun ConnectorDiscoverRow(
         modifier = modifier
             .fillMaxWidth()
             .clip(SettingsShapes.row)
-            .clickable(enabled = !isAdded, role = Role.Button, onClick = onAdd)
+            .clickable(enabled = !isAdded && !isConnecting, role = Role.Button, onClick = onAdd)
             .handCursor()
             .padding(horizontal = 12.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -362,6 +365,12 @@ internal fun ConnectorDiscoverRow(
             StatusChip(
                 text = stringResource(Res.string.settings_library_added),
                 type = StatusType.SUCCESS,
+            )
+        } else if (isConnecting) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(20.dp),
+                color = LocalDesignColorTokens.current.accentPrimary,
+                strokeWidth = 2.dp,
             )
         } else {
             OutlinedButton(

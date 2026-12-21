@@ -24,6 +24,38 @@ class PopularMcpServersTest {
     }
 
     @Test
+    fun `resolveMcpConnectUrl scopes a firecrawl key into the path`() {
+        assertEquals(
+            "https://mcp.firecrawl.dev/fc-key123/v2/mcp",
+            resolveMcpConnectUrl("https://mcp.firecrawl.dev/v2/mcp", "fc-key123"),
+        )
+        assertEquals(
+            "https://mcp.firecrawl.dev/fc-key123/v1/mcp",
+            resolveMcpConnectUrl("https://mcp.firecrawl.dev/v1/mcp/", "  fc-key123  "),
+        )
+    }
+
+    @Test
+    fun `resolveMcpConnectUrl substitutes an explicit placeholder`() {
+        assertEquals(
+            "https://mcp.example.com/KEY/mcp",
+            resolveMcpConnectUrl("https://mcp.example.com/<API_KEY>/mcp", "KEY"),
+        )
+    }
+
+    @Test
+    fun `resolveMcpConnectUrl leaves other urls and blank keys unchanged`() {
+        assertEquals(
+            "https://mcp.tavily.com/mcp",
+            resolveMcpConnectUrl("https://mcp.tavily.com/mcp", "tvly-123"),
+        )
+        assertEquals(
+            "https://mcp.firecrawl.dev/v2/mcp",
+            resolveMcpConnectUrl("https://mcp.firecrawl.dev/v2/mcp", "   "),
+        )
+    }
+
+    @Test
     fun `authorizationHeaderValue prefixes Bearer when missing`() {
         assertEquals("Bearer jina_abc", authorizationHeaderValue("jina_abc"))
         assertEquals("Bearer jina_abc", authorizationHeaderValue("  jina_abc  "))
