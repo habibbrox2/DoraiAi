@@ -149,6 +149,16 @@ class MainActivity : ComponentActivity() {
         // Enable for FOSS flavor in both debug and release builds
         if (BuildConfig.FLAVOR != "foss") return
         val distribution = FirebaseAppDistribution.getInstance()
+        // Basic in-app alerts: prompts the tester to sign in once, then offers the
+        // pre-built update dialog when a newer App Distribution release is available.
+        distribution.updateIfNewReleaseAvailable().addOnFailureListener { failure ->
+            android.util.Log.d("DoraiAppDistribution", "Update check unavailable: ${failure.message}")
+        }
+        // The feedback notification (and its permission request) must stay silent until
+        // a tester has actually signed in. Showing it on every cold start made the SDK's
+        // "Enable testing features" dialog block the home screen for every user,
+        // including accounts that have no App Distribution access at all.
+        if (!distribution.isTesterSignedIn()) return
         if (
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -157,14 +167,10 @@ class MainActivity : ComponentActivity() {
         } else {
             showAppDistributionFeedbackNotification()
         }
-        // Basic in-app alerts: prompts the tester to sign in once, then offers the
-        // pre-built update dialog when a newer App Distribution release is available.
-        distribution.updateIfNewReleaseAvailable().addOnFailureListener { failure ->
-            android.util.Log.d("DoraiAppDistribution", "Update check unavailable: ${failure.message}")
-        }
     }
 
     private fun showAppDistributionFeedbackNotification() {
+        if (!FirebaseAppDistribution.getInstance().isTesterSignedIn()) return
         FirebaseAppDistribution.getInstance().showFeedbackNotification(
             getString(R.string.appdistribution_feedback_notice),
             InterruptionLevel.LOW,

@@ -408,6 +408,8 @@ internal fun WorkspaceSection() {
                             Icon(
                                 imageVector = Icons.Default.Clear,
                                 contentDescription = stringResource(Res.string.settings_workspace_dismiss),
+                                // Icon defaults to black, which vanishes on the dark banner.
+                                tint = colors.textSecondary,
                             )
                         }
                     }
@@ -502,6 +504,7 @@ internal fun WorkspaceSection() {
                                     Icon(
                                         imageVector = Icons.Default.Clear,
                                         contentDescription = stringResource(Res.string.settings_workspace_clear_selection),
+                                        tint = colors.textSecondary,
                                     )
                                 }
                             }

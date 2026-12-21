@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
@@ -72,7 +73,21 @@ fun SandboxSettingsCard(
     val statusText = sandboxStatusText(sandboxState.sandboxStatusLabel)
     SettingsCard {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                // The whole header row toggles the sandbox, so the switch is announced
+                // with the distro name instead of a bare "Switch, on/off".
+                .then(
+                    if (sandboxState.sandboxReady) {
+                        Modifier.toggleable(
+                            value = sandboxState.isSandboxEnabled,
+                            role = Role.Switch,
+                            onValueChange = onToggleSandbox,
+                        )
+                    } else {
+                        Modifier
+                    },
+                ),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = CenterVertically,
         ) {
@@ -103,7 +118,7 @@ fun SandboxSettingsCard(
             if (sandboxState.sandboxReady) {
                 Switch(
                     checked = sandboxState.isSandboxEnabled,
-                    onCheckedChange = onToggleSandbox,
+                    onCheckedChange = null,
                 )
             }
         }

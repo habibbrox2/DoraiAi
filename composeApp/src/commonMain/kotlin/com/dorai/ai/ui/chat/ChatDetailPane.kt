@@ -1,6 +1,11 @@
 package com.dorai.ai.ui.chat
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
@@ -64,6 +69,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
@@ -71,8 +77,10 @@ import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -83,7 +91,9 @@ import com.dorai.ai.Platform
 import com.dorai.ai.data.SmsDraft
 import com.dorai.ai.isPlatformMobile
 import com.dorai.ai.network.UiError
+import com.dorai.ai.prefersReducedMotion
 import com.dorai.ai.theme.tokens.LocalDoraiColors
+import com.dorai.ai.ui.DoraiTypography
 import com.dorai.ai.ui.adaptive.LocalDoraiWindowWidthClass
 import com.dorai.ai.ui.chat.ChatSpacing
 import com.dorai.ai.ui.chat.ChatTypography
@@ -104,7 +114,10 @@ import dorai.composeapp.generated.resources.chat_dismiss
 import dorai.composeapp.generated.resources.chat_history_cd
 import dorai.composeapp.generated.resources.chat_jump_to_latest
 import dorai.composeapp.generated.resources.chat_retry
+import dorai.composeapp.generated.resources.chat_voice_cancel
+import dorai.composeapp.generated.resources.chat_voice_stop_and_send
 import dorai.composeapp.generated.resources.composer_stop
+import dorai.composeapp.generated.resources.composer_stop_voice
 import dorai.composeapp.generated.resources.logo
 import dorai.composeapp.generated.resources.new_chat_content_description
 import dorai.composeapp.generated.resources.waiting_thinking
@@ -153,6 +166,10 @@ internal fun ChatDetailPane(
     isVoiceRecording: Boolean = false,
     /** Short status line shown under the composer while a voice turn is running. */
     voiceStatusText: String? = null,
+    /** Stop-and-send for the voice surface; falls back to [onMicClick] when null. */
+    onStopVoice: (() -> Unit)? = null,
+    /** Discard-and-close for the voice surface; falls back to [onMicClick] when null. */
+    onCancelVoice: (() -> Unit)? = null,
     hasUnreadHeartbeat: Boolean = false,
     onHeartbeatTap: (() -> Unit)? = null,
     onHeartbeatDismiss: (() -> Unit)? = null,
@@ -439,7 +456,13 @@ internal fun ChatDetailPane(
                     )
                 },
         ) {
-            if (messages.isEmpty()) {
+            if (isVoiceRecording) {
+                VoiceOrbSurface(
+                    statusText = voiceStatusText,
+                    onStop = onStopVoice ?: onMicClick,
+                    onCancel = onCancelVoice ?: onMicClick,
+                )
+            } else if (messages.isEmpty()) {
                 ChatEmptyState(
                     selectedModeId = selectedModeId,
                     onSelectQuickPrompt = { prompt: String ->
@@ -689,47 +712,50 @@ internal fun ChatDetailPane(
             }
         }
 
-        // Composer Section at Bottom (centered to match the message column)
-        Box(
-            modifier = Modifier.fillMaxWidth(),
-            contentAlignment = Alignment.Center,
-        ) {
-            Column(
-                modifier = Modifier
-                    .widthIn(max = ChatAdaptivePolicy.conversationColumnMax)
-                    .fillMaxWidth()
-                    .padding(horizontal = ChatSpacing.md, vertical = ChatSpacing.sm),
+        // Composer Section at Bottom (centered to match the message column).
+        // Hidden while a voice turn runs: the voice surface owns stop/cancel instead.
+        if (!isVoiceRecording) {
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center,
             ) {
-                DoraiModeSelector(
-                    selectedModeId = selectedModeId,
-                    onModeSelected = onModeSelected,
-                    modifier = Modifier.padding(bottom = 6.dp),
-                )
+                Column(
+                    modifier = Modifier
+                        .widthIn(max = ChatAdaptivePolicy.conversationColumnMax)
+                        .fillMaxWidth()
+                        .padding(horizontal = ChatSpacing.md, vertical = ChatSpacing.sm),
+                ) {
+                    DoraiModeSelector(
+                        selectedModeId = selectedModeId,
+                        onModeSelected = onModeSelected,
+                        modifier = Modifier.padding(bottom = 6.dp),
+                    )
 
-                DoraiComposer(
-                    value = composerInput,
-                    onValueChange = { composerInput = it },
-                    onSend = {
-                        val prompt = composerInput.trim()
-                        if (prompt.isNotEmpty() || files.isNotEmpty()) {
-                            composerInput = ""
-                            onSendMessage(prompt)
-                            // Keep the keyboard anchored to the input after a send so the
-                            // user can keep typing without tapping the field again.
-                            runCatching { composerFocus.requestFocus() }
-                        }
-                    },
-                    isStreaming = isStreaming,
-                    onStopStreaming = onStopStreaming,
-                    onAttach = onAttachFile,
-                    onMicClick = onMicClick,
-                    isVoiceRecording = isVoiceRecording,
-                    voiceStatusText = voiceStatusText,
-                    files = files,
-                    onRemoveFile = onRemoveFile,
-                    maxContextTokens = maxContextTokens,
-                    focusRequester = composerFocus,
-                )
+                    DoraiComposer(
+                        value = composerInput,
+                        onValueChange = { composerInput = it },
+                        onSend = {
+                            val prompt = composerInput.trim()
+                            if (prompt.isNotEmpty() || files.isNotEmpty()) {
+                                composerInput = ""
+                                onSendMessage(prompt)
+                                // Keep the keyboard anchored to the input after a send so the
+                                // user can keep typing without tapping the field again.
+                                runCatching { composerFocus.requestFocus() }
+                            }
+                        },
+                        isStreaming = isStreaming,
+                        onStopStreaming = onStopStreaming,
+                        onAttach = onAttachFile,
+                        onMicClick = onMicClick,
+                        isVoiceRecording = isVoiceRecording,
+                        voiceStatusText = voiceStatusText,
+                        files = files,
+                        onRemoveFile = onRemoveFile,
+                        maxContextTokens = maxContextTokens,
+                        focusRequester = composerFocus,
+                    )
+                }
             }
         }
     }
@@ -743,5 +769,112 @@ internal fun ChatDetailPane(
             onOpenSettings = onNavigateToSettings,
             onOpenConversation = { id -> onOpenConversation?.invoke(id) },
         )
+    }
+}
+
+/**
+ * Full-pane surface shown while a voice turn runs: a gently pulsing orb in the
+ * active theme's accent, the current turn status, and two round controls —
+ * stop-and-send (keep what was heard) and close (discard the turn). The pulse is
+ * dropped when the platform reports reduced motion.
+ */
+@Composable
+private fun VoiceOrbSurface(
+    statusText: String?,
+    onStop: (() -> Unit)?,
+    onCancel: (() -> Unit)?,
+) {
+    val colors = LocalDoraiColors.current
+    val reducedMotion = prefersReducedMotion()
+    val transition = rememberInfiniteTransition(label = "voiceOrbPulse")
+    val scale by transition.animateFloat(
+        initialValue = 1f,
+        targetValue = 1.07f,
+        animationSpec = infiniteRepeatable(tween(1600), RepeatMode.Reverse),
+        label = "voiceOrbScale",
+    )
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(220.dp)
+                .graphicsLayer {
+                    val s = if (reducedMotion) 1f else scale
+                    scaleX = s
+                    scaleY = s
+                }
+                .clip(CircleShape)
+                .background(
+                    Brush.radialGradient(
+                        colors = listOf(
+                            colors.primary.copy(alpha = 0.95f),
+                            colors.accent.copy(alpha = 0.55f),
+                            colors.primary.copy(alpha = 0.12f),
+                        ),
+                    ),
+                ),
+        )
+        Spacer(modifier = Modifier.height(ChatSpacing.lg))
+        if (statusText != null) {
+            Text(
+                text = statusText,
+                color = colors.text,
+                style = DoraiTypography.titleMedium,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
+        Spacer(modifier = Modifier.height(ChatSpacing.xxl))
+        Row(horizontalArrangement = Arrangement.spacedBy(ChatSpacing.lg)) {
+            IconButton(
+                onClick = { onCancel?.invoke() },
+                enabled = onCancel != null,
+                modifier = Modifier
+                    .size(56.dp)
+                    .clip(CircleShape)
+                    .background(colors.surface2),
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = stringResource(Res.string.chat_voice_cancel),
+                    tint = colors.text,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
+            IconButton(
+                onClick = { onStop?.invoke() },
+                enabled = onStop != null,
+                modifier = Modifier
+                    .size(64.dp)
+                    .clip(CircleShape)
+                    .background(colors.primary),
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Stop,
+                    contentDescription = stringResource(Res.string.chat_voice_stop_and_send),
+                    tint = colors.onPrimary,
+                    modifier = Modifier.size(26.dp),
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(ChatSpacing.sm))
+        Row(horizontalArrangement = Arrangement.spacedBy(ChatSpacing.lg)) {
+            Text(
+                text = stringResource(Res.string.chat_voice_cancel),
+                color = colors.muted,
+                fontSize = ChatTypography.labelSmall,
+                modifier = Modifier.width(56.dp),
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
+            Text(
+                text = stringResource(Res.string.composer_stop_voice),
+                color = colors.muted,
+                fontSize = ChatTypography.labelSmall,
+                modifier = Modifier.width(64.dp),
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
+        }
     }
 }

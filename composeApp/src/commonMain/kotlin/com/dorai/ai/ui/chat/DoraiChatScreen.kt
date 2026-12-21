@@ -91,6 +91,10 @@ fun DoraiChatScreen(
     isVoiceRecording: Boolean = false,
     /** Short status line shown under the composer while a voice turn is running. */
     voiceStatusText: String? = null,
+    /** Stop-and-send for the voice surface; falls back to [onMicClick] when null. */
+    onStopVoice: (() -> Unit)? = null,
+    /** Discard-and-close for the voice surface; falls back to [onMicClick] when null. */
+    onCancelVoice: (() -> Unit)? = null,
     hasUnreadHeartbeat: Boolean = false,
     onHeartbeatTap: (() -> Unit)? = null,
     onHeartbeatDismiss: (() -> Unit)? = null,
@@ -185,6 +189,8 @@ fun DoraiChatScreen(
                 onMicClick = onMicClick,
                 isVoiceRecording = isVoiceRecording,
                 voiceStatusText = voiceStatusText,
+                onStopVoice = onStopVoice,
+                onCancelVoice = onCancelVoice,
                 hasUnreadHeartbeat = hasUnreadHeartbeat,
                 onHeartbeatTap = onHeartbeatTap,
                 onHeartbeatDismiss = onHeartbeatDismiss,

@@ -471,6 +471,17 @@ fun DoraiChatScreenConnected(
             },
             isVoiceRecording = uiState.voiceState != VoiceModeState.IDLE,
             voiceStatusText = voiceStatusText,
+            onStopVoice = { uiState.actions.stopVoiceInput() },
+            onCancelVoice = {
+                scope.launch {
+                    try {
+                        textToSpeech?.stop()
+                    } catch (_: Exception) {
+                    }
+                }
+                uiState.actions.setIsSpeaking(false, uiState.isSpeakingContentId)
+                uiState.actions.cancelVoiceInput()
+            },
             hasUnreadHeartbeat = uiState.hasUnreadHeartbeat,
             onHeartbeatTap = {
                 uiState.heartbeatConversationId?.let { uiState.actions.loadConversation(it) }
