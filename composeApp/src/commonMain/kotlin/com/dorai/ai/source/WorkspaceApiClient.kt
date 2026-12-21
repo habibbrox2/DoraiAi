@@ -41,9 +41,15 @@ open class WorkspaceApiClient(
 
     open suspend fun getAuthenticatedUser(): WorkspaceApiResult<GitHubUser> = request("$GITHUB_API_BASE/user", GitHubUser.serializer())
 
-    open suspend fun listInstallations(): WorkspaceApiResult<List<GitHubInstallation>> = requestAllPages("$GITHUB_API_BASE/user/installations", GitHubInstallation.serializer())
+    open suspend fun listInstallations(): WorkspaceApiResult<List<GitHubInstallation>> = requestAllPages("$GITHUB_API_BASE/user/installations", GitHubInstallation.serializer(), arrayKey = "installations")
 
-    open suspend fun listInstallationRepositories(installationId: Long): WorkspaceApiResult<List<GitHubRepository>> = requestAllPages("$GITHUB_API_BASE/installations/$installationId/repositories", GitHubRepository.serializer())
+    /**
+     * Repositories of one installation for the signed-in user's token. The
+     * `/user/installations/{id}/repositories` route is the user-token variant;
+     * `/installations/{id}/repositories` requires an installation access token
+     * and rejects the token this app holds.
+     */
+    open suspend fun listInstallationRepositories(installationId: Long): WorkspaceApiResult<List<GitHubRepository>> = requestAllPages("$GITHUB_API_BASE/user/installations/$installationId/repositories", GitHubRepository.serializer(), arrayKey = "repositories")
 
     open suspend fun getRepository(owner: String, repo: String): WorkspaceApiResult<GitHubRepository> = request("$GITHUB_API_BASE/repos/$owner/$repo", GitHubRepository.serializer())
 
@@ -143,10 +149,17 @@ open class WorkspaceApiClient(
     /**
      * Fetches every page of a list endpoint by following the `Link: rel="next"` header,
      * capped at [MAX_PAGES] pages. Any auth/rate-limit failure short-circuits.
+     *
+     * GitHub's installation endpoints wrap their array in an envelope object
+     * (`{ "total_count": N, "<arrayKey>": [...] }`), not a bare array — decoding
+     * the body as a [JsonArray] fails against the real API, which surfaced as a
+     * permanent "network error" with an empty repository list. A bare array is
+     * still accepted for robustness.
      */
     private suspend fun <T : Any> requestAllPages(
         url: String,
         serializer: DeserializationStrategy<T>,
+        arrayKey: String,
     ): WorkspaceApiResult<List<T>> {
         val token = vault.readAccessToken() ?: return WorkspaceApiResult.Unauthorized
         val collected = mutableListOf<T>()
@@ -170,7 +183,15 @@ open class WorkspaceApiClient(
             // failure, not an exception callers must catch: report Failed like every other
             // non-success outcome.
             val page = runCatching {
-                val array = json.decodeFromString<JsonArray>(response.bodyAsText())
+                val root = json.parseToJsonElement(response.bodyAsText())
+                val array = when (root) {
+                    is JsonArray -> root
+
+                    is kotlinx.serialization.json.JsonObject ->
+                        root[arrayKey] as? JsonArray ?: throw IllegalArgumentException("missing $arrayKey array")
+
+                    else -> throw IllegalArgumentException("unexpected list response shape")
+                }
                 array.map { element -> json.decodeFromString(serializer, element.toString()) }
             }.getOrElse { return WorkspaceApiResult.Failed }
             collected += page
