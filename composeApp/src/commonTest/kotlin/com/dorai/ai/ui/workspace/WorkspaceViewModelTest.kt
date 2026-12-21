@@ -32,13 +32,17 @@ class WorkspaceViewModelTest {
     private lateinit var fakeController: FakeWorkspaceController
 
     private class FakeWorkspaceController : WorkspaceController {
-        override val state = MutableStateFlow(
+        val backingState = MutableStateFlow(
             WorkspaceState(
                 environment = WorkspaceEnvironmentState.Ready,
                 installedAgents = persistentSetOf("claude-code", "grok"),
             ),
         )
+        override val state = backingState
         override val files: FileBrowserSource = NoOpFileBrowserSource
+
+        /** What [resumeProject] reports; tests flip it to simulate a live shell. */
+        var resumeResult = false
 
         /** Agent ids passed to [startSession], oldest first. */
         val startedWith = mutableListOf<String?>()
@@ -121,7 +125,7 @@ class WorkspaceViewModelTest {
         override fun closeSession(id: String) {
             closedSessions += id
         }
-        override fun resumeProject(project: String): Boolean = false
+        override fun resumeProject(project: String): Boolean = resumeResult
         override fun leaveProject(project: String) {}
         override fun writeToTerminal(text: String) {}
         override fun resizeTerminal(columns: Int, rows: Int) {}
@@ -183,6 +187,40 @@ class WorkspaceViewModelTest {
         assertNull(fakeRepository.getWorkspaceLaunchAgent())
         viewModel.openProject("demo")
         assertEquals(listOf<String?>(null), fakeController.startedWith)
+    }
+
+    @Test
+    fun `picked agent starts even when the project already has a plain shell`() = runTest {
+        fakeRepository.storedWorkspaceLaunchAgent = "grok"
+        fakeController.resumeResult = true
+        fakeController.backingState.value = fakeController.backingState.value.copy(
+            sessions = kotlinx.collections.immutable.persistentListOf(
+                WorkspaceTerminalSession(id = "s1", project = "demo", agentId = null, number = 1),
+            ),
+        )
+        val viewModel = WorkspaceViewModel(fakeController, fakeRepository)
+
+        viewModel.openProject("demo")
+
+        // Resuming the plain shell would swallow the agent pick; a new agent
+        // session must be started instead.
+        assertEquals(listOf<String?>("grok"), fakeController.startedWith)
+    }
+
+    @Test
+    fun `agent already running resumes instead of starting a duplicate`() = runTest {
+        fakeRepository.storedWorkspaceLaunchAgent = "grok"
+        fakeController.resumeResult = true
+        fakeController.backingState.value = fakeController.backingState.value.copy(
+            sessions = kotlinx.collections.immutable.persistentListOf(
+                WorkspaceTerminalSession(id = "s1", project = "demo", agentId = "grok", number = 1),
+            ),
+        )
+        val viewModel = WorkspaceViewModel(fakeController, fakeRepository)
+
+        viewModel.openProject("demo")
+
+        assertEquals(emptyList(), fakeController.startedWith)
     }
 
     @Test

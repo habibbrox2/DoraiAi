@@ -690,8 +690,11 @@ class WorkspaceEnvironmentManager(
         val result = executor.execute(agent.installCommand, timeoutSeconds = 900)
         // Vendor scripts may leave the binary only in their private dir and only
         // update shell rc files — which Workspace never sources. Link into PATH
-        // and re-probe so a successful download still counts as installed.
-        val installed = executor.ensureAgentBinary(agent.binary)
+        // and re-probe so a successful download still counts as installed. The
+        // --version execution check rejects payloads that exist but cannot run
+        // under proot (wrong arch/libc), which presence alone would accept.
+        val installed = executor.ensureAgentBinary(agent.binary) &&
+            executor.execute("${agent.binary} --version >/dev/null 2>&1", timeoutSeconds = 30).success
         if (!installed) {
             Log.w(TAG, "${agent.id} install failed (exit detail): ${result.failureDetail()}")
             val probe = executor.execute(
@@ -774,6 +777,13 @@ class WorkspaceEnvironmentManager(
             // bin dir — leaving only agents that force-wrote .bashrc (e.g. Grok).
             val agentBinary = WorkspaceAgents.get(session.agentId)?.binary
             val agentCmd = agentBinary?.let { resolveAgentCommand(it) }
+            if (agentBinary != null && agentCmd == null) {
+                // Never drop silently into a bare shell for a requested agent: say
+                // what is wrong where the user is looking, then still give them the shell.
+                session.withScreen {
+                    it.writeText("\r\n[agent '$agentBinary' is not runnable — reinstall it from the Agents card]\r\n")
+                }
+            }
             if (session.closed) {
                 Log.w(TAG, "session ${session.id} closed during agent probe; skipping shell")
                 return
@@ -882,10 +892,16 @@ class WorkspaceEnvironmentManager(
     }
 
     /**
-     * Absolute path (quoted) for [binary], or the bare name if resolution fails.
+     * Absolute path (quoted) for [binary], or null when it cannot actually run.
+     *
+     * Presence is not enough: a binary left behind by a failed install, or one
+     * built for the wrong libc/arch, passes `command -v` yet dies the instant it
+     * is exec'd. `--version` is the cheapest real execution check every catalog
+     * agent supports (claude/grok/opencode all exit 0 on it), so a launch that
+     * would fail is reported up front instead of dropping into a bare shell.
      * Ensures the binary is linked into a known dir before probing.
      */
-    private fun resolveAgentCommand(binary: String): String {
+    private fun resolveAgentCommand(binary: String): String? {
         // Safe: [binary] is a fixed catalog name (claude/grok/opencode).
         val probe = executor()
         probe.ensureAgentBinary(binary)
@@ -893,7 +909,9 @@ class WorkspaceEnvironmentManager(
             "command -v $binary 2>/dev/null",
             timeoutSeconds = 20,
         ).stdout.trim().lineSequence().firstOrNull().orEmpty()
-        return if (path.startsWith("/")) "'$path'" else binary
+        if (!path.startsWith("/")) return null
+        if (!probe.execute("$binary --version >/dev/null 2>&1", timeoutSeconds = 20).success) return null
+        return "'$path'"
     }
 
     /**
