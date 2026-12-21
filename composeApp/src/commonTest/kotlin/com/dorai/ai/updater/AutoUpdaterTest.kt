@@ -148,6 +148,52 @@ class AutoUpdaterTest {
     }
 
     // ------------------------------------------------------------------
+    // Latest-release selection (API order != version order)
+    // ------------------------------------------------------------------
+
+    private fun release(tag: String, draft: Boolean = false, prerelease: Boolean = false, withAsset: Boolean = true) = AutoUpdater.GitHubRelease(
+        tag_name = tag,
+        draft = draft,
+        prerelease = prerelease,
+        body = null,
+        assets = if (withAsset) listOf(asset("DORAI-AI-$tag-Windows-x64.msi")) else emptyList(),
+    )
+
+    @Test
+    fun releaseSelectionPicksHighestVersionNotApiOrder() {
+        // The API lists releases by creation time: the hotfix comes first but is older.
+        val selected = AutoUpdater.selectLatestRelease(
+            listOf(release("v2.0.76"), release("v2.1.0"), release("v2.0.77")),
+        )
+        assertEquals("v2.1.0", selected?.tag_name)
+    }
+
+    @Test
+    fun releaseSelectionIgnoresDraftsPrereleasesAndAssetlessReleases() {
+        val selected = AutoUpdater.selectLatestRelease(
+            listOf(
+                release("v2.0.99", prerelease = true),
+                release("v2.0.98", draft = true),
+                release("v2.0.97", withAsset = false),
+                release("v2.0.10"),
+            ),
+        )
+        assertEquals("v2.0.10", selected?.tag_name)
+    }
+
+    @Test
+    fun releaseSelectionIgnoresNonStableTags() {
+        assertNull(AutoUpdater.selectLatestRelease(listOf(release("v2.0.10-beta"), release("nightly"))))
+    }
+
+    @Test
+    fun compareVersionsIsNumericAndZeroPadded() {
+        assertTrue(AutoUpdater.compareVersions("v2.0.10", "2.0.9") > 0)
+        assertEquals(0, AutoUpdater.compareVersions("v2.1", "2.1.0"))
+        assertTrue(AutoUpdater.compareVersions("v2.0.9", "2.0.10") < 0)
+    }
+
+    // ------------------------------------------------------------------
     // Android release manifest validation
     // ------------------------------------------------------------------
 

@@ -69,6 +69,7 @@ import com.dorai.ai.ui.components.v2.DoraiModalSheet
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.chat_clear_cd
 import dorai.composeapp.generated.resources.chat_close_cd
+import dorai.composeapp.generated.resources.chat_conversation_more_actions
 import dorai.composeapp.generated.resources.chat_delete_cd
 import dorai.composeapp.generated.resources.chat_no_chats_found
 import dorai.composeapp.generated.resources.chat_older
@@ -432,7 +433,7 @@ private fun ConversationItemRow(
                 ) {
                     Icon(
                         imageVector = Icons.Default.MoreVert,
-                        contentDescription = displayTitle,
+                        contentDescription = stringResource(Res.string.chat_conversation_more_actions),
                         tint = colors.muted.copy(alpha = 0.75f),
                         modifier = Modifier.size(18.dp),
                     )

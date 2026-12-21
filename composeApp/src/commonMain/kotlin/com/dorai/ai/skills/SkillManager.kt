@@ -156,22 +156,45 @@ class SkillManager(
  * Returns null on a shape we don't recognize so the dialog can surface a hint.
  */
 fun parseGitHubSkillUrl(input: String): SkillSource.GitHub? {
-    val trimmed = input.trim().removePrefix("https://").removePrefix("http://").removePrefix("github.com/")
+    var trimmed = input.trim()
     if (trimmed.isEmpty()) return null
+    trimmed = trimmed.removePrefix("https://").removePrefix("http://")
+    // A pasted browser URL can carry a query/fragment; neither belongs to the repo path.
+    trimmed = trimmed.substringBefore('?').substringBefore('#')
+    // Only github.com is accepted. Without this, "https://gitlab.com/owner/repo" would
+    // parse as owner "gitlab.com" and fail later with a confusing network error.
+    val firstSegment = trimmed.substringBefore('/')
+    if (firstSegment.contains('.')) {
+        if (firstSegment.lowercase().removePrefix("www.") != "github.com") return null
+        trimmed = trimmed.substringAfter('/', missingDelimiterValue = "")
+    }
     val parts = trimmed.trim('/').split('/').filter { it.isNotEmpty() }
     if (parts.size < 2) return null
     val owner = parts[0]
     val repo = parts[1]
+    if (!isGitHubSegment(owner) || !isGitHubSegment(repo)) return null
     if (parts.size == 2) {
         return SkillSource.GitHub(owner = owner, repo = repo, ref = "main", path = "")
     }
-    // owner/repo/tree/<ref>/<path…> or owner/repo/<path…> (assume main)
-    return if (parts[2] == "tree" && parts.size >= 5) {
-        val ref = parts[3]
+    // owner/repo/tree/<ref>[/<path…>] or owner/repo/<path…> (assume main)
+    return if (parts[2] == "tree") {
+        val ref = parts.getOrNull(3) ?: return null
         val path = parts.drop(4).joinToString("/")
+        if (!isSafeRef(ref) || !isSafePath(path)) return null
         SkillSource.GitHub(owner = owner, repo = repo, ref = ref, path = path)
     } else {
         val path = parts.drop(2).joinToString("/")
+        if (!isSafePath(path)) return null
         SkillSource.GitHub(owner = owner, repo = repo, ref = "main", path = path)
     }
 }
+
+private val GITHUB_SEGMENT = Regex("[A-Za-z0-9._-]+")
+
+/** GitHub owner / repository names: dot-led and dot-only segments are not real names. */
+private fun isGitHubSegment(value: String): Boolean = GITHUB_SEGMENT.matches(value) && value != "." && value != ".."
+
+/** A ref/path may not climb out of the repository it was taken from. */
+private fun isSafeRef(ref: String): Boolean = ref.isNotBlank() && !ref.contains("..")
+
+private fun isSafePath(path: String): Boolean = path.split('/').none { it == ".." }

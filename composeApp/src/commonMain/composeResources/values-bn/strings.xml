@@ -722,6 +722,7 @@
     <string name="chat_close_cd">বন্ধ করুন</string>
     <string name="chat_clear_cd">মুছুন</string>
     <string name="chat_pinned_cd">পিন করা</string>
+    <string name="chat_conversation_more_actions">আরও ক্রিয়া</string>
     <string name="chat_pin_toggle_cd">পিন করুন/সরান</string>
     <string name="chat_delete_cd">মুছুন</string>
     <string name="chat_rename_cd">চ্যাটের নাম বদলান</string>

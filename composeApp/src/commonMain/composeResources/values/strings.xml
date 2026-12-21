@@ -1006,6 +1006,7 @@
     <string name="chat_close_cd">Close</string>
     <string name="chat_clear_cd">Clear</string>
     <string name="chat_pinned_cd">Pinned</string>
+    <string name="chat_conversation_more_actions">More actions</string>
     <string name="chat_pin_toggle_cd">Pin/Unpin</string>
     <string name="chat_delete_cd">Delete</string>
     <string name="chat_rename_cd">Rename chat</string>

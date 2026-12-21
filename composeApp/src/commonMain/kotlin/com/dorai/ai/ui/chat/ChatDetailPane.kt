@@ -578,6 +578,13 @@ internal fun ChatDetailPane(
                                 // of it while a reply is starting.
                                 val targetIndex = if (isStreaming && showStreamingTail) messages.size else messages.lastIndex
                                 listState.animateScrollToItem(targetIndex)
+                                // Land on the newest text, not the top of a message taller
+                                // than the viewport (same settle as the follow effect).
+                                withFrameNanos { }
+                                val info = listState.layoutInfo
+                                val target = info.visibleItemsInfo.firstOrNull { it.index == targetIndex }
+                                val overflow = target?.let { it.offset + it.size - info.viewportEndOffset } ?: 0
+                                if (overflow > 0) listState.scrollBy(overflow.toFloat())
                             }
                         }
                     },

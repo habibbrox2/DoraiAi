@@ -104,8 +104,11 @@ class SkillRegistry(
             is SkillSource.GitHub -> Quad(source.owner, source.repo, source.ref, source.path)
         }
 
-        val skillMd = fetchRawFile(owner, repo, ref, "$path/SKILL.md")
-            ?: error("SKILL.md not found at $owner/$repo:$ref:$path/SKILL.md")
+        // A root-level skill has an empty path; "$path/SKILL.md" would request
+        // ".../main//SKILL.md" (double slash) instead of the real file.
+        val skillMdPath = if (path.isBlank()) "SKILL.md" else "${path.trimEnd('/')}/SKILL.md"
+        val skillMd = fetchRawFile(owner, repo, ref, skillMdPath)
+            ?: error("SKILL.md not found at $owner/$repo:$ref:$skillMdPath")
         val parsed = when (val r = SkillFrontmatterParser.parse(skillMd)) {
             is SkillFrontmatterParser.Result.Ok -> r
             is SkillFrontmatterParser.Result.Err -> error("Invalid SKILL.md frontmatter: ${r.reason}")
