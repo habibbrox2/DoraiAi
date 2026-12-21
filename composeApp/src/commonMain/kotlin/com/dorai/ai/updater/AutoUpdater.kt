@@ -123,6 +123,10 @@ object AutoUpdater {
                         onStateChange(UpdateState.UpToDate)
                     }
                 } catch (e: Exception) {
+                    // A failed check must not suppress the next attempt for four hours:
+                    // a transient network error would otherwise hide retries until the
+                    // process restarts.
+                    checkMutex.withLock { lastCheckMs = null }
                     onStateChange(UpdateState.Error(e.message ?: "Unknown error"))
                 }
             }
@@ -142,24 +146,40 @@ object AutoUpdater {
             ),
         )
         val releases = json.decodeFromString<List<GitHubRelease>>(body)
-        return releases.firstOrNull { release ->
+        return selectLatestRelease(releases)
+    }
+
+    /**
+     * Picks the highest stable release that actually ships a platform asset.
+     *
+     * The releases API is ordered by creation time, not by version: a hotfix published
+     * after a newer minor release would otherwise shadow it (and could even read as
+     * "up to date" when the installed version is newer than the hotfix).
+     */
+    internal fun selectLatestRelease(releases: List<GitHubRelease>): GitHubRelease? = releases
+        .filter { release ->
             !release.draft &&
                 !release.prerelease &&
                 STABLE_TAG.matches(release.tag_name) &&
                 release.assets.any { it.name.startsWith("DORAI-AI-${release.tag_name}-") }
         }
+        .maxWithOrNull { left, right -> compareVersions(left.tag_name, right.tag_name) }
+
+    private fun versionParts(version: String): List<Int> = version.removePrefix("v").split(".").map { it.toIntOrNull() ?: 0 }
+
+    /** Numeric, zero-padded comparison of two `vX.Y.Z`-style versions. */
+    internal fun compareVersions(left: String, right: String): Int {
+        val a = versionParts(left)
+        val b = versionParts(right)
+        for (i in 0..max(a.lastIndex, b.lastIndex)) {
+            val x = a.getOrElse(i) { 0 }
+            val y = b.getOrElse(i) { 0 }
+            if (x != y) return x.compareTo(y)
+        }
+        return 0
     }
 
-    internal fun isNewer(remoteTag: String, localVersion: String = Version.appVersion): Boolean {
-        val remote = remoteTag.removePrefix("v").split(".").map { it.toIntOrNull() ?: 0 }
-        val local = localVersion.split(".").map { it.toIntOrNull() ?: 0 }
-        for (i in 0..max(remote.lastIndex, local.lastIndex)) {
-            val r = remote.getOrElse(i) { 0 }
-            val l = local.getOrElse(i) { 0 }
-            if (r != l) return r > l
-        }
-        return false
-    }
+    internal fun isNewer(remoteTag: String, localVersion: String = Version.appVersion): Boolean = compareVersions(remoteTag, localVersion) > 0
 
     /**
      * Picks the release asset matching the given platform key.

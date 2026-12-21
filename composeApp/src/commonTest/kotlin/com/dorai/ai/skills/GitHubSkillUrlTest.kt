@@ -42,4 +42,33 @@ class GitHubSkillUrlTest {
         assertNull(parseGitHubSkillUrl(""))
         assertNull(parseGitHubSkillUrl("   "))
     }
+
+    @Test
+    fun `tree ref without a path parses as an empty path`() {
+        val source = parseGitHubSkillUrl("https://github.com/owner/repo/tree/dev")
+        assertEquals(SkillSource.GitHub("owner", "repo", "dev", ""), source)
+    }
+
+    @Test
+    fun `foreign host is rejected`() {
+        assertNull(parseGitHubSkillUrl("https://gitlab.com/owner/repo"))
+    }
+
+    @Test
+    fun `query string is stripped from a pasted browser url`() {
+        val source = parseGitHubSkillUrl("https://github.com/owner/repo?tab=readme")
+        assertEquals(SkillSource.GitHub("owner", "repo", "main", ""), source)
+    }
+
+    @Test
+    fun `traversal path is rejected`() {
+        assertNull(parseGitHubSkillUrl("owner/repo/../evil"))
+        assertNull(parseGitHubSkillUrl("owner/repo/tree/../evil"))
+    }
+
+    @Test
+    fun `invalid owner segment is rejected`() {
+        assertNull(parseGitHubSkillUrl("own er/repo"))
+        assertNull(parseGitHubSkillUrl(".. /repo"))
+    }
 }

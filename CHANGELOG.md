@@ -1,3 +1,13 @@
+## DORAI AI - Audit follow-ups: updater, skills, chat, settings (Unreleased)
+
+### Fixed
+- **Desktop updater** picks the highest stable release instead of the first one returned by the GitHub API (a hotfix published later could shadow a newer version), and a failed check no longer suppresses retries for four hours.
+- **Skill install from GitHub** rejects non-GitHub hosts, strips query/fragment from pasted URLs, validates owner/repository segments, rejects `..` paths, and parses `tree/<ref>` without a path correctly; root-level skills request `SKILL.md` without a double slash.
+- **Chat**: the conversation overflow menu is announced as "More actions" instead of the chat title, and jump-to-latest lands on the newest text of a message taller than the viewport.
+- **Settings**: the cloud-auth callback stops collecting while the app is backgrounded, a stale Workspace repository pick is cleared on disconnect, and the two-column split documentation matches the real 760dp default.
+
+---
+
 ## DORAI AI - Workspace/GitHub runtime audit (Unreleased)
 
 ### Fixed
