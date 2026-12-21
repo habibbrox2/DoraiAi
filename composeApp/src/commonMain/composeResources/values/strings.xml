@@ -1041,6 +1041,8 @@
     <string name="chat_voice_transcribing">Transcribing…</string>
     <string name="chat_voice_thinking">Thinking…</string>
     <string name="chat_voice_speaking">Speaking…</string>
+    <string name="chat_voice_stop_and_send">Stop and send</string>
+    <string name="chat_voice_cancel">Cancel voice input</string>
     <string name="chat_voice_disabled">Voice Mode is off. Turn it on in Settings to talk instead of typing.</string>
     <string name="chat_voice_permission_denied">Voice input needs the microphone. You can allow it in Settings.</string>
     <string name="chat_voice_no_speech">I didn\'t catch that. Please try again.</string>
