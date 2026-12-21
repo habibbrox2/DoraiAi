@@ -2,7 +2,7 @@ package com.dorai.ai.ui.components.v2
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,17 +14,23 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.automirrored.filled.Rule
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,7 +42,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.LocalDoraiColors
+import com.dorai.ai.ui.handCursor
 import dorai.composeapp.generated.resources.Res
+import dorai.composeapp.generated.resources.chat_mode_select
 import dorai.composeapp.generated.resources.mode_ask
 import dorai.composeapp.generated.resources.mode_ask_desc
 import dorai.composeapp.generated.resources.mode_build
@@ -70,8 +78,10 @@ val DefaultAgentModes = listOf(
 )
 
 /**
- * UI v2 Mode Selector:
- * Container-matching segmented pill control with one-line active mode description below.
+ * Agent-mode select dropdown (same interaction shape as the model pill): a
+ * full-width field showing the active mode, opening a menu with every mode's
+ * icon, name and description; the active mode carries a check. The active
+ * mode's description stays visible under the field, as before.
  */
 @Composable
 fun DoraiModeSelector(
@@ -82,15 +92,100 @@ fun DoraiModeSelector(
 ) {
     val colors = LocalDoraiColors.current
     val activeMode = modes.firstOrNull { it.id == selectedModeId } ?: modes.first()
+    var expanded by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(14.dp)
 
     Column(modifier = modifier.fillMaxWidth()) {
-        SegmentedPillSelector(
-            items = modes,
-            selectedItem = activeMode,
-            onItemSelected = { onModeSelected(it.id) },
-            labelProvider = { stringResource(it.nameRes) },
-            iconProvider = { it.icon },
-        )
+        Box(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .defaultMinSize(minHeight = 48.dp)
+                    .clip(shape)
+                    .background(colors.surface2)
+                    .border(1.dp, colors.line, shape)
+                    .clickable(role = Role.Button, onClickLabel = stringResource(Res.string.chat_mode_select)) {
+                        expanded = true
+                    }
+                    .handCursor()
+                    .padding(horizontal = DoraiSpacing.MD, vertical = DoraiSpacing.SM),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(DoraiSpacing.SM),
+            ) {
+                Icon(
+                    imageVector = activeMode.icon,
+                    contentDescription = null,
+                    tint = colors.primary,
+                    modifier = Modifier.size(20.dp),
+                )
+                Text(
+                    text = stringResource(activeMode.nameRes),
+                    color = colors.text,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                Icon(
+                    imageVector = Icons.Default.KeyboardArrowDown,
+                    contentDescription = null,
+                    tint = colors.muted,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                modes.forEach { mode ->
+                    val isSelected = mode.id == activeMode.id
+                    DropdownMenuItem(
+                        text = {
+                            Column {
+                                Text(
+                                    text = stringResource(mode.nameRes),
+                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                                )
+                                Text(
+                                    text = stringResource(mode.descRes),
+                                    fontSize = 12.sp,
+                                    lineHeight = 16.sp,
+                                    color = colors.muted,
+                                )
+                            }
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = mode.icon,
+                                contentDescription = null,
+                                tint = if (isSelected) colors.primary else colors.muted,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        },
+                        trailingIcon = if (isSelected) {
+                            {
+                                Icon(
+                                    imageVector = Icons.Default.Check,
+                                    contentDescription = null,
+                                    tint = colors.primary,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
+                        } else {
+                            null
+                        },
+                        onClick = {
+                            expanded = false
+                            onModeSelected(mode.id)
+                        },
+                        modifier = Modifier.handCursor(),
+                    )
+                }
+            }
+        }
 
         Spacer(modifier = Modifier.height(DoraiSpacing.SM))
 

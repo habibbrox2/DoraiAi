@@ -1,6 +1,6 @@
 # Workspace Integration
 
-**Last verified:** 2026-12-21 (Workspace runtime bug audit: Device Flow is the only connect path, cloned-folder targeting for git actions, credential-helper host checks on both platforms)
+**Last verified:** 2026-12-22 (repository list fix: GitHub installation endpoints return `{total_count, installations/repositories}` envelopes and repositories must use the `/user/installations/{id}/repositories` route for user tokens — the bare-array decode + installation-token route left the list permanently empty)
 
 DORAI AI can connect to source repositories through a GitHub App using the **Device Flow** and browse the repositories an installation can see — read-only. The Workspace integration is local-first: authentication, token custody, repository browsing, cloning and git operations all happen on the device. The OAuth authorization-code (web) flow is not used: the app ships no client secret and has no callback that delivers the authorization code, so `connect()` always starts the Device Flow.
 

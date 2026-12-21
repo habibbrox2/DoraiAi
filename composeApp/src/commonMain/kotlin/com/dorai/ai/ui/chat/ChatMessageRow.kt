@@ -79,11 +79,9 @@ import com.dorai.ai.ui.markdown.MarkdownContent
 import com.dorai.ai.ui.markdown.parseMarkdown
 import com.dorai.ai.ui.rememberCopyToClipboard
 import dorai.composeapp.generated.resources.Res
-import dorai.composeapp.generated.resources.chat_answered_by_model
 import dorai.composeapp.generated.resources.chat_attachment_image
 import dorai.composeapp.generated.resources.chat_copy_message
 import dorai.composeapp.generated.resources.chat_message_sent_at
-import dorai.composeapp.generated.resources.fallback_answered_by
 import dorai.composeapp.generated.resources.ic_file
 import dorai.composeapp.generated.resources.logo
 import kotlinx.coroutines.delay
@@ -249,16 +247,10 @@ internal fun ChatMessageRow(
                 .fillMaxWidth()
                 .padding(vertical = ChatSpacing.xs),
         ) {
-            // Who row: Brand Mark (20dp) + Model name + Badge + Optional Fallback indicator
+            // Who row: Brand Mark (20dp) + Badge. Consecutive assistant messages
+            // omit it (see AssistantWhoRow).
             if (showHeader) {
                 AssistantWhoRow(message = message)
-            } else if (message.fallbackServiceName != null) {
-                Text(
-                    text = stringResource(Res.string.fallback_answered_by, message.fallbackServiceName),
-                    color = colors.muted,
-                    fontSize = ChatTypography.labelSmall,
-                    modifier = Modifier.padding(bottom = 6.dp),
-                )
             }
 
             // Time tracking — subtle indicator at the very top of the agent's response block
@@ -406,9 +398,9 @@ internal fun ChatMessageRow(
             }
 
             // Action strip (copy / speak / regenerate) with chip hover-press feedback,
-            // plus one quiet meta block at the trailing edge: model attribution over
-            // the sent time. Metadata stays on the action row's line instead of
-            // stacking a second full-width line under every reply.
+            // plus one quiet meta block at the trailing edge: model name over the sent
+            // time. Metadata stays on the action row's line instead of stacking a
+            // second full-width line under every reply.
             if (message.text.isNotEmpty() || message.sentAt != null) {
                 Row(
                     modifier = Modifier.padding(top = ChatSpacing.xxs),
@@ -427,8 +419,9 @@ internal fun ChatMessageRow(
                         Spacer(modifier = Modifier.weight(1f))
                         Column(horizontalAlignment = Alignment.End) {
                             if (answeringModel != null) {
+                                // Model name only — no "answered by" lead-in text.
                                 Text(
-                                    text = stringResource(Res.string.chat_answered_by_model, answeringModel),
+                                    text = answeringModel,
                                     color = colors.muted,
                                     fontSize = ChatTypography.labelXSmall,
                                     maxLines = 1,
@@ -455,8 +448,8 @@ internal fun ChatMessageRow(
 }
 
 /**
- * Assistant "who" row: brand mark + local badge + optional fallback note. The model that
- * answered is shown beside the response actions instead; extracted so consecutive assistant
+ * Assistant "who" row: brand mark + local badge. The model that answered is shown
+ * beside the response actions instead; extracted so consecutive assistant
  * messages can omit it (see ChatMessageRow).
  */
 @Composable
@@ -485,14 +478,6 @@ private fun AssistantWhoRow(message: ChatMessageItem) {
         }
         Spacer(modifier = Modifier.width(6.dp))
         DoraiProviderBadge(isLocal = message.isModelLocal, iconOnly = true)
-        if (message.fallbackServiceName != null) {
-            Spacer(modifier = Modifier.width(ChatSpacing.sm))
-            Text(
-                text = stringResource(Res.string.fallback_answered_by, message.fallbackServiceName),
-                color = colors.muted,
-                fontSize = 11.5.sp,
-            )
-        }
     }
 }
 

@@ -669,6 +669,7 @@
     <string name="composer_hint_newline">নতুন লাইন</string>
     <string name="dynamic_ui_confirm">নিশ্চিত করুন</string>
     <string name="dynamic_ui_submitted">নিশ্চিত করা হয়েছে</string>
+    <string name="chat_mode_select">এজেন্ট মোড নির্বাচন করুন</string>
     <string name="mode_ask">জিজ্ঞাসা</string>
     <string name="mode_ask_desc">শুধুমাত্র প্রশ্নোত্তর, কোনো টুল নয়</string>
     <string name="mode_plan">পরিকল্পনা</string>
@@ -711,6 +712,8 @@
     <string name="chat_regenerate_message">পুনরায় তৈরি করুন</string>
     <string name="chat_answered_by_model">%1$s দ্বারা উত্তর দেওয়া হয়েছে</string>
     <string name="chat_model_picker_title">এআই মডেল নির্বাচন করুন</string>
+    <string name="chat_model_picker_no_results">আপনার অনুসন্ধানের সাথে কোনো মডেল মিলছে না।</string>
+    <string name="chat_picker_free_service">ফ্রি (কোনো key লাগবে না)</string>
 <string name="chat_model_picker_empty">এখনও কোনো প্রোভাইডার যোগ করা হয়নি — সেটিংসে একটি যোগ করুন।</string>
     <string name="chat_plan_title">পরিকল্পনা</string>
     <string name="chat_plan_run_build">বিল্ড মোডে চালান</string>

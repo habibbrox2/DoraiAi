@@ -170,6 +170,53 @@ class WorkspaceApiClientTest {
     }
 
     @Test
+    fun `listInstallations decodes the real envelope response`() = runTest {
+        // GET /user/installations wraps the array: { total_count, installations: [...] }.
+        val vault = FakeVault("access-token-123")
+        val client = WorkspaceApiClient(
+            vault,
+            clientFor(
+                HttpStatusCode.OK,
+                """{"total_count":1,"installations":[{"id":7,"account":{"id":11,"login":"org-a","type":"Organization"}}]}""",
+                captured = mutableListOf(),
+            ),
+        )
+
+        val result = client.listInstallations()
+
+        assertIs<WorkspaceApiResult.Success<*>>(result)
+        val installations = (result as WorkspaceApiResult.Success<List<GitHubInstallation>>).data
+        assertEquals(1, installations.size)
+        assertEquals(7L, installations[0].id)
+        assertEquals("org-a", installations[0].account.login)
+    }
+
+    @Test
+    fun `listInstallationRepositories uses the user installations route and decodes its envelope`() = runTest {
+        val vault = FakeVault("access-token-123")
+        val requestedUrls = mutableListOf<String>()
+        val client = WorkspaceApiClient(
+            vault,
+            HttpClient(
+                MockEngine { request ->
+                    requestedUrls += request.url.toString()
+                    respond(
+                        content = """{"total_count":1,"repository_selection":"selected","repositories":[{"id":99,"name":"repo","full_name":"org-a/repo","owner":{"login":"org-a","id":11,"type":"Organization"},"private":false,"default_branch":"main","html_url":"https://github.com/org-a/repo"}]}""",
+                        status = HttpStatusCode.OK,
+                    )
+                },
+            ),
+        )
+
+        val result = client.listInstallationRepositories(7L)
+
+        assertEquals(listOf("https://api.github.com/user/installations/7/repositories"), requestedUrls)
+        assertIs<WorkspaceApiResult.Success<*>>(result)
+        val repositories = (result as WorkspaceApiResult.Success<List<GitHubRepository>>).data
+        assertEquals(listOf("org-a/repo"), repositories.map { it.fullName })
+    }
+
+    @Test
     fun `listInstallations returns Failed on a malformed page instead of throwing`() = runTest {
         val vault = FakeVault("access-token-123")
         val client = WorkspaceApiClient(

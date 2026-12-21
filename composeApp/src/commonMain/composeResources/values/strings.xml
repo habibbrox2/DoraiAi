@@ -953,6 +953,7 @@
     <string name="composer_hint_newline">New line</string>
     <string name="dynamic_ui_confirm">Confirm</string>
     <string name="dynamic_ui_submitted">Confirmed</string>
+    <string name="chat_mode_select">Select agent mode</string>
     <string name="mode_ask">Ask</string>
     <string name="mode_ask_desc">Q&amp;A only, no tools</string>
     <string name="mode_plan">Plan</string>
@@ -995,6 +996,8 @@
     <string name="chat_regenerate_message">Regenerate</string>
     <string name="chat_answered_by_model">Answered by %1$s</string>
     <string name="chat_model_picker_title">Select AI Model</string>
+    <string name="chat_model_picker_no_results">No models match your search.</string>
+    <string name="chat_picker_free_service">Free (no key needed)</string>
 <string name="chat_model_picker_empty">No providers configured yet — connect one in Settings.</string>
     <string name="chat_plan_title">Plan</string>
     <string name="chat_plan_run_build">Run in Build mode</string>

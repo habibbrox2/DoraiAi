@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
@@ -41,6 +42,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -48,6 +50,7 @@ import com.dorai.ai.PlatformBackHandler
 import com.dorai.ai.data.AppSettings
 import com.dorai.ai.data.AutoModelSelection
 import com.dorai.ai.data.ExecutionLocation
+import com.dorai.ai.data.Service
 import com.dorai.ai.data.imageExtensions
 import com.dorai.ai.exitApp
 import com.dorai.ai.getBackgroundDispatcher
@@ -57,6 +60,7 @@ import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.tools.AppPermission
 import com.dorai.ai.tools.PermissionController
 import com.dorai.ai.ui.chat.ChatSpacing
+import com.dorai.ai.ui.components.DoraiSearchField
 import com.dorai.ai.ui.components.v2.DoraiModalSheet
 import com.dorai.ai.ui.components.v2.DoraiProviderBadge
 import com.dorai.ai.ui.components.v2.DoraiStatusBadge
@@ -74,7 +78,9 @@ import dorai.composeapp.generated.resources.chat_auto_model_hint
 import dorai.composeapp.generated.resources.chat_auto_model_label
 import dorai.composeapp.generated.resources.chat_manage_providers
 import dorai.composeapp.generated.resources.chat_model_picker_empty
+import dorai.composeapp.generated.resources.chat_model_picker_no_results
 import dorai.composeapp.generated.resources.chat_model_picker_title
+import dorai.composeapp.generated.resources.chat_picker_free_service
 import dorai.composeapp.generated.resources.chat_press_back_to_exit
 import dorai.composeapp.generated.resources.chat_privacy_cloud
 import dorai.composeapp.generated.resources.chat_privacy_local
@@ -93,6 +99,7 @@ import dorai.composeapp.generated.resources.ic_file
 import dorai.composeapp.generated.resources.ic_image
 import dorai.composeapp.generated.resources.model_not_configured
 import dorai.composeapp.generated.resources.settings_model_label
+import dorai.composeapp.generated.resources.settings_model_search
 import dorai.composeapp.generated.resources.snackbar_conversation_deleted
 import dorai.composeapp.generated.resources.snackbar_undo
 import io.github.vinceglb.filekit.dialogs.FileKitType
@@ -534,7 +541,32 @@ fun DoraiChatScreenConnected(
                     model.id.equals("openrouter/auto", ignoreCase = true)
             }
         }
+        // Same search the Settings model sheet offers: a provider with hundreds of
+        // models (OpenRouter) is otherwise an endless scroll in this 420dp list.
+        var modelSearchQuery by remember { mutableStateOf("") }
+        val filteredModels = remember(pickerModels, modelSearchQuery) {
+            if (modelSearchQuery.isBlank()) {
+                pickerModels
+            } else {
+                pickerModels.filter { model ->
+                    model.id.contains(modelSearchQuery, ignoreCase = true) ||
+                        model.subtitle.contains(modelSearchQuery, ignoreCase = true) ||
+                        model.displayName?.contains(modelSearchQuery, ignoreCase = true) == true
+                }
+            }
+        }
         val autoSelected = uiState.isAutoModelSelected
+        // Merge the two "Auto" rows into one: the keyless free pseudo-service is stored
+        // as a provider named "Auto" (model id "auto"), which duplicated the Auto-mode
+        // row below. When a configured provider exists, the free entry is folded into
+        // that single Auto row (which stays selected while free is primary); only when
+        // free is the sole service does its row remain, under the Free label above.
+        val displayServices = remember(uiState.availableServices) {
+            val configured = uiState.availableServices.filter { it.serviceId != Service.Free.id }
+            if (configured.isNotEmpty()) configured else uiState.availableServices
+        }
+        val freeEntry = uiState.availableServices.firstOrNull { it.serviceId == Service.Free.id }
+        val isFreeActive = activeService?.serviceId == Service.Free.id
         DoraiModalSheet(onDismissRequest = {
             showModelPicker = false
             refocusComposer()
@@ -551,6 +583,16 @@ fun DoraiChatScreenConnected(
                     fontWeight = FontWeight.Bold,
                 )
                 Spacer(modifier = Modifier.height(ChatSpacing.md))
+
+                if (pickerModels.size > 6) {
+                    DoraiSearchField(
+                        query = modelSearchQuery,
+                        onQueryChange = { modelSearchQuery = it },
+                        placeholder = stringResource(Res.string.settings_model_search),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(modifier = Modifier.height(ChatSpacing.md))
+                }
 
                 LazyColumn(
                     modifier = Modifier
@@ -570,9 +612,18 @@ fun DoraiChatScreenConnected(
                             )
                         }
                     }
-                    items(uiState.availableServices, key = { "service-" + it.instanceId }) { serviceEntry ->
+                    items(displayServices, key = { "service-" + it.instanceId }) { serviceEntry ->
                         val isSelected = serviceEntry.instanceId == activeService?.instanceId
                         val isLocal = serviceEntry.executionLocation == ExecutionLocation.LOCAL
+                        // The keyless free entry is stored as a pseudo-service named
+                        // "Auto" (model id "auto"), which reads as a second copy of the
+                        // Auto picker row below. Label it by what it is instead.
+                        val isFreeEntry = serviceEntry.serviceId == Service.Free.id
+                        val providerDisplayName = if (isFreeEntry) {
+                            stringResource(Res.string.chat_picker_free_service)
+                        } else {
+                            serviceEntry.serviceName
+                        }
                         val shape = RoundedCornerShape(12.dp)
 
                         Row(
@@ -581,31 +632,38 @@ fun DoraiChatScreenConnected(
                                 .clip(shape)
                                 .background(if (isSelected) colors.surface2 else colors.surface)
                                 .border(1.dp, if (isSelected) colors.primary else colors.line, shape)
-                                .clickable(role = Role.Button, onClickLabel = serviceEntry.serviceName) {
+                                .selectable(selected = isSelected, role = Role.RadioButton) {
                                     uiState.actions.selectService(serviceEntry.instanceId)
                                     showModelPicker = false
                                     refocusComposer()
                                 }
                                 .padding(horizontal = 14.dp, vertical = 12.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Column {
+                            Column(modifier = Modifier.weight(1f)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
-                                        text = serviceEntry.serviceName,
+                                        text = providerDisplayName,
                                         color = colors.text,
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f, fill = false),
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
                                     DoraiProviderBadge(isLocal = isLocal, iconOnly = true)
                                 }
-                                Text(
-                                    text = serviceEntry.modelId,
-                                    color = colors.muted,
-                                    fontSize = 12.sp,
-                                )
+                                if (!isFreeEntry) {
+                                    Text(
+                                        text = serviceEntry.modelId,
+                                        color = colors.muted,
+                                        fontSize = 12.sp,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
                             }
                             // Single "Active" ownership (F2): the provider badge is shown only
                             // when no concrete model row can own it and Auto is off.
@@ -619,10 +677,14 @@ fun DoraiChatScreenConnected(
 
                     // "Auto" walks every model of the active provider instead of pinning
                     // one, so it only makes sense once the provider has a Model List.
-                    if (pickerModels.isNotEmpty()) {
+                    // It also stays visible while the free service is primary: that
+                    // service's own row is folded into this one (see displayServices).
+                    if (pickerModels.isNotEmpty() || isFreeActive) {
                         item(key = "model-auto") {
                             val autoShape = RoundedCornerShape(12.dp)
-                            val isAutoActive = autoSelected
+                            // The merged Auto row also stands for the free service while
+                            // it is primary (its own provider row is folded away above).
+                            val isAutoActive = autoSelected || isFreeActive
 
                             Column(
                                 modifier = Modifier
@@ -630,11 +692,12 @@ fun DoraiChatScreenConnected(
                                     .clip(autoShape)
                                     .background(if (isAutoActive) colors.surface2 else colors.surface)
                                     .border(1.dp, if (isAutoActive) colors.primary else colors.line, autoShape)
-                                    .clickable(
-                                        role = Role.Button,
-                                        onClickLabel = stringResource(Res.string.chat_auto_model_label),
-                                    ) {
-                                        uiState.actions.selectModel(AutoModelSelection.ID)
+                                    .selectable(selected = isAutoActive, role = Role.RadioButton) {
+                                        if (isFreeActive && freeEntry != null) {
+                                            uiState.actions.selectService(freeEntry.instanceId)
+                                        } else {
+                                            uiState.actions.selectModel(AutoModelSelection.ID)
+                                        }
                                         showModelPicker = false
                                         refocusComposer()
                                     }
@@ -682,15 +745,27 @@ fun DoraiChatScreenConnected(
                         // Models of the active provider. The provider rows above switch
                         // services; these switch the model within the active one (or Auto for
                         // the whole list) so the user never has to leave chat for a model change.
-                        item(key = "models-header") {
-                            Text(
-                                text = stringResource(Res.string.settings_model_label),
-                                color = colors.muted,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold,
-                            )
+                        if (pickerModels.isNotEmpty()) {
+                            item(key = "models-header") {
+                                Text(
+                                    text = stringResource(Res.string.settings_model_label),
+                                    color = colors.muted,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                            }
                         }
-                        items(pickerModels, key = { "model-" + it.id }) { model ->
+                        if (pickerModels.isNotEmpty() && filteredModels.isEmpty()) {
+                            item(key = "model-picker-no-results") {
+                                Text(
+                                    text = stringResource(Res.string.chat_model_picker_no_results),
+                                    color = colors.muted,
+                                    fontSize = 14.sp,
+                                    modifier = Modifier.padding(vertical = ChatSpacing.md),
+                                )
+                            }
+                        }
+                        items(filteredModels, key = { "model-" + it.id }) { model ->
                             val isActiveModel = model.id == activeService?.modelId
                             val shape = RoundedCornerShape(12.dp)
 
@@ -700,7 +775,7 @@ fun DoraiChatScreenConnected(
                                     .clip(shape)
                                     .background(if (isActiveModel) colors.surface2 else colors.surface)
                                     .border(1.dp, if (isActiveModel) colors.primary else colors.line, shape)
-                                    .clickable(role = Role.Button, onClickLabel = model.displayName ?: model.id) {
+                                    .selectable(selected = isActiveModel && !autoSelected, role = Role.RadioButton) {
                                         uiState.actions.selectModel(model.id)
                                         showModelPicker = false
                                         refocusComposer()
@@ -715,12 +790,16 @@ fun DoraiChatScreenConnected(
                                         color = colors.text,
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
                                     )
                                     if (model.subtitle.isNotBlank() && model.subtitle != model.id) {
                                         Text(
                                             text = model.subtitle,
                                             color = colors.muted,
                                             fontSize = 12.sp,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
                                         )
                                     }
                                 }
