@@ -71,18 +71,18 @@ internal actual suspend fun httpGet(url: String, headers: Map<String, String>): 
                 runCatching { connection.errorStream?.close() }
                 throw HttpRequestException(statusCode = statusCode)
             }
-            if (connection.contentLengthLong > 2L * 1024L * 1024L) {
+            if (connection.contentLengthLong > MAX_RESPONSE_BYTES) {
                 throw HttpRequestException(cause = IllegalStateException("Response exceeds limit"))
             }
             val output = ByteArrayOutputStream()
             connection.inputStream.use { input ->
                 val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-                var total = 0
+                var total = 0L
                 while (true) {
                     val count = input.read(buffer)
                     if (count < 0) break
                     total += count
-                    if (total > 2 * 1024 * 1024) {
+                    if (total > MAX_RESPONSE_BYTES) {
                         throw HttpRequestException(cause = IllegalStateException("Response exceeds limit"))
                     }
                     output.write(buffer, 0, count)
@@ -103,6 +103,15 @@ internal actual suspend fun httpGet(url: String, headers: Map<String, String>): 
 }
 
 private const val MAX_REDIRECTS = 5
+
+/**
+ * Upper bound for one updater response. The 100-release listing
+ * (`?per_page=100`) for this repository already measures ~1.44 MB, so the old
+ * 2 MB cap would have started rejecting valid update checks within a few
+ * releases. 8 MB keeps the response bounded (every host is an allowlisted
+ * HTTPS GitHub host) with room for the full listing.
+ */
+private const val MAX_RESPONSE_BYTES = 8L * 1024L * 1024L
 private val ALLOWED_UPDATE_HOSTS = setOf(
     "api.github.com",
     "github.com",

@@ -50,20 +50,34 @@ object GitUrlValidator {
         return segments.none { it == "." || it == ".." }
     }
 
+    /** Characters Windows forbids in a file name; the desktop build runs there too. */
+    private val windowsInvalidChars = Regex("[<>:\"|?*]")
+
+    /** Windows device names that cannot be used as a folder name, with or without extension. */
+    private val windowsReservedNames: Set<String> =
+        setOf("con", "prn", "aux", "nul") + (1..9).flatMap { listOf("com$it", "lpt$it") }
+
     /**
      * Returns true only when [name] is a safe project folder name.
      *
      * Must stay a single path segment: no `/` or `\`, no `.`/`..` traversal, no leading dot
-     * (hidden folders are not project names), no control characters. The remaining character
-     * set is intentionally broad because the projects directory is a plain listing that can
-     * hold folders made by a guest shell; newly created projects are sanitized to
+     * (hidden folders are not project names), no control characters, and nothing Windows
+     * cannot turn into a folder (the desktop build also runs there). The remaining
+     * character set stays broad on purpose: the projects directory is a plain listing that
+     * can hold folders made by a guest shell, while newly created projects are sanitized to
      * `[A-Za-z0-9._-]` by the workspace manager.
      */
     fun isValidProjectName(name: String?): Boolean {
         if (name == null || name.isBlank()) return false
         if (name.startsWith(".")) return false
         if (name.contains('/') || name.contains('\\')) return false
-        return name.none { it == '\u0000' || it == '\n' || it == '\r' }
+        if (name.any { it.isISOControl() }) return false
+        if (windowsInvalidChars.containsMatchIn(name)) return false
+        // Windows silently strips trailing dots/spaces, so distinct names would collide.
+        if (name.endsWith(".") || name.endsWith(" ")) return false
+        // A device name cannot be a folder on Windows even when it has an extension.
+        if (name.substringBefore('.').lowercase() in windowsReservedNames) return false
+        return true
     }
 
     /**
