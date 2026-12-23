@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import com.dorai.ai.ui.DoraiShapes
 import com.dorai.ai.ui.DoraiTypography
 import com.dorai.ai.ui.components.DoraiChip
+import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.theme.DesignTokens
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import com.dorai.ai.workspace.WorkspaceGitStatus
@@ -312,7 +313,10 @@ fun WorkspaceProjectsExplorer(
                                 color = colorTokens.error,
                             )
                             if (onRefresh != null) {
-                                TextButton(onClick = onRefresh) {
+                                TextButton(
+                                    onClick = onRefresh,
+                                    modifier = Modifier.defaultMinSize(minHeight = 48.dp).handCursor(),
+                                ) {
                                     Text(
                                         text = stringResource(Res.string.workspace_explorer_retry),
                                         style = DoraiTypography.labelMedium,
@@ -368,7 +372,10 @@ fun WorkspaceProjectsExplorer(
                 .padding(horizontal = WorkspaceSpacing.sm, vertical = WorkspaceSpacing.md),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            TextButton(onClick = { showCreateDialog = true }) {
+            TextButton(
+                onClick = { showCreateDialog = true },
+                modifier = Modifier.defaultMinSize(minHeight = 48.dp).handCursor(),
+            ) {
                 Icon(
                     imageVector = Icons.Default.Add,
                     contentDescription = null,

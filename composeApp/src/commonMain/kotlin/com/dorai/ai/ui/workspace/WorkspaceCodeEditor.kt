@@ -62,7 +62,6 @@ import com.dorai.ai.ui.theme.DesignTokens
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import com.dorai.ai.ui.workspace.WorkspaceSpacing
 import dorai.composeapp.generated.resources.Res
-import dorai.composeapp.generated.resources.workspace_editor_branch
 import dorai.composeapp.generated.resources.workspace_editor_close_search_content_description
 import dorai.composeapp.generated.resources.workspace_editor_edit
 import dorai.composeapp.generated.resources.workspace_editor_next
@@ -176,7 +175,7 @@ fun WorkspaceCodeEditor(
     isDirty: Boolean = false,
     onSave: () -> Unit = {},
     onSearchToggle: () -> Unit = {},
-    language: String = "Text",
+    language: String = languageLabelFor(filePath),
     readOnly: Boolean = false,
     canUndo: Boolean = false,
     isSaving: Boolean = false,
@@ -394,23 +393,41 @@ fun WorkspaceCodeEditor(
                 },
                 modifier = Modifier.weight(1f).padding(start = WorkspaceSpacing.sm),
             )
-            Text(
-                text = stringResource(Res.string.workspace_editor_branch),
-                style = DoraiTypography.labelSmall,
-                color = colorTokens.textSecondary,
-            )
         }
 
         // Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ Code key row Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
-        CodeKeyRow(
-            onKeyClick = { key ->
-                if (editable && !readOnly) {
+        // Key row only makes sense for an editable buffer.
+        if (editable && !readOnly) {
+            CodeKeyRow(
+                onKeyClick = { key ->
                     val insert = if (key == "Tab") "\t" else key
                     onContentChange(content + insert)
-                }
-            },
-        )
+                },
+            )
+        }
     }
+}
+
+/** Technical language labels for the editor status line, derived from the file extension. */
+private fun languageLabelFor(path: String): String = when (path.substringAfterLast('.', "").lowercase()) {
+    "kt", "kts" -> "Kotlin"
+    "java" -> "Java"
+    "py" -> "Python"
+    "js", "jsx", "mjs" -> "JavaScript"
+    "ts", "tsx" -> "TypeScript"
+    "json" -> "JSON"
+    "md" -> "Markdown"
+    "sh", "bash", "zsh" -> "Shell"
+    "xml" -> "XML"
+    "yml", "yaml" -> "YAML"
+    "html" -> "HTML"
+    "css" -> "CSS"
+    "swift" -> "Swift"
+    "c", "h" -> "C"
+    "cpp", "cc", "hpp" -> "C++"
+    "rs" -> "Rust"
+    "go" -> "Go"
+    else -> "Text"
 }
 
 /** Single code row with optional diff highlighting. */

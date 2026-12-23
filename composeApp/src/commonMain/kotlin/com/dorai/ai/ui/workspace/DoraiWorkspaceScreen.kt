@@ -88,7 +88,6 @@ import dorai.composeapp.generated.resources.workspace_back_content_description
 import dorai.composeapp.generated.resources.workspace_changes_count
 import dorai.composeapp.generated.resources.workspace_editor_empty
 import dorai.composeapp.generated.resources.workspace_files_toggle
-import dorai.composeapp.generated.resources.workspace_finish_setup
 import dorai.composeapp.generated.resources.workspace_git_unavailable
 import dorai.composeapp.generated.resources.workspace_last_updated
 import dorai.composeapp.generated.resources.workspace_new_project
@@ -113,6 +112,10 @@ import dorai.composeapp.generated.resources.workspace_sandbox_not_ready_badge
 import dorai.composeapp.generated.resources.workspace_sandbox_ready_badge
 import dorai.composeapp.generated.resources.workspace_session_shell
 import dorai.composeapp.generated.resources.workspace_setup_desc
+import dorai.composeapp.generated.resources.workspace_setup_failed_desc
+import dorai.composeapp.generated.resources.workspace_setup_failed_title
+import dorai.composeapp.generated.resources.workspace_setup_install
+import dorai.composeapp.generated.resources.workspace_setup_retry
 import dorai.composeapp.generated.resources.workspace_setup_step_1
 import dorai.composeapp.generated.resources.workspace_setup_step_2
 import dorai.composeapp.generated.resources.workspace_setup_step_3
@@ -305,6 +308,7 @@ fun DoraiWorkspaceScreen(
                         projectToRename = null
                         newProjectName = ""
                     },
+                    modifier = Modifier.defaultMinSize(minHeight = 48.dp).handCursor(),
                 ) {
                     Text(stringResource(Res.string.workspace_projects_rename_confirm_btn))
                 }
@@ -316,6 +320,7 @@ fun DoraiWorkspaceScreen(
                         projectToRename = null
                         newProjectName = ""
                     },
+                    modifier = Modifier.defaultMinSize(minHeight = 48.dp).handCursor(),
                 ) {
                     Text(stringResource(Res.string.workspace_projects_cancel_rename))
                 }
@@ -392,16 +397,33 @@ private fun WorkspaceSetupView(
             }
 
             if (!setupError.isNullOrBlank()) {
-                Text(
-                    text = setupError,
-                    color = colors.err,
-                    fontSize = 13.sp,
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(8.dp))
                         .background(colors.err.copy(alpha = 0.08f))
                         .padding(DoraiSpacing.SM),
-                )
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        text = stringResource(Res.string.workspace_setup_failed_title),
+                        color = colors.err,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        text = stringResource(Res.string.workspace_setup_failed_desc),
+                        color = colors.text,
+                        fontSize = 13.sp,
+                    )
+                    // Raw shell output stays visible as secondary technical detail.
+                    Text(
+                        text = setupError,
+                        color = colors.muted,
+                        fontSize = 12.sp,
+                        fontFamily = FontFamily.Monospace,
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(DoraiSpacing.MD))
@@ -410,7 +432,7 @@ private fun WorkspaceSetupView(
                 OutlinedButton(
                     onClick = onCancelSetup,
                     shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).handCursor(),
                 ) {
                     Text(
                         text = stringResource(Res.string.home_cancel_sandbox),
@@ -425,10 +447,17 @@ private fun WorkspaceSetupView(
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
                         .fillMaxWidth()
+                        .defaultMinSize(minHeight = 48.dp)
+                        .handCursor()
                         .doraiEdgeStyle(shape = RoundedCornerShape(12.dp), cornerRadius = 12.dp, edgeColor = colors.primary),
                 ) {
                     Text(
-                        text = stringResource(Res.string.workspace_finish_setup),
+                        text = stringResource(
+                            when {
+                                !setupError.isNullOrBlank() -> Res.string.workspace_setup_retry
+                                else -> Res.string.workspace_setup_install
+                            },
+                        ),
                         fontWeight = FontWeight.SemiBold,
                     )
                 }
@@ -529,6 +558,7 @@ private fun WorkspaceProjectsView(
                         onClick = { showNewProjectDialog = true },
                         colors = ButtonDefaults.buttonColors(containerColor = colors.primary, contentColor = colors.onPrimary),
                         shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.defaultMinSize(minHeight = 48.dp).handCursor(),
                     ) {
                         Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
@@ -596,6 +626,7 @@ private fun WorkspaceProjectsView(
                     .clip(projShape)
                     .background(colors.surface)
                     .border(1.dp, colors.line, projShape)
+                    .handCursor()
                     .clickable(role = Role.Button) { onOpenProject(proj) }
                     .padding(DoraiSpacing.MD),
             ) {
@@ -714,6 +745,7 @@ private fun WorkspaceProjectsView(
                             colors = ButtonDefaults.buttonColors(containerColor = colors.surface2, contentColor = colors.text),
                             shape = RoundedCornerShape(10.dp),
                             contentPadding = PaddingValues(horizontal = DoraiSpacing.MD, vertical = DoraiSpacing.SM),
+                            modifier = Modifier.defaultMinSize(minHeight = 48.dp).handCursor(),
                         ) {
                             Icon(Icons.Default.SmartToy, contentDescription = null, modifier = Modifier.size(15.dp))
                             Spacer(modifier = Modifier.width(6.dp))
@@ -1041,6 +1073,7 @@ private fun TerminalTabContent(
                     onClick = onStartSandbox,
                     colors = ButtonDefaults.buttonColors(containerColor = colors.primary, contentColor = colors.onPrimary),
                     shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.defaultMinSize(minHeight = 48.dp).handCursor(),
                 ) {
                     Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
@@ -1076,6 +1109,7 @@ private fun LaunchAgentChip(
             .clip(shape)
             .background(if (selected) colors.primary else colors.surface2)
             .border(1.dp, if (selected) colors.primary else colors.line, shape)
+            .handCursor()
             .clickable(role = androidx.compose.ui.semantics.Role.RadioButton, onClick = onClick)
             .semantics { this.selected = selected }
             .padding(horizontal = DoraiSpacing.MD, vertical = DoraiSpacing.SM),

@@ -1228,7 +1228,14 @@
     <string name="workspace_project_folder_content_description">প্রজেক্ট ফোল্ডার</string>
     <string name="workspace_setup_verify">যাচাই করুন</string>
     <string name="workspace_setup_failed_title">সেটআপ ব্যর্থ হয়েছে</string>
+    <string name="workspace_setup_failed_desc">Linux পরিবেশ ইনস্টল করা যায়নি। নিচে আবার চেষ্টা করুন; কারিগরি বিবরণ বার্তার পরে দেখানো হয়েছে।</string>
+    <string name="workspace_setup_retry">সেটআপ আবার চেষ্টা করুন</string>
     <string name="workspace_status_label">অবস্থা: %1$s</string>
+    <string name="workspace_status_idle">নিষ্ক্রিয়</string>
+    <string name="workspace_status_running">চলছে</string>
+    <string name="workspace_status_success">সফল</string>
+    <string name="workspace_status_warning">সতর্কতা</string>
+    <string name="workspace_status_failed">ব্যর্থ</string>
     <string name="workspace_env_not_installed_label">ইনস্টল করা নেই</string>
     <string name="workspace_env_not_installed_guidance">প্রজেক্ট তৈরি ও খোলার জন্য Linux এনভায়রনমেন্ট সেটআপ করুন।</string>
     <string name="workspace_env_installing_label">ইনস্টল হচ্ছে</string>

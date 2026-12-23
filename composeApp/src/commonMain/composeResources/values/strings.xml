@@ -921,7 +921,14 @@
     <string name="workspace_project_folder_content_description">Project folder</string>
     <string name="workspace_setup_verify">Verify</string>
     <string name="workspace_setup_failed_title">Setup failed</string>
+    <string name="workspace_setup_failed_desc">The Linux environment could not be installed. Retry below; technical details are shown after the message.</string>
+    <string name="workspace_setup_retry">Retry setup</string>
     <string name="workspace_status_label">Status: %1$s</string>
+    <string name="workspace_status_idle">Idle</string>
+    <string name="workspace_status_running">Running</string>
+    <string name="workspace_status_success">Success</string>
+    <string name="workspace_status_warning">Warning</string>
+    <string name="workspace_status_failed">Failed</string>
     <string name="workspace_env_not_installed_label">Not installed</string>
     <string name="workspace_env_not_installed_guidance">Set up the Linux environment to create and open projects.</string>
     <string name="workspace_env_installing_label">Installing</string>

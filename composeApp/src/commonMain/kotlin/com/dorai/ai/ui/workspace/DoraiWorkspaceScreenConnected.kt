@@ -1,8 +1,13 @@
 package com.dorai.ai.ui.workspace
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -15,21 +20,27 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dorai.ai.WORKSPACE_FILES
 import com.dorai.ai.WorkspaceController
+import com.dorai.ai.ui.DoraiTypography
+import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.sandbox.EditorState
 import com.dorai.ai.ui.sandbox.SandboxFileBrowserViewModel
 import com.dorai.ai.ui.settings.SandboxSettingsCard
 import com.dorai.ai.ui.settings.SandboxViewModel
+import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import dorai.composeapp.generated.resources.Res
+import dorai.composeapp.generated.resources.sandbox_files_save_failed
 import dorai.composeapp.generated.resources.workspace_editor_binary
 import dorai.composeapp.generated.resources.workspace_editor_empty
 import dorai.composeapp.generated.resources.workspace_editor_too_large
 import dorai.composeapp.generated.resources.workspace_editor_unreadable
 import dorai.composeapp.generated.resources.workspace_explorer_loading
+import dorai.composeapp.generated.resources.workspace_save_dismiss
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -191,6 +202,8 @@ fun DoraiWorkspaceScreenConnected(
                 editor = editorState.editor,
                 canUndo = editorState.canUndoEditor,
                 isSaving = editorState.editorSaving,
+                saveMessage = editorState.snackbarMessage,
+                onConsumeSaveMessage = editorViewModel::consumeSnackbar,
                 onOpenInEditor = editorViewModel::openInEditor,
                 onUpdateContent = editorViewModel::updateEditorContent,
                 onSave = editorViewModel::save,
@@ -246,6 +259,8 @@ private fun EditorPanel(
     editor: EditorState?,
     canUndo: Boolean,
     isSaving: Boolean,
+    saveMessage: StringResource?,
+    onConsumeSaveMessage: () -> Unit,
     onOpenInEditor: (String) -> Unit,
     onUpdateContent: (String) -> Unit,
     onSave: () -> Unit,
@@ -254,24 +269,55 @@ private fun EditorPanel(
     when (editor) {
         is EditorState.Loaded -> {
             val lines = remember(editor.current) { highlightSource(editor.current) }
-            WorkspaceCodeEditor(
-                filePath = editor.path,
-                lines = lines,
-                onDiffToggled = {},
-                onRun = {},
-                onUndo = onUndo,
-                content = editor.current,
-                onContentChange = onUpdateContent,
-                // A lossily-decoded (readOnly) buffer must never be editable: keystrokes
-                // are silently discarded by the ViewModel, so show it read-only.
-                editable = !editor.readOnly,
-                readOnly = editor.readOnly,
-                isDirty = editor.dirty,
-                onSave = onSave,
-                canUndo = canUndo,
-                isSaving = isSaving,
-                modifier = Modifier.fillMaxSize(),
-            )
+            Column(modifier = Modifier.fillMaxSize()) {
+                // Save feedback: success/failure from the file browser.
+                if (saveMessage != null) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = WorkspaceSpacing.sm, vertical = WorkspaceSpacing.xs),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = stringResource(saveMessage),
+                            style = DoraiTypography.labelMedium,
+                            color = if (saveMessage == Res.string.sandbox_files_save_failed) {
+                                LocalDesignColorTokens.current.error
+                            } else {
+                                LocalDesignColorTokens.current.success
+                            },
+                            modifier = Modifier.weight(1f),
+                        )
+                        TextButton(
+                            onClick = onConsumeSaveMessage,
+                            modifier = Modifier.handCursor(),
+                        ) {
+                            Text(
+                                text = stringResource(Res.string.workspace_save_dismiss),
+                                style = DoraiTypography.labelMedium,
+                            )
+                        }
+                    }
+                }
+                WorkspaceCodeEditor(
+                    filePath = editor.path,
+                    lines = lines,
+                    onDiffToggled = {},
+                    onRun = {},
+                    onUndo = onUndo,
+                    content = editor.current,
+                    onContentChange = onUpdateContent,
+                    // A lossily-decoded (readOnly) buffer must never be editable: keystrokes
+                    // are silently discarded by the ViewModel, so show it read-only.
+                    editable = !editor.readOnly,
+                    readOnly = editor.readOnly,
+                    isDirty = editor.dirty,
+                    onSave = onSave,
+                    canUndo = canUndo,
+                    isSaving = isSaving,
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                )
+            }
         }
 
         EditorState.Loading -> CenteredMessage(stringResource(Res.string.workspace_explorer_loading))

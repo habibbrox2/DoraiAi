@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -231,12 +232,16 @@ fun WorkspaceGitPanel(
                         projectName?.let { project -> onDiscardGitFile(project, path) }
                         discardPath = null
                     },
+                    modifier = Modifier.defaultMinSize(minHeight = 48.dp).handCursor(),
                 ) {
                     Text(stringResource(Res.string.workspace_git_discard), color = colors.err)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { discardPath = null }, modifier = Modifier.handCursor()) {
+                TextButton(
+                    onClick = { discardPath = null },
+                    modifier = Modifier.defaultMinSize(minHeight = 48.dp).handCursor(),
+                ) {
                     Text(
                         text = stringResource(Res.string.action_cancel),
                         color = colors.muted,
