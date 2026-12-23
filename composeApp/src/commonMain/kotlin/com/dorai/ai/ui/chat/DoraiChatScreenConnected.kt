@@ -22,6 +22,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarDuration
@@ -100,6 +101,7 @@ import dorai.composeapp.generated.resources.ic_file
 import dorai.composeapp.generated.resources.ic_image
 import dorai.composeapp.generated.resources.model_not_configured
 import dorai.composeapp.generated.resources.settings_model_label
+import dorai.composeapp.generated.resources.settings_model_loading
 import dorai.composeapp.generated.resources.settings_model_search
 import dorai.composeapp.generated.resources.snackbar_conversation_deleted
 import dorai.composeapp.generated.resources.snackbar_undo
@@ -616,6 +618,23 @@ fun DoraiChatScreenConnected(
                             )
                         }
                     }
+                    if (uiState.isLoadingModels && uiState.availableModels.isEmpty()) {
+                        item(key = "model-picker-loading") {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(16.dp),
+                                    strokeWidth = 2.dp,
+                                    color = colors.primary,
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = stringResource(Res.string.settings_model_loading),
+                                    color = colors.muted,
+                                    fontSize = 13.sp,
+                                )
+                            }
+                        }
+                    }
                     items(displayServices, key = { "service-" + it.instanceId }) { serviceEntry ->
                         val isSelected = serviceEntry.instanceId == activeService?.instanceId
                         val isLocal = serviceEntry.executionLocation == ExecutionLocation.LOCAL
@@ -683,7 +702,9 @@ fun DoraiChatScreenConnected(
                     // one, so it only makes sense once the provider has a Model List.
                     // It also stays visible while the free service is primary: that
                     // service's own row is folded into this one (see displayServices).
-                    if (pickerModels.isNotEmpty() || isFreeActive) {
+                    // Keep Auto reachable whenever a provider is active, even before the
+                    // model list finishes loading (it is the documented fallback mode).
+                    if (isFreeActive || uiState.availableServices.isNotEmpty()) {
                         item(key = "model-auto") {
                             val autoShape = RoundedCornerShape(12.dp)
                             // The merged Auto row also stands for the free service while
