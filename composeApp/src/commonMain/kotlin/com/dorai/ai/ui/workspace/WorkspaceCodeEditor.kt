@@ -522,7 +522,7 @@ private fun SearchReplacePanel(
 fun CodeKeyRow(onKeyClick: (String) -> Unit = {}) {
     val colorTokens = LocalDesignColorTokens.current
     val keys = listOf(
-        "Tab", "↑", "←", "↓", "→", "{ }", "( )", "[ ]", ";", "\"", "=", "<", ">", "!",
+        "Tab", "{ }", "( )", "[ ]", ";", "\"", "=", "<", ">", "!", ":",
         ":",
     )
     Column(

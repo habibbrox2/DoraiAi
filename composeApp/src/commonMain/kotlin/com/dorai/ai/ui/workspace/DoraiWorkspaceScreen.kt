@@ -67,6 +67,7 @@ import com.dorai.ai.ui.components.v2.DoraiPillTabs
 import com.dorai.ai.ui.components.v2.DoraiStatusBadge
 import com.dorai.ai.workspace.WorkspaceAgents
 import dorai.composeapp.generated.resources.Res
+import com.dorai.ai.PlatformBackHandler
 import dorai.composeapp.generated.resources.home_cancel_sandbox
 import dorai.composeapp.generated.resources.workspace_agents_section_subtitle
 import dorai.composeapp.generated.resources.workspace_agents_section_title
@@ -574,6 +575,16 @@ private fun ActiveProjectView(
     val scope = rememberCoroutineScope()
     var activeTab by remember { mutableStateOf(WorkspaceProjectTab.Editor) }
 
+    // Nested back: close an open file-explorer drawer first; otherwise close the
+    // project and return to the project list (instead of exiting the workspace).
+    PlatformBackHandler(enabled = true) {
+        if (drawerState.isOpen) {
+            scope.launch { drawerState.close() }
+        } else {
+            onCloseProject()
+        }
+    }
+
     // The explorer calls this after opening a file: switch the center pane to the
     // Editor tab (and close the drawer on compact).
     val openFileInEditor: (String) -> Unit = {
@@ -816,8 +827,8 @@ private fun LaunchAgentChip(
         modifier = Modifier
             .defaultMinSize(minHeight = 48.dp)
             .clip(shape)
-            .background(if (selected) colors.primary.copy(alpha = 0.16f) else colors.surface2)
-            .border(1.dp, if (selected) colors.primary.copy(alpha = 0.5f) else colors.line, shape)
+            .background(if (selected) colors.primary else colors.surface2)
+            .border(1.dp, if (selected) colors.primary else colors.line, shape)
             .clickable(role = androidx.compose.ui.semantics.Role.RadioButton, onClick = onClick)
             .semantics { this.selected = selected }
             .padding(horizontal = DoraiSpacing.MD, vertical = DoraiSpacing.SM),
@@ -825,7 +836,7 @@ private fun LaunchAgentChip(
     ) {
         Text(
             text = text,
-            color = if (selected) colors.primary else colors.text,
+            color = if (selected) colors.onPrimary else colors.text,
             fontSize = 12.5.sp,
             lineHeight = 17.sp,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,

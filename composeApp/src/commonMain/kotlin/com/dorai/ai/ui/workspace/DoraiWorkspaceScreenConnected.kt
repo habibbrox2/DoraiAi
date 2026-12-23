@@ -169,6 +169,7 @@ fun DoraiWorkspaceScreenConnected(
                         onText = viewModel::sendText,
                         onMouse = viewModel::sendMouse,
                         onResize = viewModel::resizeTerminal,
+                        onRestart = { viewModel.restartSession(uiState.build.activeSession!!.id) },
                     )
                 }
             }
@@ -251,7 +252,10 @@ private fun EditorPanel(
                 onUndo = onUndo,
                 content = editor.current,
                 onContentChange = onUpdateContent,
-                editable = true,
+                // A lossily-decoded (readOnly) buffer must never be editable: keystrokes
+                // are silently discarded by the ViewModel, so show it read-only.
+                editable = !editor.readOnly,
+                readOnly = editor.readOnly,
                 isDirty = editor.dirty,
                 onSave = onSave,
                 canUndo = canUndo,
