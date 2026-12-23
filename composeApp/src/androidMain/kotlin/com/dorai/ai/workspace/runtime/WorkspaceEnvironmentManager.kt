@@ -191,7 +191,7 @@ private class BuildSession(
 private fun visibleText(snap: TerminalSnapshot): String = buildString(snap.columns * snap.rows + snap.rows) {
     for (row in 0 until snap.rows) {
         for (col in 0 until snap.columns) {
-            append(snap.cellAt(col, row).char)
+            append(snap.cellAt(col, row).grapheme)
         }
         append('\n')
     }
@@ -206,7 +206,7 @@ private fun visibleTextForUrlScan(snap: TerminalSnapshot): String = buildString(
     for (row in 0 until snap.rows) {
         val start = length
         for (col in 0 until snap.columns) {
-            append(snap.cellAt(col, row).char)
+            append(snap.cellAt(col, row).grapheme)
         }
         // Trim trailing spaces from this row only.
         var end = length

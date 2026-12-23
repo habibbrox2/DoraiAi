@@ -176,6 +176,37 @@ class TerminalScreenTest {
     }
 
     @Test
+    fun bengaliClusterOccupiesOneCell() {
+        // ক + ি (vowel sign) is one grapheme cluster, one column wide.
+        val screen = TerminalScreen(columns = 20, rows = 5)
+        screen.writeText("কি")
+        val snap = screen.snapshot()
+        assertEquals("কি", snap.cellAt(0, 0).grapheme)
+        assertEquals(1, snap.cursorCol)
+        assertEquals(1, snap.cellAt(1, 0).grapheme.length)
+        assertEquals(' ', snap.cellAt(1, 0).char)
+    }
+
+    @Test
+    fun emojiSurrogatePairOccupiesOneCell() {
+        val screen = TerminalScreen(columns = 20, rows = 5)
+        screen.writeText("😀")
+        val snap = screen.snapshot()
+        assertEquals("😀", snap.cellAt(0, 0).grapheme)
+        assertEquals(1, snap.cursorCol)
+    }
+
+    @Test
+    fun standaloneCombiningMarkAttachesToPreviousCell() {
+        val screen = TerminalScreen(columns = 20, rows = 5)
+        screen.writeText("a")
+        screen.putGrapheme("\u09BF") // stray Bengali vowel sign
+        val snap = screen.snapshot()
+        assertEquals("a\u09BF", snap.cellAt(0, 0).grapheme)
+        assertEquals(1, snap.cursorCol)
+    }
+
+    @Test
     fun resizePreservesOverlap() {
         // resize() clamps to MIN/MAX; stay within that range.
         val screen = TerminalScreen(columns = 40, rows = 20)

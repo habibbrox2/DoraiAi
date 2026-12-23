@@ -163,7 +163,7 @@ private val VIRAMAS = setOf(
 )
 
 /** Index just past the grapheme cluster starting at [start]. */
-private fun clusterEnd(text: String, start: Int): Int {
+internal fun graphemeClusterEnd(text: String, start: Int): Int {
     var end = nextCodePointIndex(text, start)
     // Regional indicator pair collapses into one cluster.
     val startCp = codePointAt(text, start)
@@ -193,12 +193,15 @@ private fun clusterEnd(text: String, start: Int): Int {
     return end
 }
 
+/** True when [text] begins with a code point that extends the previous grapheme cluster. */
+internal fun startsWithGraphemeExtend(text: String): Boolean = text.isNotEmpty() && isGraphemeExtend(codePointAt(text, 0))
+
 /** Number of grapheme clusters in [text]. Never fails; runs in O(length). */
 internal fun graphemeClusterCount(text: String): Int {
     var index = 0
     var count = 0
     while (index < text.length) {
-        index = clusterEnd(text, index)
+        index = graphemeClusterEnd(text, index)
         count += 1
     }
     return count
@@ -214,7 +217,7 @@ internal fun graphemeSafeDeleteCount(text: String, codeUnits: Int): Int {
     val ends = mutableListOf<Int>()
     var index = 0
     while (index < text.length) {
-        index = clusterEnd(text, index)
+        index = graphemeClusterEnd(text, index)
         ends += index
     }
     var total = 0
@@ -237,7 +240,7 @@ internal fun graphemeSafeTake(text: String, maxGraphemes: Int): String {
     var index = 0
     var count = 0
     while (index < text.length && count < maxGraphemes) {
-        index = clusterEnd(text, index)
+        index = graphemeClusterEnd(text, index)
         count++
     }
     return if (index >= text.length) text else text.substring(0, index)
