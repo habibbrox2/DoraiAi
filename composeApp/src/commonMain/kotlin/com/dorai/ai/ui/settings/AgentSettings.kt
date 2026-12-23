@@ -57,11 +57,14 @@ import dorai.composeapp.generated.resources.execution_log_status_ok
 import dorai.composeapp.generated.resources.settings_agent_memory
 import dorai.composeapp.generated.resources.settings_agent_notifications
 import dorai.composeapp.generated.resources.settings_agent_tasks
+import dorai.composeapp.generated.resources.action_delete
 import dorai.composeapp.generated.resources.settings_chars_used
 import dorai.composeapp.generated.resources.settings_heartbeat_recent
 import dorai.composeapp.generated.resources.settings_memories
 import dorai.composeapp.generated.resources.settings_memories_all_title
 import dorai.composeapp.generated.resources.settings_memories_delete
+import dorai.composeapp.generated.resources.settings_memories_delete_confirm
+import dorai.composeapp.generated.resources.settings_memories_delete_title
 import dorai.composeapp.generated.resources.settings_memories_description
 import dorai.composeapp.generated.resources.settings_memories_edit_cancel
 import dorai.composeapp.generated.resources.settings_memories_edit_save
@@ -74,6 +77,8 @@ import dorai.composeapp.generated.resources.settings_memory_instructions_placeho
 import dorai.composeapp.generated.resources.settings_memory_instructions_save
 import dorai.composeapp.generated.resources.settings_scheduled_tasks
 import dorai.composeapp.generated.resources.settings_scheduled_tasks_cancel
+import dorai.composeapp.generated.resources.settings_scheduled_tasks_delete_confirm
+import dorai.composeapp.generated.resources.settings_scheduled_tasks_delete_title
 import dorai.composeapp.generated.resources.settings_scheduled_tasks_description
 import dorai.composeapp.generated.resources.settings_scheduled_tasks_empty
 import dorai.composeapp.generated.resources.settings_soul
@@ -481,7 +486,7 @@ private fun MemoryList(
         SettingsConfirmationDialog(
             title = stringResource(Res.string.settings_memories_delete_title),
             message = stringResource(Res.string.settings_memories_delete_confirm),
-            confirmLabel = stringResource(Res.string.settings_memories_delete_confirm),
+            confirmLabel = stringResource(Res.string.action_delete),
             onConfirm = {
                 showMemoryDeleteConfirm = false
                 memoryToDelete?.let { onDeleteMemory(it) }
@@ -539,7 +544,7 @@ private fun AllMemoriesSheet(
             SettingsConfirmationDialog(
                 title = stringResource(Res.string.settings_memories_delete_title),
                 message = stringResource(Res.string.settings_memories_delete_confirm),
-                confirmLabel = stringResource(Res.string.settings_memories_delete_confirm),
+                confirmLabel = stringResource(Res.string.action_delete),
                 onConfirm = {
                     showMemoryDeleteConfirm = false
                     memoryToDelete?.let { onDeleteMemory(it) }
@@ -682,7 +687,7 @@ private fun ScheduledTaskList(
         SettingsConfirmationDialog(
             title = stringResource(Res.string.settings_scheduled_tasks_delete_title),
             message = stringResource(Res.string.settings_scheduled_tasks_delete_confirm),
-            confirmLabel = stringResource(Res.string.settings_scheduled_tasks_delete_confirm),
+            confirmLabel = stringResource(Res.string.action_delete),
             onConfirm = {
                 showTaskDeleteConfirm = false
                 taskToDelete?.let { onCancelTask(it) }

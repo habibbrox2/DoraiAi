@@ -204,8 +204,8 @@ internal fun ModelSelection(
                     }
                     FlowRow(
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        mainAxisSpacing = 8.dp,
-                        crossAxisSpacing = 8.dp,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         ModelSortOption.entries.forEach { option ->
                             FilterChip(

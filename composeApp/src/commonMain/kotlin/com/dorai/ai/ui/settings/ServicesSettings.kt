@@ -115,6 +115,7 @@ import com.dorai.ai.inference.calculateDevicePerformance
 import com.dorai.ai.inference.estimateGpuMemoryMb
 import com.dorai.ai.network.dtos.SponsorsResponseDto
 import com.dorai.ai.ui.DoraiTypography
+import com.dorai.ai.ui.DoraiClearableTextField
 import com.dorai.ai.ui.DoraiShapes
 import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.components.CapabilityCountCard
@@ -128,7 +129,6 @@ import com.dorai.ai.ui.components.v2.SettingsRow
 import com.dorai.ai.ui.doraiAdaptiveCardBorder
 import com.dorai.ai.ui.doraiAdaptiveCardColors
 import com.dorai.ai.ui.doraiAdaptiveCardSurface
-import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.icons.DragIndicator
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import dorai.composeapp.generated.resources.Res
@@ -463,7 +463,7 @@ private fun OwnerProfileCard(profile: SupportProfile) {
                 modifier = Modifier
                     .size(48.dp)
                     .clip(CircleShape)
-                    .color = LocalDesignColorTokens.current.surfaceRaised,
+                    .background(LocalDesignColorTokens.current.surfaceRaised),
                 contentAlignment = Alignment.Center,
             ) {
                 // Local branded avatar — no network dependency (Plan 5, Phase 3).
@@ -529,7 +529,7 @@ private fun SponsorTile(profile: SupportProfile, tileWidth: Dp) {
             modifier = Modifier
                 .size(40.dp)
                 .clip(CircleShape)
-                .color = LocalDesignColorTokens.current.surfaceRaised,
+                .background(LocalDesignColorTokens.current.surfaceRaised),
             contentAlignment = Alignment.Center,
         ) {
             if (profile.avatarUrl != null) {
@@ -1999,7 +1999,7 @@ private fun ConnectionStatusIndicator(status: ConnectionStatus, onOpenAppPermiss
         // Header badge already displays Connected status.
 
         ConnectionStatus.ErrorQuotaExhausted -> {
-            val warningColor = WarningAmber
+            val warningColor = LocalDesignColorTokens.current.warning
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,

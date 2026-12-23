@@ -182,7 +182,7 @@ fun SandboxSettingsCard(
 
         if (!sandboxState.isWorking) {
             Spacer(Modifier.height(DoraiSpacing.MD))
-            FlowRow(mainAxisSpacing = DoraiSpacing.SM) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(DoraiSpacing.SM)) {
                 if (!sandboxState.sandboxReady) {
                     Button(onClick = onSetupSandbox, modifier = Modifier.handCursor()) {
                         Text(stringResource(Res.string.settings_sandbox_install))
