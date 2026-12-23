@@ -221,6 +221,9 @@
     <string name="settings_notifications_listener_disconnected">Listener inactive — check notification access</string>
     <string name="settings_notifications_queued">%1$d\u00A0notifications queued for next heartbeat</string>
     <string name="settings_notifications_clear_queue">Clear queue</string>
+    <string name="settings_notifications_clear_confirm_title">Clear queued notifications?</string>
+    <string name="settings_notifications_clear_confirm_message">Queued notifications waiting for the next heartbeat will be discarded. This cannot be undone.</string>
+    <string name="settings_notifications_clear_confirm_action">Clear queue</string>
     <string name="settings_dynamic_ui">Dynamic UI</string>
     <string name="settings_dynamic_ui_description">Allow the AI to create interactive UI elements like buttons, forms and cards inline in responses. Change applies to new conversations.</string>
     <string name="settings_restore_last_chat">Restore last chat on launch</string>
@@ -515,6 +518,7 @@
     <string name="settings_export_preview_title">Export Settings</string>
     <string name="settings_import_replace_all">Replace all existing settings</string>
     <string name="settings_import_replace_all_description">Unselected sections will be reset to defaults.</string>
+    <string name="settings_import_replace_confirm">Replace and import</string>
     <string name="settings_import_section_services">Services</string>
     <string name="settings_import_section_soul">Soul</string>
     <string name="settings_import_section_memory">Memory</string>
@@ -1665,6 +1669,8 @@
     <string name="settings_dorai_cloud_description">Sign in to sync memories, the encrypted vault and settings across your devices.</string>
     <string name="settings_dorai_cloud_email_label">Email</string>
     <string name="settings_dorai_cloud_password_label">Password</string>
+    <string name="settings_dorai_cloud_password_min_length">Use at least 6 characters.</string>
+    <string name="settings_dorai_cloud_password_mismatch">Passwords do not match.</string>
     <string name="settings_dorai_cloud_sign_in">Sign in</string>
     <string name="settings_dorai_cloud_sign_out">Sign out</string>
     <string name="settings_dorai_cloud_signed_in_as">Signed in as %1$s</string>

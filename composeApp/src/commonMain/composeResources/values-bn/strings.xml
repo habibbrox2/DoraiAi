@@ -231,6 +231,7 @@
     <string name="settings_export_preview_title">সেটিংস রপ্তানি করুন</string>
     <string name="settings_import_replace_all">সমস্ত বিদ্যমান সেটিংস প্রতিস্থাপন করুন</string>
     <string name="settings_import_replace_all_description">অনির্বাচিত বিভাগগুলি ডিফল্টে রিসেট হবে।</string>
+    <string name="settings_import_replace_confirm">প্রতিস্থাপন করে আমদানি করুন</string>
     <string name="settings_import_section_services">পরিষেবা</string>
     <string name="settings_import_section_soul">আত্মা</string>
     <string name="settings_import_section_memory">স্মৃতি</string>
@@ -491,6 +492,9 @@
     <string name="settings_notifications_listener_disconnected">শ্রোতা নিষ্ক্রিয় — বিজ্ঞপ্তি অ্যাক্সেস পরীক্ষা করুন</string>
     <string name="settings_notifications_queued">পরবর্তী হৃৎস্পন্দন-এর জন্য %1$d বিজ্ঞপ্তি সারিতে</string>
     <string name="settings_notifications_clear_queue">সারি পরিষ্কার করুন</string>
+    <string name="settings_notifications_clear_confirm_title">সারিতে থাকা বিজ্ঞপ্তি মুছবেন?</string>
+    <string name="settings_notifications_clear_confirm_message">পরবর্তী হার্টবিটের জন্য অপেক্ষমাণ বিজ্ঞপ্তিগুলো মুছে ফেলা হবে। এটি ফিরিয়ে আনা যাবে না।</string>
+    <string name="settings_notifications_clear_confirm_action">সারি পরিষ্কার করুন</string>
     <string name="settings_sandbox_subtab_terminal">টার্মিনাল</string>
     <string name="settings_sandbox_subtab_files">ফাইল</string>
     <string name="settings_sandbox_subtab_packages">প্যাকেজ</string>
@@ -1612,6 +1616,8 @@
     <string name="settings_dorai_cloud_description">মেমোরি, এনক্রিপ্টেড ভল্ট ও সেটিংস ডিভাইসগুলোর মধ্যে সিংক করতে সাইন ইন করুন।</string>
     <string name="settings_dorai_cloud_email_label">ইমেইল</string>
     <string name="settings_dorai_cloud_password_label">পাসয়ওয়ার্ড</string>
+    <string name="settings_dorai_cloud_password_min_length">কমপক্ষে ৬টি অক্ষর ব্যবহার করুন।</string>
+    <string name="settings_dorai_cloud_password_mismatch">পাসওয়ার্ড দুটি মিলছে না।</string>
     <string name="settings_dorai_cloud_sign_in">সাইন ইন</string>
     <string name="settings_dorai_cloud_sign_out">সাইন আউট</string>
     <string name="settings_dorai_cloud_signed_in_as">%1$s হিসেবে সাইন ইন করা আছে</string>

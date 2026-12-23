@@ -764,13 +764,6 @@ fun NewMcpConnectionContent(
                 color = colors.textPrimary,
                 modifier = Modifier.weight(1f),
             )
-            server.apiKeyUrl?.let { keyUrl ->
-                TextButton(onClick = { uriHandler.openUri(keyUrl) }, modifier = Modifier.handCursor()) {
-                    Text(stringResource(Res.string.settings_mcp_get_api_key))
-                    Spacer(Modifier.width(4.dp))
-                    Icon(Icons.Default.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
-                }
-            }
         }
         Spacer(Modifier.height(16.dp))
 
@@ -825,6 +818,7 @@ fun NewMcpConnectionContent(
                 style = DoraiTypography.bodyMedium,
                 color = colors.textSecondary,
             )
+            Spacer(Modifier.height(16.dp))
         } else {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(

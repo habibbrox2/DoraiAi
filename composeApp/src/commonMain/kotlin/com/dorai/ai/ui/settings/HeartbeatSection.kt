@@ -29,6 +29,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -67,6 +68,7 @@ import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.a11y_permission_required
+import dorai.composeapp.generated.resources.chat_action_copied
 import dorai.composeapp.generated.resources.cron_daily_at
 import dorai.composeapp.generated.resources.cron_day_friday
 import dorai.composeapp.generated.resources.cron_day_monday
@@ -116,6 +118,9 @@ import dorai.composeapp.generated.resources.settings_heartbeat_reset_confirm
 import dorai.composeapp.generated.resources.settings_notifications_access_button
 import dorai.composeapp.generated.resources.settings_notifications_access_required
 import dorai.composeapp.generated.resources.settings_notifications_clear_queue
+import dorai.composeapp.generated.resources.settings_notifications_clear_confirm_action
+import dorai.composeapp.generated.resources.settings_notifications_clear_confirm_message
+import dorai.composeapp.generated.resources.settings_notifications_clear_confirm_title
 import dorai.composeapp.generated.resources.settings_notifications_description
 import dorai.composeapp.generated.resources.settings_notifications_label
 import dorai.composeapp.generated.resources.settings_notifications_listener_bound
@@ -145,6 +150,7 @@ import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.datetime.Instant
+import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -592,6 +598,13 @@ internal fun EmailSection(
                 // Offer an explicit action that copies the exact chat command, so the
                 // toggle's ON state has a clear, actionable next step.
                 val clipboard = LocalClipboardManager.current
+                var copied by remember { mutableStateOf(false) }
+                LaunchedEffect(copied) {
+                    if (copied) {
+                        delay(2000)
+                        copied = false
+                    }
+                }
                 Text(
                     text = stringResource(Res.string.settings_email_empty),
                     style = DoraiTypography.bodySmall,
@@ -599,8 +612,13 @@ internal fun EmailSection(
                 )
                 Spacer(Modifier.height(8.dp))
                 ActionButton(
-                    text = stringResource(Res.string.settings_email_connect),
-                    onClick = { clipboard.setText(AnnotatedString("connect my email")) },
+                    text = stringResource(
+                        if (copied) Res.string.chat_action_copied else Res.string.settings_email_connect,
+                    ),
+                    onClick = {
+                        clipboard.setText(AnnotatedString("connect my email"))
+                        copied = true
+                    },
                     variant = ActionButtonVariant.OUTLINED,
                 )
             } else {
@@ -864,6 +882,7 @@ internal fun NotificationsSection(
                 }
 
                 if (pendingCount > 0) {
+                    var showClearConfirm by remember { mutableStateOf(false) }
                     Spacer(Modifier.height(8.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -875,9 +894,24 @@ internal fun NotificationsSection(
                             style = DoraiTypography.labelMedium,
                             color = AccentPrimary,
                         )
-                        TextButton(onClick = onClearPending) {
+                        TextButton(
+                            onClick = { showClearConfirm = true },
+                            modifier = Modifier.handCursor(),
+                        ) {
                             Text(stringResource(Res.string.settings_notifications_clear_queue))
                         }
+                    }
+                    if (showClearConfirm) {
+                        SettingsConfirmationDialog(
+                            title = stringResource(Res.string.settings_notifications_clear_confirm_title),
+                            message = stringResource(Res.string.settings_notifications_clear_confirm_message),
+                            confirmLabel = stringResource(Res.string.settings_notifications_clear_confirm_action),
+                            onConfirm = {
+                                showClearConfirm = false
+                                onClearPending()
+                            },
+                            onDismiss = { showClearConfirm = false },
+                        )
                     }
                 }
             }
