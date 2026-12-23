@@ -15,21 +15,35 @@ import com.dorai.ai.PlatformBackHandler
 import com.dorai.ai.ui.chat.composables.FullScreenImageViewerOverlay
 import com.dorai.ai.ui.chat.composables.FullScreenUrlImageViewerOverlay
 
-val LocalShowFullScreenImage = staticCompositionLocalOf<(ImageBitmap) -> Unit> { { } }
+val LocalShowFullScreenImage = staticCompositionLocalOf<(ImageBitmap, String?) -> Unit> { { _, _ -> } }
 
 /** Show a full-screen viewer for a remotely-loaded image URL (e.g. markdown image previews). */
-val LocalShowFullScreenImageUrl = staticCompositionLocalOf<(String) -> Unit> { { } }
+val LocalShowFullScreenImageUrl = staticCompositionLocalOf<(String, String?) -> Unit> { { _, _ -> } }
 
 @Composable
 fun FullScreenImageHost(content: @Composable () -> Unit) {
     var image by remember { mutableStateOf<ImageBitmap?>(null) }
+    var imageDescription by remember { mutableStateOf<String?>(null) }
     var imageUrl by remember { mutableStateOf<String?>(null) }
-    val show = remember { { bitmap: ImageBitmap -> image = bitmap } }
-    val showUrl = remember { { url: String -> imageUrl = url } }
+    var imageUrlDescription by remember { mutableStateOf<String?>(null) }
+    val show = remember {
+        { bitmap: ImageBitmap, description: String? ->
+            image = bitmap
+            imageDescription = description
+        }
+    }
+    val showUrl = remember {
+        { url: String, description: String? ->
+            imageUrl = url
+            imageUrlDescription = description
+        }
+    }
     val dismiss = remember {
         {
             image = null
+            imageDescription = null
             imageUrl = null
+            imageUrlDescription = null
         }
     }
 
@@ -41,11 +55,19 @@ fun FullScreenImageHost(content: @Composable () -> Unit) {
             content()
         }
         image?.let { bmp ->
-            FullScreenImageViewerOverlay(bitmap = bmp, onDismiss = dismiss)
+            FullScreenImageViewerOverlay(
+                bitmap = bmp,
+                description = imageDescription,
+                onDismiss = dismiss,
+            )
             PlatformBackHandler(enabled = true, onBack = dismiss)
         }
         imageUrl?.let { url ->
-            FullScreenUrlImageViewerOverlay(url = url, onDismiss = dismiss)
+            FullScreenUrlImageViewerOverlay(
+                url = url,
+                description = imageUrlDescription,
+                onDismiss = dismiss,
+            )
             PlatformBackHandler(enabled = true, onBack = dismiss)
         }
     }

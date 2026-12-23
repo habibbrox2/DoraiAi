@@ -96,7 +96,7 @@ internal fun DoraiPlanCard(
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalDoraiColors.current
-    val shape = RoundedCornerShape(14.dp)
+    val shape = ChatShapes.composer
 
     Column(
         modifier = modifier
@@ -199,7 +199,7 @@ internal fun DoraiReasoningBlock(
             .orEmpty()
     }
 
-    val blockShape = RoundedCornerShape(12.dp)
+    val blockShape = ChatShapes.statusCard
 
     Column(
         modifier = modifier
@@ -405,9 +405,9 @@ internal fun DoraiAccordionBlock(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(ChatShapes.statusCard)
             .background(colors.surface2.copy(alpha = 0.6f))
-            .border(1.dp, colors.line.copy(alpha = 0.7f), RoundedCornerShape(12.dp)),
+            .border(1.dp, colors.line.copy(alpha = 0.7f), ChatShapes.statusCard),
     ) {
         Row(
             modifier = Modifier

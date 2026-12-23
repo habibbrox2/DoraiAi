@@ -502,6 +502,9 @@
     <string name="dorai_ui_render_failed">UI রেন্ডার করা যায়নি</string>
     <string name="dorai_ui_code_copy">কপি</string>
     <string name="image_viewer_close">বন্ধ করুন</string>
+    <string name="image_viewer_zoom_in">বড় করুন</string>
+    <string name="image_viewer_zoom_out">ছোট করুন</string>
+    <string name="image_viewer_zoom_reset">জুম রিসেট করুন</string>
     <string name="bot_message_thinking_label">চিন্তা করছে</string>
     <string name="bot_message_thinking_expand_content_description">চিন্তা প্রসারিত বা সঙ্কুচিত করুন</string>
     <string name="settings_theme">থিম</string>

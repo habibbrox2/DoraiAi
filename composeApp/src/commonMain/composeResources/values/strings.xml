@@ -632,6 +632,9 @@
     <string name="dorai_ui_render_failed">Failed to render UI</string>
     <string name="dorai_ui_code_copy">Copy</string>
     <string name="image_viewer_close">Close</string>
+    <string name="image_viewer_zoom_in">Zoom in</string>
+    <string name="image_viewer_zoom_out">Zoom out</string>
+    <string name="image_viewer_zoom_reset">Reset zoom</string>
     <string name="settings_sandbox_uninstall">Uninstall</string>
     <string name="settings_sandbox_uninstall_confirm">All data in the Linux sandbox will be lost. Are you sure you want to uninstall?</string>
     <string name="settings_sandbox_uninstall_confirm_shared">All data in the Linux sandbox will be lost, and Workspace loses its Linux too — it uses the same one. Your projects are kept. Are you sure you want to uninstall?</string>

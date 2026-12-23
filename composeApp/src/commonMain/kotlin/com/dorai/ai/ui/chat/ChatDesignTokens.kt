@@ -80,6 +80,9 @@ object ChatShapes {
     /** Composer container. */
     val composer = RoundedCornerShape(14.dp)
 
+    /** Input box inside the composer column. */
+    val composerInput = RoundedCornerShape(26.dp)
+
     /** Compact pill (status pills, chips). */
     val pill = RoundedCornerShape(999.dp)
 

@@ -266,7 +266,7 @@ private fun MarkdownImage(img: Image) {
             .heightIn(max = 360.dp)
             .padding(vertical = 4.dp)
             .clip(RoundedCornerShape(10.dp))
-            .clickable(role = Role.Button, onClickLabel = alt) { showFullScreen(img.src) }
+            .clickable(role = Role.Button, onClickLabel = alt) { showFullScreen(img.src, alt) }
             .handCursor(),
     ) {
         SubcomposeAsyncImage(
@@ -333,7 +333,7 @@ private fun MarkdownImageThumbnail(img: Image) {
             .size(72.dp)
             .clip(RoundedCornerShape(8.dp))
             .background(tokens.surfaceRaised)
-            .clickable(role = Role.Button, onClickLabel = alt) { showFullScreen(img.src) }
+            .clickable(role = Role.Button, onClickLabel = alt) { showFullScreen(img.src, alt) }
             .handCursor(),
         loading = {
             Box(

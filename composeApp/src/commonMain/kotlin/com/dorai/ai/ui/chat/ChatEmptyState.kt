@@ -207,7 +207,7 @@ private fun ActionShortcutPill(
     painter: Painter? = null,
 ) {
     val colors = LocalDoraiColors.current
-    val shape = RoundedCornerShape(16.dp)
+    val shape = ChatShapes.quickStartCard
 
     Row(
         modifier = modifier
