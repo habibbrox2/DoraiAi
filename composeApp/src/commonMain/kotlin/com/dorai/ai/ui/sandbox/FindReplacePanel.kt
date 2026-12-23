@@ -1,6 +1,7 @@
 ﻿package com.dorai.ai.ui.sandbox
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.FlowRow
@@ -39,6 +40,7 @@ import org.jetbrains.compose.resources.stringResource
  * delegates replacement to the caller through the editor's existing content
  * change path, so replace-all can never bypass dirty tracking or Save.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun FindReplacePanel(
     text: String,
@@ -59,8 +61,8 @@ internal fun FindReplacePanel(
     ) {
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            mainAxisSpacing = 8.dp,
-            verticalArrangement = Arrangement.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.Center,
         ) {
             OutlinedTextField(
                 value = query,

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
@@ -510,6 +511,7 @@ private fun FileRowMenu(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun EditorBody(
     editor: EditorState,
@@ -591,7 +593,7 @@ private fun EditorBody(
                 )
                 FlowRow(
                     modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                    mainAxisSpacing = 8.dp,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     if (!editor.readOnly) {
                         TextButton(
@@ -632,6 +634,7 @@ private fun EditorBody(
  * The editor's fallback surface. [onLoadAsText] is null when there is no safe way to
  * show the bytes, which drops the button rather than offering one that cannot work.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun UnopenableFile(
     message: String,
@@ -650,7 +653,7 @@ private fun UnopenableFile(
             style = DoraiTypography.bodyMedium,
             color = LocalDesignColorTokens.current.textSecondary,
         )
-        FlowRow(mainAxisSpacing = 8.dp) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(onClick = { onOpenExternal(path) }, modifier = Modifier.handCursor()) {
                 Text(stringResource(Res.string.sandbox_files_editor_open_externally))
             }
