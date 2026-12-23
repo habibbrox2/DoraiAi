@@ -28,7 +28,7 @@ object ThemePresets {
 
     val dark = ThemePalette(
         id = DARK_ID,
-        displayName = "Dark",
+        displayName = R.string.settings_theme_preset_dark,
         isDark = true,
         background = "#050A1C",
         surface = "#08132B",
@@ -46,7 +46,7 @@ object ThemePresets {
 
     val light = ThemePalette(
         id = LIGHT_ID,
-        displayName = "Light",
+        displayName = R.string.settings_theme_preset_light,
         isDark = false,
         background = "#FFFFFF",
         surface = "#FFFFFF",
@@ -64,7 +64,7 @@ object ThemePresets {
 
     val ogShine = ThemePalette(
         id = OG_SHINE_ID,
-        displayName = "OG Shine",
+        displayName = R.string.settings_theme_preset_og_shine,
         isDark = true,
         background = "#14082B",
         surface = "#1E1038",
@@ -82,7 +82,7 @@ object ThemePresets {
 
     val peach = ThemePalette(
         id = PEACH_ID,
-        displayName = "Peach",
+        displayName = R.string.settings_theme_preset_peach,
         isDark = false,
         background = "#FFF4EC",
         surface = "#FFFFFF",
@@ -100,7 +100,7 @@ object ThemePresets {
 
     val midnight = ThemePalette(
         id = MIDNIGHT_ID,
-        displayName = "Midnight",
+        displayName = R.string.settings_theme_preset_midnight,
         isDark = true,
         background = "#06152E",
         surface = "#0E2A4D",
@@ -118,7 +118,7 @@ object ThemePresets {
 
     val lilac = ThemePalette(
         id = LILAC_ID,
-        displayName = "Lilac",
+        displayName = R.string.settings_theme_preset_lilac,
         isDark = false,
         background = "#FAF7FF",
         surface = "#F3F0FF",
@@ -136,7 +136,7 @@ object ThemePresets {
 
     val dusk = ThemePalette(
         id = DUSK_ID,
-        displayName = "Dusk",
+        displayName = R.string.settings_theme_preset_dusk,
         isDark = true,
         background = "#0F0A19",
         surface = "#1E1625",
@@ -154,7 +154,7 @@ object ThemePresets {
 
     val seafoam = ThemePalette(
         id = SEAFOAM_ID,
-        displayName = "Seafoam",
+        displayName = R.string.settings_theme_preset_seafoam,
         isDark = false,
         background = "#F0FDF4",
         surface = "#ECFDF5",
@@ -172,7 +172,7 @@ object ThemePresets {
 
     val graphite = ThemePalette(
         id = GRAPHITE_ID,
-        displayName = "Graphite",
+        displayName = R.string.settings_theme_preset_graphite,
         isDark = true,
         background = "#0F0F0F",
         surface = "#1A1A1A",
@@ -190,7 +190,7 @@ object ThemePresets {
 
     val daybreak = ThemePalette(
         id = DAYBREAK_ID,
-        displayName = "Daybreak",
+        displayName = R.string.settings_theme_preset_daybreak,
         isDark = false,
         background = "#F8FAFF",
         surface = "#F1F5FF",
@@ -208,7 +208,7 @@ object ThemePresets {
 
     val sherbet = ThemePalette(
         id = SHERBET_ID,
-        displayName = "Sherbet",
+        displayName = R.string.settings_theme_preset_sherbet,
         isDark = false,
         background = "#FFF7FB",
         surface = "#FEF2F8",
@@ -226,7 +226,7 @@ object ThemePresets {
 
     val paper = ThemePalette(
         id = PAPER_ID,
-        displayName = "Paper",
+        displayName = R.string.settings_theme_preset_paper,
         isDark = false,
         background = "#FAF7F2",
         surface = "#F5F3F0",
@@ -244,7 +244,7 @@ object ThemePresets {
 
     val carbon = ThemePalette(
         id = CARBON_ID,
-        displayName = "Carbon",
+        displayName = R.string.settings_theme_preset_carbon,
         isDark = true,
         background = "#000000",
         surface = "#0A0A0A",
@@ -254,10 +254,10 @@ object ThemePresets {
         accent = "#3B82F6",
         onPrimary = "#000000",
         onBackground = "#E5E5E5",
-        onSurface = "#E5E5E5",
+        onSurface = "#FFFFFF",
         onSurfaceVariant = "#A3A3A3",
-        outline = "#3B82F6",
-        outlineVariant = "#1E3A8A",
+        outline = "#3F3F46",
+        outlineVariant = "#27272A",
     )
 
     /** All built-in presets, in display order. */

@@ -197,7 +197,7 @@ fun DoraiThemePresetTile(
         Spacer(modifier = Modifier.height(DoraiSpacing.XS))
 
         Text(
-            text = palette.displayName,
+            text = stringResource(palette.displayName),
             color = palette.onSurfaceColor,
             fontSize = 12.sp,
             fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
