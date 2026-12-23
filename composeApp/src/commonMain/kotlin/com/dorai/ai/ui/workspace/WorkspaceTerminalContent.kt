@@ -598,8 +598,8 @@ internal fun buildTerminalText(snapshot: TerminalSnapshot): AnnotatedString = bu
             runBg = bg
             runBold = cell.bold
             runCursor = isCursor
-            // Cells the shell never wrote hold no grapheme; they render as blanks.
-            run.append(cell.grapheme.ifEmpty { " " })
+            // Unwritten cells hold " " (blank); continuation cells of a wide cluster hold "".
+            run.append(cell.grapheme)
         }
         flushRun()
         if (row < snapshot.rows - 1) append('\n')

@@ -188,12 +188,13 @@ class TerminalScreenTest {
     }
 
     @Test
-    fun emojiSurrogatePairOccupiesOneCell() {
+    fun emojiSurrogatePairOccupiesTwoCells() {
         val screen = TerminalScreen(columns = 20, rows = 5)
         screen.writeText("😀")
         val snap = screen.snapshot()
         assertEquals("😀", snap.cellAt(0, 0).grapheme)
-        assertEquals(1, snap.cursorCol)
+        assertEquals("", snap.cellAt(1, 0).grapheme) // wide-cluster continuation cell
+        assertEquals(2, snap.cursorCol)
     }
 
     @Test

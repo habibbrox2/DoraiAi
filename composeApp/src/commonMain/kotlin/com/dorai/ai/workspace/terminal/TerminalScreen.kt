@@ -293,7 +293,10 @@ class TerminalScreen(
             graphemes[prev] = (graphemes[prev] ?: " ") + grapheme
             return
         }
-        if (cursorCol >= columns) {
+        // East-Asian-wide clusters (CJK, emoji) take two columns on the guest's wcwidth,
+        // so reserve a continuation cell for them rather than letting the cursor drift.
+        val width = if (isWideGrapheme(grapheme)) 2 else 1
+        if (cursorCol + width > columns) {
             cursorCol = 0
             lineFeed()
         }
@@ -302,7 +305,45 @@ class TerminalScreen(
         fg[i] = currentFg.toByte()
         bg[i] = currentBg.toByte()
         bold[i] = currentBold
-        cursorCol++
+        if (width == 2) {
+            // Continuation cell: empty grapheme (renders nothing), same style.
+            val cont = index(cursorCol + 1, cursorRow)
+            graphemes[cont] = ""
+            fg[cont] = currentFg.toByte()
+            bg[cont] = currentBg.toByte()
+            bold[cont] = currentBold
+        }
+        cursorCol += width
+    }
+
+    /** True for clusters that occupy two terminal columns (CJK, Hangul, full-width forms, emoji). */
+    private fun isWideGrapheme(grapheme: String): Boolean {
+        val first = grapheme[0]
+        val cp = if (first.isHighSurrogate() && grapheme.length > 1 && grapheme[1].isLowSurrogate()) {
+            0x10000 + ((first.code - 0xD800) shl 10) + (grapheme[1].code - 0xDC00)
+        } else {
+            first.code
+        }
+        return when {
+            cp in 0x1100..0x115F -> true // Hangul Jamo
+            cp in 0x2E80..0x303E -> true // CJK radicals, punctuation
+            cp in 0x3041..0x33FF -> true // Hiragana/Katakana/CJK compatibility
+            cp in 0x3400..0x4DBF -> true // CJK ext A
+            cp in 0x4E00..0x9FFF -> true // CJK unified
+            cp in 0xA000..0xA4CF -> true // Yi
+            cp in 0xA960..0xA97F -> true // Hangul Jamo ext A
+            cp in 0xAC00..0xD7A3 -> true // Hangul syllables
+            cp in 0xF900..0xFAFF -> true // CJK compatibility ideographs
+            cp in 0xFE10..0xFE19 -> true // vertical forms
+            cp in 0xFE30..0xFE6F -> true // CJK compatibility forms
+            cp in 0xFF00..0xFF60 -> true // full-width forms
+            cp in 0xFFE0..0xFFE6 -> true // full-width signs
+            cp in 0x1F004..0x1F2FF -> true // emoji/mahjong/cards
+            cp in 0x1F300..0x1F64F -> true // emoji
+            cp in 0x1F900..0x1F9FF -> true // supplemental emoji
+            cp in 0x20000..0x3FFFD -> true // CJK ext B+
+            else -> false
+        }
     }
 
     internal fun lineFeed() {
