@@ -279,7 +279,7 @@ private fun AppContent(
                         isSandboxStarting = sandboxState.isWorking,
                         recentChats = chatUiState.savedConversations.take(3).map {
                             // null snippet → localized "Updated recently" placeholder
-                            HomeChatSummary(it.id, it.title)
+                            HomeChatSummary(it.id, it.title, updatedAt = it.updatedAt)
                         },
                     )
                 }

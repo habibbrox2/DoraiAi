@@ -965,6 +965,7 @@
 
     <!-- UI v2 Home / Dashboard -->
     <string name="home_today_glance">Today at a glance</string>
+    <string name="home_agent_activity">Agent activity</string>
     <string name="home_setup_workspace">Set up your workspace</string>
     <string name="home_setup_workspace_desc">One-time setup before opening projects</string>
     <string name="home_start_setup">Start setup</string>

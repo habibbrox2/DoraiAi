@@ -61,9 +61,14 @@ import com.dorai.ai.ui.DoraiShapes
 import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import dorai.composeapp.generated.resources.Res
+import dorai.composeapp.generated.resources.relative_time_days
+import dorai.composeapp.generated.resources.relative_time_hours
+import dorai.composeapp.generated.resources.relative_time_just_now
+import dorai.composeapp.generated.resources.relative_time_minutes
 import dorai.composeapp.generated.resources.app_updated_recently
 import dorai.composeapp.generated.resources.chat_auto_model
 import dorai.composeapp.generated.resources.chat_untitled
+import dorai.composeapp.generated.resources.home_agent_activity
 import dorai.composeapp.generated.resources.home_cancel_sandbox
 import dorai.composeapp.generated.resources.home_continue_project
 import dorai.composeapp.generated.resources.home_model_label
@@ -94,7 +99,9 @@ import dorai.composeapp.generated.resources.nav_brand_title
 import dorai.composeapp.generated.resources.nav_home
 import dorai.composeapp.generated.resources.workspace_ready_desc
 import dorai.composeapp.generated.resources.workspace_ready_title
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Clock
 
 data class HomeProjectSummary(
     val name: String,
@@ -111,6 +118,8 @@ data class HomeChatSummary(
      * not conversation data, so it must not be baked in as an English literal.
      */
     val snippet: String? = null,
+    /** Epoch millis of the last update; 0 means unknown (placeholder is shown). */
+    val updatedAt: Long = 0L,
 )
 
 data class HomeUiState(
@@ -387,6 +396,15 @@ private fun AgentActivityCard(
             .doraiSurfaceStyle(shape = shape)
             .padding(DoraiSpacing.MD),
     ) {
+        Text(
+            text = stringResource(Res.string.home_agent_activity),
+            color = colors.text,
+            fontSize = 15.sp,
+            lineHeight = 20.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.semantics { heading() },
+        )
+        Spacer(modifier = Modifier.height(DoraiSpacing.SM))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 imageVector = Icons.Default.Bolt,
@@ -724,7 +742,9 @@ private fun RecentChatsCard(
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
-                                text = chat.snippet ?: stringResource(Res.string.app_updated_recently),
+                                text = chat.snippet
+                                    ?: formatRelativeUpdated(chat.updatedAt)
+                                    ?: stringResource(Res.string.app_updated_recently),
                                 color = colors.muted,
                                 fontSize = 12.5.sp,
                                 lineHeight = 18.sp,
@@ -742,5 +762,24 @@ private fun RecentChatsCard(
                 }
             }
         }
+    }
+}
+
+/**
+ * Localized relative recency ("5 minutes ago") for a chat row, or null when the
+ * timestamp is unknown so the caller can fall back to the generic placeholder.
+ */
+@Composable
+private fun formatRelativeUpdated(updatedAt: Long): String? {
+    if (updatedAt <= 0L) return null
+    val now = remember { Clock.System.now().toEpochMilliseconds() }
+    val minutes = ((now - updatedAt).coerceAtLeast(0L)) / 60_000L
+    val hours = minutes / 60L
+    val days = hours / 24L
+    return when {
+        minutes < 1L -> pluralStringResource(Res.plurals.relative_time_just_now, 1, 1)
+        minutes < 60L -> pluralStringResource(Res.plurals.relative_time_minutes, minutes.toInt(), minutes)
+        hours < 24L -> pluralStringResource(Res.plurals.relative_time_hours, hours.toInt(), hours)
+        else -> pluralStringResource(Res.plurals.relative_time_days, days.toInt(), days)
     }
 }
