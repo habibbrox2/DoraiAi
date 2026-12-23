@@ -48,6 +48,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.collections.immutable.ImmutableList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -69,6 +70,8 @@ import com.dorai.ai.ui.components.v2.DoraiPillTabs
 import com.dorai.ai.ui.components.v2.DoraiStatusBadge
 import com.dorai.ai.ui.settings.SettingsConfirmationDialog
 import com.dorai.ai.workspace.WorkspaceAgents
+import com.dorai.ai.workspace.WorkspaceSessionBar
+import com.dorai.ai.workspace.WorkspaceTerminalSession
 import dorai.composeapp.generated.resources.Res
 import com.dorai.ai.PlatformBackHandler
 import dorai.composeapp.generated.resources.home_cancel_sandbox
@@ -158,6 +161,14 @@ fun DoraiWorkspaceScreen(
     onLaunchAgentSelected: (String?) -> Unit = {},
     /** Installs a missing agent into the guest (deb system must be ready). */
     onInstallAgent: (String) -> Unit = {},
+    /** Sessions in the current project, for the session tab strip. */
+    sessions: ImmutableList<WorkspaceTerminalSession> = emptyList(),
+    /** Currently active session id. */
+    activeSessionId: String? = null,
+    /** Called when a session tab is selected. */
+    onSessionSelected: (String) -> Unit = {},
+    /** Called when a session tab close button is clicked. */
+    onCloseSession: (String) -> Unit = {},
     /** Embeds the real Linux Sandbox management surface (install/switch/uninstall) — the same card that used to live in Settings → Sandbox. */
     sandboxSlot: (@Composable () -> Unit)? = null,
     isInstalling: Boolean = false,
@@ -208,6 +219,10 @@ fun DoraiWorkspaceScreen(
                 editorContent = editorContent,
                 gitContent = gitContent,
                 fileExplorerContent = fileExplorerContent,
+                sessions = sessions,
+                activeSessionId = activeSessionId,
+                onSessionSelected = viewModel::setLaunchAgent,
+                onCloseSession = { viewModel.closeSession(it) },
             )
         }
     }
@@ -665,6 +680,10 @@ private fun ActiveProjectView(
     editorContent: (@Composable () -> Unit)? = null,
     gitContent: (@Composable () -> Unit)? = null,
     fileExplorerContent: (@Composable (openFile: (String) -> Unit) -> Unit)? = null,
+    sessions: ImmutableList<WorkspaceTerminalSession> = emptyList(),
+    activeSessionId: String? = null,
+    onSessionSelected: (String) -> Unit = {},
+    onCloseSession: (String) -> Unit = {},
 ) {
     val colors = LocalDoraiColors.current
     val widthClass = LocalDoraiWindowWidthClass.current
@@ -723,6 +742,16 @@ private fun ActiveProjectView(
             project.branch?.let { branch ->
                 Spacer(modifier = Modifier.width(DoraiSpacing.SM))
                 DoraiStatusBadge(text = branch, color = colors.info)
+            }
+
+            // Session tab strip (shows when there are sessions)
+            if (sessions.isNotEmpty()) {
+                WorkspaceSessionBar(
+                    sessions = sessions,
+                    activeSessionId = activeSessionId,
+                    onSessionSelected = { id -> viewModel.selectSession(id) },
+                    onCloseSession = { id -> viewModel.closeSession(id) },
+                )
             }
 
             Spacer(modifier = Modifier.weight(1f))
