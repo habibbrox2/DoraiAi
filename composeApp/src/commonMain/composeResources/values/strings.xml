@@ -691,6 +691,12 @@
     <string name="workspace_projects_add_agent">Add agent:</string>
     <string name="workspace_new_project_title">New project</string>
     <string name="workspace_new_project_content_description">New project</string>
+    <string name="workspace_projects_delete_title">Delete project</string>
+    <string name="workspace_projects_delete_confirm">Deleting "%1$s" cannot be undone. Are you sure?</string>
+    <string name="workspace_projects_delete_confirm_btn">Delete</string>
+    <string name="workspace_projects_rename_title">Rename project</string>
+    <string name="workspace_projects_rename_confirm">Rename "%1$s" to:</string>
+    <string name="workspace_projects_rename_confirm_btn">Rename</string>
     <string name="workspace_open_with">Open with:</string>
     <string name="workspace_session_shell">Shell</string>
     <string name="workspace_files_tab">Files</string>

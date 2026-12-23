@@ -40,6 +40,8 @@ import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -65,6 +67,7 @@ import com.dorai.ai.ui.adaptive.DoraiAdaptiveDefaults
 import com.dorai.ai.ui.adaptive.LocalDoraiWindowWidthClass
 import com.dorai.ai.ui.components.v2.DoraiPillTabs
 import com.dorai.ai.ui.components.v2.DoraiStatusBadge
+import com.dorai.ai.ui.settings.SettingsConfirmationDialog
 import com.dorai.ai.workspace.WorkspaceAgents
 import dorai.composeapp.generated.resources.Res
 import com.dorai.ai.PlatformBackHandler
@@ -144,6 +147,10 @@ fun DoraiWorkspaceScreen(
     /** Slot rendering the real guest file tree. [openFile] must be called with a file path so the center pane switches to the Editor tab. */
     fileExplorerContent: (@Composable (openFile: (String) -> Unit) -> Unit)? = null,
     onCreateProject: ((String) -> Unit)? = null,
+    /** Delete a project by name. */
+    onDeleteProject: ((String) -> Unit)? = null,
+    /** Rename a project from oldName to newName. */
+    onRenameProject: ((String, String) -> Unit)? = null,
     /** The guest Debian's installed coding agents (ids); drives "Open with" and the agents card. Empty hides agent UI. */
     installedAgentIds: Set<String> = emptySet(),
     /** Preference for what a fresh project opens with; null is a plain shell. */
@@ -159,6 +166,11 @@ fun DoraiWorkspaceScreen(
     onCancelSetup: (() -> Unit)? = null,
 ) {
     val colors = LocalDoraiColors.current
+    var showProjectDeleteConfirm by remember { mutableStateOf(false) }
+    var projectToDelete by remember { mutableStateOf<WorkspaceProjectItem?>(null) }
+    var showProjectRenameConfirm by remember { mutableStateOf(false) }
+    var projectToRename by remember { mutableStateOf<WorkspaceProjectItem?>(null) }
+    var newProjectName by remember { mutableStateOf("") }
 
     Box(
         modifier = modifier
@@ -196,6 +208,58 @@ fun DoraiWorkspaceScreen(
                 editorContent = editorContent,
                 gitContent = gitContent,
                 fileExplorerContent = fileExplorerContent,
+            )
+        }
+    }
+
+    // Delete confirmation dialog
+    if (showProjectDeleteConfirm && projectToDelete != null) {
+        SettingsConfirmationDialog(
+            title = stringResource(Res.string.workspace_projects_delete_title),
+            message = stringResource(Res.string.workspace_projects_delete_confirm, projectToDelete!!.name),
+            confirmLabel = stringResource(Res.string.workspace_projects_delete_confirm_btn),
+            onConfirm = {
+                showProjectDeleteConfirm = false
+                projectToDelete?.let { onDeleteProject?.invoke(it.name) }
+                projectToDelete = null
+            },
+            onDismiss = {
+                showProjectDeleteConfirm = false
+                projectToDelete = null
+            },
+        )
+    }
+
+    // Rename confirmation dialog
+    if (showProjectRenameConfirm && projectToRename != null) {
+        SettingsConfirmationDialog(
+            title = stringResource(Res.string.workspace_projects_rename_title),
+            message = stringResource(Res.string.workspace_projects_rename_confirm, projectToRename!!.name),
+            confirmLabel = stringResource(Res.string.workspace_projects_rename_confirm_btn),
+            onConfirm = {
+                showProjectRenameConfirm = false
+                val newName = newProjectName.trim()
+                projectToRename?.let { oldName ->
+                    if (newName.isNotEmpty() && newName != oldName.name) {
+                        onRenameProject?.invoke(oldName.name, newName)
+                    }
+                }
+                projectToRename = null
+                newProjectName = ""
+            },
+            onDismiss = {
+                showProjectRenameConfirm = false
+                projectToRename = null
+                newProjectName = ""
+            },
+            confirmColor = colors.primary,
+        ) {
+            TextField(
+                value = newProjectName,
+                onValueChange = { newProjectName = it },
+                label = { Text(stringResource(Res.string.workspace_projects_new_placeholder)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
             )
         }
     }
@@ -444,6 +508,7 @@ private fun WorkspaceProjectsView(
         // Project Cards
         projects.forEach { proj ->
             val projShape = RoundedCornerShape(14.dp)
+            var showProjectMenu by remember { mutableStateOf(false) }
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -471,6 +536,16 @@ private fun WorkspaceProjectsView(
                             color = if (count > 0) colors.warn else colors.ok,
                         )
                     }
+                    IconButton(
+                        onClick = { showProjectMenu = true },
+                        modifier = Modifier.handCursor(),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.MoreVert,
+                            contentDescription = stringResource(Res.string.workspace_project_more_options),
+                            tint = colors.muted,
+                        )
+                    }
                 }
                 Spacer(modifier = Modifier.height(4.dp))
                 // Branch (when known) + real guest path.
@@ -489,6 +564,30 @@ private fun WorkspaceProjectsView(
                         fontSize = 11.sp,
                     )
                 }
+            }
+            // Project card overflow menu (rename/delete)
+            DropdownMenu(
+                expanded = showProjectMenu,
+                onDismissRequest = { showProjectMenu = false },
+                modifier = Modifier.matchParentWidth(),
+            ) {
+                DropdownMenuItem(
+                    text = { Text(text = stringResource(Res.string.workspace_projects_rename_title)) },
+                    onClick = {
+                        showProjectMenu = false
+                        projectToRename = proj
+                        newProjectName = proj.name
+                        showProjectRenameConfirm = true
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text(text = stringResource(Res.string.workspace_projects_delete_title)) },
+                    onClick = {
+                        showProjectMenu = false
+                        projectToDelete = proj
+                        showProjectDeleteConfirm = true
+                    },
+                )
             }
         }
 

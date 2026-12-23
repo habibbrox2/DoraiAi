@@ -139,6 +139,8 @@ fun DoraiWorkspaceScreenConnected(
         onOpenProject = { proj -> viewModel.openProject(proj.name) },
         onCloseProject = { viewModel.closeProject() },
         onCreateProject = { name -> viewModel.createProject(name) },
+        onDeleteProject = { name -> viewModel.deleteProject(name) },
+        onRenameProject = { oldName, newName -> viewModel.renameProject(oldName, newName) },
         installedAgentIds = uiState.build.installedAgents,
         launchAgentId = uiState.launchAgentId,
         onLaunchAgentSelected = viewModel::setLaunchAgent,
