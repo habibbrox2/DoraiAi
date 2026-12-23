@@ -344,9 +344,11 @@ private fun WorkspaceSetupView(
         Column(
             modifier = Modifier
                 .fillMaxWidth(0.9f)
+                .widthIn(max = 560.dp)
                 .clip(shape)
                 .background(colors.surface)
                 .border(1.dp, colors.line, shape)
+                .verticalScroll(rememberScrollState())
                 .padding(DoraiSpacing.LG),
             verticalArrangement = Arrangement.spacedBy(DoraiSpacing.MD),
         ) {
@@ -607,6 +609,9 @@ private fun WorkspaceProjectsView(
                         color = colors.text,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
                     )
                     // Show the badge only when we actually know the count (open project).
                     proj.changesCount?.let { count ->
@@ -634,6 +639,8 @@ private fun WorkspaceProjectsView(
                     color = colors.muted,
                     fontSize = 12.5.sp,
                     fontFamily = FontFamily.Monospace,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 proj.lastUpdatedText?.let { updated ->
                     Spacer(modifier = Modifier.height(2.dp))
@@ -641,6 +648,8 @@ private fun WorkspaceProjectsView(
                         text = stringResource(Res.string.workspace_last_updated, updated),
                         color = colors.muted,
                         fontSize = 11.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }

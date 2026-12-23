@@ -193,7 +193,7 @@ fun WorkspaceProjectsExplorer(
                 }
                 IconButton(onClick = { showCreateDialog = true }) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+                        imageVector = Icons.Default.Add,
                         contentDescription = stringResource(Res.string.workspace_new_project_content_description),
                         tint = colorTokens.textSecondary,
                     )
