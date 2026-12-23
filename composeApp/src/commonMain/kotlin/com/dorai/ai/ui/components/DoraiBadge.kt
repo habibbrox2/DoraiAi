@@ -24,6 +24,11 @@ import com.dorai.ai.ui.theme.LocalDesignColorTokens
  * @param variant Color variant: default, success, warning, error, or accent
  * @param modifier Compose modifier
  */
+@Deprecated(
+    message = "Legacy component system. Use the v2 primitives (StatusChip, DoraiStatusBadge, " +
+        "ActionButton) for status labels and buttons so roles render consistently across screens.",
+    level = DeprecationLevel.WARNING,
+)
 @Composable
 fun DoraiBadge(
     label: String,

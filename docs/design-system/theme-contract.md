@@ -125,6 +125,22 @@ back to the dark/light tokens above. `PresetContrastTest` asserts that every sem
 normal-text contrast (≥ 4.5:1) against both the base background and the surface card, and that the D1
 selected/success colors remain distinct.
 
+### Canonical component primitives
+
+The v2 primitives in `ui/components/v2/DoraiDesignSystemComponents.kt` are the single source of truth for
+shared roles:
+
+| Role | Canonical primitive | Legacy / ad hoc alternatives |
+| --- | --- | --- |
+| Buttons | `ActionButton` (`PRIMARY`, `SECONDARY`, `DESTRUCTIVE`, `OUTLINED`) | Raw Material `Button`/`TextButton` in screens |
+| Status labels | `StatusChip`, `DoraiStatusBadge` | `DoraiBadge` (deprecated, no remaining usages) |
+| Selectable chips | `DoraiChip` | — |
+| Switches / sliders | `AppSwitch`, `AppSlider` | Raw `Switch`/`Slider` outside `AppSwitch`/`AppSlider` |
+| Segmented selection | `SegmentedPillSelector` | — |
+
+Do not add new raw `Button`, `DoraiBadge`, or one-off badge shapes; extend the v2 primitive instead so
+shape, touch target (≥ 48dp), cursor and token usage stay consistent across features.
+
 ---
 
 ## WCAG 2.1 AA Accessibility & Contrast Rules
