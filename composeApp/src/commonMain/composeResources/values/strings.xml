@@ -588,6 +588,10 @@
     <string name="sandbox_packages_upgrade_count">Upgraded %1$s\u00A0packages</string>
     <string name="sandbox_packages_up_to_date">All packages up to date</string>
     <string name="sandbox_packages_upgrade_failed">Upgrade failed: %1$s</string>
+    <string name="sandbox_packages_exit_code">exit code %1$d</string>
+    <string name="sandbox_packages_badge_base">Base</string>
+    <string name="sandbox_packages_load_failed">Could not load installed packages</string>
+    <string name="sandbox_packages_search_failed">Package search failed</string>
     <string name="sandbox_content_description">Open Linux sandbox</string>
     <string name="sandbox_files_save_success">Saved</string>
     <string name="sandbox_files_save_failed">Save failed</string>

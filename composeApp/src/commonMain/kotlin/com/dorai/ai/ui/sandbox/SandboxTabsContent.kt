@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
@@ -124,6 +125,8 @@ internal fun SandboxTabsContent(
                         text = stringResource(Res.string.sandbox_workspace_heading),
                         style = com.dorai.ai.ui.DoraiTypography.titleMedium,
                         color = LocalDesignColorTokens.current.textPrimary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f).semantics { heading() },
                     )
                     StatusBadge(status = OperationalStatus.Ready)
@@ -167,7 +170,11 @@ internal fun SandboxTabsContent(
             }
         }
     } else {
-        Column(modifier = modifier.fillMaxWidth()) {
+        Column(
+            modifier = modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+        ) {
             SettingsCard {
                 // Readiness flow (Plan 4, Phase 3): which environment, what state
                 // it is in, what setup costs, progress, and an explicit retry â€”
@@ -187,6 +194,8 @@ internal fun SandboxTabsContent(
                         text = sandboxState.distro.displayName,
                         style = DoraiTypography.titleMedium,
                         color = LocalDesignColorTokens.current.textPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
                     )
                     StatusBadge(status = badgeStatus)

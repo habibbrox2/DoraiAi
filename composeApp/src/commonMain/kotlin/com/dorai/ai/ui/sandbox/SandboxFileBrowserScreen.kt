@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -24,6 +25,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
 import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.Folder
@@ -48,9 +50,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
@@ -60,6 +65,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dorai.ai.PlatformBackHandler
 import com.dorai.ai.SandboxFileEntry
 import com.dorai.ai.formatFileSize
 import com.dorai.ai.ui.DangerAlert
@@ -71,6 +77,7 @@ import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.a11y_file
 import dorai.composeapp.generated.resources.a11y_folder
+import dorai.composeapp.generated.resources.a11y_navigate_back
 import dorai.composeapp.generated.resources.find_replace_toggle_hide
 import dorai.composeapp.generated.resources.find_replace_toggle_show
 import dorai.composeapp.generated.resources.sandbox_files_action_delete
@@ -96,6 +103,7 @@ import dorai.composeapp.generated.resources.sandbox_files_empty_directory
 import dorai.composeapp.generated.resources.sandbox_files_rename_confirm
 import dorai.composeapp.generated.resources.sandbox_files_rename_label
 import dorai.composeapp.generated.resources.sandbox_files_rename_title
+import dorai.composeapp.generated.resources.workspace_editor_undo
 import io.github.vinceglb.filekit.dialogs.FileKitType
 import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
 import org.jetbrains.compose.resources.getString
@@ -125,6 +133,11 @@ fun SandboxFilesContent(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
+    // System back closes the open editor before leaving the file browser.
+    PlatformBackHandler(enabled = state.editor != null) {
+        viewModel.closeEditor()
+    }
+
     // Re-list whenever the browser becomes visible — on sub-tab entry and when the
     // app returns to the foreground — so files the agent touched meanwhile show up.
     LifecycleResumeEffect(initialPath) {
@@ -149,7 +162,7 @@ fun SandboxFilesContent(
         null
     }
 
-    Box(modifier = modifier) {
+    Box(modifier = modifier.imePadding()) {
         Column(Modifier.fillMaxSize()) {
             PathBar(
                 currentPath = state.currentPath,
@@ -157,6 +170,7 @@ fun SandboxFilesContent(
                 editor = state.editor,
                 importing = state.importing,
                 onNavigateTo = viewModel::navigateTo,
+                onCloseEditor = if (state.editor != null) ({ viewModel.closeEditor() }) else null,
                 // Import targets the directory on screen, so it is offered only while
                 // the listing is what's visible.
                 onImport = if (state.editor == null && importLauncher != null) {
@@ -179,7 +193,9 @@ fun SandboxFilesContent(
             } else {
                 EditorBody(
                     editor = editor,
+                    canUndo = state.canUndoEditor,
                     onChange = viewModel::updateEditorContent,
+                    onUndo = viewModel::undoEditor,
                     onOpenExternal = viewModel::openInExternalApp,
                     onLoadAsText = viewModel::loadAsText,
                     onSave = viewModel::save,
@@ -217,6 +233,7 @@ private fun PathBar(
     editor: EditorState?,
     importing: Boolean,
     onNavigateTo: (String) -> Unit,
+    onCloseEditor: (() -> Unit)?,
     onImport: (() -> Unit)?,
 ) {
     val editorPath = when (editor) {
@@ -229,6 +246,12 @@ private fun PathBar(
     val editorFileName = remember(editorPath) { editorPath?.substringAfterLast('/') }
 
     val segments = remember(currentPath, rootPath) { breadcrumbs(currentPath, rootPath) }
+    val breadcrumbScroll = rememberScrollState()
+    // Deep paths open scrolled to the end so the current folder / open file is visible.
+    LaunchedEffect(segments, editorFileName) {
+        withFrameNanos { }
+        breadcrumbScroll.animateScrollTo(breadcrumbScroll.maxValue)
+    }
 
     Box(
         modifier = Modifier
@@ -244,8 +267,19 @@ private fun PathBar(
                 .padding(horizontal = 4.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            if (onCloseEditor != null) {
+                IconButton(
+                    onClick = onCloseEditor,
+                    modifier = Modifier.handCursor().defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(Res.string.a11y_navigate_back),
+                    )
+                }
+            }
             Row(
-                modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+                modifier = Modifier.weight(1f).horizontalScroll(breadcrumbScroll),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 segments.forEachIndexed { index, (label, target) ->
@@ -515,7 +549,9 @@ private fun FileRowMenu(
 @Composable
 private fun EditorBody(
     editor: EditorState,
+    canUndo: Boolean,
     onChange: (String) -> Unit,
+    onUndo: () -> Unit,
     onOpenExternal: (String) -> Unit,
     onLoadAsText: (String) -> Unit,
     onSave: () -> Unit,
@@ -596,6 +632,13 @@ private fun EditorBody(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     if (!editor.readOnly) {
+                        TextButton(
+                            onClick = onUndo,
+                            enabled = canUndo,
+                            modifier = Modifier.handCursor(),
+                        ) {
+                            Text(stringResource(Res.string.workspace_editor_undo))
+                        }
                         TextButton(
                             onClick = { findOpen = !findOpen },
                             modifier = Modifier.handCursor(),
@@ -704,6 +747,8 @@ private fun RenameDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.sandbox_files_rename_title)) },
@@ -715,7 +760,7 @@ private fun RenameDialog(
                 label = { Text(stringResource(Res.string.sandbox_files_rename_label)) },
                 isError = state.error != null,
                 supportingText = state.error?.let { res -> { Text(stringResource(res)) } },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { onConfirm() }),
             )

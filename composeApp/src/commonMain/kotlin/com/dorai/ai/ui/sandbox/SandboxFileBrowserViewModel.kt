@@ -298,6 +298,14 @@ class SandboxFileBrowserViewModel(
         }
     }
 
+    /** Leaves the open editor and returns to the current directory listing. */
+    fun closeEditor() {
+        preservePendingEditor()
+        undoStack.clear()
+        loadSequence++
+        _state.update { it.copy(editor = null, canUndoEditor = false) }
+    }
+
     fun updateEditorContent(content: String) {
         _state.update { state ->
             val editor = state.editor

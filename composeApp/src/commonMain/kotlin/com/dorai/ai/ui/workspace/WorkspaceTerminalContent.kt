@@ -284,26 +284,32 @@ internal fun WorkspaceTerminalContent(
                         // request for the keyboard. The keyboard button in the
                         // input bar stays the way to raise the IME.
                         val mouseActive = terminal.mouse.enabled && interactive
-                        TerminalGrid(
-                            snapshot = terminal,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .then(
-                                    when {
-                                        mouseActive -> terminalMouseInput(
-                                            snapshot = terminal,
-                                            cell = cell,
-                                            onMouse = onMouse,
-                                        )
+                        val gridModifier = Modifier
+                            .fillMaxSize()
+                            .then(
+                                when {
+                                    mouseActive -> terminalMouseInput(
+                                        snapshot = terminal,
+                                        cell = cell,
+                                        onMouse = onMouse,
+                                    )
 
-                                        keyboardActive -> Modifier.pointerInput(Unit) {
-                                            detectTapGestures { showKeyboardRequest++ }
-                                        }
+                                    keyboardActive -> Modifier.pointerInput(Unit) {
+                                        detectTapGestures { showKeyboardRequest++ }
+                                    }
 
-                                        else -> Modifier
-                                    },
-                                ),
-                        )
+                                    else -> Modifier
+                                },
+                            )
+                        // Long-press selection/copy for normal output; mouse-reporting
+                        // TUIs keep their own pointer handling.
+                        if (mouseActive) {
+                            TerminalGrid(snapshot = terminal, modifier = gridModifier)
+                        } else {
+                            SelectionContainer {
+                                TerminalGrid(snapshot = terminal, modifier = gridModifier)
+                            }
+                        }
 
                         if (keyboardActive) {
                             PlatformTerminalKeyboard(

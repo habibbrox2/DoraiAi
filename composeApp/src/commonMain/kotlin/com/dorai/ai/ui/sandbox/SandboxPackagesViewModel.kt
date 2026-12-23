@@ -5,11 +5,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dorai.ai.SandboxController
 import com.dorai.ai.SandboxSessions
+import com.dorai.ai.linux.LinuxDistro
 import com.dorai.ai.linux.PackageEntry
 import com.dorai.ai.linux.PackageManagerSpec
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.sandbox_packages_install_failed
 import dorai.composeapp.generated.resources.sandbox_packages_install_success
+import dorai.composeapp.generated.resources.sandbox_packages_load_failed
+import dorai.composeapp.generated.resources.sandbox_packages_search_failed
 import dorai.composeapp.generated.resources.sandbox_packages_uninstall_failed
 import dorai.composeapp.generated.resources.sandbox_packages_uninstall_success
 import dorai.composeapp.generated.resources.sandbox_packages_up_to_date
@@ -43,12 +46,19 @@ data class PackagesUiState(
     val pendingUninstall: PackageEntry? = null,
     val upgrading: Boolean = false,
     val snackbarMessage: SnackbarMessage? = null,
+    /** Set when the last installed-list load or search failed. */
+    val error: StringResource? = null,
     /** Base packages of the installed distro — these get no uninstall action. */
     val protectedPackages: ImmutableSet<String> = persistentSetOf(),
 )
 
 @Immutable
-data class SnackbarMessage(val resource: StringResource, val arg: String? = null)
+data class SnackbarMessage(
+    val resource: StringResource,
+    val arg: String? = null,
+    /** Used when the failure has no output text; resolved via `sandbox_packages_exit_code`. */
+    val exitCode: Int? = null,
+)
 
 private const val SEARCH_DEBOUNCE_MS = 300L
 
@@ -103,9 +113,13 @@ class SandboxPackagesViewModel(
 
     init {
         // An uninstall/reinstall can swap the distro under a live Packages tab.
+        var lastDistro: LinuxDistro? = null
         viewModelScope.launch {
             sandboxController.status.collect { status ->
+                val distroChanged = lastDistro != null && lastDistro != status.distro
+                lastDistro = status.distro
                 _state.update { it.copy(protectedPackages = status.distro.protectedPackages.toImmutableSet()) }
+                if (distroChanged) refreshInstalled()
             }
         }
     }
@@ -118,18 +132,38 @@ class SandboxPackagesViewModel(
     private val packageManager: PackageManagerSpec
         get() = sandboxController.status.value.distro.packageManager
 
+    /** Called whenever the Packages tab becomes visible so terminal/agent installs show up. */
     fun start() {
-        val current = _state.value
-        if (current.installed.isNotEmpty() || current.loadingInstalled) return
         refreshInstalled()
     }
 
     fun refreshInstalled() {
         if (_state.value.loadingInstalled) return
-        _state.update { it.copy(loadingInstalled = true) }
+        _state.update { it.copy(loadingInstalled = true, error = null) }
         viewModelScope.launch {
-            applyInstalled(loadInstalled())
-            _state.update { it.copy(loadingInstalled = false) }
+            val parsed = runCatching { loadInstalled() }.getOrNull()
+            if (parsed != null) {
+                applyInstalled(parsed)
+                _state.update { it.copy(loadingInstalled = false, error = null) }
+            } else {
+                _state.update {
+                    it.copy(loadingInstalled = false, error = Res.string.sandbox_packages_load_failed)
+                }
+            }
+        }
+    }
+
+    /** Retries whichever query failed: the search when a query is active, else the list load. */
+    fun retry() {
+        val query = _state.value.searchQuery
+        if (query.isBlank()) {
+            refreshInstalled()
+            return
+        }
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch {
+            _state.update { it.copy(searching = true, error = null) }
+            runSearch(query)
         }
     }
 
@@ -154,12 +188,13 @@ class SandboxPackagesViewModel(
         searchJob?.cancel()
         _state.update { it.copy(searchQuery = query) }
         if (query.isBlank()) {
-            _state.update { it.copy(searchResults = persistentListOf(), searching = false) }
+            _state.update { it.copy(searchResults = persistentListOf(), searching = false, error = null) }
             return
         }
+        // Show progress from the first keystroke, not only after the debounce.
+        _state.update { it.copy(searching = true, error = null) }
         searchJob = viewModelScope.launch {
             delay(SEARCH_DEBOUNCE_MS.milliseconds)
-            _state.update { it.copy(searching = true) }
             runSearch(query)
         }
     }
@@ -170,14 +205,26 @@ class SandboxPackagesViewModel(
         // a bare `head` would bury "fast*" under earlier description hits.
         val manager = packageManager
         val cmd = manager.searchCommand(query, SEARCH_FETCH_LIMIT)
-        val output = sandboxController.executeCommand(cmd, SandboxSessions.SYSTEM)
+        val output = runCatching {
+            sandboxController.executeCommand(cmd, SandboxSessions.SYSTEM)
+        }.getOrNull()
+        if (output == null) {
+            _state.update {
+                if (it.searchQuery == query) {
+                    it.copy(searching = false, error = Res.string.sandbox_packages_search_failed)
+                } else {
+                    it
+                }
+            }
+            return
+        }
         log("runSearch($query)", cmd, output)
         val results = rankSearchResults(manager.parseSearch(output), query)
             .take(SEARCH_RESULT_LIMIT)
             .toImmutableList()
         _state.update {
             if (it.searchQuery == query) {
-                it.copy(searchResults = results, searching = false)
+                it.copy(searchResults = results, searching = false, error = null)
             } else {
                 it
             }
@@ -238,7 +285,7 @@ class SandboxPackagesViewModel(
             val msg = if (succeeded) {
                 SnackbarMessage(successRes, pkg.name)
             } else {
-                SnackbarMessage(failureRes, result.errorSummary())
+                failureMessage(failureRes, result)
             }
             _state.update { it.copy(snackbarMessage = msg) }
         }
@@ -254,9 +301,9 @@ class SandboxPackagesViewModel(
                 _state.update {
                     it.copy(
                         upgrading = false,
-                        snackbarMessage = SnackbarMessage(
+                        snackbarMessage = failureMessage(
                             Res.string.sandbox_packages_upgrade_failed,
-                            updateResult.errorSummary(),
+                            updateResult,
                         ),
                     )
                 }
@@ -266,7 +313,7 @@ class SandboxPackagesViewModel(
             applyInstalled(loadInstalled())
             _state.update {
                 val msg = if (upgradeResult.hasErrors(manager)) {
-                    SnackbarMessage(Res.string.sandbox_packages_upgrade_failed, upgradeResult.errorSummary())
+                    failureMessage(Res.string.sandbox_packages_upgrade_failed, upgradeResult)
                 } else {
                     val count = manager.countUpgraded(upgradeResult.stdout)
                     if (count == 0) {
@@ -292,12 +339,16 @@ class SandboxPackagesViewModel(
         }
     }
 
+    private fun failureMessage(failureRes: StringResource, result: CommandResult): SnackbarMessage =
+        result.errorSummary()?.let { SnackbarMessage(failureRes, it) }
+            ?: SnackbarMessage(failureRes, exitCode = result.exit)
+
     private data class CommandResult(val exit: Int, val stdout: String, val stderr: String) {
-        fun errorSummary(): String {
+        /** Last non-blank output line, or null when the command printed nothing. */
+        fun errorSummary(): String? {
             val tail = stderr.lineSequence().filter { it.isNotBlank() }.lastOrNull()
                 ?: stdout.lineSequence().filter { it.isNotBlank() }.lastOrNull()
-                ?: "exit code $exit"
-            return tail.take(ERROR_SUMMARY_MAX_CHARS)
+            return tail?.take(ERROR_SUMMARY_MAX_CHARS)
         }
 
         fun hasErrors(manager: PackageManagerSpec): Boolean = manager.hasErrors(stdout, stderr)

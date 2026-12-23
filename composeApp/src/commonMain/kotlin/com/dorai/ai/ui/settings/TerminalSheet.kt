@@ -187,7 +187,7 @@ fun TerminalContent(
         ?: LinuxDistro.DEFAULT.displayName
     val focusRequester = remember { FocusRequester() }
     val canSubmit = sandboxController != null && inputText.isNotBlank()
-    val canCancel = isRunning && activeHandle != null && inputText.isBlank()
+    val canCancel = isRunning && activeHandle != null
     val isInputEnabled = sandboxController != null
     val submitInput = {
         if (sessionViewModel != null) {
@@ -437,28 +437,33 @@ fun TerminalContent(
                 ),
                 singleLine = true,
             )
-            IconButton(
-                onClick = {
-                    when {
-                        canSubmit -> submitInput()
-                        canCancel -> cancelRunning()
-                    }
-                },
-                enabled = canSubmit || canCancel,
-                modifier = Modifier.handCursor(),
-            ) {
-                Icon(
-                    imageVector = if (canCancel) Icons.Filled.Stop else Icons.AutoMirrored.Filled.Send,
-                    contentDescription = stringResource(
-                        if (canCancel) {
-                            Res.string.terminal_stop_content_description
-                        } else {
-                            Res.string.terminal_run_content_description
-                        },
-                    ),
-                    tint = if (canSubmit || canCancel) colors.prompt else colors.dimText,
-                    modifier = Modifier.size(20.dp),
-                )
+            if (canSubmit) {
+                IconButton(
+                    onClick = { submitInput() },
+                    modifier = Modifier.handCursor(),
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.Send,
+                        contentDescription = stringResource(Res.string.terminal_run_content_description),
+                        tint = colors.prompt,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            }
+            // Stop stays reachable even while a draft is typed, so a running
+            // command can be cancelled without clearing the input field.
+            if (canCancel) {
+                IconButton(
+                    onClick = { cancelRunning() },
+                    modifier = Modifier.handCursor(),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Stop,
+                        contentDescription = stringResource(Res.string.terminal_stop_content_description),
+                        tint = colors.prompt,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
             }
         }
     }
