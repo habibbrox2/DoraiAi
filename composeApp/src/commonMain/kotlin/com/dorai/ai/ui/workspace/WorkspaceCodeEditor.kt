@@ -523,7 +523,6 @@ fun CodeKeyRow(onKeyClick: (String) -> Unit = {}) {
     val colorTokens = LocalDesignColorTokens.current
     val keys = listOf(
         "Tab", "{ }", "( )", "[ ]", ";", "\"", "=", "<", ">", "!", ":",
-        ":",
     )
     Column(
         modifier = Modifier

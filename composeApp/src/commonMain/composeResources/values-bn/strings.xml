@@ -571,6 +571,7 @@
     <string name="workspace_projects_add_agent">এজেন্ট যোগ করুন:</string>
     <string name="workspace_new_project_title">নতুন প্রকল্প</string>
     <string name="workspace_new_project_content_description">নতুন প্রকল্প</string>
+    <string name="workspace_project_more_options">প্রকল্পের আরও অপশন</string>
     <string name="workspace_projects_delete_title">প্রকল্প মুছুন</string>
     <string name="workspace_projects_delete_confirm">"%1$s\" মুছে ফেললে ফিরিয়ে আনা যাবে না। নিশ্চিত?</string>
     <string name="workspace_projects_delete_confirm_btn">মুছে ফেলুন</string>

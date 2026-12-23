@@ -30,8 +30,10 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SmartToy
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DrawerValue
@@ -40,6 +42,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -50,6 +53,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -90,6 +94,7 @@ import dorai.composeapp.generated.resources.workspace_open_with
 import dorai.composeapp.generated.resources.workspace_project_more_options
 import dorai.composeapp.generated.resources.workspace_projects_delete_confirm
 import dorai.composeapp.generated.resources.workspace_projects_delete_confirm_btn
+import dorai.composeapp.generated.resources.workspace_projects_cancel_rename
 import dorai.composeapp.generated.resources.workspace_projects_delete_title
 import dorai.composeapp.generated.resources.workspace_projects_new_placeholder
 import dorai.composeapp.generated.resources.workspace_projects_rename_confirm
@@ -173,7 +178,7 @@ fun DoraiWorkspaceScreen(
     /** Installs a missing agent into the guest (deb system must be ready). */
     onInstallAgent: (String) -> Unit = {},
     /** Sessions in the current project, for the session tab strip. */
-    sessions: ImmutableList<WorkspaceTerminalSession> = emptyList(),
+    sessions: ImmutableList<WorkspaceTerminalSession> = persistentListOf(),
     /** Currently active session id. */
     activeSessionId: String? = null,
     /** Called when a session tab is selected. */
@@ -261,36 +266,55 @@ fun DoraiWorkspaceScreen(
 
     // Rename confirmation dialog
     if (showProjectRenameConfirm && projectToRename != null) {
-        SettingsConfirmationDialog(
-            title = stringResource(Res.string.workspace_projects_rename_title),
-            message = stringResource(Res.string.workspace_projects_rename_confirm, projectToRename!!.name),
-            confirmLabel = stringResource(Res.string.workspace_projects_rename_confirm_btn),
-            onConfirm = {
+        AlertDialog(
+            onDismissRequest = {
                 showProjectRenameConfirm = false
-                val newName = newProjectName.trim()
-                projectToRename?.let { oldName ->
-                    if (newName.isNotEmpty() && newName != oldName.name) {
-                        onRenameProject?.invoke(oldName.name, newName)
-                    }
+                projectToRename = null
+                newProjectName = ""
+            },
+            title = { Text(stringResource(Res.string.workspace_projects_rename_title)) },
+            text = {
+                Column {
+                    Text(stringResource(Res.string.workspace_projects_rename_confirm, projectToRename!!.name))
+                    Spacer(modifier = Modifier.height(8.dp))
+                    TextField(
+                        value = newProjectName,
+                        onValueChange = { newProjectName = it },
+                        label = { Text(stringResource(Res.string.workspace_projects_new_placeholder)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
-                projectToRename = null
-                newProjectName = ""
             },
-            onDismiss = {
-                showProjectRenameConfirm = false
-                projectToRename = null
-                newProjectName = ""
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val newName = newProjectName.trim()
+                        projectToRename?.let { oldName ->
+                            if (newName.isNotEmpty() && newName != oldName.name) {
+                                onRenameProject?.invoke(oldName.name, newName)
+                            }
+                        }
+                        showProjectRenameConfirm = false
+                        projectToRename = null
+                        newProjectName = ""
+                    },
+                ) {
+                    Text(stringResource(Res.string.workspace_projects_rename_confirm_btn))
+                }
             },
-            confirmColor = colors.primary,
-        ) {
-            TextField(
-                value = newProjectName,
-                onValueChange = { newProjectName = it },
-                label = { Text(stringResource(Res.string.workspace_projects_new_placeholder)) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        showProjectRenameConfirm = false
+                        projectToRename = null
+                        newProjectName = ""
+                    },
+                ) {
+                    Text(stringResource(Res.string.workspace_projects_cancel_rename))
+                }
+            },
+        )
     }
 }
 
@@ -598,7 +622,6 @@ private fun WorkspaceProjectsView(
             DropdownMenu(
                 expanded = showProjectMenu,
                 onDismissRequest = { showProjectMenu = false },
-                modifier = Modifier.matchParentWidth(),
             ) {
                 DropdownMenuItem(
                     text = { Text(text = stringResource(Res.string.workspace_projects_rename_title)) },
@@ -694,7 +717,7 @@ private fun ActiveProjectView(
     editorContent: (@Composable () -> Unit)? = null,
     gitContent: (@Composable () -> Unit)? = null,
     fileExplorerContent: (@Composable (openFile: (String) -> Unit) -> Unit)? = null,
-    sessions: ImmutableList<WorkspaceTerminalSession> = emptyList(),
+    sessions: ImmutableList<WorkspaceTerminalSession> = persistentListOf(),
     activeSessionId: String? = null,
     onSessionSelected: (String) -> Unit = {},
     onCloseSession: (String) -> Unit = {},

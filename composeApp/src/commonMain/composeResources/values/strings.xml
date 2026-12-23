@@ -691,6 +691,7 @@
     <string name="workspace_projects_add_agent">Add agent:</string>
     <string name="workspace_new_project_title">New project</string>
     <string name="workspace_new_project_content_description">New project</string>
+    <string name="workspace_project_more_options">More project options</string>
     <string name="workspace_projects_delete_title">Delete project</string>
     <string name="workspace_projects_delete_confirm">Deleting "%1$s" cannot be undone. Are you sure?</string>
     <string name="workspace_projects_delete_confirm_btn">Delete</string>
