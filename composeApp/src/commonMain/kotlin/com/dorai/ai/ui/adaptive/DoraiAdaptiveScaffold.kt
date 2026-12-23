@@ -191,7 +191,7 @@ private fun DoraiBottomNavBar(
         ) {
             DoraiDestination.entries.forEach { destination ->
                 val isSelected = destination == selectedDestination
-                val showBadge = destination == DoraiDestination.Workspace && waitingApprovalsCount > 0
+                val showBadge = destination == DoraiDestination.Chat && waitingApprovalsCount > 0
 
                 DoraiBottomNavItem(
                     destination = destination,
