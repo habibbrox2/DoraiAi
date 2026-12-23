@@ -1321,7 +1321,7 @@ private fun AccountFlowContent(
             }
 
             SettingsDetailSectionHeading(stringResource(Res.string.account_section_privacy))
-            DoraiCloudSection()
+            DoraiCloudSection(onLocalOnlyStorageChange = actions.onToggleLocalOnlyStorage)
         },
         end = {
             SettingsDetailSectionHeading(stringResource(Res.string.account_section_data))

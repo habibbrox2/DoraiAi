@@ -1671,6 +1671,7 @@
     <string name="settings_dorai_cloud_password_label">Password</string>
     <string name="settings_dorai_cloud_password_min_length">Use at least 6 characters.</string>
     <string name="settings_dorai_cloud_password_mismatch">Passwords do not match.</string>
+    <string name="settings_dorai_cloud_sync_passphrase_min">Use at least 8 characters.</string>
     <string name="settings_dorai_cloud_sign_in">Sign in</string>
     <string name="settings_dorai_cloud_sign_out">Sign out</string>
     <string name="settings_dorai_cloud_signed_in_as">Signed in as %1$s</string>

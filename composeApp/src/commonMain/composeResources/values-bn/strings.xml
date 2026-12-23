@@ -1618,6 +1618,7 @@
     <string name="settings_dorai_cloud_password_label">পাসয়ওয়ার্ড</string>
     <string name="settings_dorai_cloud_password_min_length">কমপক্ষে ৬টি অক্ষর ব্যবহার করুন।</string>
     <string name="settings_dorai_cloud_password_mismatch">পাসওয়ার্ড দুটি মিলছে না।</string>
+    <string name="settings_dorai_cloud_sync_passphrase_min">কমপক্ষে ৮টি অক্ষর ব্যবহার করুন।</string>
     <string name="settings_dorai_cloud_sign_in">সাইন ইন</string>
     <string name="settings_dorai_cloud_sign_out">সাইন আউট</string>
     <string name="settings_dorai_cloud_signed_in_as">%1$s হিসেবে সাইন ইন করা আছে</string>
