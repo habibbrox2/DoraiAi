@@ -150,6 +150,7 @@ fun DoraiWorkspaceScreenConnected(
         onSessionSelected = viewModel::selectSession,
         onCloseSession = { viewModel.closeSession(it) },
         onNewSession = { viewModel.startSession(uiState.launchAgentId) },
+        onGitTabOpened = { openProjectName?.let { viewModel.refreshGitStatus(it) } },
         sandboxSlot = if (sandboxState.showSandbox) {
             {
                 SandboxSettingsCard(

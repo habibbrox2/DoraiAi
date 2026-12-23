@@ -47,6 +47,7 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -71,6 +72,7 @@ import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.ui.adaptive.DoraiAdaptiveDefaults
 import com.dorai.ai.ui.adaptive.LocalDoraiWindowWidthClass
+import com.dorai.ai.ui.DoraiShapes
 import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.components.v2.DoraiPillTabs
 import com.dorai.ai.ui.components.v2.DoraiStatusBadge
@@ -96,6 +98,7 @@ import dorai.composeapp.generated.resources.workspace_projects_delete_confirm
 import dorai.composeapp.generated.resources.workspace_projects_delete_confirm_btn
 import dorai.composeapp.generated.resources.workspace_projects_cancel_rename
 import dorai.composeapp.generated.resources.workspace_projects_delete_title
+import dorai.composeapp.generated.resources.workspace_projects_empty
 import dorai.composeapp.generated.resources.workspace_projects_new_placeholder
 import dorai.composeapp.generated.resources.workspace_projects_rename_confirm
 import dorai.composeapp.generated.resources.workspace_projects_rename_confirm_btn
@@ -185,6 +188,8 @@ fun DoraiWorkspaceScreen(
     onSessionSelected: (String) -> Unit = {},
     /** Called when a session tab close button is clicked. */
     onCloseSession: (String) -> Unit = {},
+    /** Called when the Git tab is opened, so cached status can be re-read. */
+    onGitTabOpened: (() -> Unit)? = null,
     /** Starts another session in the current project. */
     onNewSession: () -> Unit = {},
     /** Embeds the real Linux Sandbox management surface (install/switch/uninstall) — the same card that used to live in Settings → Sandbox. */
@@ -242,6 +247,7 @@ fun DoraiWorkspaceScreen(
                 onSessionSelected = onSessionSelected,
                 onCloseSession = onCloseSession,
                 onNewSession = onNewSession,
+                onGitTabOpened = onGitTabOpened,
             )
         }
     }
@@ -558,6 +564,26 @@ private fun WorkspaceProjectsView(
             }
         }
 
+        // Empty projects state: explain what to do instead of showing blank space.
+        if (projects.isEmpty()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(DoraiShapes.card)
+                    .background(colors.surface)
+                    .border(1.dp, colors.line, DoraiShapes.card)
+                    .padding(DoraiSpacing.LG),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    text = stringResource(Res.string.workspace_projects_empty),
+                    color = colors.muted,
+                    fontSize = 13.sp,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                )
+            }
+        }
+
         // Project Cards
         projects.forEach { proj ->
             val projShape = RoundedCornerShape(14.dp)
@@ -722,6 +748,7 @@ private fun ActiveProjectView(
     onSessionSelected: (String) -> Unit = {},
     onCloseSession: (String) -> Unit = {},
     onNewSession: () -> Unit = {},
+    onGitTabOpened: (() -> Unit)? = null,
 ) {
     val colors = LocalDoraiColors.current
     val widthClass = LocalDoraiWindowWidthClass.current
@@ -730,6 +757,12 @@ private fun ActiveProjectView(
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     var activeTab by remember { mutableStateOf(WorkspaceProjectTab.Editor) }
+
+    // The agent edits files through a shell, so any cached Git answer goes stale at
+    // once: re-read status every time the Git tab is opened.
+    LaunchedEffect(activeTab) {
+        if (activeTab == WorkspaceProjectTab.Git) onGitTabOpened?.invoke()
+    }
 
     // Nested back: close an open file-explorer drawer first; otherwise close the
     // project and return to the project list (instead of exiting the workspace).

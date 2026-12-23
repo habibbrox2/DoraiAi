@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -193,7 +194,13 @@ fun WorkspaceGitPanel(
                     fontWeight = FontWeight.Bold,
                 )
                 Spacer(modifier = Modifier.height(DoraiSpacing.MD))
-                if (combined.isNotBlank()) {
+                if (gitDiff.error != null) {
+                    Text(
+                        text = stringResource(Res.string.workspace_git_diff_error),
+                        color = sheetColors.err,
+                        fontSize = 13.sp,
+                    )
+                } else if (combined.isNotBlank()) {
                     DoraiDiffBlock(diff = combined)
                 } else {
                     Text(
@@ -307,7 +314,7 @@ private fun GitChangeRow(
         }
         IconButton(onClick = onToggleStage, enabled = !gitActionInProgress) {
             Icon(
-                Icons.Default.Add,
+                if (change.staged) Icons.Default.Remove else Icons.Default.Add,
                 contentDescription = stringResource(if (change.staged) Res.string.workspace_git_unstage else Res.string.workspace_git_stage),
                 tint = colors.primary,
                 modifier = Modifier.size(20.dp),
