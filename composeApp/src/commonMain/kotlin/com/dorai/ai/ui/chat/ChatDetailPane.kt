@@ -47,6 +47,7 @@ import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -160,6 +161,8 @@ internal fun ChatDetailPane(
     isInteractiveMode: Boolean = false,
     frozenByAssistantId: Map<String, FrozenSubmission> = emptyMap(),
     onUiCallback: ((String, Map<String, String>) -> Unit)? = null,
+    /** True while the conversation is being restored from storage at cold start. */
+    isRestoringConversation: Boolean = false,
     composerPrefill: String? = null,
     onConsumeComposerPrefill: (() -> Unit)? = null,
     onRunPlan: (() -> Unit)? = null,
@@ -504,6 +507,15 @@ internal fun ChatDetailPane(
                     onStop = onStopVoice ?: onMicClick,
                     onCancel = onCancelVoice ?: onMicClick,
                 )
+            } else if (messages.isEmpty() && isRestoringConversation) {
+                // Restore is still running: keep the shell quiet instead of flashing
+                // the "start a conversation" empty state, then swapping content in.
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(
+                        color = colors.primary,
+                        modifier = Modifier.size(28.dp),
+                    )
+                }
             } else if (messages.isEmpty()) {
                 ChatEmptyState(
                     selectedModeId = selectedModeId,

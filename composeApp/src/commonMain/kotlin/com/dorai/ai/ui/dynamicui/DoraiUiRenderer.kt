@@ -1384,7 +1384,7 @@ private fun RenderQuote(node: QuoteNode) {
             if (node.source != null) {
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = "Ã¢â‚¬â€ ${node.source}",
+                    text = "— ${node.source}",
                     style = DoraiTypography.bodySmall,
                     color = LocalDesignColorTokens.current.textSecondary,
                 )

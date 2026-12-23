@@ -514,6 +514,7 @@ fun DoraiChatScreenConnected(
             composerPrefill = uiState.composerPrefill,
             onConsumeComposerPrefill = { uiState.actions.consumeComposerPrefill() },
             composerFocusRequester = composerFocusRequester,
+            isRestoringConversation = uiState.isRestoring,
             // dorai-ui blocks in interactive answers call back here; the action routes to the
             // VM with the submission so it can be recorded and the answer regenerated.
             onUiCallback = { event, data -> uiState.actions.submitUiCallback(event, data) },

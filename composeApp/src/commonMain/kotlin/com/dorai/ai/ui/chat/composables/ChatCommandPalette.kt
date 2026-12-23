@@ -172,27 +172,28 @@ internal fun ChatCommandPalette(
                 .fillMaxWidth()
                 .widthIn(min = 280.dp, max = 560.dp)
                 .onPreviewKeyEvent { event ->
+                    val isKeyDown = event.type == KeyEventType.KeyDown
                     when {
                         event.key == Key.Escape -> {
                             onDismiss()
                             true
                         }
 
-                        event.key == Key.DirectionUp -> {
+                        event.key == Key.DirectionUp && isKeyDown -> {
                             if (items.isNotEmpty()) {
                                 selectedIndex = (selectedIndex - 1 + items.size) % items.size
                             }
                             true
                         }
 
-                        event.key == Key.DirectionDown -> {
+                        event.key == Key.DirectionDown && isKeyDown -> {
                             if (items.isNotEmpty()) {
                                 selectedIndex = (selectedIndex + 1) % items.size
                             }
                             true
                         }
 
-                        event.key == Key.Enter && event.type == KeyEventType.KeyDown -> {
+                        event.key == Key.Enter && isKeyDown -> {
                             items.getOrNull(selectedIndex)?.let(::runItem)
                             true
                         }

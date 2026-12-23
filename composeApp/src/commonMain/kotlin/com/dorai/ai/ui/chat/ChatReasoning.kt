@@ -296,7 +296,7 @@ internal fun DoraiReasoningBlock(
         }
 
         AnimatedVisibility(
-            visible = expanded || prefersReducedMotion(),
+            visible = expanded,
             enter = if (prefersReducedMotion()) fadeIn() else expandVertically(),
             exit = if (prefersReducedMotion()) fadeOut() else shrinkVertically(),
         ) {
