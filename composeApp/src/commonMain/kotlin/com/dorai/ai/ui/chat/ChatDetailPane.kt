@@ -44,6 +44,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
@@ -61,6 +62,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -107,7 +110,9 @@ import com.dorai.ai.ui.components.v2.DoraiComposer
 import com.dorai.ai.ui.components.v2.DoraiModeSelector
 import com.dorai.ai.ui.components.v2.DoraiProviderBadge
 import com.dorai.ai.ui.dynamicui.FrozenSubmission
+import com.dorai.ai.ui.sandbox.SandboxTabsContent
 import dorai.composeapp.generated.resources.Res
+import dorai.composeapp.generated.resources.action_close
 import dorai.composeapp.generated.resources.chat_account_settings
 import dorai.composeapp.generated.resources.chat_choose_model
 import dorai.composeapp.generated.resources.chat_dismiss
@@ -121,6 +126,7 @@ import dorai.composeapp.generated.resources.composer_stop_voice
 import dorai.composeapp.generated.resources.logo
 import dorai.composeapp.generated.resources.new_chat_content_description
 import dorai.composeapp.generated.resources.waiting_thinking
+import dorai.composeapp.generated.resources.workspace_terminal
 import io.github.vinceglb.filekit.PlatformFile
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -213,6 +219,8 @@ internal fun ChatDetailPane(
         }
     }
     var paletteVisible by remember { mutableStateOf(false) }
+    // Inline sandbox surface (SAND-001): shown in place of the conversation when true.
+    var sandboxVisible by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     // Follow-the-tail state. `pinnedToTail` is durable "the user is following the newest output"
@@ -410,6 +418,23 @@ internal fun ChatDetailPane(
                     )
                 }
             }
+            if (sandboxVisible) {
+                IconButton(onClick = { sandboxVisible = false }, modifier = Modifier.size(48.dp)) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = stringResource(Res.string.action_close),
+                        tint = colors.text,
+                    )
+                }
+            } else {
+                IconButton(onClick = { sandboxVisible = true }, modifier = Modifier.size(48.dp)) {
+                    Icon(
+                        imageVector = Icons.Default.Terminal,
+                        contentDescription = stringResource(Res.string.workspace_terminal),
+                        tint = colors.text,
+                    )
+                }
+            }
         }
 
         HorizontalDivider(color = colors.line.copy(alpha = 0.5f), thickness = 1.dp)
@@ -457,7 +482,17 @@ internal fun ChatDetailPane(
                     )
                 },
         ) {
-            if (isVoiceRecording) {
+            if (sandboxVisible) {
+                // Inline sandbox (Terminal/Files/Packages) over the conversation area (SAND-001).
+                val sandboxViewModel: com.dorai.ai.ui.settings.SandboxViewModel = koinViewModel()
+                val sandboxState by sandboxViewModel.state.collectAsStateWithLifecycle()
+                SandboxTabsContent(
+                    sandboxState = sandboxState,
+                    onSetupSandbox = sandboxViewModel::onSetupSandbox,
+                    onCancelSandbox = sandboxViewModel::onCancelSandbox,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            } else if (isVoiceRecording) {
                 VoiceOrbSurface(
                     statusText = voiceStatusText,
                     onStop = onStopVoice ?: onMicClick,
