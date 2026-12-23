@@ -309,30 +309,17 @@ private fun SoulEditor(
     }
 
     if (showResetDialog) {
-        AlertDialog(
-            onDismissRequest = { showResetDialog = false },
-            title = { Text(stringResource(Res.string.settings_soul_reset)) },
-            text = { Text(stringResource(Res.string.settings_soul_reset_confirm)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showResetDialog = false
-                        onSaveSoul("")
-                        editedText = localizedDefault
-                    },
-                    modifier = Modifier.handCursor(),
-                ) {
-                    Text(stringResource(Res.string.settings_soul_reset))
-                }
+        SettingsConfirmationDialog(
+            title = stringResource(Res.string.settings_soul_reset),
+            message = stringResource(Res.string.settings_soul_reset_confirm),
+            confirmLabel = stringResource(Res.string.settings_soul_reset),
+            dismissLabel = stringResource(Res.string.settings_soul_reset_cancel),
+            onConfirm = {
+                showResetDialog = false
+                onSaveSoul("")
+                editedText = localizedDefault
             },
-            dismissButton = {
-                TextButton(
-                    onClick = { showResetDialog = false },
-                    modifier = Modifier.handCursor(),
-                ) {
-                    Text(stringResource(Res.string.settings_soul_reset_cancel))
-                }
-            },
+            onDismiss = { showResetDialog = false },
         )
     }
 }
