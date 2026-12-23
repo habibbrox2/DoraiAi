@@ -65,6 +65,7 @@ import androidx.compose.ui.unit.sp
 import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.ui.adaptive.LocalDoraiWindowWidthClass
 import com.dorai.ai.ui.chat.ChatSpacing
+import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.components.LogoAnimation
 import com.dorai.ai.ui.components.v2.DoraiModalSheet
 import dorai.composeapp.generated.resources.Res
@@ -391,6 +392,7 @@ private fun ConversationItemRow(
                 color = if (isActive) colors.primary else Color.Transparent,
                 shape = itemShape,
             )
+            .handCursor()
             .selectable(
                 selected = isActive,
                 role = Role.Button,

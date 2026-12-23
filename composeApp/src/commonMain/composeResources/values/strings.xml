@@ -305,6 +305,12 @@
     <string name="sms_draft_banner_sending">Sending…</string>
     <string name="sms_draft_banner_sent">Sent</string>
     <string name="sms_draft_banner_failed">Failed: %1$s</string>
+    <string name="sms_draft_banner_unknown_error">unknown error</string>
+    <string name="dynamic_ui_slider_label">Slider</string>
+    <string name="dynamic_ui_slider_description">%1$s: %2$s. Range %3$s to %4$s.</string>
+    <string name="duration_format_hours_minutes">%1$sh %2$sm</string>
+    <string name="duration_format_minutes_seconds">%1$sm %2$ss</string>
+    <string name="duration_format_seconds">%1$ss</string>
     <string name="sms_draft_banner_dismiss">Dismiss</string>
     <string name="litert_on_device_description">Run AI models directly on your device. No API key or internet required.</string>
     <string name="litert_download">Download</string>

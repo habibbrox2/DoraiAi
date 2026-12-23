@@ -62,6 +62,7 @@ import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.tools.AppPermission
 import com.dorai.ai.tools.PermissionController
 import com.dorai.ai.ui.chat.ChatSpacing
+import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.components.DoraiSearchField
 import com.dorai.ai.ui.components.v2.DoraiModalSheet
 import com.dorai.ai.ui.components.v2.DoraiProviderBadge
@@ -657,6 +658,7 @@ fun DoraiChatScreenConnected(
                                 .clip(shape)
                                 .background(if (isSelected) colors.primary else colors.surface)
                                 .border(1.dp, if (isSelected) colors.primary else colors.line, shape)
+                                .handCursor()
                                 .selectable(selected = isSelected, role = Role.RadioButton) {
                                     uiState.actions.selectService(serviceEntry.instanceId)
                                     showModelPicker = false
@@ -719,6 +721,7 @@ fun DoraiChatScreenConnected(
                                     .clip(autoShape)
                                     .background(if (isAutoActive) colors.surface2 else colors.surface)
                                     .border(1.dp, if (isAutoActive) colors.primary else colors.line, autoShape)
+                                    .handCursor()
                                     .selectable(selected = isAutoActive, role = Role.RadioButton) {
                                         if (isFreeActive && freeEntry != null) {
                                             uiState.actions.selectService(freeEntry.instanceId)
@@ -802,6 +805,7 @@ fun DoraiChatScreenConnected(
                                     .clip(shape)
                                     .background(if (isActiveModel) colors.surface2 else colors.surface)
                                     .border(1.dp, if (isActiveModel) colors.primary else colors.line, shape)
+                                    .handCursor()
                                     .selectable(selected = isActiveModel && !autoSelected, role = Role.RadioButton) {
                                         uiState.actions.selectModel(model.id)
                                         showModelPicker = false
@@ -887,6 +891,7 @@ fun DoraiChatScreenConnected(
                         .clip(RoundedCornerShape(12.dp))
                         .background(colors.surface2)
                         .border(1.dp, colors.line, RoundedCornerShape(12.dp))
+                        .handCursor()
                         .clickable(role = Role.Button, onClickLabel = stringResource(Res.string.chat_attach_photo)) {
                             showAttachSheet = false
                             imagePickerLauncher.launch()
@@ -920,6 +925,7 @@ fun DoraiChatScreenConnected(
                             .clip(RoundedCornerShape(12.dp))
                             .background(colors.surface2)
                             .border(1.dp, colors.line, RoundedCornerShape(12.dp))
+                            .handCursor()
                             .clickable(role = Role.Button, onClickLabel = stringResource(Res.string.chat_attach_file)) {
                                 showAttachSheet = false
                                 filePickerLauncher?.launch()

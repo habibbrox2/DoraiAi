@@ -74,6 +74,9 @@ import dorai.composeapp.generated.resources.bot_message_thinking_expand_content_
 import dorai.composeapp.generated.resources.bot_message_thinking_label
 import dorai.composeapp.generated.resources.chat_copy_thoughts
 import dorai.composeapp.generated.resources.chat_plan_run_build
+import dorai.composeapp.generated.resources.duration_format_hours_minutes
+import dorai.composeapp.generated.resources.duration_format_minutes_seconds
+import dorai.composeapp.generated.resources.duration_format_seconds
 import dorai.composeapp.generated.resources.chat_plan_title
 import dorai.composeapp.generated.resources.chat_reasoning_label
 import dorai.composeapp.generated.resources.chat_thought_steps
@@ -332,15 +335,24 @@ internal fun DoraiReasoningBlock(
 }
 
 /** Format an elapsed span like "45s" / "2m 32s" / "1h 5m". */
+@Composable
 private fun formatDuration(ms: Long): String {
     val totalSeconds = (ms / 1000).coerceAtLeast(1L)
     val hours = totalSeconds / 3600
     val minutes = (totalSeconds % 3600) / 60
     val seconds = totalSeconds % 60
     return when {
-        hours > 0 -> "${hours}h ${minutes}m"
-        minutes > 0 -> "${minutes}m ${seconds}s"
-        else -> "${seconds}s"
+        hours > 0 -> stringResource(
+            Res.string.duration_format_hours_minutes,
+            hours.toString(),
+            minutes.toString(),
+        )
+        minutes > 0 -> stringResource(
+            Res.string.duration_format_minutes_seconds,
+            minutes.toString(),
+            seconds.toString(),
+        )
+        else -> stringResource(Res.string.duration_format_seconds, seconds.toString())
     }
 }
 

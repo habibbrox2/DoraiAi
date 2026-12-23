@@ -37,6 +37,7 @@ import dorai.composeapp.generated.resources.ic_close
 import dorai.composeapp.generated.resources.sms_draft_banner_discard
 import dorai.composeapp.generated.resources.sms_draft_banner_dismiss
 import dorai.composeapp.generated.resources.sms_draft_banner_failed
+import dorai.composeapp.generated.resources.sms_draft_banner_unknown_error
 import dorai.composeapp.generated.resources.sms_draft_banner_send
 import dorai.composeapp.generated.resources.sms_draft_banner_sending
 import dorai.composeapp.generated.resources.sms_draft_banner_sent
@@ -172,7 +173,10 @@ private fun PendingSmsBanner(
                 )
 
                 SmsDraftStatus.FAILED -> Text(
-                    text = stringResource(Res.string.sms_draft_banner_failed, draft.lastError ?: "unknown error"),
+                    text = stringResource(
+                        Res.string.sms_draft_banner_failed,
+                        draft.lastError ?: stringResource(Res.string.sms_draft_banner_unknown_error),
+                    ),
                     style = DoraiTypography.labelSmall,
                     color = LocalDesignColorTokens.current.error,
                 )

@@ -245,6 +245,8 @@ import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.bot_message_copy_content_description
 import dorai.composeapp.generated.resources.dorai_ui_code_copy
 import dorai.composeapp.generated.resources.dorai_ui_render_failed
+import dorai.composeapp.generated.resources.dynamic_ui_slider_description
+import dorai.composeapp.generated.resources.dynamic_ui_slider_label
 import dorai.composeapp.generated.resources.state_checked
 import dorai.composeapp.generated.resources.state_collapsed
 import dorai.composeapp.generated.resources.state_expanded
@@ -925,6 +927,14 @@ private fun RenderSlider(
     val step = node.step?.let { safePositiveFloat(it, 0f) }?.takeIf { it > 0f }
     val currentValue = formState[node.id]?.toFloatOrNull()?.let { if (it.isFinite()) it else min } ?: safeFiniteFloat(node.value, min)
     val valueDescription = formatSliderValue(currentValue, step)
+    val sliderLabel = node.label ?: stringResource(Res.string.dynamic_ui_slider_label)
+    val sliderDescription = stringResource(
+        Res.string.dynamic_ui_slider_description,
+        sliderLabel,
+        valueDescription,
+        min.toString(),
+        max.toString(),
+    )
 
     Column(Modifier.fillMaxWidth()) {
         if (node.label != null) {
@@ -956,7 +966,7 @@ private fun RenderSlider(
                 .handCursor()
                 .semantics {
                     role = Role.ValuePicker
-                    contentDescription = "${node.label ?: "Slider"}: $valueDescription. Range $min to $max."
+                    contentDescription = sliderDescription
                 },
             colors = SliderDefaults.colors(
                 thumbColor = LocalDesignColorTokens.current.primary,
