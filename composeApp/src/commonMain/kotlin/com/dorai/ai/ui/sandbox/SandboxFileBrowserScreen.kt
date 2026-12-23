@@ -260,7 +260,7 @@ private fun PathBar(
                         Text(
                             text = label,
                             style = com.dorai.ai.ui.DoraiTypography.bodyMedium,
-                            color = com.dorai.ai.ui.AccentPrimary,
+                            color = LocalDesignColorTokens.current.primary,
                         )
                     }
                 }
@@ -342,7 +342,7 @@ private fun FileList(
     }
     if (state.error != null) {
         Box(Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.Center) {
-            Text(state.error, color = DangerAlert)
+            Text(state.error, color = LocalDesignColorTokens.current.error)
         }
         return
     }
@@ -410,7 +410,7 @@ private fun FileRow(
                     contentDescription = stringResource(
                         if (entry.isDirectory) Res.string.a11y_folder else Res.string.a11y_file,
                     ),
-                    tint = if (entry.isDirectory) com.dorai.ai.ui.AccentPrimary else LocalDesignColorTokens.current.textTertiary,
+                    tint = if (entry.isDirectory) LocalDesignColorTokens.current.primary else LocalDesignColorTokens.current.textTertiary,
                 )
                 Spacer(Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
@@ -545,7 +545,7 @@ private fun EditorBody(
         is EditorState.Unreadable -> Box(Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.Center) {
             Text(
                 stringResource(Res.string.sandbox_files_editor_unreadable),
-                color = DangerAlert,
+                color = LocalDesignColorTokens.current.error,
             )
         }
 

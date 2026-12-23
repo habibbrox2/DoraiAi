@@ -282,7 +282,7 @@ private fun SessionChipRow(viewModel: SandboxSessionViewModel) {
                     LocalDesignColorTokens.current.surfaceElevated
                 },
                 contentColor = if (isSelected) {
-                    MaterialTheme.colorScheme.background
+                    LocalDesignColorTokens.current.onPrimary
                 } else {
                     com.dorai.ai.ui.theme.LocalDesignColorTokens.current.textSecondary
                 },
@@ -372,7 +372,7 @@ private fun SandboxSubTabSelector(
                     else -> LocalDesignColorTokens.current.surfaceElevated
                 },
                 contentColor = if (isSelected) {
-                    MaterialTheme.colorScheme.background
+                    LocalDesignColorTokens.current.onPrimary
                 } else {
                     com.dorai.ai.ui.theme.LocalDesignColorTokens.current.textSecondary
                 },
