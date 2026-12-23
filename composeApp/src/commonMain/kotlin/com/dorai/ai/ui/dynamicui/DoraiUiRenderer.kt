@@ -240,6 +240,7 @@ import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.rememberCopyToClipboard
 import com.dorai.ai.ui.theme.DesignTokens
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
+import com.dorai.ai.theme.tokens.LocalDoraiColors
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.bot_message_copy_content_description
 import dorai.composeapp.generated.resources.dorai_ui_code_copy
@@ -1401,10 +1402,10 @@ private fun RenderBadge(node: BadgeNode) {
         else -> LocalDesignColorTokens.current.primary
     }
     val contentColor = when (node.color) {
-        "primary" -> LocalDesignColorTokens.current.onPrimary
+        "primary" -> LocalDoraiColors.current.onPrimary
         "secondary" -> LocalDesignColorTokens.current.textSecondary
         "error" -> LocalDesignColorTokens.current.error
-        else -> LocalDesignColorTokens.current.onPrimary
+        else -> LocalDoraiColors.current.onPrimary
     }
     Box(
         modifier = Modifier

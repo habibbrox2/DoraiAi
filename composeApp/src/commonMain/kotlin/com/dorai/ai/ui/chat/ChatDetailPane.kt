@@ -66,6 +66,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
@@ -126,7 +127,7 @@ import dorai.composeapp.generated.resources.composer_stop_voice
 import dorai.composeapp.generated.resources.logo
 import dorai.composeapp.generated.resources.new_chat_content_description
 import dorai.composeapp.generated.resources.waiting_thinking
-import dorai.composeapp.generated.resources.workspace_terminal
+import dorai.composeapp.generated.resources.workspace_tab_terminal
 import io.github.vinceglb.filekit.PlatformFile
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -430,7 +431,7 @@ internal fun ChatDetailPane(
                 IconButton(onClick = { sandboxVisible = true }, modifier = Modifier.size(48.dp)) {
                     Icon(
                         imageVector = Icons.Default.Terminal,
-                        contentDescription = stringResource(Res.string.workspace_terminal),
+                        contentDescription = stringResource(Res.string.workspace_tab_terminal),
                         tint = colors.text,
                     )
                 }
@@ -484,14 +485,19 @@ internal fun ChatDetailPane(
         ) {
             if (sandboxVisible) {
                 // Inline sandbox (Terminal/Files/Packages) over the conversation area (SAND-001).
-                val sandboxViewModel: com.dorai.ai.ui.settings.SandboxViewModel = koinViewModel()
-                val sandboxState by sandboxViewModel.state.collectAsStateWithLifecycle()
-                SandboxTabsContent(
-                    sandboxState = sandboxState,
-                    onSetupSandbox = sandboxViewModel::onSetupSandbox,
-                    onCancelSandbox = sandboxViewModel::onCancelSandbox,
-                    modifier = Modifier.fillMaxSize(),
-                )
+                // Guarded like SandboxTabsContent itself: Koin is unavailable in previews/screenshots.
+                if (LocalInspectionMode.current) {
+                    Box(modifier = Modifier.fillMaxSize())
+                } else {
+                    val sandboxViewModel: com.dorai.ai.ui.settings.SandboxViewModel = koinViewModel()
+                    val sandboxState by sandboxViewModel.state.collectAsStateWithLifecycle()
+                    SandboxTabsContent(
+                        sandboxState = sandboxState,
+                        onSetupSandbox = sandboxViewModel::onSetupSandbox,
+                        onCancelSandbox = sandboxViewModel::onCancelSandbox,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
             } else if (isVoiceRecording) {
                 VoiceOrbSurface(
                     statusText = voiceStatusText,
@@ -901,22 +907,18 @@ private fun VoiceOrbSurface(
                 text = stringResource(Res.string.chat_voice_cancel),
                 color = colors.muted,
                 fontSize = ChatTypography.labelSmall,
-                modifier = Modifier
-                    .widthIn(max = 64.dp)
-                    .maxLines(2)
-                    .wrapContentWidth(),
+                modifier = Modifier.widthIn(max = 64.dp),
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                maxLines = 2,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             )
             Text(
                 text = stringResource(Res.string.composer_stop_voice),
                 color = colors.muted,
                 fontSize = ChatTypography.labelSmall,
-                modifier = Modifier
-                    .widthIn(max = 80.dp)
-                    .maxLines(2)
-                    .wrapContentWidth(),
+                modifier = Modifier.widthIn(max = 80.dp),
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                maxLines = 2,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             )
         }
