@@ -92,7 +92,7 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
 
-internal val TerminalDarkBg = Color(0xFF1E1E1E)
+internal val TerminalDarkBg = DesignTokens.TerminalBackground
 
 internal data class TerminalColors(
     val bg: Color,
@@ -116,10 +116,10 @@ internal fun terminalColors(darkBackground: Boolean = false): TerminalColors {
         return TerminalColors(
             bg = DesignTokens.TerminalBackground,
             inputBg = LocalDesignColorTokens.current.surfaceElevated,
-            text = LocalDesignColorTokens.current.textPrimary,
+            text = Color(0xFFE7ECF2),
             prompt = DesignTokens.PrimaryCyan,
             error = DesignTokens.Error,
-            dimText = LocalDesignColorTokens.current.textTertiary,
+            dimText = Color(0xFFA8B4C4),
         )
     }
     return TerminalColors(
