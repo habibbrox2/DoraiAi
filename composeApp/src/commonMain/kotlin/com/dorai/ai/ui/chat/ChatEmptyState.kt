@@ -241,6 +241,8 @@ private fun ActionShortcutPill(
             color = colors.text,
             fontSize = ChatTypography.labelSmall,
             fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -344,6 +346,8 @@ internal fun ChatEmptyState(
                     fontSize = ChatTypography.labelSmall,
                     lineHeight = ChatTypography.lineHeightTight,
                     fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .clip(RoundedCornerShape(999.dp))
                         .background(colors.primary.copy(alpha = 0.08f))

@@ -106,12 +106,14 @@ internal fun ChatCommandPalette(
         settingsLabel,
     ) {
         buildList {
-            if (q.isEmpty() || "new chat".contains(q) || "new".contains(q)) {
+            // Match the localized labels (plus stable English aliases), so Bengali
+            // typing finds Bengali-named actions instead of matching hidden English.
+            if (q.isEmpty() || matches(newChatLabel, q, "new chat", "new")) {
                 add(PaletteItem("new-chat", newChatLabel, null, Icons.Default.Add, onNewChat))
             }
             if (onOpenModelPicker != null &&
                 (
-                    q.isEmpty() || "switch model".contains(q) || "model".contains(q) ||
+                    q.isEmpty() || matches(switchModelLabel, q, "switch model", "model") ||
                         currentModelName.lowercase().contains(q)
                     )
             ) {
@@ -126,7 +128,7 @@ internal fun ChatCommandPalette(
                 )
             }
             if (onOpenSettings != null &&
-                (q.isEmpty() || "settings".contains(q) || "open settings".contains(q))
+                (q.isEmpty() || matches(settingsLabel, q, "settings", "open settings"))
             ) {
                 add(PaletteItem("settings", settingsLabel, null, Icons.Default.Settings, onOpenSettings))
             }
@@ -283,4 +285,12 @@ internal fun ChatCommandPalette(
             }
         }
     }
+}
+
+/** True when [query] matches the localized [label] or any stable English alias. */
+private fun matches(label: String, query: String, vararg aliases: String): Boolean {
+    val q = query.trim().lowercase()
+    if (q.isEmpty()) return true
+    if (label.lowercase().contains(q)) return true
+    return aliases.any { it.contains(q) }
 }

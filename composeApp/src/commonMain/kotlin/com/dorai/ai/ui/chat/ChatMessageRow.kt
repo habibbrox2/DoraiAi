@@ -184,6 +184,8 @@ internal fun ChatMessageRow(
                                             text = att.fileName ?: att.mimeType,
                                             color = colors.text,
                                             fontSize = ChatTypography.labelSmall,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
                                         )
                                     }
                                 }
