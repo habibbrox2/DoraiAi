@@ -373,20 +373,20 @@ object ScreenshotTestData {
     val v2Conversations = listOf(
         ChatConversationSummary(
             id = "1",
-            title = "à¦¡à¦¾à¦°à§à¦•-à¦®à§‹à¦¡ à¦¸à§à¦‡à¦š",
-            preview = "à¦¸à§‡à¦Ÿà¦¿à¦‚à¦¸ à¦¸à§à¦•à§à¦°à¦¿à¦¨à§‡ à¦¡à¦¾à¦°à§à¦•-à¦®à§‹à¦¡ à¦¸à§à¦‡à¦š à¦¯à§‹à¦— à¦•à¦°à§‹à¥¤",
+            title = "ডার্ক-মোড সুইচ",
+            preview = "সেটিংস স্ক্রিনে ডার্ক-মোড সুইচ যোগ করো।",
             isToday = true,
         ),
         ChatConversationSummary(
             id = "2",
-            title = "à¦•à§‹à¦¨ à¦¡à§‡à¦Ÿà¦¾à¦¬à§‡à¦¸ à¦¨à§‡à¦¬",
-            preview = "à¦²à§‹à¦•à¦¾à¦² à¦¸à§à¦Ÿà§‹à¦°à§‡à¦œà§‡ à¦•à§‹à¦¨ à¦¡à§‡à¦Ÿà¦¾à¦¬à§‡à¦¸ à¦¬à§à¦¯à¦¬à¦¹à¦¾à¦° à¦•à¦°à¦¬?",
+            title = "কোন ডেটাবেস নেব",
+            preview = "লোকাল স্টোরেজে কোন ডেটাবেস ব্যবহার করব?",
             isToday = true,
         ),
         ChatConversationSummary(
             id = "3",
-            title = "à¦¬à§à¦¯à¦°à§à¦¥ à¦Ÿà§‡à¦¸à§à¦Ÿ à¦ à¦¿à¦• à¦•à¦°à¦¾",
-            preview = "à¦Ÿà§‡à¦¸à§à¦Ÿ à¦«à§‡à¦‡à¦² à¦•à¦°à¦›à§‡, à¦¦à§‡à¦–à§‹ à¦¤à§‹à¥¤",
+            title = "ব্যর্থ টেস্ট ঠিক করা",
+            preview = "টেস্ট ফেইল করছে, দেখো তো।",
             isToday = false,
         ),
     )
@@ -395,12 +395,12 @@ object ScreenshotTestData {
         ChatMessageItem(
             id = "1",
             isUser = true,
-            text = "à¦¸à§‡à¦Ÿà¦¿à¦‚à¦¸ à¦¸à§à¦•à§à¦°à¦¿à¦¨à§‡ à¦¡à¦¾à¦°à§à¦•-à¦®à§‹à¦¡ à¦¸à§à¦‡à¦š à¦¯à§‹à¦— à¦•à¦°à§‹à¥¤",
+            text = "সেটিংস স্ক্রিনে ডার্ক-মোড সুইচ যোগ করো।",
         ),
         ChatMessageItem(
             id = "2",
             isUser = false,
-            text = "à¦†à¦—à§‡ à¦¥à¦¿à¦®à§‡à¦° à¦•à§‹à¦¡ à¦ªà¦¡à¦¼à¦›à¦¿, à¦¤à¦¾à¦°à¦ªà¦° à¦¸à§à¦‡à¦šà¦Ÿà¦¿ à¦¯à§‹à¦— à¦•à¦°à¦¬à¥¤",
+            text = "আগে থিমের কোড পড়ছি, তারপর সুইচটি যোগ করব।",
             modelName = "Google Gemini",
             isModelLocal = false,
             toolExecutions = listOf(
@@ -426,11 +426,11 @@ object ScreenshotTestData {
                 ),
             ),
             dynamicUi = DynamicUiModel(
-                title = "Kotlin Multiplatform-à¦ à¦•à¦¾à¦œ à¦•à¦°à§‡ à¦à¦®à¦¨ à¦¤à¦¿à¦¨à¦Ÿà¦¿ à¦…à¦ªà¦¶à¦¨ à¦¨à¦¿à¦šà§‡à¥¤ à¦à¦•à¦Ÿà¦¿ à¦¬à§‡à¦›à§‡ à¦¨à¦¿à¦¨:",
+                title = "Kotlin Multiplatform-এ কাজ করে এমন তিনটি অপশন নিচে। একটি বেছে নিন:",
                 options = listOf(
-                    DynamicUiOption("sq", "SQLDelight", "SQL à¦†à¦—à§‡ à¦²à¦¿à¦–à§à¦¨, à¦Ÿà¦¾à¦‡à¦ª-à¦¸à§‡à¦« à¦•à§‹à¦¡ à¦¤à§ˆà¦°à¦¿ à¦¹à¦¬à§‡"),
-                    DynamicUiOption("room", "Room", "Android-à¦ à¦ªà¦°à¦¿à¦šà¦¿à¦¤, KMP à¦¸à¦®à¦°à§à¦¥à¦¨ à¦¬à¦¾à¦¡à¦¼à¦›à§‡"),
-                    DynamicUiOption("kv", "Key-value store", "à¦¸à¦¹à¦œ à¦¸à§‡à¦Ÿà¦¿à¦‚à¦¸ à¦“ à¦•à§à¦¯à¦¾à¦¶à§‡à¦° à¦œà¦¨à§à¦¯"),
+                    DynamicUiOption("sq", "SQLDelight", "SQL আগে লিখুন, টাইপ-সেফ কোড তৈরি হবে"),
+                    DynamicUiOption("room", "Room", "Android-এ পরিচিত, KMP সমর্থন বাড়ছে"),
+                    DynamicUiOption("kv", "Key-value store", "সহজ সেটিংস ও ক্যাশের জন্য"),
                 ),
                 selectedOptionId = "sq",
                 isLocked = false,
