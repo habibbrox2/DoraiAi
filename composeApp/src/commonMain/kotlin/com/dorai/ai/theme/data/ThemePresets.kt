@@ -70,7 +70,7 @@ object ThemePresets {
         surface = "#1E1038",
         surfaceElevated = "#29184A",
         surfaceRaised = "#35205E",
-        primary = "#D81B60",
+        primary = "#25E2F5",
         accent = "#FFC24B",
         onPrimary = "#FFFFFF",
         onBackground = "#FBE9FF",

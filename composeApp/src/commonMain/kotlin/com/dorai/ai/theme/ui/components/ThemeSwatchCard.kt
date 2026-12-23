@@ -68,7 +68,7 @@ fun ThemeSwatchCard(
         label = "swatchRingWidth",
     )
     val ringColor by animateColorAsState(
-        targetValue = if (selected) DesignTokens.PrimaryCyan else palette.outlineColor,
+        targetValue = if (selected) palette.primaryColor else palette.outlineColor,
         animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium),
         label = "swatchRingColor",
     )
