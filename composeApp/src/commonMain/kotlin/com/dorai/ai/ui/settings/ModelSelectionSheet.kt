@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -201,9 +202,10 @@ internal fun ModelSelection(
                             }
                         }
                     }
-                    Row(
+                    FlowRow(
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        mainAxisSpacing = 8.dp,
+                        crossAxisSpacing = 8.dp,
                     ) {
                         ModelSortOption.entries.forEach { option ->
                             FilterChip(

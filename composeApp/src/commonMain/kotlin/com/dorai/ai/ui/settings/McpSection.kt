@@ -466,9 +466,6 @@ private fun McpServerCard(
             val status = when {
                 !server.isEnabled -> OperationalStatus.Disabled
 
-                server.connectionStatus == McpConnectionStatus.Connected && !server.oauthAuthorized ->
-                    OperationalStatus.Connecting
-
                 server.connectionStatus == McpConnectionStatus.Connected -> OperationalStatus.Connected
 
                 server.connectionStatus == McpConnectionStatus.Connecting -> OperationalStatus.Connecting
@@ -479,9 +476,6 @@ private fun McpServerCard(
             }
             val statusLabel = when {
                 !server.isEnabled -> stringResource(Res.string.settings_mcp_status_disabled)
-
-                server.connectionStatus == McpConnectionStatus.Connected && !server.oauthAuthorized ->
-                    stringResource(Res.string.settings_mcp_auth_failed)
 
                 server.connectionStatus == McpConnectionStatus.Connected ->
                     stringResource(Res.string.settings_mcp_status_connected)
