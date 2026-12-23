@@ -8,9 +8,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import com.dorai.ai.ui.DangerAlert
 import com.dorai.ai.ui.DoraiTypography
-import com.dorai.ai.ui.theme.DesignTokens
+import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.settings_confirm_dialog_cancel
 import org.jetbrains.compose.resources.stringResource
@@ -47,9 +46,10 @@ fun SettingsConfirmationDialog(
     dismissLabel: String? = null,
     enabled: Boolean = true,
     /** Override for non-destructive confirmations (e.g. opting into a plugin). */
-    confirmColor: Color = DangerAlert,
+    confirmColor: Color = Color.Unspecified,
 ) {
     val resolvedDismissLabel = dismissLabel ?: stringResource(Res.string.settings_confirm_dialog_cancel)
+    val effectiveConfirmColor = if (confirmColor == Color.Unspecified) LocalDesignColorTokens.current.error else confirmColor
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = modifier,
@@ -60,8 +60,8 @@ fun SettingsConfirmationDialog(
                 onClick = onConfirm,
                 enabled = enabled,
                 colors = ButtonDefaults.textButtonColors(
-                    contentColor = confirmationConfirmColor(enabled, confirmColor),
-                    disabledContentColor = confirmationConfirmColor(false, confirmColor),
+                    contentColor = confirmationConfirmColor(enabled, effectiveConfirmColor),
+                    disabledContentColor = confirmationConfirmColor(false, effectiveConfirmColor),
                 ),
                 modifier = Modifier.defaultMinSize(minHeight = DesignTokens.MinTouchTarget),
             ) {
