@@ -30,7 +30,6 @@ import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Terminal
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -58,10 +57,12 @@ import com.dorai.ai.ui.components.v2.ActionButton
 import com.dorai.ai.ui.components.v2.ActionButtonVariant
 import com.dorai.ai.ui.components.v2.DoraiProviderBadge
 import com.dorai.ai.ui.components.v2.DoraiStatusBadge
-import com.dorai.ai.ui.theme.DoraiShapes
+import com.dorai.ai.ui.DoraiShapes
+import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.app_updated_recently
+import dorai.composeapp.generated.resources.chat_auto_model
 import dorai.composeapp.generated.resources.chat_untitled
 import dorai.composeapp.generated.resources.home_cancel_sandbox
 import dorai.composeapp.generated.resources.home_continue_project
@@ -200,7 +201,7 @@ fun DoraiHomeScreen(
                 if (widthClass == DoraiWindowWidthClass.Compact) {
                     Column(verticalArrangement = Arrangement.spacedBy(DoraiSpacing.MD)) {
                         ContinueOrSetupCard(state, onNavigateToWorkspace)
-                        AgentActivityCard(state, onNavigateToWorkspace)
+                        AgentActivityCard(state, onNavigateToWorkspace, onNavigateToChat)
                         QuickStartCard(onNavigateToChat, onNavigateToWorkspace, onOpenModels)
                         StatusCard(state, onStartSandbox, onCancelSandbox)
                     }
@@ -214,7 +215,7 @@ fun DoraiHomeScreen(
                                 ContinueOrSetupCard(state, onNavigateToWorkspace)
                             }
                             Box(modifier = Modifier.weight(1f)) {
-                                AgentActivityCard(state, onNavigateToWorkspace)
+                                AgentActivityCard(state, onNavigateToWorkspace, onNavigateToChat)
                             }
                         }
                         Row(
@@ -372,6 +373,7 @@ private fun ContinueOrSetupCard(
 private fun AgentActivityCard(
     state: HomeUiState,
     onNavigateToWorkspace: () -> Unit,
+    onNavigateToChat: () -> Unit,
 ) {
     val colors = LocalDoraiColors.current
     val shape = DoraiShapes.card
@@ -434,15 +436,11 @@ private fun AgentActivityCard(
 
         if (state.waitingApprovalCount > 0) {
             ActionButton(
+                text = stringResource(Res.string.home_review_approvals),
                 onClick = onNavigateToChat,
                 variant = ActionButtonVariant.SECONDARY,
                 modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(
-                    text = stringResource(Res.string.home_review_approvals),
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
+            )
         } else {
             Text(
                 text = stringResource(Res.string.home_no_approvals),
