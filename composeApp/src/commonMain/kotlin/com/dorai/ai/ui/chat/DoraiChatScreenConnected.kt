@@ -282,10 +282,12 @@ fun DoraiChatScreenConnected(
         }
     }
 
-    // Ported from legacy ChatScreen: error toast auto-dismisses after 6s.
-    // DoraiChatScreen renders the badge; this only clears the VM state.
+    // Ported from legacy ChatScreen: the plain error toast auto-dismisses after 6s.
+    // The free-provider suggestions panel is a recovery surface, not a toast, so it
+    // stays until the user dismisses it or retries successfully.
     LaunchedEffect(uiState.error) {
         if (uiState.error == null) return@LaunchedEffect
+        if (uiState.showFreeProviderSuggestions) return@LaunchedEffect
         kotlinx.coroutines.delay(6000)
         uiState.actions.clearError()
     }

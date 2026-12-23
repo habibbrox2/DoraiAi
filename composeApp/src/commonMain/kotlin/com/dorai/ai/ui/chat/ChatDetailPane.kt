@@ -708,6 +708,7 @@ internal fun ChatDetailPane(
                     FreeProviderSuggestionsPanel(
                         error = error,
                         retry = { onRetryError?.invoke() },
+                        onDismiss = { onDismissError?.invoke() },
                     )
                 }
             } else if (error != null) {
