@@ -626,11 +626,11 @@ fun DoraiChatScreenConnected(
                         }
                         val shape = RoundedCornerShape(12.dp)
 
-                        Row(
+                                Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(shape)
-                                .background(if (isSelected) colors.surface2 else colors.surface)
+                                .background(if (isSelected) colors.primary else colors.surface)
                                 .border(1.dp, if (isSelected) colors.primary else colors.line, shape)
                                 .selectable(selected = isSelected, role = Role.RadioButton) {
                                     uiState.actions.selectService(serviceEntry.instanceId)
@@ -645,7 +645,7 @@ fun DoraiChatScreenConnected(
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
                                         text = providerDisplayName,
-                                        color = colors.text,
+                                        color = if (isSelected) colors.onPrimary else colors.text,
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.SemiBold,
                                         maxLines = 1,
@@ -670,7 +670,7 @@ fun DoraiChatScreenConnected(
                             if (isSelected && !autoSelected &&
                                 pickerModels.none { it.id == activeService?.modelId }
                             ) {
-                                DoraiStatusBadge(text = stringResource(Res.string.chat_active_badge), color = colors.ok)
+                                DoraiStatusBadge(text = stringResource(Res.string.chat_active_badge), color = colors.primary)
                             }
                         }
                     }
@@ -805,7 +805,7 @@ fun DoraiChatScreenConnected(
                                 }
                                 // Auto owns the single "Active" badge while it is selected (F2).
                                 if (isActiveModel && !autoSelected) {
-                                    DoraiStatusBadge(text = stringResource(Res.string.chat_active_badge), color = colors.ok)
+                                    DoraiStatusBadge(text = stringResource(Res.string.chat_active_badge), color = colors.primary)
                                 }
                             }
                         }

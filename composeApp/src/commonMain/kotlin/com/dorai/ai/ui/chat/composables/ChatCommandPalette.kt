@@ -240,7 +240,7 @@ internal fun ChatCommandPalette(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(if (selected) colors.surface2 else colors.surface)
+                                    .background(if (selected) colors.primary else colors.surface)
                                     .defaultMinSize(minHeight = 48.dp)
                                     .clickable(
                                         role = Role.Button,
@@ -253,13 +253,13 @@ internal fun ChatCommandPalette(
                                 Icon(
                                     imageVector = item.icon,
                                     contentDescription = null,
-                                    tint = colors.primary,
+                                    tint = if (selected) colors.onPrimary else colors.primary,
                                     modifier = Modifier.size(20.dp),
                                 )
                                 Column {
                                     Text(
                                         text = item.title,
-                                        color = colors.text,
+                                        color = if (selected) colors.onPrimary else colors.text,
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.Medium,
                                         maxLines = 1,

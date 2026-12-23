@@ -380,10 +380,10 @@ private fun ConversationItemRow(
             .fillMaxWidth()
             .defaultMinSize(minHeight = 48.dp)
             .clip(itemShape)
-            .background(if (isActive) colors.surface2 else Color.Transparent)
+            .background(if (isActive) colors.primary else Color.Transparent)
             .border(
                 width = 1.dp,
-                color = if (isActive) colors.primary.copy(alpha = 0.6f) else Color.Transparent,
+                color = if (isActive) colors.primary else Color.Transparent,
                 shape = itemShape,
             )
             .clickable(onClick = onOpen, role = Role.Button, onClickLabel = displayTitle)
@@ -394,7 +394,7 @@ private fun ConversationItemRow(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = displayTitle,
-                    color = if (isActive) colors.primary else colors.text,
+                    color = if (isActive) colors.onPrimary else colors.text,
                     fontSize = 13.5.sp,
                     lineHeight = 19.sp,
                     fontWeight = if (isActive) FontWeight.Bold else FontWeight.SemiBold,
