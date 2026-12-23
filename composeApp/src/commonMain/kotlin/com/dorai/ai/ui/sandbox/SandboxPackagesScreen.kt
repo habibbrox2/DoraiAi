@@ -231,7 +231,8 @@ private fun PackagesList(
         }
         LazyColumn(
             modifier = Modifier
-                .fillMaxSize()
+                .weight(1f)
+                .fillMaxWidth()
                 .semantics { liveRegion = LiveRegionMode.Polite },
         ) {
             items(entries, key = { "${it.name}@${it.version}" }) { entry ->
