@@ -97,13 +97,15 @@ fun DoraiWorkspaceScreenConnected(
     val gitStatusByPath = remember(gitState.changes) {
         gitState.changes.associate { it.path to it.status }
     }
-    val explorerFiles = remember(filesState.entries, gitStatusByPath) {
+    val explorerFiles = remember(filesState.entries, gitStatusByPath, editorState.editor) {
+        val openPath = (editorState.editor as? EditorState.Loaded)?.path
         filesState.entries.map { entry ->
             ProjectFile(
                 path = entry.path,
                 name = entry.name,
                 isDirectory = entry.isDirectory,
                 gitStatus = gitStatusByPath[entry.path],
+                isCurrentFile = entry.path == openPath,
             )
         }
     }

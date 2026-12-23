@@ -44,6 +44,7 @@ import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.ui.components.v2.DoraiDiffBlock
 import com.dorai.ai.ui.components.v2.DoraiModalSheet
+import com.dorai.ai.ui.handCursor
 import com.dorai.ai.workspace.WorkspaceGitChange
 import com.dorai.ai.workspace.WorkspaceGitDiff
 import com.dorai.ai.workspace.WorkspaceGitError
@@ -67,7 +68,8 @@ import dorai.composeapp.generated.resources.workspace_git_stage
 import dorai.composeapp.generated.resources.workspace_git_staged
 import dorai.composeapp.generated.resources.workspace_git_unstage
 import dorai.composeapp.generated.resources.workspace_git_unstaged
-import dorai.composeapp.generated.resources.workspace_projects_cancel_create
+import dorai.composeapp.generated.resources.action_cancel
+import dorai.composeapp.generated.resources.action_close
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -210,8 +212,8 @@ fun WorkspaceGitPanel(
                     )
                 }
                 Spacer(modifier = Modifier.height(DoraiSpacing.MD))
-                TextButton(onClick = onClearDiff, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(Res.string.workspace_projects_cancel_create), color = sheetColors.primary)
+                TextButton(onClick = onClearDiff, modifier = Modifier.fillMaxWidth().handCursor()) {
+                    Text(stringResource(Res.string.action_close), color = sheetColors.primary)
                 }
             }
         }
@@ -234,9 +236,9 @@ fun WorkspaceGitPanel(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { discardPath = null }) {
+                TextButton(onClick = { discardPath = null }, modifier = Modifier.handCursor()) {
                     Text(
-                        text = stringResource(Res.string.workspace_projects_cancel_create),
+                        text = stringResource(Res.string.action_cancel),
                         color = colors.muted,
                     )
                 }
