@@ -460,31 +460,37 @@ private fun ListItemRow(
 private fun TableBlock(block: Table) {
     val tokens = LocalDesignColorTokens.current
     Column(Modifier.padding(vertical = 4.dp)) {
-        if (block.headers.any { it.isNotEmpty() }) {
-            Row {
-                block.headers.forEachIndexed { i, cell ->
-                    InlineContent(
-                        inlines = cell,
-                        style = DoraiTypography.bodyLarge.copy(fontWeight = FontWeight.Bold),
-                        textAlign = alignTextFor(block.alignments.getOrNull(i)),
-                        modifier = Modifier.weight(1f).padding(4.dp),
-                    )
+        // Wide model-emitted tables scroll horizontally instead of squeezing every
+        // column to an equal, unreadable width on a phone.
+        Box(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
+            Column {
+                if (block.headers.any { it.isNotEmpty() }) {
+                    Row {
+                        block.headers.forEachIndexed { i, cell ->
+                            InlineContent(
+                                inlines = cell,
+                                style = DoraiTypography.bodyLarge.copy(fontWeight = FontWeight.Bold),
+                                textAlign = alignTextFor(block.alignments.getOrNull(i)),
+                                modifier = Modifier.widthIn(min = 72.dp).padding(4.dp),
+                            )
+                        }
+                    }
+                    HorizontalDivider()
                 }
-            }
-            HorizontalDivider()
-        }
-        // Cap rendered rows: a pathological model-emitted table would otherwise expand into
-        // thousands of InlineContent subtrees and stall composition on low-end devices.
-        val visibleRows = if (block.rows.size > MAX_TABLE_ROWS) block.rows.subList(0, MAX_TABLE_ROWS) else block.rows
-        for (row in visibleRows) {
-            Row {
-                row.forEachIndexed { i, cell ->
-                    InlineContent(
-                        inlines = cell,
-                        style = DoraiTypography.bodyLarge,
-                        textAlign = alignTextFor(block.alignments.getOrNull(i)),
-                        modifier = Modifier.weight(1f).padding(4.dp),
-                    )
+                // Cap rendered rows: a pathological model-emitted table would otherwise expand into
+                // thousands of InlineContent subtrees and stall composition on low-end devices.
+                val visibleRows = if (block.rows.size > MAX_TABLE_ROWS) block.rows.subList(0, MAX_TABLE_ROWS) else block.rows
+                for (row in visibleRows) {
+                    Row {
+                        row.forEachIndexed { i, cell ->
+                            InlineContent(
+                                inlines = cell,
+                                style = DoraiTypography.bodyLarge,
+                                textAlign = alignTextFor(block.alignments.getOrNull(i)),
+                                modifier = Modifier.widthIn(min = 72.dp).padding(4.dp),
+                            )
+                        }
+                    }
                 }
             }
         }

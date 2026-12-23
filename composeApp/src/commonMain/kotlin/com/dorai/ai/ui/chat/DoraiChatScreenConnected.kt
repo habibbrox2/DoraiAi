@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -820,7 +821,9 @@ fun DoraiChatScreenConnected(
                         showModelPicker = false
                         onNavigateToSettings()
                     },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .defaultMinSize(minHeight = ChatSpacing.minTouchTarget),
                 ) {
                     Text(
                         text = stringResource(Res.string.chat_manage_providers),
@@ -883,33 +886,36 @@ fun DoraiChatScreenConnected(
 
                 Spacer(modifier = Modifier.height(ChatSpacing.sm))
 
-                // File row
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(colors.surface2)
-                        .border(1.dp, colors.line, RoundedCornerShape(12.dp))
-                        .clickable(role = Role.Button, onClickLabel = stringResource(Res.string.chat_attach_file)) {
-                            showAttachSheet = false
-                            filePickerLauncher?.launch()
-                        }
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Icon(
-                        painter = painterResource(Res.drawable.ic_file),
-                        contentDescription = null,
-                        tint = colors.primary,
-                        modifier = Modifier.size(20.dp),
-                    )
-                    Text(
-                        text = stringResource(Res.string.chat_attach_file),
-                        color = colors.text,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold,
-                    )
+                // File row — only offered when the active service accepts files and a
+                // picker launcher exists; otherwise it would be a tap that does nothing.
+                if (filePickerLauncher != null) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(colors.surface2)
+                            .border(1.dp, colors.line, RoundedCornerShape(12.dp))
+                            .clickable(role = Role.Button, onClickLabel = stringResource(Res.string.chat_attach_file)) {
+                                showAttachSheet = false
+                                filePickerLauncher?.launch()
+                            }
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_file),
+                            contentDescription = null,
+                            tint = colors.primary,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Text(
+                            text = stringResource(Res.string.chat_attach_file),
+                            color = colors.text,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(ChatSpacing.md))

@@ -4,6 +4,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -339,7 +340,10 @@ internal fun ChatHistoryPane(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End,
                 ) {
-                    TextButton(onClick = { renamingConv = null }) {
+                    TextButton(
+                        onClick = { renamingConv = null },
+                        modifier = Modifier.defaultMinSize(minHeight = ChatSpacing.minTouchTarget),
+                    ) {
                         Text(stringResource(Res.string.settings_memories_edit_cancel))
                     }
                     Button(
@@ -351,6 +355,7 @@ internal fun ChatHistoryPane(
                             renamingConv = null
                         },
                         enabled = newTitle.trim().isNotBlank(),
+                        modifier = Modifier.defaultMinSize(minHeight = ChatSpacing.minTouchTarget),
                     ) {
                         Text(stringResource(Res.string.settings_memories_edit_save))
                     }
@@ -386,7 +391,12 @@ private fun ConversationItemRow(
                 color = if (isActive) colors.primary else Color.Transparent,
                 shape = itemShape,
             )
-            .clickable(onClick = onOpen, role = Role.Button, onClickLabel = displayTitle)
+            .selectable(
+                selected = isActive,
+                role = Role.Button,
+                onClickLabel = displayTitle,
+                onClick = onOpen,
+            )
             .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
