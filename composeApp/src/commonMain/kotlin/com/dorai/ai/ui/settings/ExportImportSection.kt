@@ -358,12 +358,17 @@ internal fun ExportImportSection(
         }
 
         Spacer(Modifier.height(8.dp))
-        CloudVaultCard(
-            onBackup = { onCloudBackup?.invoke(it) },
-            onRestore = { onCloudRestore?.invoke(it) },
-            isSyncing = isCloudSyncing,
-            syncStatusMessage = cloudSyncStatus,
-        )
+        // The Cloud Vault card is only rendered when real backup/restore callbacks are wired.
+        // DoraiCloudSection (above) hosts the single, wired encrypted-sync UI; this duplicate
+        // card had all callbacks null, so its Backup/Restore buttons did nothing.
+        if (onCloudBackup != null || onCloudRestore != null) {
+            CloudVaultCard(
+                onBackup = { onCloudBackup?.invoke(it) },
+                onRestore = { onCloudRestore?.invoke(it) },
+                isSyncing = isCloudSyncing,
+                syncStatusMessage = cloudSyncStatus,
+            )
+        }
     }
 }
 
