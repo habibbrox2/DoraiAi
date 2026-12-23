@@ -87,6 +87,14 @@ import dorai.composeapp.generated.resources.workspace_git_unavailable
 import dorai.composeapp.generated.resources.workspace_last_updated
 import dorai.composeapp.generated.resources.workspace_new_project
 import dorai.composeapp.generated.resources.workspace_open_with
+import dorai.composeapp.generated.resources.workspace_project_more_options
+import dorai.composeapp.generated.resources.workspace_projects_delete_confirm
+import dorai.composeapp.generated.resources.workspace_projects_delete_confirm_btn
+import dorai.composeapp.generated.resources.workspace_projects_delete_title
+import dorai.composeapp.generated.resources.workspace_projects_new_placeholder
+import dorai.composeapp.generated.resources.workspace_projects_rename_confirm
+import dorai.composeapp.generated.resources.workspace_projects_rename_confirm_btn
+import dorai.composeapp.generated.resources.workspace_projects_rename_title
 import dorai.composeapp.generated.resources.workspace_ready_desc
 import dorai.composeapp.generated.resources.workspace_ready_title
 import dorai.composeapp.generated.resources.workspace_sandbox_install_action
