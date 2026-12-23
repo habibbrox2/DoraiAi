@@ -7,6 +7,7 @@ import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -231,11 +232,12 @@ internal fun ToggleableHeadline(
         modifier = Modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = 48.dp)
-            .clickable(
+            .toggleable(
+                value = checked,
                 interactionSource = switchInteractionSource,
                 indication = LocalIndication.current,
                 role = Role.Switch,
-            ) { onCheckedChange(!checked) }
+            ) { onCheckedChange(it) }
             .handCursor(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
