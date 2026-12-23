@@ -1504,6 +1504,7 @@
     <string name="settings_configured_services_format">%1$dটি কনফিগার করা পরিষেবা</string>
     <string name="settings_section_header_prefix">সেটিংস / </string>
     <string name="settings_page_general_description">আপনার ওয়ার্কস্পেস পছন্দসমূহ ও অ্যাপ্লিকেশনের আচরণ পরিচালনা করুন।</string>
+    <string name="settings_page_home_description">মডেল, টুল, চেহারা, অ্যাকাউন্ট এবং আরও অনেক কিছু।</string>
     <string name="settings_page_appearance_description">ভিজ্যুয়াল অভিজ্ঞতা, থিম ও অ্যাক্সেসিবিলিটি টিউন করুন।</string>
     <string name="settings_page_agent_description">এজেন্টের আচরণ, রিজনিং ও মডেল ডিফল্ট কনফিগার করুন।</string>
     <string name="settings_page_services_description">প্রোভাইডার সংযুক্ত করুন এবং DORAI AI-এর জন্য উপলব্ধ মডেল পরিচালনা করুন।</string>

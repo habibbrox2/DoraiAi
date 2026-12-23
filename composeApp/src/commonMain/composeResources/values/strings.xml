@@ -1558,6 +1558,7 @@
     <string name="settings_configured_services_format">%1$d configured services</string>
     <string name="settings_section_header_prefix">SETTINGS / </string>
     <string name="settings_page_general_description">Manage your workspace preferences and application behavior.</string>
+    <string name="settings_page_home_description">Models, tools, appearance, account and more.</string>
     <string name="settings_page_appearance_description">Tune the visual experience, theme, and accessibility.</string>
     <string name="settings_page_agent_description">Configure agent behavior, reasoning, and model defaults.</string>
     <string name="settings_page_services_description">Connect providers and manage the models available to DORAI AI.</string>

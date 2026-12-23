@@ -161,6 +161,7 @@ import dorai.composeapp.generated.resources.settings_page_account_description
 import dorai.composeapp.generated.resources.settings_page_agent_description
 import dorai.composeapp.generated.resources.settings_page_appearance_description
 import dorai.composeapp.generated.resources.settings_page_general_description
+import dorai.composeapp.generated.resources.settings_page_home_description
 import dorai.composeapp.generated.resources.settings_page_mcp_description
 import dorai.composeapp.generated.resources.settings_page_services_description
 import dorai.composeapp.generated.resources.settings_page_tools_description
@@ -521,7 +522,7 @@ private fun SettingsHome(
                     )
                     Spacer(modifier = Modifier.height(DoraiSpacing.XS))
                     Text(
-                        text = stringResource(Res.string.settings_page_general_description),
+                        text = stringResource(Res.string.settings_page_home_description),
                         color = colors.muted,
                         fontSize = 14.sp,
                         lineHeight = 20.sp,
