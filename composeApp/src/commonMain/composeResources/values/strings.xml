@@ -856,7 +856,7 @@
 
     <!-- 2027 Premium theme engine (Appearance) -->
     <string name="appearance_match_device">Match Device</string>
-    <string name="appearance_match_device_desc">Follow this device's light or dark appearance. Your accent color stays the same.</string>
+    <string name="appearance_match_device_desc">Follow this device's light or dark appearance. Your chosen accent is kept only when the preset matches the device's light or dark mode; otherwise the matching light or dark accent is used.</string>
     <string name="appearance_presets">Theme presets</string>
 
     <!-- Dashboard -->

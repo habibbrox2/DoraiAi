@@ -648,7 +648,7 @@
     <string name="settings_tab_account">অ্যাকাউন্ট ও প্ল্যান</string>
     <!-- 2027 Premium theme engine (Appearance) -->
     <string name="appearance_match_device">ডিভাইসের সাথে মেলান</string>
-    <string name="appearance_match_device_desc">এই ডিভাইসের হালকা বা গাঢ় চেহারা অনুসরণ করুন। আপনার অ্যাকসেন্ট রঙ একই থাকবে।</string>
+    <string name="appearance_match_device_desc">এই ডিভাইসের হালকা বা গাঢ় চেহারা অনুসরণ করুন। প্রিসেটটি ডিভাইসের হালকা বা গাঢ় মোডের সাথে মিললে আপনার বেছে নেওয়া অ্যাকসেন্ট থাকবে; নাহলে মিলে যাওয়া হালকা বা গাঢ় অ্যাকসেন্ট ব্যবহৃত হবে।</string>
     <string name="appearance_presets">থিম প্রিসেট</string>
 
     <!-- UI v2 Navigation & Shell -->
