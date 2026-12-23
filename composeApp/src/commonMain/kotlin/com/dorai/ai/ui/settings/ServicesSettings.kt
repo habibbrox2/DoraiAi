@@ -114,15 +114,9 @@ import com.dorai.ai.inference.ModelImportError
 import com.dorai.ai.inference.calculateDevicePerformance
 import com.dorai.ai.inference.estimateGpuMemoryMb
 import com.dorai.ai.network.dtos.SponsorsResponseDto
-import com.dorai.ai.ui.AccentPrimary
-import com.dorai.ai.ui.BorderSoft
-import com.dorai.ai.ui.CardFill
-import com.dorai.ai.ui.DangerAlert
-import com.dorai.ai.ui.DoraiClearableTextField
-import com.dorai.ai.ui.DoraiShapes
 import com.dorai.ai.ui.DoraiTypography
-import com.dorai.ai.ui.SurfaceRaised
-import com.dorai.ai.ui.WarningAmber
+import com.dorai.ai.ui.DoraiShapes
+import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.components.CapabilityCountCard
 import com.dorai.ai.ui.components.DoraiSlider
 import com.dorai.ai.ui.components.OperationalStatus
@@ -274,7 +268,7 @@ internal fun FreeSettings(
             Text(
                 text = stringResource(Res.string.settings_free_tier_title),
                 style = DoraiTypography.titleMedium,
-                color = AccentPrimary,
+                color = LocalDesignColorTokens.current.primary,
             )
 
             Spacer(Modifier.height(6.dp))
@@ -469,7 +463,7 @@ private fun OwnerProfileCard(profile: SupportProfile) {
                 modifier = Modifier
                     .size(48.dp)
                     .clip(CircleShape)
-                    .background(SurfaceRaised),
+                    .color = LocalDesignColorTokens.current.surfaceRaised,
                 contentAlignment = Alignment.Center,
             ) {
                 // Local branded avatar — no network dependency (Plan 5, Phase 3).
@@ -535,7 +529,7 @@ private fun SponsorTile(profile: SupportProfile, tileWidth: Dp) {
             modifier = Modifier
                 .size(40.dp)
                 .clip(CircleShape)
-                .background(SurfaceRaised),
+                .color = LocalDesignColorTokens.current.surfaceRaised,
             contentAlignment = Alignment.Center,
         ) {
             if (profile.avatarUrl != null) {
@@ -552,7 +546,7 @@ private fun SponsorTile(profile: SupportProfile, tileWidth: Dp) {
                 Text(
                     text = profile.name.take(1).uppercase(),
                     style = DoraiTypography.titleMedium,
-                    color = AccentPrimary,
+                    color = LocalDesignColorTokens.current.primary,
                 )
             }
         }
@@ -864,7 +858,7 @@ private fun ProviderGroupHeader(title: String) {
     Text(
         text = title,
         style = DoraiTypography.labelLarge,
-        color = AccentPrimary,
+        color = LocalDesignColorTokens.current.primary,
         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 6.dp),
     )
 }
@@ -1174,16 +1168,16 @@ private fun ConfiguredServiceCardContent(
                 ) {
                     OutlinedButton(
                         onClick = { showRemoveConfirm = true },
-                        border = BorderStroke(1.dp, DangerAlert.copy(alpha = 0.45f)),
+                        border = BorderStroke(1.dp, LocalDesignColorTokens.current.error.copy(alpha = 0.45f)),
                         colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = DangerAlert,
+                            contentColor = LocalDesignColorTokens.current.error,
                         ),
                         shape = RoundedCornerShape(999.dp),
                         modifier = Modifier.handCursor(),
                     ) {
                         Text(
                             text = stringResource(Res.string.settings_remove_service),
-                            color = DangerAlert,
+                            color = LocalDesignColorTokens.current.error,
                         )
                     }
                 }
@@ -1244,7 +1238,7 @@ private fun ServiceSettings(
 
     Spacer(Modifier.height(8.dp))
 
-    val linkColor = AccentPrimary
+    val linkColor = LocalDesignColorTokens.current.primary
 
     val copyApiKeyPromptString = stringResource(Res.string.settings_sign_in_copy_api_key_from)
     val annotatedString = remember(apiKeyUrl, apiKeyUrlDisplay) {
@@ -1326,7 +1320,7 @@ private fun ModelFetchFeedback(
                 Text(
                     text = error,
                     style = DoraiTypography.bodySmall,
-                    color = DangerAlert,
+                    color = LocalDesignColorTokens.current.error,
                 )
                 TextButton(
                     onClick = onRetry,
@@ -1485,7 +1479,7 @@ private fun OpenAICompatibleSettings(
 
     Spacer(Modifier.height(8.dp))
 
-    val linkColor = AccentPrimary
+    val linkColor = LocalDesignColorTokens.current.primary
     val setupOllamaText = stringResource(Res.string.settings_openai_compatible_setup_ollama)
     val orOtherServiceText = stringResource(Res.string.settings_openai_compatible_or_other_service)
     val providersText = stringResource(Res.string.settings_openai_compatible_providers)
@@ -1509,7 +1503,7 @@ private fun OpenAICompatibleSettings(
         }
     }
     if (isNvidia) {
-        val linkColor = AccentPrimary
+        val linkColor = LocalDesignColorTokens.current.primary
         val annotatedNvidia = remember(linkColor) {
             buildAnnotatedString {
                 append("Build and deploy with NVIDIA NIM microservices at ")
@@ -1729,7 +1723,7 @@ private fun LiteRTSettings(
                 },
             ),
             style = DoraiTypography.bodySmall,
-            color = DangerAlert,
+            color = LocalDesignColorTokens.current.error,
         )
     }
 
@@ -1794,7 +1788,7 @@ private fun LiteRTSettings(
                 },
             ),
             style = DoraiTypography.bodySmall,
-            color = DangerAlert,
+            color = LocalDesignColorTokens.current.error,
         )
     }
 
@@ -1838,8 +1832,8 @@ private fun LocalModelCard(
             .fillMaxWidth()
             .padding(vertical = 4.dp)
             .clip(DoraiShapes.xs)
-            .background(SurfaceRaised, DoraiShapes.xs)
-            .border(BorderStroke(1.dp, BorderSoft), DoraiShapes.xs),
+            .background(LocalDesignColorTokens.current.surfaceRaised, DoraiShapes.xs)
+            .border(BorderStroke(1.dp, LocalDesignColorTokens.current.borderSoft), DoraiShapes.xs),
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(
@@ -2046,13 +2040,13 @@ private fun ConnectionStatusIndicator(status: ConnectionStatus, onOpenAppPermiss
                     imageVector = Icons.Default.Warning,
                     contentDescription = null,
                     modifier = Modifier.size(16.dp),
-                    tint = DangerAlert,
+                    tint = LocalDesignColorTokens.current.error,
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
                     text = errorMessage,
                     style = DoraiTypography.bodySmall,
-                    color = DangerAlert,
+                    color = LocalDesignColorTokens.current.error,
                 )
             }
             if (status == ConnectionStatus.ErrorLocalNetworkDenied) {

@@ -37,9 +37,7 @@ import com.dorai.ai.skills.RegistrySkillEntry
 import com.dorai.ai.skills.SkillManifest
 import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.LocalDoraiColors
-import com.dorai.ai.ui.BorderSoft
 import com.dorai.ai.ui.DoraiTypography
-import com.dorai.ai.ui.SurfaceRaised
 import com.dorai.ai.ui.components.DoraiSearchField
 import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
@@ -174,8 +172,8 @@ private fun ToolItem(
     onToggle: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val cardBg = SurfaceRaised.copy(alpha = 0.5f)
-    val cardBorder = BorderStroke(1.dp, BorderSoft)
+    val cardBg = LocalDesignColorTokens.current.surfaceRaised.copy(alpha = 0.5f)
+    val cardBorder = BorderStroke(1.dp, LocalDesignColorTokens.current.borderSoft)
     val cardShape = SettingsShapes.card
 
     Card(
@@ -217,10 +215,10 @@ private fun ToolItem(
                 checked = tool.isEnabled,
                 onCheckedChange = null,
                 colors = androidx.compose.material3.SwitchDefaults.colors(
-                    checkedThumbColor = com.dorai.ai.ui.AccentPrimary,
-                    checkedTrackColor = com.dorai.ai.ui.AccentPrimary.copy(alpha = 0.3f),
+                    checkedThumbColor = LocalDesignColorTokens.current.primary,
+                    checkedTrackColor = LocalDesignColorTokens.current.primary.copy(alpha = 0.3f),
                     uncheckedThumbColor = LocalDesignColorTokens.current.textSecondary,
-                    uncheckedTrackColor = BorderSoft.copy(alpha = 0.5f),
+                    uncheckedTrackColor = LocalDesignColorTokens.current.borderSoft.copy(alpha = 0.5f),
                 ),
             )
         }
