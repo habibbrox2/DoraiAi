@@ -242,6 +242,8 @@
     <string name="settings_memories_edit_title">Edit memory</string>
     <string name="settings_memories_edit_save">Save</string>
     <string name="settings_memories_edit_cancel">Cancel</string>
+    <string name="settings_memories_delete_title">Delete memory</string>
+    <string name="settings_memories_delete_confirm">Deleting a memory cannot be undone. Are you sure?</string>
     <string name="settings_memory_instructions">Memory Instructions</string>
     <string name="settings_memory_instructions_description">Instructions that guide how the AI uses and manages memories across conversations.</string>
     <string name="settings_memory_instructions_placeholder">Enter memory instructions…</string>
@@ -250,6 +252,9 @@
     <string name="settings_scheduled_tasks_description">Tasks scheduled by the AI for future execution. Ask the AI to remind you or run something later to create scheduled tasks.</string>
     <string name="settings_scheduled_tasks_empty">No scheduled tasks yet. Ask the agent to remind you or run something later.</string>
     <string name="settings_scheduled_tasks_cancel">Cancel task</string>
+    <string name="settings_scheduled_tasks_delete_title">Delete scheduled task</string>
+    <string name="settings_scheduled_tasks_delete_confirm">Deleting a scheduled task cannot be undone. Are you sure?</string>
+    <string name="settings_scheduled_tasks_delete_confirm_btn">Delete</string>
     <string name="settings_task_details_trigger">Trigger</string>
     <string name="settings_task_details_status">Status</string>
     <string name="settings_task_details_scheduled_for">Scheduled for</string>

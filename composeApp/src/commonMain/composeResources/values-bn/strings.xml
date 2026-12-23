@@ -94,6 +94,8 @@
     <string name="settings_memories_edit_title">স্মৃতি সম্পাদনা</string>
     <string name="settings_memories_edit_save">সংরক্ষণ করুন</string>
     <string name="settings_memories_edit_cancel">বাতিল</string>
+    <string name="settings_memories_delete_title">স্মৃতি মুছুন</string>
+    <string name="settings_memories_delete_confirm">একটি স্মৃতি মুছে ফেললে ফিরিয়ে আনা যাবে না। নিশ্চিত?</string>
     <string name="settings_memory_instructions">স্মৃতি নির্দেশনা</string>
     <string name="settings_memory_instructions_description">কথোপকথনের জুড়ে AI কীভাবে স্মৃতি ব্যবহার ও পরিচালনা করবে সেটি নির্দেশকারী নির্দেশনা।</string>
     <string name="settings_memory_instructions_placeholder">স্মৃতি নির্দেশনা লিখুন…</string>
@@ -110,6 +112,8 @@
     <string name="settings_scheduled_tasks_description">AI দ্বারা ভবিষ্যতে সম্পাদনের জন্য নির্ধারিত কাজ। নির্ধারিত কাজ তৈরি করতে AI কে আপনাকে মনে করিয়ে দিতে বা পরে কিছু চালাতে বলুন।</string>
     <string name="settings_scheduled_tasks_empty">এখনও কোনো নির্ধারিত কাজ নেই। এজেন্টকে পরে আপনাকে মনে করিয়ে দিতে বা কিছু চালাতে বলুন।</string>
     <string name="settings_scheduled_tasks_cancel">কাজ বাতিল করুন</string>
+    <string name="settings_scheduled_tasks_delete_title">নির্ধারিত কাজ মুছুন</string>
+    <string name="settings_scheduled_tasks_delete_confirm">একটি নির্ধারিত কাজ মুছে ফেললে ফিরিয়ে আনা যাবে না। নিশ্চিত?</string>
     <string name="settings_soul_reset">রিসেট</string>
     <string name="settings_soul_reset_confirm">এটি আত্মাকে ডিফল্ট সিস্টেম প্রম্পটে রিসেট করবে। আপনি কি নিশ্চিত?</string>
     <string name="settings_soul_reset_cancel">বাতিল</string>

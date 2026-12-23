@@ -411,6 +411,8 @@ private fun MemoryList(
 ) {
     var showAllDialog by remember { mutableStateOf(false) }
     var editingMemory by remember { mutableStateOf<MemoryEntry?>(null) }
+    var showMemoryDeleteConfirm by remember { mutableStateOf(false) }
+    var memoryToDelete by remember { mutableStateOf<String?>(null) }
 
     val sortedMemories = remember(memories) {
         memories.sortedByDescending { it.updatedAt }.toImmutableList()
@@ -436,7 +438,7 @@ private fun MemoryList(
                     SettingsListItem(
                         title = memory.key,
                         subtitle = memory.content,
-                        onDelete = { onDeleteMemory(memory.key) },
+                        onDelete = { memoryToDelete = memory.key; showMemoryDeleteConfirm = true },
                         deleteContentDescription = stringResource(Res.string.settings_memories_delete),
                         subtitleMaxLines = 3,
                         onClick = { editingMemory = memory },
@@ -474,6 +476,23 @@ private fun MemoryList(
             },
         )
     }
+
+    if (showMemoryDeleteConfirm) {
+        SettingsConfirmationDialog(
+            title = stringResource(Res.string.settings_memories_delete_title),
+            message = stringResource(Res.string.settings_memories_delete_confirm),
+            confirmLabel = stringResource(Res.string.settings_memories_delete_confirm),
+            onConfirm = {
+                showMemoryDeleteConfirm = false
+                memoryToDelete?.let { onDeleteMemory(it) }
+                memoryToDelete = null
+            },
+            onDismiss = {
+                showMemoryDeleteConfirm = false
+                memoryToDelete = null
+            },
+        )
+    }
 }
 
 @Composable
@@ -483,6 +502,8 @@ private fun AllMemoriesSheet(
     onDeleteMemory: (String) -> Unit,
     onEditMemory: (MemoryEntry) -> Unit,
 ) {
+    var showMemoryDeleteConfirm by remember { mutableStateOf(false) }
+    var memoryToDelete by remember { mutableStateOf<String?>(null) }
     val deleteContentDescription = stringResource(Res.string.settings_memories_delete)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -504,7 +525,7 @@ private fun AllMemoriesSheet(
                 SettingsListItem(
                     title = memory.key,
                     subtitle = memory.content,
-                    onDelete = { onDeleteMemory(memory.key) },
+                    onDelete = { memoryToDelete = memory.key; showMemoryDeleteConfirm = true },
                     deleteContentDescription = deleteContentDescription,
                     subtitleMaxLines = 3,
                     onClick = { onEditMemory(memory) },
@@ -512,6 +533,23 @@ private fun AllMemoriesSheet(
                 Spacer(Modifier.height(8.dp))
             }
             Spacer(Modifier.height(8.dp))
+        }
+
+        if (showMemoryDeleteConfirm) {
+            SettingsConfirmationDialog(
+                title = stringResource(Res.string.settings_memories_delete_title),
+                message = stringResource(Res.string.settings_memories_delete_confirm),
+                confirmLabel = stringResource(Res.string.settings_memories_delete_confirm),
+                onConfirm = {
+                    showMemoryDeleteConfirm = false
+                    memoryToDelete?.let { onDeleteMemory(it) }
+                    memoryToDelete = null
+                },
+                onDismiss = {
+                    showMemoryDeleteConfirm = false
+                    memoryToDelete = null
+                },
+            )
         }
     }
 }
@@ -588,6 +626,8 @@ private fun ScheduledTaskList(
     onToggleScheduling: (Boolean) -> Unit,
 ) {
     var selectedTaskId by remember { mutableStateOf<String?>(null) }
+    var showTaskDeleteConfirm by remember { mutableStateOf(false) }
+    var taskToDelete by remember { mutableStateOf<String?>(null) }
 
     Column(modifier = Modifier.fillMaxWidth()) {
         ToggleableHeadline(
@@ -620,7 +660,7 @@ private fun ScheduledTaskList(
                         title = task.description,
                         subtitle = subtitle,
                         onClick = { selectedTaskId = task.id },
-                        onDelete = { onCancelTask(task.id) },
+                        onDelete = { taskToDelete = task.id; showTaskDeleteConfirm = true },
                         deleteContentDescription = stringResource(Res.string.settings_scheduled_tasks_cancel),
                     )
                     Spacer(Modifier.height(8.dp))
@@ -635,6 +675,23 @@ private fun ScheduledTaskList(
             task = selectedTask,
             heartbeatLog = heartbeatLog,
             onDismiss = { selectedTaskId = null },
+        )
+    }
+
+    if (showTaskDeleteConfirm) {
+        SettingsConfirmationDialog(
+            title = stringResource(Res.string.settings_scheduled_tasks_delete_title),
+            message = stringResource(Res.string.settings_scheduled_tasks_delete_confirm),
+            confirmLabel = stringResource(Res.string.settings_scheduled_tasks_delete_confirm),
+            onConfirm = {
+                showTaskDeleteConfirm = false
+                taskToDelete?.let { onCancelTask(it) }
+                taskToDelete = null
+            },
+            onDismiss = {
+                showTaskDeleteConfirm = false
+                taskToDelete = null
+            },
         )
     }
 }
