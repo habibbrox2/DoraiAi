@@ -45,7 +45,6 @@ import androidx.compose.ui.unit.sp
 import com.dorai.ai.theme.data.ThemePalette
 import com.dorai.ai.ui.DoraiShapes
 import com.dorai.ai.ui.handCursor
-import com.dorai.ai.ui.theme.DesignTokens
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
 
 /**
