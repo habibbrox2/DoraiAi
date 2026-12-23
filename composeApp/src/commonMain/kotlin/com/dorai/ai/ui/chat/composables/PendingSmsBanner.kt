@@ -168,7 +168,7 @@ private fun PendingSmsBanner(
                 SmsDraftStatus.SENT -> Text(
                     text = stringResource(Res.string.sms_draft_banner_sent),
                     style = DoraiTypography.labelSmall,
-                    color = LocalDesignColorTokens.current.primary,
+                    color = LocalDesignColorTokens.current.success,
                 )
 
                 SmsDraftStatus.FAILED -> Text(

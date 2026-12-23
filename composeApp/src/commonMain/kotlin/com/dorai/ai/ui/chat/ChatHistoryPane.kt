@@ -228,7 +228,7 @@ internal fun ChatHistoryPane(
             colors = OutlinedTextFieldDefaults.colors(
                 focusedContainerColor = colors.surface2,
                 unfocusedContainerColor = colors.surface2,
-                focusedBorderColor = colors.info,
+                focusedBorderColor = colors.primary,
                 unfocusedBorderColor = colors.line,
                 focusedTextColor = colors.text,
                 unfocusedTextColor = colors.text,

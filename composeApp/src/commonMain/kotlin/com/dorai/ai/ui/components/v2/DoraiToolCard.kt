@@ -936,7 +936,7 @@ fun DoraiToolCard(
                                     if (outputLines.size > 4) {
                                         Text(
                                             text = stringResource(if (isOutputExpanded) Res.string.chat_collapse_output else Res.string.chat_expand_output),
-                                            color = colors.info,
+                                            color = colors.primary,
                                             fontSize = 11.sp,
                                             fontFamily = FontFamily.Monospace,
                                             fontWeight = FontWeight.SemiBold,
@@ -974,7 +974,7 @@ fun DoraiToolCard(
                                 )
                                 Text(
                                     text = stringResource(Res.string.tool_card_more_lines_format, outputLines.size - 3),
-                                    color = colors.info.copy(alpha = 0.85f),
+                                    color = colors.primary.copy(alpha = 0.85f),
                                     fontFamily = FontFamily.Monospace,
                                     fontSize = 11.5.sp,
                                     modifier = Modifier
