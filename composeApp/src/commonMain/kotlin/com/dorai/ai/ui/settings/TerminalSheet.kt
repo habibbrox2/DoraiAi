@@ -116,10 +116,10 @@ internal fun terminalColors(darkBackground: Boolean = false): TerminalColors {
         return TerminalColors(
             bg = DesignTokens.TerminalBackground,
             inputBg = LocalDesignColorTokens.current.surfaceElevated,
-            text = LocalDesignColorTokens.current.textPrimary,
+            text = Color(0xFFE7ECF2),
             prompt = DesignTokens.PrimaryCyan,
             error = DesignTokens.Error,
-            dimText = LocalDesignColorTokens.current.textTertiary,
+            dimText = Color(0xFFA8B4C4),
         )
     }
     return TerminalColors(
