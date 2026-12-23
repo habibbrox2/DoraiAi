@@ -32,7 +32,7 @@ enum class ThemeStyle {
 @Serializable
 data class ThemePalette(
     val id: String,
-    val displayName: Int,
+    val displayName: String,
     val isDark: Boolean,
     /** Page/canvas background. */
     val background: String,

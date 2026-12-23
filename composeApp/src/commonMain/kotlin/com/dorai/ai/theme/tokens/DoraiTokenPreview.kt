@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import org.jetbrains.compose.resources.stringResource
+import com.dorai.ai.theme.ui.localizedDisplayName
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -68,7 +68,7 @@ private fun DoraiTokenPresetSection(palette: ThemePalette) {
             verticalArrangement = Arrangement.spacedBy(DoraiSpacing.SM),
         ) {
             Text(
-                text = stringResource(palette.displayName),
+                text = palette.localizedDisplayName(),
                 style = DoraiType.Body,
                 color = tokens.text,
             )

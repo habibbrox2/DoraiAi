@@ -20,7 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import org.jetbrains.compose.resources.stringResource
+import com.dorai.ai.theme.ui.localizedDisplayName
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -92,7 +92,7 @@ fun ThemeSwatchCard(
                 )
                 .border(BorderStroke(ringWidth, ringColor), shape)
                 .semantics {
-                    contentDescription = stringResource(palette.displayName)
+                    contentDescription = palette.localizedDisplayName()
                     this.selected = selected
                 },
         ) {
@@ -155,7 +155,7 @@ fun ThemeSwatchCard(
             }
         }
         Text(
-            text = stringResource(palette.displayName),
+            text = palette.localizedDisplayName(),
             style = LocalTextStyle.current.copy(fontSize = 12.sp, lineHeight = 16.sp),
             color = if (selected) LocalDesignColorTokens.current.textPrimary else LocalDesignColorTokens.current.textSecondary,
             fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.SemiBold else androidx.compose.ui.text.font.FontWeight.Medium,

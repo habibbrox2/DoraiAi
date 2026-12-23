@@ -56,6 +56,7 @@ import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.chat_provider_cloud
 import dorai.composeapp.generated.resources.chat_provider_local
 import org.jetbrains.compose.resources.stringResource
+import com.dorai.ai.theme.ui.localizedDisplayName
 import kotlin.math.roundToInt
 
 /**
@@ -197,7 +198,7 @@ fun DoraiThemePresetTile(
         Spacer(modifier = Modifier.height(DoraiSpacing.XS))
 
         Text(
-            text = stringResource(palette.displayName),
+            text = palette.localizedDisplayName(),
             color = palette.onSurfaceColor,
             fontSize = 12.sp,
             fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
