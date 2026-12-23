@@ -765,6 +765,8 @@
     <string name="chat_privacy_cloud">ক্লাউড মডেলে ফাইল যাওয়ার আগে আপনাকে জানানো হবে।</string>
     <string name="chat_manage_providers">প্রোভাইডার পরিচালনা করুন</string>
     <string name="chat_active_badge">সক্রিয়</string>
+    <string name="chat_prompt_fix_tool">অনুগ্রহ করে আগের টুল ব্যর্থতাটি ঠিক করুন।</string>
+    <string name="chat_prompt_run_plan">এই প্ল্যানটি বিল্ড মোডে চালান।</string>
     <string name="chat_auto_model">অটো</string>
     <string name="chat_auto_model_label">অটো (সব মডেল চেষ্টা করবে)</string>
     <string name="chat_auto_model_hint">একটি উত্তর পাওয়া পর্যন্ত তালিকার প্রতিটি মডেল চেষ্টা করে</string>

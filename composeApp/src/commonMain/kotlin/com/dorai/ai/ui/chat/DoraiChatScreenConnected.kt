@@ -83,6 +83,8 @@ import dorai.composeapp.generated.resources.chat_model_picker_empty
 import dorai.composeapp.generated.resources.chat_model_picker_no_results
 import dorai.composeapp.generated.resources.chat_model_picker_title
 import dorai.composeapp.generated.resources.chat_picker_free_service
+import dorai.composeapp.generated.resources.chat_prompt_fix_tool
+import dorai.composeapp.generated.resources.chat_prompt_run_plan
 import dorai.composeapp.generated.resources.chat_press_back_to_exit
 import dorai.composeapp.generated.resources.chat_privacy_cloud
 import dorai.composeapp.generated.resources.chat_privacy_local
@@ -376,11 +378,11 @@ fun DoraiChatScreenConnected(
                 uiState.actions.regenerate()
             },
             onAskFixTool = {
-                uiState.actions.ask("Please fix the previous tool failure.")
+                uiState.actions.ask(stringResource(Res.string.chat_prompt_fix_tool))
             },
             onRunPlan = {
                 uiState.actions.setAgentMode("build")
-                uiState.actions.ask("Run this plan in build mode.")
+                uiState.actions.ask(stringResource(Res.string.chat_prompt_run_plan))
             },
             onSpeak = { messageId ->
                 val msg = messages.find { it.id == messageId }

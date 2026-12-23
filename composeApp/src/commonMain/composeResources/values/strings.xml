@@ -1049,6 +1049,8 @@
     <string name="chat_privacy_cloud">You will be told before a file goes to a cloud model.</string>
     <string name="chat_manage_providers">Manage providers</string>
     <string name="chat_active_badge">Active</string>
+    <string name="chat_prompt_fix_tool">Please fix the previous tool failure.</string>
+    <string name="chat_prompt_run_plan">Run this plan in build mode.</string>
     <string name="chat_auto_model">Auto</string>
     <string name="chat_auto_model_label">Auto (try all)</string>
     <string name="chat_auto_model_hint">Tries every model in the list until one answers</string>
