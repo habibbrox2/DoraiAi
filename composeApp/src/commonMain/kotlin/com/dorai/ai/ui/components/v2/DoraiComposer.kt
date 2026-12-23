@@ -63,6 +63,7 @@ import com.dorai.ai.data.imageExtensions
 import com.dorai.ai.isPlatformMobile
 import com.dorai.ai.theme.engine.doraiEdgeStyle
 import com.dorai.ai.theme.tokens.DoraiSpacing
+import com.dorai.ai.theme.tokens.LocalDesignColorTokens
 import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.ui.chat.ChatStatusColors
 import com.dorai.ai.ui.chat.ChatTypography
@@ -292,7 +293,7 @@ fun DoraiComposer(
                         modifier = Modifier
                             .size(48.dp)
                             .clip(CircleShape)
-                            .background(ChatStatusColors.streamingControl),
+                            .background(LocalDesignColorTokens.current.primary),
                     ) {
                         Icon(
                             imageVector = Icons.Default.Stop,

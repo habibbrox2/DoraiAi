@@ -325,6 +325,7 @@ internal fun ChatDetailPane(
             // Model pill with dropdown chevron (matching prototype)
             Box(
                 modifier = Modifier
+                    .weight(1f, fill = false)
                     .clip(CircleShape)
                     .background(colors.surface2)
                     .border(1.dp, colors.line, CircleShape)
@@ -865,15 +866,23 @@ private fun VoiceOrbSurface(
                 text = stringResource(Res.string.chat_voice_cancel),
                 color = colors.muted,
                 fontSize = ChatTypography.labelSmall,
-                modifier = Modifier.width(56.dp),
+                modifier = Modifier
+                    .widthIn(max = 64.dp)
+                    .maxLines(2)
+                    .wrapContentWidth(),
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             )
             Text(
                 text = stringResource(Res.string.composer_stop_voice),
                 color = colors.muted,
                 fontSize = ChatTypography.labelSmall,
-                modifier = Modifier.width(64.dp),
+                modifier = Modifier
+                    .widthIn(max = 80.dp)
+                    .maxLines(2)
+                    .wrapContentWidth(),
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             )
         }
     }

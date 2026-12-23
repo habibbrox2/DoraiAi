@@ -271,6 +271,11 @@ fun DoraiChatScreen(
                     showFreeProviderSuggestions = showFreeProviderSuggestions,
                     onRetryError = onRetryError,
                     onDismissError = onDismissError,
+                    isVoiceRecording = isVoiceRecording,
+                    voiceStatusText = voiceStatusText,
+                    onStopVoice = onStopVoice,
+                    onCancelVoice = onCancelVoice,
+                    composerFocusRequester = composerFocusRequester,
                 )
             },
             modifier = modifier,

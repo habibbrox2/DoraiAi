@@ -1401,10 +1401,10 @@ private fun RenderBadge(node: BadgeNode) {
         else -> LocalDesignColorTokens.current.primary
     }
     val contentColor = when (node.color) {
-        "primary" -> LocalDesignColorTokens.current.textPrimary
+        "primary" -> LocalDesignColorTokens.current.onPrimary
         "secondary" -> LocalDesignColorTokens.current.textSecondary
-        "error" -> LocalDesignColorTokens.current.textPrimary
-        else -> LocalDesignColorTokens.current.textPrimary
+        "error" -> LocalDesignColorTokens.current.error
+        else -> LocalDesignColorTokens.current.onPrimary
     }
     Box(
         modifier = Modifier
