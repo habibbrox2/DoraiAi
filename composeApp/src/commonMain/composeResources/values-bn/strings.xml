@@ -61,6 +61,7 @@
     <string name="settings_cloudflare_gateway_id_hint">খালি রাখলে অ্যাকাউন্টের \"default\" গেটওয়ে ব্যবহৃত হবে (Cloudflare স্বয়ংক্রিয়ভাবে তৈরি করে)। নির্দিষ্ট গেটওয়ে দিয়ে রাউট করতে এর নাম লিখুন।</string>
     <string name="settings_gateway_name_label">ডিসপ্লে নাম</string>
     <string name="settings_gateway_name_hint">ঐচ্ছিক — “OpenAI-Compatible API”-এর জায়গায় দেখাবে, যেমন “My LiteLLM proxy”</string>
+    <string name="settings_nvidia_provider_link_prefix">NVIDIA NIM মাইক্রোসার্ভিস দিয়ে তৈরি ও ডিপ্লয় করুন — </string>
     <string name="settings_status_checking">সংযোগ পরীক্ষা করা হচ্ছে…</string>
     <string name="settings_status_connected">সংযুক্ত</string>
     <string name="settings_status_error">সংযোগ ব্যর্থ</string>
@@ -114,6 +115,7 @@
     <string name="settings_scheduled_tasks_cancel">কাজ বাতিল করুন</string>
     <string name="settings_scheduled_tasks_delete_title">নির্ধারিত কাজ মুছুন</string>
     <string name="settings_scheduled_tasks_delete_confirm">একটি নির্ধারিত কাজ মুছে ফেললে ফিরিয়ে আনা যাবে না। নিশ্চিত?</string>
+    <string name="settings_scheduled_tasks_delete_confirm_btn">মুছুন</string>
     <string name="settings_soul_reset">রিসেট</string>
     <string name="settings_soul_reset_confirm">এটি আত্মাকে ডিফল্ট সিস্টেম প্রম্পটে রিসেট করবে। আপনি কি নিশ্চিত?</string>
     <string name="settings_soul_reset_cancel">বাতিল</string>
@@ -374,6 +376,13 @@
     <string name="settings_task_details_scheduled_for">নির্ধারিত</string>
     <string name="settings_task_details_status">স্থিতি</string>
     <string name="settings_task_details_trigger">ট্রিগার</string>
+    <string name="settings_task_trigger_time">নির্দিষ্ট সময়</string>
+    <string name="settings_task_trigger_cron">ক্রন সময়সূচি</string>
+    <string name="settings_task_trigger_heartbeat">প্রতি হার্টবিটে</string>
+    <string name="settings_task_status_pending">অপেক্ষমাণ</string>
+    <string name="settings_task_status_completed">সম্পন্ন</string>
+    <string name="settings_task_schedule_cron_fallback">কাস্টম সময়সূচি</string>
+    <string name="settings_task_datetime_format">%1$s/%2$s/%3$s %4$s:%5$s</string>
     <string name="tool_fetch_url_description">একটি URL আনুন এবং প্রতিক্রিয়া বডি এজেন্টে ফেরত দিন</string>
     <string name="tool_fetch_url_name">URL আনুন</string>
     <string name="tool_public_api_tools_name">পাবলিক API টুল</string>
@@ -889,6 +898,7 @@
     <string name="settings_agent_tasks">টাস্ক ও হার্টবিট</string>
     <string name="settings_agent_notifications">বিজ্ঞপ্তি ও মেসেজিং</string>
     <string name="settings_providers_discover">আবিষ্কার ও যোগ করুন</string>
+    <string name="settings_providers_configured_heading">কনফিগার করা প্রোভাইডার</string>
     <string name="settings_mcp_discover">আবিষ্কার</string>
     <string name="settings_mcp_security">নিরাপত্তা ও অনুমোদন</string>
     <string name="settings_workspace_clone_sync">ক্লোন ও সিঙ্ক</string>

@@ -70,15 +70,20 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
@@ -167,6 +172,7 @@ import dorai.composeapp.generated.resources.settings_page_services_description
 import dorai.composeapp.generated.resources.settings_page_tools_description
 import dorai.composeapp.generated.resources.settings_page_workspace_description
 import dorai.composeapp.generated.resources.settings_plugins
+import dorai.composeapp.generated.resources.settings_providers_configured_heading
 import dorai.composeapp.generated.resources.settings_providers_discover
 import dorai.composeapp.generated.resources.settings_screen_title
 import dorai.composeapp.generated.resources.settings_theme_presets
@@ -392,10 +398,30 @@ private fun SettingsCategoryStrip(
     onCategorySelected: (SettingsCategory) -> Unit,
 ) {
     val colors = LocalDoraiColors.current
+    val scrollState = rememberScrollState()
+    var viewportWidth by remember { mutableStateOf(0) }
+    val chipBounds = remember { mutableStateMapOf<SettingsCategory, IntRange>() }
+
+    // Keep the active category visible, even when the screen opened directly
+    // onto Tools/MCP/Workspace/Account with the strip at its start.
+    LaunchedEffect(selectedCategory) {
+        withFrameNanos { }
+        val bounds = chipBounds[selectedCategory] ?: return@LaunchedEffect
+        if (viewportWidth <= 0) return@LaunchedEffect
+        val current = scrollState.value
+        val target = when {
+            bounds.first < current -> bounds.first
+            bounds.last > current + viewportWidth -> bounds.last - viewportWidth
+            else -> return@LaunchedEffect
+        }
+        scrollState.animateScrollTo(target.coerceIn(0, scrollState.maxValue))
+    }
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
+            .onSizeChanged { viewportWidth = it.width }
+            .horizontalScroll(scrollState)
             .padding(horizontal = DoraiSpacing.SM, vertical = DoraiSpacing.XS),
         horizontalArrangement = Arrangement.spacedBy(DoraiSpacing.XS),
     ) {
@@ -405,6 +431,10 @@ private fun SettingsCategoryStrip(
                 modifier = Modifier
                     .clip(RoundedCornerShape(50))
                     .defaultMinSize(minHeight = 48.dp)
+                    .onGloballyPositioned { coords ->
+                        val start = coords.positionInParent().x.toInt()
+                        chipBounds[category] = start..(start + coords.size.width)
+                    }
                     .background(if (selected) colors.primary.copy(alpha = 0.14f) else colors.surface)
                     .border(
                         width = 1.dp,
@@ -839,7 +869,7 @@ private fun SettingsCategoryContent(
                     }
 
                     SettingsCategory.Providers -> {
-                        SettingsDetailSectionHeading(stringResource(Res.string.settings_providers_discover))
+                        SettingsDetailSectionHeading(stringResource(Res.string.settings_providers_configured_heading))
                         ServicesContent(uiState = uiState, actions = actions)
                     }
 

@@ -192,6 +192,7 @@ import dorai.composeapp.generated.resources.settings_free_fallback_description
 import dorai.composeapp.generated.resources.settings_free_tier_description
 import dorai.composeapp.generated.resources.settings_free_tier_title
 import dorai.composeapp.generated.resources.settings_gateway_name_hint
+import dorai.composeapp.generated.resources.settings_nvidia_provider_link_prefix
 import dorai.composeapp.generated.resources.settings_gateway_name_label
 import dorai.composeapp.generated.resources.settings_model_label
 import dorai.composeapp.generated.resources.settings_open_app_settings
@@ -1113,6 +1114,7 @@ private fun ConfiguredServiceCardContent(
                     OpenAICompatibleSettings(
                         isCloudflare = entry.service is Service.Cloudflare || entry.service is Service.CloudflareAIGateway,
                         isNvidia = entry.service is Service.Nvidia,
+                        showDisplayName = entry.service is Service.OpenAICompatible,
                         displayName = entry.customName,
                         onChangeDisplayName = onChangeDisplayName,
                         isCloudflareGateway = entry.service is Service.CloudflareAIGateway,
@@ -1348,6 +1350,8 @@ private fun ModelFetchFeedback(
 private fun OpenAICompatibleSettings(
     isCloudflare: Boolean = false,
     isNvidia: Boolean = false,
+    /** Only custom OpenAI-compatible gateways have a user-chosen name; hosted providers keep their fixed name. */
+    showDisplayName: Boolean = true,
     displayName: String = "",
     onChangeDisplayName: (String) -> Unit = {},
     /** Only the Cloudflare AI Gateway shows this — blank means the account's auto-created "default" gateway. */
@@ -1375,7 +1379,7 @@ private fun OpenAICompatibleSettings(
     onOpenAppPermissionSettings: () -> Unit = {},
 ) {
     val modelFetchErrorMessage = modelFetchErrorText ?: modelFetchError?.let { stringResource(it) }
-    if (!isCloudflare) {
+    if (!isCloudflare && showDisplayName) {
         DoraiClearableTextField(
             value = displayName,
             onValueChange = onChangeDisplayName,
@@ -1504,9 +1508,10 @@ private fun OpenAICompatibleSettings(
     }
     if (isNvidia) {
         val linkColor = LocalDesignColorTokens.current.primary
-        val annotatedNvidia = remember(linkColor) {
+        val nvidiaPrefix = stringResource(Res.string.settings_nvidia_provider_link_prefix)
+        val annotatedNvidia = remember(linkColor, nvidiaPrefix) {
             buildAnnotatedString {
-                append("Build and deploy with NVIDIA NIM microservices at ")
+                append(nvidiaPrefix)
                 withLink(LinkAnnotation.Url(url = "https://build.nvidia.com")) {
                     withStyle(style = SpanStyle(color = linkColor)) {
                         append("build.nvidia.com")

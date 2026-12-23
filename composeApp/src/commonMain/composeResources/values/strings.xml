@@ -40,6 +40,7 @@
     <string name="settings_cloudflare_gateway_id_hint">Blank uses the account&#39;s \"default\" gateway (auto-created by Cloudflare). Enter a gateway name to route through a custom one.</string>
     <string name="settings_gateway_name_label">Display name</string>
     <string name="settings_gateway_name_hint">Optional — shown instead of “OpenAI-Compatible API”, e.g. “My LiteLLM proxy”</string>
+    <string name="settings_nvidia_provider_link_prefix">Build and deploy with NVIDIA NIM microservices at </string>
     <string name="settings_status_checking">Checking connection…</string>
     <string name="settings_status_connected">Connected</string>
     <string name="settings_status_error">Connection failed</string>
@@ -256,6 +257,13 @@
     <string name="settings_scheduled_tasks_delete_confirm">Deleting a scheduled task cannot be undone. Are you sure?</string>
     <string name="settings_scheduled_tasks_delete_confirm_btn">Delete</string>
     <string name="settings_task_details_trigger">Trigger</string>
+    <string name="settings_task_trigger_time">Time</string>
+    <string name="settings_task_trigger_cron">Cron schedule</string>
+    <string name="settings_task_trigger_heartbeat">Every heartbeat</string>
+    <string name="settings_task_status_pending">Pending</string>
+    <string name="settings_task_status_completed">Completed</string>
+    <string name="settings_task_schedule_cron_fallback">Custom schedule</string>
+    <string name="settings_task_datetime_format">%1$s/%2$s/%3$s %4$s:%5$s</string>
     <string name="settings_task_details_status">Status</string>
     <string name="settings_task_details_scheduled_for">Scheduled for</string>
     <string name="settings_task_details_schedule">Schedule</string>
@@ -1175,6 +1183,7 @@
     <string name="settings_agent_tasks">Tasks &amp; Heartbeat</string>
     <string name="settings_agent_notifications">Notifications &amp; Messaging</string>
     <string name="settings_providers_discover">Discover &amp; Add</string>
+    <string name="settings_providers_configured_heading">Configured providers</string>
     <string name="settings_mcp_discover">Discover</string>
     <string name="settings_mcp_security">Security &amp; Authorization</string>
     <string name="settings_workspace_clone_sync">Clone &amp; Sync</string>

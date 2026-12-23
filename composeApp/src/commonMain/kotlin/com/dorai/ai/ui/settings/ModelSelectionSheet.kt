@@ -15,12 +15,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -50,6 +54,8 @@ import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -101,18 +107,20 @@ internal fun ModelSelection(
     var expanded by remember { mutableStateOf(false) }
     // Provider list only â€” synthetic manual entries stay out of the picker grid.
     val pickerModels = remember(models) { models.filter { !it.isManualEntry } }
+    val modelLabel = stringResource(Res.string.settings_model_label)
+    val currentModelText = currentSelectedModel?.let { it.displayName ?: it.id }.orEmpty()
     if (pickerModels.isNotEmpty()) {
         Box(
             modifier = Modifier.fillMaxWidth(),
         ) {
             DoraiOutlinedTextField(
                 modifier = Modifier.fillMaxWidth(),
-                value = currentSelectedModel?.let { it.displayName ?: it.id } ?: "",
+                value = currentModelText,
                 onValueChange = {},
                 readOnly = true,
                 label = {
                     Text(
-                        stringResource(Res.string.settings_model_label),
+                        modelLabel,
                         color = LocalDesignColorTokens.current.textPrimary,
                     )
                 },
@@ -125,12 +133,19 @@ internal fun ModelSelection(
                     )
                 },
             )
-            // Transparent overlay to capture clicks reliably on all platforms
+            // Transparent overlay to capture clicks reliably on all platforms; it carries
+            // the accessible label/state because the read-only field cannot be tapped.
             Box(
                 modifier = Modifier
                     .matchParentSize()
                     .handCursor()
-                    .clickable(role = Role.Button) { expanded = true },
+                    .semantics {
+                        contentDescription = "$modelLabel: $currentModelText"
+                        role = Role.Button
+                    }
+                    .clickable(
+                        onClickLabel = modelLabel,
+                    ) { expanded = true },
             )
         }
         if (expanded) {
@@ -335,13 +350,22 @@ private fun ModelCard(model: SettingsModel, isSelected: Boolean, onClick: () -> 
     } else {
         LocalDesignColorTokens.current.textSecondary
     }
+    val selectedBorder = if (isSelected) {
+        BorderStroke(2.dp, LocalDesignColorTokens.current.primary)
+    } else {
+        BorderStroke(1.dp, LocalDesignColorTokens.current.borderSubtle)
+    }
     Box(
         modifier = Modifier
             .handCursor()
             .clip(DoraiShapes.card)
-            .clickable(role = Role.Button) { onClick() }
+            .selectable(
+                selected = isSelected,
+                role = Role.RadioButton,
+                onClick = { onClick() },
+            )
             .background(if (isSelected) LocalDesignColorTokens.current.surfaceRaised else LocalDesignColorTokens.current.surfaceElevated, DoraiShapes.card)
-            .border(BorderStroke(1.dp, LocalDesignColorTokens.current.borderSubtle), DoraiShapes.card),
+            .border(selectedBorder, DoraiShapes.card),
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -360,6 +384,15 @@ private fun ModelCard(model: SettingsModel, isSelected: Boolean, onClick: () -> 
                         overflow = TextOverflow.Ellipsis,
                         color = primaryColor,
                         modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                if (isSelected) {
+                    Spacer(Modifier.width(8.dp))
+                    Icon(
+                        imageVector = Icons.Default.Check,
+                        contentDescription = null,
+                        tint = LocalDesignColorTokens.current.primary,
+                        modifier = Modifier.size(18.dp),
                     )
                 }
                 if (model.isFreeTier) {

@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import com.dorai.ai.data.HeartbeatLogEntry
 import com.dorai.ai.data.MemoryEntry
 import com.dorai.ai.data.ScheduledTask
+import com.dorai.ai.data.TaskStatus
 import com.dorai.ai.data.TaskTrigger
 import com.dorai.ai.isPlatformMobile
 import com.dorai.ai.ui.AccentPrimary
@@ -98,6 +99,13 @@ import dorai.composeapp.generated.resources.settings_task_details_schedule
 import dorai.composeapp.generated.resources.settings_task_details_scheduled_for
 import dorai.composeapp.generated.resources.settings_task_details_status
 import dorai.composeapp.generated.resources.settings_task_details_trigger
+import dorai.composeapp.generated.resources.settings_task_datetime_format
+import dorai.composeapp.generated.resources.settings_task_schedule_cron_fallback
+import dorai.composeapp.generated.resources.settings_task_status_completed
+import dorai.composeapp.generated.resources.settings_task_status_pending
+import dorai.composeapp.generated.resources.settings_task_trigger_cron
+import dorai.composeapp.generated.resources.settings_task_trigger_heartbeat
+import dorai.composeapp.generated.resources.settings_task_trigger_time
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.datetime.toLocalDateTime
@@ -638,15 +646,17 @@ private fun ScheduledTaskList(
                 )
             } else {
                 tasks.forEach { task ->
+                    val statusLabel = taskStatusLabel(task.status)
                     val subtitle = when (task.trigger) {
-                        TaskTrigger.HEARTBEAT -> "${task.status} - $onEveryHeartbeat"
+                        TaskTrigger.HEARTBEAT -> "$statusLabel - $onEveryHeartbeat"
 
                         TaskTrigger.CRON -> {
-                            val cronDesc = task.cron?.let { describeCron(it) } ?: "cron"
-                            "${task.status} - $cronDesc"
+                            val cronDesc = task.cron?.let { describeCron(it) }
+                                ?: stringResource(Res.string.settings_task_schedule_cron_fallback)
+                            "$statusLabel - $cronDesc"
                         }
 
-                        TaskTrigger.TIME -> "${task.status} - ${formatTaskInstant(task.scheduledAtEpochMs)}"
+                        TaskTrigger.TIME -> "$statusLabel - ${formatTaskInstant(task.scheduledAtEpochMs)}"
                     }
                     SettingsListItem(
                         title = task.description,
@@ -713,11 +723,11 @@ private fun TaskDetailsSheet(
 
             TaskDetailRow(
                 label = stringResource(Res.string.settings_task_details_trigger),
-                value = task.trigger.name,
+                value = taskTriggerLabel(task.trigger),
             )
             TaskDetailRow(
                 label = stringResource(Res.string.settings_task_details_status),
-                value = task.status.name,
+                value = taskStatusLabel(task.status),
             )
             when (task.trigger) {
                 TaskTrigger.TIME -> TaskDetailRow(
@@ -728,7 +738,8 @@ private fun TaskDetailsSheet(
                 TaskTrigger.CRON -> {
                     TaskDetailRow(
                         label = stringResource(Res.string.settings_task_details_schedule),
-                        value = task.cron?.let { describeCron(it) } ?: "cron",
+                        value = task.cron?.let { describeCron(it) }
+                            ?: stringResource(Res.string.settings_task_schedule_cron_fallback),
                     )
                     TaskDetailRow(
                         label = stringResource(Res.string.settings_task_details_next_run),
@@ -863,9 +874,34 @@ private fun EmptyLogText(text: String) {
     )
 }
 
+@Composable
+private fun taskTriggerLabel(trigger: TaskTrigger): String = stringResource(
+    when (trigger) {
+        TaskTrigger.TIME -> Res.string.settings_task_trigger_time
+        TaskTrigger.CRON -> Res.string.settings_task_trigger_cron
+        TaskTrigger.HEARTBEAT -> Res.string.settings_task_trigger_heartbeat
+    },
+)
+
+@Composable
+private fun taskStatusLabel(status: TaskStatus): String = stringResource(
+    when (status) {
+        TaskStatus.PENDING -> Res.string.settings_task_status_pending
+        TaskStatus.COMPLETED -> Res.string.settings_task_status_completed
+    },
+)
+
+@Composable
 private fun formatTaskInstant(epochMs: Long): String {
     if (epochMs <= 0L) return "—"
     val instant = kotlinx.datetime.Instant.fromEpochMilliseconds(epochMs)
     val local = instant.toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault())
-    return "${local.day}/${local.monthNumber}/${local.year} ${local.hour}:${local.minute.toString().padStart(2, '0')}"
+    return stringResource(
+        Res.string.settings_task_datetime_format,
+        local.day.toString(),
+        local.monthNumber.toString(),
+        local.year.toString(),
+        local.hour.toString().padStart(2, '0'),
+        local.minute.toString().padStart(2, '0'),
+    )
 }
