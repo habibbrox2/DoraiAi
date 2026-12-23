@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
@@ -588,9 +589,9 @@ private fun EditorBody(
                     shape = com.dorai.ai.ui.DoraiShapes.card,
                     colors = com.dorai.ai.ui.outlineTextFieldColors(),
                 )
-                Row(
+                FlowRow(
                     modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                    horizontalArrangement = Arrangement.End,
+                    mainAxisSpacing = 8.dp,
                 ) {
                     if (!editor.readOnly) {
                         TextButton(
@@ -649,7 +650,7 @@ private fun UnopenableFile(
             style = DoraiTypography.bodyMedium,
             color = LocalDesignColorTokens.current.textSecondary,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(mainAxisSpacing = 8.dp) {
             TextButton(onClick = { onOpenExternal(path) }, modifier = Modifier.handCursor()) {
                 Text(stringResource(Res.string.sandbox_files_editor_open_externally))
             }
