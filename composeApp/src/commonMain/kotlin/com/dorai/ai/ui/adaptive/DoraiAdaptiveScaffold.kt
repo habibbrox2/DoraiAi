@@ -313,7 +313,7 @@ private fun DoraiNavRail(
 
         DoraiDestination.entries.forEach { destination ->
             val isSelected = destination == selectedDestination
-            val showBadge = destination == DoraiDestination.Workspace && waitingApprovalsCount > 0
+            val showBadge = destination == DoraiDestination.Chat && waitingApprovalsCount > 0
 
             DoraiRailNavItem(
                 destination = destination,
@@ -449,7 +449,7 @@ private fun DoraiPermanentNavDrawer(
 
         DoraiDestination.entries.forEach { destination ->
             val isSelected = destination == selectedDestination
-            val showBadge = destination == DoraiDestination.Workspace && waitingApprovalsCount > 0
+            val showBadge = destination == DoraiDestination.Chat && waitingApprovalsCount > 0
 
             DoraiDrawerNavItem(
                 destination = destination,
