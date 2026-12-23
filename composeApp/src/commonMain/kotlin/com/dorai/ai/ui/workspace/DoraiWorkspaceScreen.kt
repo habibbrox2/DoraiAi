@@ -28,6 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SmartToy
@@ -66,11 +67,11 @@ import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.ui.adaptive.DoraiAdaptiveDefaults
 import com.dorai.ai.ui.adaptive.LocalDoraiWindowWidthClass
+import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.components.v2.DoraiPillTabs
 import com.dorai.ai.ui.components.v2.DoraiStatusBadge
 import com.dorai.ai.ui.settings.SettingsConfirmationDialog
 import com.dorai.ai.workspace.WorkspaceAgents
-import com.dorai.ai.workspace.WorkspaceSessionBar
 import com.dorai.ai.workspace.WorkspaceTerminalSession
 import dorai.composeapp.generated.resources.Res
 import com.dorai.ai.PlatformBackHandler
@@ -89,6 +90,8 @@ import dorai.composeapp.generated.resources.workspace_open_with
 import dorai.composeapp.generated.resources.workspace_ready_desc
 import dorai.composeapp.generated.resources.workspace_ready_title
 import dorai.composeapp.generated.resources.workspace_sandbox_install_action
+import dorai.composeapp.generated.resources.workspace_session_close_content_description
+import dorai.composeapp.generated.resources.workspace_session_new_content_description
 import dorai.composeapp.generated.resources.workspace_sandbox_not_installed_title
 import dorai.composeapp.generated.resources.workspace_sandbox_not_ready_badge
 import dorai.composeapp.generated.resources.workspace_sandbox_ready_badge
@@ -169,6 +172,8 @@ fun DoraiWorkspaceScreen(
     onSessionSelected: (String) -> Unit = {},
     /** Called when a session tab close button is clicked. */
     onCloseSession: (String) -> Unit = {},
+    /** Starts another session in the current project. */
+    onNewSession: () -> Unit = {},
     /** Embeds the real Linux Sandbox management surface (install/switch/uninstall) — the same card that used to live in Settings → Sandbox. */
     sandboxSlot: (@Composable () -> Unit)? = null,
     isInstalling: Boolean = false,
@@ -221,8 +226,9 @@ fun DoraiWorkspaceScreen(
                 fileExplorerContent = fileExplorerContent,
                 sessions = sessions,
                 activeSessionId = activeSessionId,
-                onSessionSelected = viewModel::setLaunchAgent,
-                onCloseSession = { viewModel.closeSession(it) },
+                onSessionSelected = onSessionSelected,
+                onCloseSession = onCloseSession,
+                onNewSession = onNewSession,
             )
         }
     }
@@ -684,6 +690,7 @@ private fun ActiveProjectView(
     activeSessionId: String? = null,
     onSessionSelected: (String) -> Unit = {},
     onCloseSession: (String) -> Unit = {},
+    onNewSession: () -> Unit = {},
 ) {
     val colors = LocalDoraiColors.current
     val widthClass = LocalDoraiWindowWidthClass.current
@@ -746,12 +753,51 @@ private fun ActiveProjectView(
 
             // Session tab strip (shows when there are sessions)
             if (sessions.isNotEmpty()) {
-                WorkspaceSessionBar(
-                    sessions = sessions,
-                    activeSessionId = activeSessionId,
-                    onSessionSelected = { id -> viewModel.selectSession(id) },
-                    onCloseSession = { id -> viewModel.closeSession(id) },
-                )
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    sessions.forEach { session ->
+                        val isActive = session.id == activeSessionId
+                        Row(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(if (isActive) colors.primary else colors.surface2)
+                                .border(1.dp, if (isActive) colors.primary else colors.line, RoundedCornerShape(8.dp))
+                                .clickable(role = Role.Tab) { onSessionSelected(session.id) }
+                                .handCursor()
+                                .padding(start = 8.dp, end = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = "#${session.number}",
+                                color = if (isActive) colors.onPrimary else colors.text,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            IconButton(
+                                onClick = { onCloseSession(session.id) },
+                                modifier = Modifier.size(32.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = stringResource(Res.string.workspace_session_close_content_description),
+                                    tint = if (isActive) colors.onPrimary else colors.muted,
+                                    modifier = Modifier.size(14.dp),
+                                )
+                            }
+                        }
+                    }
+                    IconButton(onClick = onNewSession, modifier = Modifier.size(32.dp)) {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = stringResource(Res.string.workspace_session_new_content_description),
+                            tint = colors.text,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.weight(1f))

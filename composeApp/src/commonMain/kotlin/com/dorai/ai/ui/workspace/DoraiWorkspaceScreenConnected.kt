@@ -149,6 +149,7 @@ fun DoraiWorkspaceScreenConnected(
         activeSessionId = uiState.build.activeSessionId,
         onSessionSelected = viewModel::selectSession,
         onCloseSession = { viewModel.closeSession(it) },
+        onNewSession = { viewModel.startSession(uiState.launchAgentId) },
         sandboxSlot = if (sandboxState.showSandbox) {
             {
                 SandboxSettingsCard(
