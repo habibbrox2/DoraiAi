@@ -272,6 +272,8 @@ private fun AppContent(
                         runningCount = if (chatUiState.isLoading) 1 else 0,
                         waitingApprovalCount = chatUiState.pendingToolConfirmations.size,
                         currentModelName = currentModelName,
+                        isAutoModel =
+                            activeService?.serviceName == stringResource(Res.string.chat_auto_model),
                         isModelLocal = isModelLocal,
                         isSandboxRunning = sandboxState.sandboxReady,
                         isSandboxStarting = sandboxState.isWorking,

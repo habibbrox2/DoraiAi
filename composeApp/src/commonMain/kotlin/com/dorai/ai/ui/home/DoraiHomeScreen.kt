@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
@@ -59,8 +58,7 @@ import com.dorai.ai.ui.components.v2.ActionButton
 import com.dorai.ai.ui.components.v2.ActionButtonVariant
 import com.dorai.ai.ui.components.v2.DoraiProviderBadge
 import com.dorai.ai.ui.components.v2.DoraiStatusBadge
-import com.dorai.ai.ui.components.v2.StatusChip
-import com.dorai.ai.ui.components.v2.StatusType
+import com.dorai.ai.ui.theme.DoraiShapes
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.app_updated_recently
@@ -120,6 +118,7 @@ data class HomeUiState(
     val runningCount: Int = 0,
     val waitingApprovalCount: Int = 0,
     val currentModelName: String = "",
+    val isAutoModel: Boolean = false,
     val isModelLocal: Boolean = false,
     val isSandboxRunning: Boolean = false,
     val isSandboxStarting: Boolean = false,
@@ -151,25 +150,28 @@ fun DoraiHomeScreen(
             .fillMaxSize()
             .background(colors.background),
     ) {
-        // Top Bar
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = DoraiSpacing.MD, vertical = DoraiSpacing.SM),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            LogoAnimation(
-                size = 28.dp,
-                animate = true,
-            )
-            Spacer(modifier = Modifier.width(10.dp))
-            Text(
-                text = stringResource(Res.string.nav_brand_title),
-                color = colors.text,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.semantics { heading() },
-            )
+        // Top Bar (brand anchor only on compact; scaffold chrome already shows
+        // the logo on tablet/desktop — avoids duplicate brand bar, HOME-002).
+        if (widthClass == DoraiWindowWidthClass.Compact) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = DoraiSpacing.MD, vertical = DoraiSpacing.SM),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                LogoAnimation(
+                    size = 28.dp,
+                    animate = true,
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(
+                    text = stringResource(Res.string.nav_brand_title),
+                    color = colors.text,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.semantics { heading() },
+                )
+            }
         }
 
         // Content
@@ -253,7 +255,7 @@ private fun ContinueOrSetupCard(
     onNavigateToWorkspace: () -> Unit,
 ) {
     val colors = LocalDoraiColors.current
-    val shape = RoundedCornerShape(16.dp)
+    val shape = DoraiShapes.card
 
     Column(
         modifier = Modifier
@@ -280,11 +282,16 @@ private fun ContinueOrSetupCard(
                         color = colors.text,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
                     )
                     Text(
                         text = stringResource(Res.string.home_project_changes, proj.branch, proj.changesCount),
                         color = colors.muted,
                         fontSize = 13.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -310,6 +317,7 @@ private fun ContinueOrSetupCard(
                         color = colors.text,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
+                        modifier = Modifier.semantics { heading() },
                     )
                     Text(
                         text = stringResource(Res.string.workspace_ready_desc),
@@ -340,6 +348,7 @@ private fun ContinueOrSetupCard(
                         color = colors.text,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
+                        modifier = Modifier.semantics { heading() },
                     )
                     Text(
                         text = stringResource(Res.string.home_setup_workspace_desc),
@@ -365,7 +374,7 @@ private fun AgentActivityCard(
     onNavigateToWorkspace: () -> Unit,
 ) {
     val colors = LocalDoraiColors.current
-    val shape = RoundedCornerShape(16.dp)
+    val shape = DoraiShapes.card
 
     Column(
         modifier = Modifier
@@ -424,14 +433,10 @@ private fun AgentActivityCard(
         Spacer(modifier = Modifier.height(DoraiSpacing.MD))
 
         if (state.waitingApprovalCount > 0) {
-            Button(
-                onClick = onNavigateToWorkspace,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = colors.surface2,
-                    contentColor = colors.text,
-                ),
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
+            ActionButton(
+                onClick = onNavigateToChat,
+                variant = ActionButtonVariant.SECONDARY,
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(
                     text = stringResource(Res.string.home_review_approvals),
@@ -456,7 +461,7 @@ private fun QuickStartCard(
     onOpenModels: () -> Unit,
 ) {
     val colors = LocalDoraiColors.current
-    val shape = RoundedCornerShape(16.dp)
+    val shape = DoraiShapes.card
 
     Column(
         modifier = Modifier
@@ -521,6 +526,7 @@ private fun QuickChip(
             .background(colors.surface2)
             .border(1.dp, colors.line, CircleShape)
             .clickable(onClick = onClick, role = Role.Button)
+            .handCursor()
             .padding(horizontal = 14.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -538,6 +544,8 @@ private fun QuickChip(
                 fontSize = 13.sp,
                 lineHeight = 18.sp,
                 fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -550,7 +558,7 @@ private fun StatusCard(
     onCancelSandbox: () -> Unit,
 ) {
     val colors = LocalDoraiColors.current
-    val shape = RoundedCornerShape(16.dp)
+    val shape = DoraiShapes.card
 
     Column(
         modifier = Modifier
@@ -589,7 +597,7 @@ private fun StatusCard(
                 modifier = Modifier.weight(1f, fill = false),
             ) {
                 Text(
-                    text = state.currentModelName,
+                    text = if (state.isAutoModel) stringResource(Res.string.chat_auto_model) else state.currentModelName,
                     color = colors.text,
                     fontSize = 13.sp,
                     lineHeight = 18.sp,
@@ -599,9 +607,7 @@ private fun StatusCard(
                     modifier = Modifier.weight(1f, fill = false),
                 )
                 Spacer(modifier = Modifier.width(6.dp))
-                if (state.currentModelName.equals("Auto", ignoreCase = true)) {
-                    StatusChip(text = state.currentModelName, type = StatusType.INFO)
-                } else {
+                if (!state.isAutoModel) {
                     DoraiProviderBadge(isLocal = state.isModelLocal, iconOnly = true)
                 }
             }
@@ -664,7 +670,7 @@ private fun RecentChatsCard(
     onOpenConversation: (String) -> Unit,
 ) {
     val colors = LocalDoraiColors.current
-    val shape = RoundedCornerShape(16.dp)
+    val shape = DoraiShapes.card
 
     Column(
         modifier = Modifier
@@ -691,7 +697,6 @@ private fun RecentChatsCard(
         } else {
             val uniqueChats = recentChats.distinctBy { it.id }
             val displayChats = uniqueChats.take(3)
-            val hasMore = uniqueChats.size > 3
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(DoraiSpacing.XS),
@@ -704,8 +709,9 @@ private fun RecentChatsCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .defaultMinSize(minHeight = 48.dp)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(DoraiShapes.sm)
                             .clickable(role = Role.Button) { onOpenConversation(chat.id) }
+                            .handCursor()
                             .padding(horizontal = DoraiSpacing.MD, vertical = DoraiSpacing.SM),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -733,25 +739,6 @@ private fun RecentChatsCard(
                             contentDescription = null,
                             tint = colors.muted,
                             modifier = Modifier.size(18.dp),
-                        )
-                    }
-                }
-                if (hasMore) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .defaultMinSize(minHeight = 48.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .clickable(role = Role.Button) { onOpenConversation(recentChats[3].id) }
-                            .padding(horizontal = DoraiSpacing.MD, vertical = DoraiSpacing.SM),
-                        contentAlignment = Alignment.CenterStart,
-                    ) {
-                        Text(
-                            text = stringResource(Res.string.home_recent_chats) + " (" + recentChats.size + ")",
-                            color = colors.primary,
-                            fontSize = 13.sp,
-                            lineHeight = 18.sp,
-                            fontWeight = FontWeight.SemiBold,
                         )
                     }
                 }
