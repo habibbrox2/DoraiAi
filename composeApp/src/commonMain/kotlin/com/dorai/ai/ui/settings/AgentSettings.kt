@@ -41,6 +41,7 @@ import com.dorai.ai.data.HeartbeatLogEntry
 import com.dorai.ai.data.MemoryEntry
 import com.dorai.ai.data.ScheduledTask
 import com.dorai.ai.data.TaskTrigger
+import com.dorai.ai.isPlatformMobile
 import com.dorai.ai.ui.AccentPrimary
 import com.dorai.ai.ui.DangerAlert
 import com.dorai.ai.ui.DoraiOutlinedTextField
@@ -160,18 +161,20 @@ internal fun AgentContent(uiState: SettingsUiState, actions: SettingsActions) {
                     onRefresh = actions.onRefreshHeartbeat,
                 )
             }
-            FirebaseAlertsCard(
-                enabled = uiState.isFirebaseAlertsEnabled,
-                onToggleEnabled = actions.onToggleFirebaseAlerts,
-                deviceToken = uiState.fcmDeviceToken,
-                projectId = uiState.firebaseProjectId,
-                apiKey = uiState.firebaseApiKey,
-                onChangeProjectId = actions.onChangeFirebaseProjectId,
-                onChangeApiKey = actions.onChangeFirebaseApiKey,
-                onSendTestAlert = actions.onSendTestAlert,
-                isSending = uiState.isSendingTestAlert,
-                testResult = uiState.testAlertResult,
-            )
+            if (isPlatformMobile) {
+                FirebaseAlertsCard(
+                    enabled = uiState.isFirebaseAlertsEnabled,
+                    onToggleEnabled = actions.onToggleFirebaseAlerts,
+                    deviceToken = uiState.fcmDeviceToken,
+                    projectId = uiState.firebaseProjectId,
+                    apiKey = uiState.firebaseApiKey,
+                    onChangeProjectId = actions.onChangeFirebaseProjectId,
+                    onChangeApiKey = actions.onChangeFirebaseApiKey,
+                    onSendTestAlert = actions.onSendTestAlert,
+                    isSending = uiState.isSendingTestAlert,
+                    testResult = uiState.testAlertResult,
+                )
+            }
             if (uiState.showEmailToggle) {
                 SettingsCard {
                     EmailSection(
