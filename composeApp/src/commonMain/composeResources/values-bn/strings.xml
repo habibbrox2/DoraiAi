@@ -929,6 +929,9 @@
     <string name="settings_delete_chats_confirm">আপনি কি নিশ্চিত যে সংরক্ষিত সব চ্যাট মুছে ফেলতে চান? এটি পূর্বাবস্থায় ফেরানো যাবে না।</string>
     <string name="code_block_show_more">আরও %1$d লাইন দেখুন</string>
     <string name="code_block_show_less">কম দেখুন</string>
+    <string name="markdown_code_label">কোড</string>
+    <string name="markdown_diff_label">পার্থক্য</string>
+    <string name="markdown_files_changed_count">%1$dটি ফাইল পরিবর্তিত</string>
     <string name="image_unavailable">ছবিটি দেখানো যাচ্ছে না</string>
     <string name="palette_hint">কমান্ড টাইপ করুন বা কথোপকথন খুঁজুন…</string>
     <string name="palette_new_chat">নতুন চ্যাট</string>
