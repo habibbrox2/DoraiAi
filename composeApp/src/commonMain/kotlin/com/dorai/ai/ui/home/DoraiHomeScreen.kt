@@ -83,7 +83,6 @@ import dorai.composeapp.generated.resources.home_quick_start
 import dorai.composeapp.generated.resources.home_recent_chats
 import dorai.composeapp.generated.resources.home_review_approvals
 import dorai.composeapp.generated.resources.home_running
-import dorai.composeapp.generated.resources.home_running_count
 import dorai.composeapp.generated.resources.home_sandbox_label
 import dorai.composeapp.generated.resources.home_setup_workspace
 import dorai.composeapp.generated.resources.home_setup_workspace_desc
@@ -426,7 +425,10 @@ private fun AgentActivityCard(
                         lineHeight = 22.sp,
                     )
                     Text(
-                        text = stringResource(Res.string.home_running_count),
+                        text = pluralStringResource(
+                            Res.plurals.home_running_count_plural,
+                            state.runningCount,
+                        ),
                         color = colors.muted,
                         fontSize = 13.sp,
                         lineHeight = 18.sp,

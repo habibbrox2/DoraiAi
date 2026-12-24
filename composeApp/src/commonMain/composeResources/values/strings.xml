@@ -970,7 +970,10 @@
     <string name="home_setup_workspace_desc">One-time setup before opening projects</string>
     <string name="home_start_setup">Start setup</string>
     <string name="home_continue_project">Continue</string>
-    <string name="home_running_count">running</string>
+    <plurals name="home_running_count_plural">
+        <item quantity="one">response in progress</item>
+        <item quantity="other">responses in progress</item>
+    </plurals>
     <string name="home_need_approval">need approval</string>
     <string name="home_review_approvals">Review approvals</string>
     <string name="home_no_approvals">Nothing is waiting for you.</string>

@@ -686,7 +686,10 @@
     <string name="home_setup_workspace_desc">প্রজেক্ট খোলার আগে একবার সেটআপ লাগবে</string>
     <string name="home_start_setup">সেটআপ শুরু</string>
     <string name="home_continue_project">কাজ চালিয়ে যান</string>
-    <string name="home_running_count">চলছে</string>
+    <plurals name="home_running_count_plural">
+        <item quantity="one">প্রতিক্রিয়া চলছে</item>
+        <item quantity="other">প্রতিক্রিয়া চলছে</item>
+    </plurals>
     <string name="home_need_approval">অনুমতির অপেক্ষায়</string>
     <string name="home_review_approvals">অনুমোদন দেখুন</string>
     <string name="home_no_approvals">এখন কোনো অনুমোদন বাকি নেই।</string>
