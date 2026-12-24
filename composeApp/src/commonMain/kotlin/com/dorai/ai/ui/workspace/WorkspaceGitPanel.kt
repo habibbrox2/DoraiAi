@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -34,6 +36,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -43,11 +47,14 @@ import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.ui.components.v2.DoraiDiffBlock
 import com.dorai.ai.ui.components.v2.DoraiModalSheet
+import com.dorai.ai.ui.handCursor
 import com.dorai.ai.workspace.WorkspaceGitChange
 import com.dorai.ai.workspace.WorkspaceGitDiff
 import com.dorai.ai.workspace.WorkspaceGitError
 import com.dorai.ai.workspace.WorkspaceGitStatus
 import dorai.composeapp.generated.resources.Res
+import dorai.composeapp.generated.resources.action_cancel
+import dorai.composeapp.generated.resources.action_close
 import dorai.composeapp.generated.resources.workspace_git_branch
 import dorai.composeapp.generated.resources.workspace_git_changes_title
 import dorai.composeapp.generated.resources.workspace_git_diff
@@ -64,9 +71,14 @@ import dorai.composeapp.generated.resources.workspace_git_no_project
 import dorai.composeapp.generated.resources.workspace_git_not_repository
 import dorai.composeapp.generated.resources.workspace_git_stage
 import dorai.composeapp.generated.resources.workspace_git_staged
+import dorai.composeapp.generated.resources.workspace_git_status_added
+import dorai.composeapp.generated.resources.workspace_git_status_conflicted
+import dorai.composeapp.generated.resources.workspace_git_status_deleted
+import dorai.composeapp.generated.resources.workspace_git_status_modified
+import dorai.composeapp.generated.resources.workspace_git_status_renamed
+import dorai.composeapp.generated.resources.workspace_git_status_untracked
 import dorai.composeapp.generated.resources.workspace_git_unstage
 import dorai.composeapp.generated.resources.workspace_git_unstaged
-import dorai.composeapp.generated.resources.workspace_projects_cancel_create
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -193,7 +205,13 @@ fun WorkspaceGitPanel(
                     fontWeight = FontWeight.Bold,
                 )
                 Spacer(modifier = Modifier.height(DoraiSpacing.MD))
-                if (combined.isNotBlank()) {
+                if (gitDiff.error != null) {
+                    Text(
+                        text = stringResource(Res.string.workspace_git_diff_error),
+                        color = sheetColors.err,
+                        fontSize = 13.sp,
+                    )
+                } else if (combined.isNotBlank()) {
                     DoraiDiffBlock(diff = combined)
                 } else {
                     Text(
@@ -203,8 +221,8 @@ fun WorkspaceGitPanel(
                     )
                 }
                 Spacer(modifier = Modifier.height(DoraiSpacing.MD))
-                TextButton(onClick = onClearDiff, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(Res.string.workspace_projects_cancel_create), color = sheetColors.primary)
+                TextButton(onClick = onClearDiff, modifier = Modifier.fillMaxWidth().handCursor()) {
+                    Text(stringResource(Res.string.action_close), color = sheetColors.primary)
                 }
             }
         }
@@ -222,14 +240,18 @@ fun WorkspaceGitPanel(
                         projectName?.let { project -> onDiscardGitFile(project, path) }
                         discardPath = null
                     },
+                    modifier = Modifier.defaultMinSize(minHeight = 48.dp).handCursor(),
                 ) {
                     Text(stringResource(Res.string.workspace_git_discard), color = colors.err)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { discardPath = null }) {
+                TextButton(
+                    onClick = { discardPath = null },
+                    modifier = Modifier.defaultMinSize(minHeight = 48.dp).handCursor(),
+                ) {
                     Text(
-                        text = stringResource(Res.string.workspace_projects_cancel_create),
+                        text = stringResource(Res.string.action_cancel),
                         color = colors.muted,
                     )
                 }
@@ -247,14 +269,15 @@ private fun GitChangeRow(
     onDiscard: () -> Unit,
 ) {
     val colors = LocalDoraiColors.current
-    val (badgeColor, badgeText) = when (change.status) {
-        WorkspaceGitStatus.Added -> colors.ok to "A"
-        WorkspaceGitStatus.Modified -> colors.warn to "M"
-        WorkspaceGitStatus.Deleted -> colors.err to "D"
-        WorkspaceGitStatus.Renamed -> colors.info to "R"
-        WorkspaceGitStatus.Untracked -> colors.muted to "U"
-        WorkspaceGitStatus.Conflicted -> colors.err to "!"
+    val (badgeColor, badgeText, statusRes) = when (change.status) {
+        WorkspaceGitStatus.Added -> Triple(colors.ok, "A", Res.string.workspace_git_status_added)
+        WorkspaceGitStatus.Modified -> Triple(colors.warn, "M", Res.string.workspace_git_status_modified)
+        WorkspaceGitStatus.Deleted -> Triple(colors.err, "D", Res.string.workspace_git_status_deleted)
+        WorkspaceGitStatus.Renamed -> Triple(colors.info, "R", Res.string.workspace_git_status_renamed)
+        WorkspaceGitStatus.Untracked -> Triple(colors.muted, "U", Res.string.workspace_git_status_untracked)
+        WorkspaceGitStatus.Conflicted -> Triple(colors.err, "!", Res.string.workspace_git_status_conflicted)
     }
+    val statusLabel = stringResource(statusRes)
     val shape = RoundedCornerShape(10.dp)
 
     Row(
@@ -271,7 +294,8 @@ private fun GitChangeRow(
             modifier = Modifier
                 .size(18.dp)
                 .clip(RoundedCornerShape(4.dp))
-                .background(badgeColor),
+                .background(badgeColor)
+                .semantics { contentDescription = statusLabel },
             contentAlignment = Alignment.Center,
         ) {
             Text(
@@ -307,7 +331,7 @@ private fun GitChangeRow(
         }
         IconButton(onClick = onToggleStage, enabled = !gitActionInProgress) {
             Icon(
-                Icons.Default.Add,
+                if (change.staged) Icons.Default.Remove else Icons.Default.Add,
                 contentDescription = stringResource(if (change.staged) Res.string.workspace_git_unstage else Res.string.workspace_git_stage),
                 tint = colors.primary,
                 modifier = Modifier.size(20.dp),

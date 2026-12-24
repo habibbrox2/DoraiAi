@@ -1,6 +1,5 @@
 package com.dorai.ai.ui.workspace
 
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
@@ -31,10 +30,10 @@ object WorkspaceSpacing {
 }
 
 object WorkspaceShapes {
-    val card = RoundedCornerShape(16.dp)
-    val pane = RoundedCornerShape(12.dp)
-    val pill = RoundedCornerShape(999.dp)
-    val terminal = RoundedCornerShape(10.dp)
+    val card = com.dorai.ai.ui.DoraiShapes.card
+    val pane = com.dorai.ai.ui.DoraiShapes.row
+    val pill = com.dorai.ai.ui.DoraiShapes.pill
+    val terminal = com.dorai.ai.ui.DoraiShapes.sm
 }
 
 /** Status semantics shared by the workspace header, session tabs, and setup flow. */
@@ -130,7 +129,6 @@ enum class WorkspaceTier {
 fun WorkspaceTier(width: Dp): WorkspaceTier = when {
     width < 600.dp -> WorkspaceTier.Compact
     width < 840.dp -> WorkspaceTier.Medium
-    width < 1200.dp -> WorkspaceTier.Expanded
     else -> WorkspaceTier.Expanded
 }
 

@@ -1,4 +1,4 @@
-﻿package com.dorai.ai.screenshots
+package com.dorai.ai.screenshots
 
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
@@ -1130,21 +1130,21 @@ class DoraiUiV2ScreenshotTest {
             name = "dorai-notes",
             path = "~/projects/dorai-notes",
             branch = "main",
-            lastUpdatedText = "à§¨ à¦˜à¦£à§à¦Ÿà¦¾ à¦†à¦—à§‡",
+            lastUpdatedText = "২ ঘণ্টা আগে",
             changesCount = 3,
         ),
         WorkspaceProjectItem(
             name = "weather-app",
             path = "~/projects/weather-app",
             branch = "dev",
-            lastUpdatedText = "à¦—à¦¤à¦•à¦¾à¦²",
+            lastUpdatedText = "গতকাল",
             changesCount = 0,
         ),
         WorkspaceProjectItem(
             name = "landing-page",
             path = "~/projects/landing-page",
             branch = "main",
-            lastUpdatedText = "à¦—à¦¤ à¦¸à¦ªà§à¦¤à¦¾à¦¹",
+            lastUpdatedText = "গত সপ্তাহ",
             changesCount = 0,
         ),
     )

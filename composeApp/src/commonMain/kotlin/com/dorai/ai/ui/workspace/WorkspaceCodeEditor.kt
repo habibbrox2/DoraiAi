@@ -51,6 +51,9 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
@@ -62,7 +65,6 @@ import com.dorai.ai.ui.theme.DesignTokens
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import com.dorai.ai.ui.workspace.WorkspaceSpacing
 import dorai.composeapp.generated.resources.Res
-import dorai.composeapp.generated.resources.workspace_editor_branch
 import dorai.composeapp.generated.resources.workspace_editor_close_search_content_description
 import dorai.composeapp.generated.resources.workspace_editor_edit
 import dorai.composeapp.generated.resources.workspace_editor_next
@@ -176,7 +178,7 @@ fun WorkspaceCodeEditor(
     isDirty: Boolean = false,
     onSave: () -> Unit = {},
     onSearchToggle: () -> Unit = {},
-    language: String = "Text",
+    language: String = languageLabelFor(filePath),
     readOnly: Boolean = false,
     canUndo: Boolean = false,
     isSaving: Boolean = false,
@@ -394,23 +396,41 @@ fun WorkspaceCodeEditor(
                 },
                 modifier = Modifier.weight(1f).padding(start = WorkspaceSpacing.sm),
             )
-            Text(
-                text = stringResource(Res.string.workspace_editor_branch),
-                style = DoraiTypography.labelSmall,
-                color = colorTokens.textSecondary,
-            )
         }
 
         // Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ Code key row Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
-        CodeKeyRow(
-            onKeyClick = { key ->
-                if (editable && !readOnly) {
+        // Key row only makes sense for an editable buffer.
+        if (editable && !readOnly) {
+            CodeKeyRow(
+                onKeyClick = { key ->
                     val insert = if (key == "Tab") "\t" else key
                     onContentChange(content + insert)
-                }
-            },
-        )
+                },
+            )
+        }
     }
+}
+
+/** Technical language labels for the editor status line, derived from the file extension. */
+private fun languageLabelFor(path: String): String = when (path.substringAfterLast('.', "").lowercase()) {
+    "kt", "kts" -> "Kotlin"
+    "java" -> "Java"
+    "py" -> "Python"
+    "js", "jsx", "mjs" -> "JavaScript"
+    "ts", "tsx" -> "TypeScript"
+    "json" -> "JSON"
+    "md" -> "Markdown"
+    "sh", "bash", "zsh" -> "Shell"
+    "xml" -> "XML"
+    "yml", "yaml" -> "YAML"
+    "html" -> "HTML"
+    "css" -> "CSS"
+    "swift" -> "Swift"
+    "c", "h" -> "C"
+    "cpp", "cc", "hpp" -> "C++"
+    "rs" -> "Rust"
+    "go" -> "Go"
+    else -> "Text"
 }
 
 /** Single code row with optional diff highlighting. */
@@ -522,8 +542,7 @@ private fun SearchReplacePanel(
 fun CodeKeyRow(onKeyClick: (String) -> Unit = {}) {
     val colorTokens = LocalDesignColorTokens.current
     val keys = listOf(
-        "Tab", "↑", "←", "↓", "→", "{ }", "( )", "[ ]", ";", "\"", "=", "<", ">", "!",
-        ":",
+        "Tab", "{ }", "( )", "[ ]", ";", "\"", "=", "<", ">", "!", ":",
     )
     Column(
         modifier = Modifier
@@ -561,7 +580,7 @@ private fun KeyCap(key: String, onClick: () -> Unit) {
     }
 }
 
-/** Editable code buffer backed by a BasicTextField. */
+/** Editable code buffer backed by a BasicTextField with live syntax highlighting. */
 @Composable
 private fun EditableCodeArea(
     content: String,
@@ -569,20 +588,47 @@ private fun EditableCodeArea(
     modifier: Modifier = Modifier,
 ) {
     val scrollState = rememberScrollState()
+    val horizontalScrollState = rememberScrollState()
     val colorTokens = LocalDesignColorTokens.current
-    BasicTextField(
-        value = content,
-        onValueChange = onContentChange,
+    Box(
         modifier = modifier
             .fillMaxHeight()
             .verticalScroll(scrollState)
+            .horizontalScroll(horizontalScrollState)
             .background(MaterialTheme.colorScheme.surface),
-        textStyle = TextStyle(
-            fontFamily = FontFamily.Monospace,
-            fontSize = 12.5.sp,
-            lineHeight = 1.6.em,
-            color = colorTokens.textPrimary,
-        ),
-        keyboardOptions = KeyboardOptions(),
-    )
+    ) {
+        BasicTextField(
+            value = content,
+            onValueChange = onContentChange,
+            visualTransformation = CodeHighlightTransformation,
+            modifier = Modifier.padding(8.dp),
+            textStyle = TextStyle(
+                fontFamily = FontFamily.Monospace,
+                fontSize = 12.5.sp,
+                lineHeight = 1.6.em,
+                color = colorTokens.textPrimary,
+            ),
+            keyboardOptions = KeyboardOptions(),
+        )
+    }
+}
+
+/** Colors edits with the same highlighter as the read-only preview without altering text. */
+private val CodeHighlightTransformation = VisualTransformation { text ->
+    val lines = highlightSource(text.text)
+    if (lines.isEmpty()) {
+        TransformedText(text, OffsetMapping.Identity)
+    } else {
+        val highlighted = buildAnnotatedString {
+            lines.forEachIndexed { index, line ->
+                if (index > 0) append('\n')
+                line.segments.forEach { segment ->
+                    withStyle(SpanStyle(color = segment.style.color())) {
+                        append(segment.text)
+                    }
+                }
+            }
+        }
+        TransformedText(highlighted, OffsetMapping.Identity)
+    }
 }
