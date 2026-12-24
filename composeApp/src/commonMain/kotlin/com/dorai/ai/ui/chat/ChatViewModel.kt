@@ -24,6 +24,7 @@ import com.dorai.ai.getBackgroundDispatcher
 import com.dorai.ai.network.UiError
 import com.dorai.ai.network.shouldShowFreeProviderSuggestions
 import com.dorai.ai.network.toUiError
+import com.dorai.ai.text.graphemeSafeTruncateWithEllipsis
 import com.dorai.ai.tools.AppPermission
 import com.dorai.ai.tools.PermissionController
 import com.dorai.ai.tools.isLocalNetworkUrl
@@ -297,10 +298,18 @@ class ChatViewModel(
             .map {
                 val isHeartbeat = it.type == Conversation.TYPE_HEARTBEAT
                 val isInteractive = it.type == Conversation.TYPE_INTERACTIVE
+                val preview = it.messages
+                    .lastOrNull { message -> message.content.isNotBlank() }
+                    ?.content
+                    ?.trim()
+                    ?.replace(Regex("\\s+"), " ")
+                    ?.let { text -> graphemeSafeTruncateWithEllipsis(text, 90) }
+                    .orEmpty()
                 ConversationSummary(
                     id = it.id,
                     title = if (isHeartbeat) "" else it.title.ifEmpty { getString(Res.string.conversation_untitled) },
                     updatedAt = it.updatedAt,
+                    preview = preview,
                     isHeartbeat = isHeartbeat,
                     isInteractive = isInteractive,
                     isPinned = it.isPinned,

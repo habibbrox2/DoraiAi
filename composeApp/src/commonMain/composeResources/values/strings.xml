@@ -338,6 +338,12 @@
     <string name="sms_draft_banner_sending">Sending…</string>
     <string name="sms_draft_banner_sent">Sent</string>
     <string name="sms_draft_banner_failed">Failed: %1$s</string>
+    <string name="sms_draft_banner_unknown_error">unknown error</string>
+    <string name="dynamic_ui_slider_label">Slider</string>
+    <string name="dynamic_ui_slider_description">%1$s: %2$s. Range %3$s to %4$s.</string>
+    <string name="duration_format_hours_minutes">%1$sh %2$sm</string>
+    <string name="duration_format_minutes_seconds">%1$sm %2$ss</string>
+    <string name="duration_format_seconds">%1$ss</string>
     <string name="sms_draft_banner_dismiss">Dismiss</string>
     <string name="litert_on_device_description">Run AI models directly on your device. No API key or internet required.</string>
     <string name="litert_download">Download</string>
@@ -665,6 +671,9 @@
     <string name="dorai_ui_render_failed">Failed to render UI</string>
     <string name="dorai_ui_code_copy">Copy</string>
     <string name="image_viewer_close">Close</string>
+    <string name="image_viewer_zoom_in">Zoom in</string>
+    <string name="image_viewer_zoom_out">Zoom out</string>
+    <string name="image_viewer_zoom_reset">Reset zoom</string>
     <string name="settings_sandbox_uninstall">Uninstall</string>
     <string name="settings_sandbox_uninstall_confirm">All data in the Linux sandbox will be lost. Are you sure you want to uninstall?</string>
     <string name="settings_sandbox_uninstall_confirm_shared">All data in the Linux sandbox will be lost, and Workspace loses its Linux too — it uses the same one. Your projects are kept. Are you sure you want to uninstall?</string>
@@ -1106,6 +1115,8 @@
     <string name="chat_privacy_cloud">You will be told before a file goes to a cloud model.</string>
     <string name="chat_manage_providers">Manage providers</string>
     <string name="chat_active_badge">Active</string>
+    <string name="chat_prompt_fix_tool">Please fix the previous tool failure.</string>
+    <string name="chat_prompt_run_plan">Run this plan in build mode.</string>
     <string name="chat_auto_model">Auto</string>
     <string name="chat_auto_model_label">Auto (try all)</string>
     <string name="chat_auto_model_hint">Tries every model in the list until one answers</string>

@@ -69,6 +69,7 @@ import com.dorai.ai.prefersReducedMotion
 import com.dorai.ai.theme.engine.doraiSurfaceStyle
 import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.LocalDoraiColors
+import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.rememberCopyToClipboard
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.a11y_copy
@@ -308,6 +309,7 @@ internal fun DoraiToolCardCollapseAll(
         modifier
             .fillMaxWidth()
             .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+            .handCursor()
             .clickable(onClick = onToggleAll)
             .padding(horizontal = 12.dp, vertical = 10.dp)
     } else {
@@ -317,6 +319,7 @@ internal fun DoraiToolCardCollapseAll(
             .background(colors.background)
             .border(1.dp, colors.line.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
             .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+            .handCursor()
             .clickable(onClick = onToggleAll)
     }
     Box(
@@ -419,6 +422,7 @@ fun DoraiToolCard(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(8.dp))
                 .defaultMinSize(minHeight = 48.dp)
+                .handCursor()
                 .clickable(role = Role.Button) {
                     isTouched = true
                     setExpanded(!isExpanded)
@@ -936,12 +940,13 @@ fun DoraiToolCard(
                                     if (outputLines.size > 4) {
                                         Text(
                                             text = stringResource(if (isOutputExpanded) Res.string.chat_collapse_output else Res.string.chat_expand_output),
-                                            color = colors.info,
+                                            color = colors.primary,
                                             fontSize = 11.sp,
                                             fontFamily = FontFamily.Monospace,
                                             fontWeight = FontWeight.SemiBold,
                                             modifier = Modifier
                                                 .defaultMinSize(minHeight = 48.dp)
+                                                .handCursor()
                                                 .clickable(role = Role.Button) { isOutputExpanded = !isOutputExpanded }
                                                 .padding(horizontal = 4.dp, vertical = 2.dp),
                                         )
@@ -974,11 +979,12 @@ fun DoraiToolCard(
                                 )
                                 Text(
                                     text = stringResource(Res.string.tool_card_more_lines_format, outputLines.size - 3),
-                                    color = colors.info.copy(alpha = 0.85f),
+                                    color = colors.primary.copy(alpha = 0.85f),
                                     fontFamily = FontFamily.Monospace,
                                     fontSize = 11.5.sp,
                                     modifier = Modifier
                                         .defaultMinSize(minHeight = 48.dp)
+                                        .handCursor()
                                         .clickable(role = Role.Button) { isOutputExpanded = true }
                                         .padding(vertical = 12.dp),
                                 )

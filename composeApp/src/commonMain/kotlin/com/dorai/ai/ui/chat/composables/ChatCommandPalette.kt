@@ -106,12 +106,14 @@ internal fun ChatCommandPalette(
         settingsLabel,
     ) {
         buildList {
-            if (q.isEmpty() || "new chat".contains(q) || "new".contains(q)) {
+            // Match the localized labels (plus stable English aliases), so Bengali
+            // typing finds Bengali-named actions instead of matching hidden English.
+            if (q.isEmpty() || matches(newChatLabel, q, "new chat", "new")) {
                 add(PaletteItem("new-chat", newChatLabel, null, Icons.Default.Add, onNewChat))
             }
             if (onOpenModelPicker != null &&
                 (
-                    q.isEmpty() || "switch model".contains(q) || "model".contains(q) ||
+                    q.isEmpty() || matches(switchModelLabel, q, "switch model", "model") ||
                         currentModelName.lowercase().contains(q)
                     )
             ) {
@@ -126,7 +128,7 @@ internal fun ChatCommandPalette(
                 )
             }
             if (onOpenSettings != null &&
-                (q.isEmpty() || "settings".contains(q) || "open settings".contains(q))
+                (q.isEmpty() || matches(settingsLabel, q, "settings", "open settings"))
             ) {
                 add(PaletteItem("settings", settingsLabel, null, Icons.Default.Settings, onOpenSettings))
             }
@@ -172,27 +174,28 @@ internal fun ChatCommandPalette(
                 .fillMaxWidth()
                 .widthIn(min = 280.dp, max = 560.dp)
                 .onPreviewKeyEvent { event ->
+                    val isKeyDown = event.type == KeyEventType.KeyDown
                     when {
                         event.key == Key.Escape -> {
                             onDismiss()
                             true
                         }
 
-                        event.key == Key.DirectionUp -> {
+                        event.key == Key.DirectionUp && isKeyDown -> {
                             if (items.isNotEmpty()) {
                                 selectedIndex = (selectedIndex - 1 + items.size) % items.size
                             }
                             true
                         }
 
-                        event.key == Key.DirectionDown -> {
+                        event.key == Key.DirectionDown && isKeyDown -> {
                             if (items.isNotEmpty()) {
                                 selectedIndex = (selectedIndex + 1) % items.size
                             }
                             true
                         }
 
-                        event.key == Key.Enter && event.type == KeyEventType.KeyDown -> {
+                        event.key == Key.Enter && isKeyDown -> {
                             items.getOrNull(selectedIndex)?.let(::runItem)
                             true
                         }
@@ -240,7 +243,7 @@ internal fun ChatCommandPalette(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(if (selected) colors.surface2 else colors.surface)
+                                    .background(if (selected) colors.primary else colors.surface)
                                     .defaultMinSize(minHeight = 48.dp)
                                     .clickable(
                                         role = Role.Button,
@@ -253,13 +256,13 @@ internal fun ChatCommandPalette(
                                 Icon(
                                     imageVector = item.icon,
                                     contentDescription = null,
-                                    tint = colors.primary,
+                                    tint = if (selected) colors.onPrimary else colors.primary,
                                     modifier = Modifier.size(20.dp),
                                 )
                                 Column {
                                     Text(
                                         text = item.title,
-                                        color = colors.text,
+                                        color = if (selected) colors.onPrimary else colors.text,
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.Medium,
                                         maxLines = 1,
@@ -282,4 +285,12 @@ internal fun ChatCommandPalette(
             }
         }
     }
+}
+
+/** True when [query] matches the localized [label] or any stable English alias. */
+private fun matches(label: String, query: String, vararg aliases: String): Boolean {
+    val q = query.trim().lowercase()
+    if (q.isEmpty()) return true
+    if (label.lowercase().contains(q)) return true
+    return aliases.any { it.contains(q) }
 }

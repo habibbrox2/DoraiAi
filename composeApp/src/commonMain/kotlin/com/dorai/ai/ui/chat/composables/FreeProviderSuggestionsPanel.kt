@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -38,6 +40,7 @@ import com.dorai.ai.ui.SurfaceRaised
 import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import dorai.composeapp.generated.resources.Res
+import dorai.composeapp.generated.resources.action_close
 import dorai.composeapp.generated.resources.action_retry
 import dorai.composeapp.generated.resources.error_free_limit_body
 import dorai.composeapp.generated.resources.error_free_limit_title
@@ -51,6 +54,7 @@ internal fun FreeProviderSuggestionsPanel(
     error: UiError,
     retry: () -> Unit,
     modifier: Modifier = Modifier,
+    onDismiss: (() -> Unit)? = null,
 ) {
     val uriHandler = LocalUriHandler.current
     // No verticalScroll — this panel is often a LazyColumn item.
@@ -60,6 +64,17 @@ internal fun FreeProviderSuggestionsPanel(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        if (onDismiss != null) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                IconButton(onClick = onDismiss, modifier = Modifier.handCursor()) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = stringResource(Res.string.action_close),
+                        tint = LocalDesignColorTokens.current.textSecondary,
+                    )
+                }
+            }
+        }
         Text(
             text = stringResource(Res.string.error_free_limit_title),
             style = DoraiTypography.titleMedium,

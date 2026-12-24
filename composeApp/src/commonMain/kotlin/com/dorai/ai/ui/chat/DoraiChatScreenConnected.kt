@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,6 +22,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarDuration
@@ -65,6 +67,7 @@ import com.dorai.ai.ui.components.v2.DoraiModalSheet
 import com.dorai.ai.ui.components.v2.DoraiProviderBadge
 import com.dorai.ai.ui.components.v2.DoraiStatusBadge
 import com.dorai.ai.ui.dynamicui.toSpeakableText
+import com.dorai.ai.ui.handCursor
 import com.dorai.ai.voice.VoiceError
 import com.dorai.ai.voice.VoiceModeState
 import com.dorai.ai.voice.toVoiceSentences
@@ -84,6 +87,8 @@ import dorai.composeapp.generated.resources.chat_picker_free_service
 import dorai.composeapp.generated.resources.chat_press_back_to_exit
 import dorai.composeapp.generated.resources.chat_privacy_cloud
 import dorai.composeapp.generated.resources.chat_privacy_local
+import dorai.composeapp.generated.resources.chat_prompt_fix_tool
+import dorai.composeapp.generated.resources.chat_prompt_run_plan
 import dorai.composeapp.generated.resources.chat_voice_busy
 import dorai.composeapp.generated.resources.chat_voice_disabled
 import dorai.composeapp.generated.resources.chat_voice_listening
@@ -99,6 +104,7 @@ import dorai.composeapp.generated.resources.ic_file
 import dorai.composeapp.generated.resources.ic_image
 import dorai.composeapp.generated.resources.model_not_configured
 import dorai.composeapp.generated.resources.settings_model_label
+import dorai.composeapp.generated.resources.settings_model_loading
 import dorai.composeapp.generated.resources.settings_model_search
 import dorai.composeapp.generated.resources.snackbar_conversation_deleted
 import dorai.composeapp.generated.resources.snackbar_undo
@@ -171,28 +177,19 @@ fun DoraiChatScreenConnected(
     val conversations = remember(
         uiState.savedConversations,
         uiState.pendingConversationDeletion,
-        uiState.history,
-        uiState.currentConversationId,
     ) {
         val pendingId = uiState.pendingConversationDeletion
         val now = kotlin.time.Clock.System.now().toEpochMilliseconds()
         val oneDayMs = 24 * 60 * 60 * 1000L
-        // Only the open conversation has loaded history locally; derive a usable
-        // preview snippet for it so history search/titles are meaningful.
-        val currentPreview = uiState.history
-            .lastOrNull { it.content.isNotBlank() }
-            ?.content
-            ?.trim()
-            ?.replace(Regex("\\s+"), " ")
-            ?.let { graphemeSafeTruncateWithEllipsis(it, 90) }
-            .orEmpty()
+        // Every summary carries its own last-message snippet, so search and row
+        // previews are consistent across open and saved conversations.
         uiState.savedConversations
             .filter { it.id != pendingId }
             .map { conv ->
                 ChatConversationSummary(
                     id = conv.id,
                     title = conv.title,
-                    preview = if (conv.id == uiState.currentConversationId) currentPreview else "",
+                    preview = conv.preview,
                     isToday = (now - conv.updatedAt) < oneDayMs,
                     isPinned = conv.isPinned,
                 )
@@ -281,10 +278,12 @@ fun DoraiChatScreenConnected(
         }
     }
 
-    // Ported from legacy ChatScreen: error toast auto-dismisses after 6s.
-    // DoraiChatScreen renders the badge; this only clears the VM state.
+    // Ported from legacy ChatScreen: the plain error toast auto-dismisses after 6s.
+    // The free-provider suggestions panel is a recovery surface, not a toast, so it
+    // stays until the user dismisses it or retries successfully.
     LaunchedEffect(uiState.error) {
         if (uiState.error == null) return@LaunchedEffect
+        if (uiState.showFreeProviderSuggestions) return@LaunchedEffect
         kotlinx.coroutines.delay(6000)
         uiState.actions.clearError()
     }
@@ -334,6 +333,8 @@ fun DoraiChatScreenConnected(
     val refocusComposer: () -> Unit = {
         runCatching { composerFocusRequester.requestFocus() }
     }
+    val fixToolPrompt = stringResource(Res.string.chat_prompt_fix_tool)
+    val runPlanPrompt = stringResource(Res.string.chat_prompt_run_plan)
 
     Box(modifier = modifier.fillMaxSize()) {
         DoraiChatScreen(
@@ -371,11 +372,11 @@ fun DoraiChatScreenConnected(
                 uiState.actions.regenerate()
             },
             onAskFixTool = {
-                uiState.actions.ask("Please fix the previous tool failure.")
+                uiState.actions.ask(fixToolPrompt)
             },
             onRunPlan = {
                 uiState.actions.setAgentMode("build")
-                uiState.actions.ask("Run this plan in build mode.")
+                uiState.actions.ask(runPlanPrompt)
             },
             onSpeak = { messageId ->
                 val msg = messages.find { it.id == messageId }
@@ -514,6 +515,7 @@ fun DoraiChatScreenConnected(
             composerPrefill = uiState.composerPrefill,
             onConsumeComposerPrefill = { uiState.actions.consumeComposerPrefill() },
             composerFocusRequester = composerFocusRequester,
+            isRestoringConversation = uiState.isRestoring,
             // dorai-ui blocks in interactive answers call back here; the action routes to the
             // VM with the submission so it can be recorded and the answer regenerated.
             onUiCallback = { event, data -> uiState.actions.submitUiCallback(event, data) },
@@ -612,6 +614,23 @@ fun DoraiChatScreenConnected(
                             )
                         }
                     }
+                    if (uiState.isLoadingModels && uiState.availableModels.isEmpty()) {
+                        item(key = "model-picker-loading") {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(16.dp),
+                                    strokeWidth = 2.dp,
+                                    color = colors.primary,
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = stringResource(Res.string.settings_model_loading),
+                                    color = colors.muted,
+                                    fontSize = 13.sp,
+                                )
+                            }
+                        }
+                    }
                     items(displayServices, key = { "service-" + it.instanceId }) { serviceEntry ->
                         val isSelected = serviceEntry.instanceId == activeService?.instanceId
                         val isLocal = serviceEntry.executionLocation == ExecutionLocation.LOCAL
@@ -630,8 +649,9 @@ fun DoraiChatScreenConnected(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(shape)
-                                .background(if (isSelected) colors.surface2 else colors.surface)
+                                .background(if (isSelected) colors.primary else colors.surface)
                                 .border(1.dp, if (isSelected) colors.primary else colors.line, shape)
+                                .handCursor()
                                 .selectable(selected = isSelected, role = Role.RadioButton) {
                                     uiState.actions.selectService(serviceEntry.instanceId)
                                     showModelPicker = false
@@ -645,7 +665,7 @@ fun DoraiChatScreenConnected(
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
                                         text = providerDisplayName,
-                                        color = colors.text,
+                                        color = if (isSelected) colors.onPrimary else colors.text,
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.SemiBold,
                                         maxLines = 1,
@@ -670,7 +690,7 @@ fun DoraiChatScreenConnected(
                             if (isSelected && !autoSelected &&
                                 pickerModels.none { it.id == activeService?.modelId }
                             ) {
-                                DoraiStatusBadge(text = stringResource(Res.string.chat_active_badge), color = colors.ok)
+                                DoraiStatusBadge(text = stringResource(Res.string.chat_active_badge), color = colors.primary)
                             }
                         }
                     }
@@ -679,7 +699,9 @@ fun DoraiChatScreenConnected(
                     // one, so it only makes sense once the provider has a Model List.
                     // It also stays visible while the free service is primary: that
                     // service's own row is folded into this one (see displayServices).
-                    if (pickerModels.isNotEmpty() || isFreeActive) {
+                    // Keep Auto reachable whenever a provider is active, even before the
+                    // model list finishes loading (it is the documented fallback mode).
+                    if (isFreeActive || uiState.availableServices.isNotEmpty()) {
                         item(key = "model-auto") {
                             val autoShape = RoundedCornerShape(12.dp)
                             // The merged Auto row also stands for the free service while
@@ -692,6 +714,7 @@ fun DoraiChatScreenConnected(
                                     .clip(autoShape)
                                     .background(if (isAutoActive) colors.surface2 else colors.surface)
                                     .border(1.dp, if (isAutoActive) colors.primary else colors.line, autoShape)
+                                    .handCursor()
                                     .selectable(selected = isAutoActive, role = Role.RadioButton) {
                                         if (isFreeActive && freeEntry != null) {
                                             uiState.actions.selectService(freeEntry.instanceId)
@@ -775,6 +798,7 @@ fun DoraiChatScreenConnected(
                                     .clip(shape)
                                     .background(if (isActiveModel) colors.surface2 else colors.surface)
                                     .border(1.dp, if (isActiveModel) colors.primary else colors.line, shape)
+                                    .handCursor()
                                     .selectable(selected = isActiveModel && !autoSelected, role = Role.RadioButton) {
                                         uiState.actions.selectModel(model.id)
                                         showModelPicker = false
@@ -805,7 +829,7 @@ fun DoraiChatScreenConnected(
                                 }
                                 // Auto owns the single "Active" badge while it is selected (F2).
                                 if (isActiveModel && !autoSelected) {
-                                    DoraiStatusBadge(text = stringResource(Res.string.chat_active_badge), color = colors.ok)
+                                    DoraiStatusBadge(text = stringResource(Res.string.chat_active_badge), color = colors.primary)
                                 }
                             }
                         }
@@ -819,7 +843,9 @@ fun DoraiChatScreenConnected(
                         showModelPicker = false
                         onNavigateToSettings()
                     },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .defaultMinSize(minHeight = ChatSpacing.minTouchTarget),
                 ) {
                     Text(
                         text = stringResource(Res.string.chat_manage_providers),
@@ -858,6 +884,7 @@ fun DoraiChatScreenConnected(
                         .clip(RoundedCornerShape(12.dp))
                         .background(colors.surface2)
                         .border(1.dp, colors.line, RoundedCornerShape(12.dp))
+                        .handCursor()
                         .clickable(role = Role.Button, onClickLabel = stringResource(Res.string.chat_attach_photo)) {
                             showAttachSheet = false
                             imagePickerLauncher.launch()
@@ -882,33 +909,37 @@ fun DoraiChatScreenConnected(
 
                 Spacer(modifier = Modifier.height(ChatSpacing.sm))
 
-                // File row
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(colors.surface2)
-                        .border(1.dp, colors.line, RoundedCornerShape(12.dp))
-                        .clickable(role = Role.Button, onClickLabel = stringResource(Res.string.chat_attach_file)) {
-                            showAttachSheet = false
-                            filePickerLauncher?.launch()
-                        }
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Icon(
-                        painter = painterResource(Res.drawable.ic_file),
-                        contentDescription = null,
-                        tint = colors.primary,
-                        modifier = Modifier.size(20.dp),
-                    )
-                    Text(
-                        text = stringResource(Res.string.chat_attach_file),
-                        color = colors.text,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold,
-                    )
+                // File row — only offered when the active service accepts files and a
+                // picker launcher exists; otherwise it would be a tap that does nothing.
+                if (filePickerLauncher != null) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(colors.surface2)
+                            .border(1.dp, colors.line, RoundedCornerShape(12.dp))
+                            .handCursor()
+                            .clickable(role = Role.Button, onClickLabel = stringResource(Res.string.chat_attach_file)) {
+                                showAttachSheet = false
+                                filePickerLauncher?.launch()
+                            }
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_file),
+                            contentDescription = null,
+                            tint = colors.primary,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Text(
+                            text = stringResource(Res.string.chat_attach_file),
+                            color = colors.text,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(ChatSpacing.md))

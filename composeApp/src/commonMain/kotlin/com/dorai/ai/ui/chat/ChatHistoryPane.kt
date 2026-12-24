@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
@@ -66,6 +67,7 @@ import com.dorai.ai.ui.adaptive.LocalDoraiWindowWidthClass
 import com.dorai.ai.ui.chat.ChatSpacing
 import com.dorai.ai.ui.components.LogoAnimation
 import com.dorai.ai.ui.components.v2.DoraiModalSheet
+import com.dorai.ai.ui.handCursor
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.chat_clear_cd
 import dorai.composeapp.generated.resources.chat_close_cd
@@ -227,7 +229,7 @@ internal fun ChatHistoryPane(
             colors = OutlinedTextFieldDefaults.colors(
                 focusedContainerColor = colors.surface2,
                 unfocusedContainerColor = colors.surface2,
-                focusedBorderColor = colors.info,
+                focusedBorderColor = colors.primary,
                 unfocusedBorderColor = colors.line,
                 focusedTextColor = colors.text,
                 unfocusedTextColor = colors.text,
@@ -339,7 +341,10 @@ internal fun ChatHistoryPane(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End,
                 ) {
-                    TextButton(onClick = { renamingConv = null }) {
+                    TextButton(
+                        onClick = { renamingConv = null },
+                        modifier = Modifier.defaultMinSize(minHeight = ChatSpacing.minTouchTarget),
+                    ) {
                         Text(stringResource(Res.string.settings_memories_edit_cancel))
                     }
                     Button(
@@ -351,6 +356,7 @@ internal fun ChatHistoryPane(
                             renamingConv = null
                         },
                         enabled = newTitle.trim().isNotBlank(),
+                        modifier = Modifier.defaultMinSize(minHeight = ChatSpacing.minTouchTarget),
                     ) {
                         Text(stringResource(Res.string.settings_memories_edit_save))
                     }
@@ -380,13 +386,18 @@ private fun ConversationItemRow(
             .fillMaxWidth()
             .defaultMinSize(minHeight = 48.dp)
             .clip(itemShape)
-            .background(if (isActive) colors.surface2 else Color.Transparent)
+            .background(if (isActive) colors.primary else Color.Transparent)
             .border(
                 width = 1.dp,
-                color = if (isActive) colors.primary.copy(alpha = 0.6f) else Color.Transparent,
+                color = if (isActive) colors.primary else Color.Transparent,
                 shape = itemShape,
             )
-            .clickable(onClick = onOpen, role = Role.Button, onClickLabel = displayTitle)
+            .handCursor()
+            .selectable(
+                selected = isActive,
+                role = Role.Button,
+                onClick = onOpen,
+            )
             .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -394,7 +405,7 @@ private fun ConversationItemRow(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = displayTitle,
-                    color = if (isActive) colors.primary else colors.text,
+                    color = if (isActive) colors.onPrimary else colors.text,
                     fontSize = 13.5.sp,
                     lineHeight = 19.sp,
                     fontWeight = if (isActive) FontWeight.Bold else FontWeight.SemiBold,

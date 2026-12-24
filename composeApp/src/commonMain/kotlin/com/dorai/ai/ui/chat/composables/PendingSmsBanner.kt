@@ -41,6 +41,7 @@ import dorai.composeapp.generated.resources.sms_draft_banner_send
 import dorai.composeapp.generated.resources.sms_draft_banner_sending
 import dorai.composeapp.generated.resources.sms_draft_banner_sent
 import dorai.composeapp.generated.resources.sms_draft_banner_to
+import dorai.composeapp.generated.resources.sms_draft_banner_unknown_error
 import kotlinx.collections.immutable.ImmutableList
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -168,11 +169,14 @@ private fun PendingSmsBanner(
                 SmsDraftStatus.SENT -> Text(
                     text = stringResource(Res.string.sms_draft_banner_sent),
                     style = DoraiTypography.labelSmall,
-                    color = LocalDesignColorTokens.current.primary,
+                    color = LocalDesignColorTokens.current.success,
                 )
 
                 SmsDraftStatus.FAILED -> Text(
-                    text = stringResource(Res.string.sms_draft_banner_failed, draft.lastError ?: "unknown error"),
+                    text = stringResource(
+                        Res.string.sms_draft_banner_failed,
+                        draft.lastError ?: stringResource(Res.string.sms_draft_banner_unknown_error),
+                    ),
                     style = DoraiTypography.labelSmall,
                     color = LocalDesignColorTokens.current.error,
                 )

@@ -44,8 +44,10 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -77,6 +79,7 @@ import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -87,6 +90,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dorai.ai.Platform
 import com.dorai.ai.data.SmsDraft
 import com.dorai.ai.isPlatformMobile
@@ -107,7 +111,9 @@ import com.dorai.ai.ui.components.v2.DoraiComposer
 import com.dorai.ai.ui.components.v2.DoraiModeSelector
 import com.dorai.ai.ui.components.v2.DoraiProviderBadge
 import com.dorai.ai.ui.dynamicui.FrozenSubmission
+import com.dorai.ai.ui.sandbox.SandboxTabsContent
 import dorai.composeapp.generated.resources.Res
+import dorai.composeapp.generated.resources.action_close
 import dorai.composeapp.generated.resources.chat_account_settings
 import dorai.composeapp.generated.resources.chat_choose_model
 import dorai.composeapp.generated.resources.chat_dismiss
@@ -121,12 +127,14 @@ import dorai.composeapp.generated.resources.composer_stop_voice
 import dorai.composeapp.generated.resources.logo
 import dorai.composeapp.generated.resources.new_chat_content_description
 import dorai.composeapp.generated.resources.waiting_thinking
+import dorai.composeapp.generated.resources.workspace_tab_terminal
 import io.github.vinceglb.filekit.PlatformFile
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 internal fun ChatDetailPane(
@@ -153,6 +161,8 @@ internal fun ChatDetailPane(
     isInteractiveMode: Boolean = false,
     frozenByAssistantId: Map<String, FrozenSubmission> = emptyMap(),
     onUiCallback: ((String, Map<String, String>) -> Unit)? = null,
+    /** True while the conversation is being restored from storage at cold start. */
+    isRestoringConversation: Boolean = false,
     composerPrefill: String? = null,
     onConsumeComposerPrefill: (() -> Unit)? = null,
     onRunPlan: (() -> Unit)? = null,
@@ -213,6 +223,8 @@ internal fun ChatDetailPane(
         }
     }
     var paletteVisible by remember { mutableStateOf(false) }
+    // Inline sandbox surface (SAND-001): shown in place of the conversation when true.
+    var sandboxVisible by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     // Follow-the-tail state. `pinnedToTail` is durable "the user is following the newest output"
@@ -325,6 +337,7 @@ internal fun ChatDetailPane(
             // Model pill with dropdown chevron (matching prototype)
             Box(
                 modifier = Modifier
+                    .weight(1f, fill = false)
                     .clip(CircleShape)
                     .background(colors.surface2)
                     .border(1.dp, colors.line, CircleShape)
@@ -409,6 +422,23 @@ internal fun ChatDetailPane(
                     )
                 }
             }
+            if (sandboxVisible) {
+                IconButton(onClick = { sandboxVisible = false }, modifier = Modifier.size(48.dp)) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = stringResource(Res.string.action_close),
+                        tint = colors.text,
+                    )
+                }
+            } else {
+                IconButton(onClick = { sandboxVisible = true }, modifier = Modifier.size(48.dp)) {
+                    Icon(
+                        imageVector = Icons.Default.Terminal,
+                        contentDescription = stringResource(Res.string.workspace_tab_terminal),
+                        tint = colors.text,
+                    )
+                }
+            }
         }
 
         HorizontalDivider(color = colors.line.copy(alpha = 0.5f), thickness = 1.dp)
@@ -456,12 +486,37 @@ internal fun ChatDetailPane(
                     )
                 },
         ) {
-            if (isVoiceRecording) {
+            if (sandboxVisible) {
+                // Inline sandbox (Terminal/Files/Packages) over the conversation area (SAND-001).
+                // Guarded like SandboxTabsContent itself: Koin is unavailable in previews/screenshots.
+                if (LocalInspectionMode.current) {
+                    Box(modifier = Modifier.fillMaxSize())
+                } else {
+                    val sandboxViewModel: com.dorai.ai.ui.settings.SandboxViewModel = koinViewModel()
+                    val sandboxState by sandboxViewModel.state.collectAsStateWithLifecycle()
+                    SandboxTabsContent(
+                        sandboxState = sandboxState,
+                        onSetupSandbox = sandboxViewModel::onSetupSandbox,
+                        onCancelSandbox = sandboxViewModel::onCancelSandbox,
+                        onSelectDistro = sandboxViewModel::onSelectDistro,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+            } else if (isVoiceRecording) {
                 VoiceOrbSurface(
                     statusText = voiceStatusText,
                     onStop = onStopVoice ?: onMicClick,
                     onCancel = onCancelVoice ?: onMicClick,
                 )
+            } else if (messages.isEmpty() && isRestoringConversation) {
+                // Restore is still running: keep the shell quiet instead of flashing
+                // the "start a conversation" empty state, then swapping content in.
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(
+                        color = colors.primary,
+                        modifier = Modifier.size(28.dp),
+                    )
+                }
             } else if (messages.isEmpty()) {
                 ChatEmptyState(
                     selectedModeId = selectedModeId,
@@ -654,6 +709,7 @@ internal fun ChatDetailPane(
                     FreeProviderSuggestionsPanel(
                         error = error,
                         retry = { onRetryError?.invoke() },
+                        onDismiss = { onDismissError?.invoke() },
                     )
                 }
             } else if (error != null) {
@@ -865,15 +921,19 @@ private fun VoiceOrbSurface(
                 text = stringResource(Res.string.chat_voice_cancel),
                 color = colors.muted,
                 fontSize = ChatTypography.labelSmall,
-                modifier = Modifier.width(56.dp),
+                modifier = Modifier.widthIn(max = 64.dp),
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                maxLines = 2,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             )
             Text(
                 text = stringResource(Res.string.composer_stop_voice),
                 color = colors.muted,
                 fontSize = ChatTypography.labelSmall,
-                modifier = Modifier.width(64.dp),
+                modifier = Modifier.widthIn(max = 80.dp),
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                maxLines = 2,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             )
         }
     }

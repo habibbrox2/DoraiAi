@@ -64,8 +64,10 @@ import com.dorai.ai.isPlatformMobile
 import com.dorai.ai.theme.engine.doraiEdgeStyle
 import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.LocalDoraiColors
+import com.dorai.ai.ui.chat.ChatShapes
 import com.dorai.ai.ui.chat.ChatStatusColors
 import com.dorai.ai.ui.chat.ChatTypography
+import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.composer_attach_content_description
 import dorai.composeapp.generated.resources.composer_hint_newline
@@ -133,7 +135,7 @@ fun DoraiComposer(
     focusRequester: FocusRequester? = null,
 ) {
     val colors = LocalDoraiColors.current
-    val boxShape = RoundedCornerShape(26.dp)
+    val boxShape = ChatShapes.composerInput
 
     // The field keeps its own TextFieldValue so the IME composition region stays observable.
     // Enter-to-send must not fire while a Bengali/CJK IME is still composing — otherwise a
@@ -167,7 +169,7 @@ fun DoraiComposer(
                         val isImg = file.extension.lowercase() in imageExtensions
                         val icon = if (isImg) Res.drawable.ic_image else Res.drawable.ic_file
                         Surface(
-                            shape = RoundedCornerShape(12.dp),
+                            shape = ChatShapes.statusCard,
                             color = colors.surface2,
                             border = BorderStroke(1.dp, colors.line),
                         ) {
@@ -188,7 +190,7 @@ fun DoraiComposer(
                                 Text(
                                     text = file.name,
                                     color = colors.text,
-                                    fontSize = 12.sp,
+                                    fontSize = ChatTypography.labelSmall,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
@@ -292,7 +294,7 @@ fun DoraiComposer(
                         modifier = Modifier
                             .size(48.dp)
                             .clip(CircleShape)
-                            .background(ChatStatusColors.streamingControl),
+                            .background(LocalDesignColorTokens.current.primary),
                     ) {
                         Icon(
                             imageVector = Icons.Default.Stop,

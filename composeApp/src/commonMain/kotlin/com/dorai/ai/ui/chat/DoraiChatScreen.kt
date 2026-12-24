@@ -114,6 +114,8 @@ fun DoraiChatScreen(
     onDismissError: (() -> Unit)? = null,
     /** Optional composer focus handle; used by callers that open modal sheets over chat. */
     composerFocusRequester: FocusRequester? = null,
+    /** True while the conversation is being restored from storage at cold start. */
+    isRestoringConversation: Boolean = false,
 ) {
     val widthClass = LocalDoraiWindowWidthClass.current
     val colors = LocalDoraiColors.current
@@ -206,6 +208,7 @@ fun DoraiChatScreen(
                 onRetryError = onRetryError,
                 onDismissError = onDismissError,
                 composerFocusRequester = composerFocusRequester,
+                isRestoringConversation = isRestoringConversation,
             )
         }
     } else {
@@ -271,6 +274,12 @@ fun DoraiChatScreen(
                     showFreeProviderSuggestions = showFreeProviderSuggestions,
                     onRetryError = onRetryError,
                     onDismissError = onDismissError,
+                    isVoiceRecording = isVoiceRecording,
+                    voiceStatusText = voiceStatusText,
+                    onStopVoice = onStopVoice,
+                    onCancelVoice = onCancelVoice,
+                    composerFocusRequester = composerFocusRequester,
+                    isRestoringConversation = isRestoringConversation,
                 )
             },
             modifier = modifier,

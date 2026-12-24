@@ -184,6 +184,8 @@ internal fun ChatMessageRow(
                                             text = att.fileName ?: att.mimeType,
                                             color = colors.text,
                                             fontSize = ChatTypography.labelSmall,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
                                         )
                                     }
                                 }
@@ -293,7 +295,7 @@ internal fun ChatMessageRow(
             // single bordered surface with hairline dividers between rows and `.tfoot` at the bottom.
             if (backgroundTools.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(ChatSpacing.sm))
-                val toolsContainerShape = RoundedCornerShape(12.dp)
+                val toolsContainerShape = ChatShapes.statusCard
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -552,7 +554,7 @@ private fun AttachmentImage(
             .clickable(
                 role = Role.Button,
                 onClickLabel = contentDescription,
-                onClick = { showFullScreen(image) },
+                onClick = { showFullScreen(image, contentDescription) },
             )
             .padding(bottom = 6.dp),
         contentScale = ContentScale.Fit,

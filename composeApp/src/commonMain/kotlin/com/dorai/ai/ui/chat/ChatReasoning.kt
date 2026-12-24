@@ -78,6 +78,9 @@ import dorai.composeapp.generated.resources.chat_plan_title
 import dorai.composeapp.generated.resources.chat_reasoning_label
 import dorai.composeapp.generated.resources.chat_thought_steps
 import dorai.composeapp.generated.resources.chat_worked_for
+import dorai.composeapp.generated.resources.duration_format_hours_minutes
+import dorai.composeapp.generated.resources.duration_format_minutes_seconds
+import dorai.composeapp.generated.resources.duration_format_seconds
 import dorai.composeapp.generated.resources.state_collapsed
 import dorai.composeapp.generated.resources.state_expanded
 import org.jetbrains.compose.resources.stringResource
@@ -93,7 +96,7 @@ internal fun DoraiPlanCard(
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalDoraiColors.current
-    val shape = RoundedCornerShape(14.dp)
+    val shape = ChatShapes.composer
 
     Column(
         modifier = modifier
@@ -196,7 +199,7 @@ internal fun DoraiReasoningBlock(
             .orEmpty()
     }
 
-    val blockShape = RoundedCornerShape(12.dp)
+    val blockShape = ChatShapes.statusCard
 
     Column(
         modifier = modifier
@@ -296,7 +299,7 @@ internal fun DoraiReasoningBlock(
         }
 
         AnimatedVisibility(
-            visible = expanded || prefersReducedMotion(),
+            visible = expanded,
             enter = if (prefersReducedMotion()) fadeIn() else expandVertically(),
             exit = if (prefersReducedMotion()) fadeOut() else shrinkVertically(),
         ) {
@@ -332,15 +335,26 @@ internal fun DoraiReasoningBlock(
 }
 
 /** Format an elapsed span like "45s" / "2m 32s" / "1h 5m". */
+@Composable
 private fun formatDuration(ms: Long): String {
     val totalSeconds = (ms / 1000).coerceAtLeast(1L)
     val hours = totalSeconds / 3600
     val minutes = (totalSeconds % 3600) / 60
     val seconds = totalSeconds % 60
     return when {
-        hours > 0 -> "${hours}h ${minutes}m"
-        minutes > 0 -> "${minutes}m ${seconds}s"
-        else -> "${seconds}s"
+        hours > 0 -> stringResource(
+            Res.string.duration_format_hours_minutes,
+            hours.toString(),
+            minutes.toString(),
+        )
+
+        minutes > 0 -> stringResource(
+            Res.string.duration_format_minutes_seconds,
+            minutes.toString(),
+            seconds.toString(),
+        )
+
+        else -> stringResource(Res.string.duration_format_seconds, seconds.toString())
     }
 }
 
@@ -393,9 +407,9 @@ internal fun DoraiAccordionBlock(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(ChatShapes.statusCard)
             .background(colors.surface2.copy(alpha = 0.6f))
-            .border(1.dp, colors.line.copy(alpha = 0.7f), RoundedCornerShape(12.dp)),
+            .border(1.dp, colors.line.copy(alpha = 0.7f), ChatShapes.statusCard),
     ) {
         Row(
             modifier = Modifier
