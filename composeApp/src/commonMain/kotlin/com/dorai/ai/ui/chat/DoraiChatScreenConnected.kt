@@ -177,28 +177,19 @@ fun DoraiChatScreenConnected(
     val conversations = remember(
         uiState.savedConversations,
         uiState.pendingConversationDeletion,
-        uiState.history,
-        uiState.currentConversationId,
     ) {
         val pendingId = uiState.pendingConversationDeletion
         val now = kotlin.time.Clock.System.now().toEpochMilliseconds()
         val oneDayMs = 24 * 60 * 60 * 1000L
-        // Only the open conversation has loaded history locally; derive a usable
-        // preview snippet for it so history search/titles are meaningful.
-        val currentPreview = uiState.history
-            .lastOrNull { it.content.isNotBlank() }
-            ?.content
-            ?.trim()
-            ?.replace(Regex("\\s+"), " ")
-            ?.let { graphemeSafeTruncateWithEllipsis(it, 90) }
-            .orEmpty()
+        // Every summary carries its own last-message snippet, so search and row
+        // previews are consistent across open and saved conversations.
         uiState.savedConversations
             .filter { it.id != pendingId }
             .map { conv ->
                 ChatConversationSummary(
                     id = conv.id,
                     title = conv.title,
-                    preview = if (conv.id == uiState.currentConversationId) currentPreview else "",
+                    preview = conv.preview,
                     isToday = (now - conv.updatedAt) < oneDayMs,
                     isPinned = conv.isPinned,
                 )
