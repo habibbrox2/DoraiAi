@@ -580,6 +580,13 @@
     <string name="workspace_projects_add_agent">এজেন্ট যোগ করুন:</string>
     <string name="workspace_new_project_title">নতুন প্রকল্প</string>
     <string name="workspace_new_project_content_description">নতুন প্রকল্প</string>
+    <string name="workspace_project_more_options">প্রকল্পের আরও অপশন</string>
+    <string name="workspace_projects_delete_title">প্রকল্প মুছুন</string>
+    <string name="workspace_projects_delete_confirm">"%1$s\" মুছে ফেললে ফিরিয়ে আনা যাবে না। নিশ্চিত?</string>
+    <string name="workspace_projects_delete_confirm_btn">মুছে ফেলুন</string>
+    <string name="workspace_projects_rename_title">প্রকল্পের নাম পরিবর্তন করুন</string>
+    <string name="workspace_projects_rename_confirm">"%1$s\" এর নাম বদলান:</string>
+    <string name="workspace_projects_rename_confirm_btn">নাম পরিবর্তন করুন</string>
     <string name="workspace_open_with">এটি দিয়ে খুলুন:</string>
     <string name="workspace_session_shell">Shell</string>
     <string name="workspace_files_tab">ফাইল</string>
@@ -690,11 +697,15 @@
 
     <!-- UI v2 Home / Dashboard -->
     <string name="home_today_glance">আজকের সারসংক্ষেপ</string>
+    <string name="home_agent_activity">এজেন্ট কার্যকলাপ</string>
     <string name="home_setup_workspace">ওয়ার্কস্পেস সেটআপ করুন</string>
     <string name="home_setup_workspace_desc">প্রজেক্ট খোলার আগে একবার সেটআপ লাগবে</string>
     <string name="home_start_setup">সেটআপ শুরু</string>
     <string name="home_continue_project">কাজ চালিয়ে যান</string>
-    <string name="home_running_count">চলছে</string>
+    <plurals name="home_running_count_plural">
+        <item quantity="one">প্রতিক্রিয়া চলছে</item>
+        <item quantity="other">প্রতিক্রিয়া চলছে</item>
+    </plurals>
     <string name="home_need_approval">অনুমতির অপেক্ষায়</string>
     <string name="home_review_approvals">অনুমোদন দেখুন</string>
     <string name="home_no_approvals">এখন কোনো অনুমোদন বাকি নেই।</string>
@@ -1235,7 +1246,14 @@
     <string name="workspace_project_folder_content_description">প্রজেক্ট ফোল্ডার</string>
     <string name="workspace_setup_verify">যাচাই করুন</string>
     <string name="workspace_setup_failed_title">সেটআপ ব্যর্থ হয়েছে</string>
+    <string name="workspace_setup_failed_desc">Linux পরিবেশ ইনস্টল করা যায়নি। নিচে আবার চেষ্টা করুন; কারিগরি বিবরণ বার্তার পরে দেখানো হয়েছে।</string>
+    <string name="workspace_setup_retry">সেটআপ আবার চেষ্টা করুন</string>
     <string name="workspace_status_label">অবস্থা: %1$s</string>
+    <string name="workspace_status_idle">নিষ্ক্রিয়</string>
+    <string name="workspace_status_running">চলছে</string>
+    <string name="workspace_status_success">সফল</string>
+    <string name="workspace_status_warning">সতর্কতা</string>
+    <string name="workspace_status_failed">ব্যর্থ</string>
     <string name="workspace_env_not_installed_label">ইনস্টল করা নেই</string>
     <string name="workspace_env_not_installed_guidance">প্রজেক্ট তৈরি ও খোলার জন্য Linux এনভায়রনমেন্ট সেটআপ করুন।</string>
     <string name="workspace_env_installing_label">ইনস্টল হচ্ছে</string>

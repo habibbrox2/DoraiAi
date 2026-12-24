@@ -46,12 +46,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dorai.ai.ui.DoraiShapes
 import com.dorai.ai.ui.DoraiTypography
 import com.dorai.ai.ui.components.DoraiChip
-import com.dorai.ai.ui.theme.DesignTokens
+import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import com.dorai.ai.workspace.WorkspaceGitStatus
 import dorai.composeapp.generated.resources.Res
@@ -71,6 +73,12 @@ import dorai.composeapp.generated.resources.workspace_explorer_projects_other
 import dorai.composeapp.generated.resources.workspace_explorer_refresh
 import dorai.composeapp.generated.resources.workspace_explorer_retry
 import dorai.composeapp.generated.resources.workspace_explorer_search_placeholder
+import dorai.composeapp.generated.resources.workspace_git_status_added
+import dorai.composeapp.generated.resources.workspace_git_status_conflicted
+import dorai.composeapp.generated.resources.workspace_git_status_deleted
+import dorai.composeapp.generated.resources.workspace_git_status_modified
+import dorai.composeapp.generated.resources.workspace_git_status_renamed
+import dorai.composeapp.generated.resources.workspace_git_status_untracked
 import dorai.composeapp.generated.resources.workspace_new_project_content_description
 import dorai.composeapp.generated.resources.workspace_projects_create
 import org.jetbrains.compose.resources.stringResource
@@ -193,7 +201,7 @@ fun WorkspaceProjectsExplorer(
                 }
                 IconButton(onClick = { showCreateDialog = true }) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+                        imageVector = Icons.Default.Add,
                         contentDescription = stringResource(Res.string.workspace_new_project_content_description),
                         tint = colorTokens.textSecondary,
                     )
@@ -312,7 +320,10 @@ fun WorkspaceProjectsExplorer(
                                 color = colorTokens.error,
                             )
                             if (onRefresh != null) {
-                                TextButton(onClick = onRefresh) {
+                                TextButton(
+                                    onClick = onRefresh,
+                                    modifier = Modifier.defaultMinSize(minHeight = 48.dp).handCursor(),
+                                ) {
                                     Text(
                                         text = stringResource(Res.string.workspace_explorer_retry),
                                         style = DoraiTypography.labelMedium,
@@ -368,7 +379,10 @@ fun WorkspaceProjectsExplorer(
                 .padding(horizontal = WorkspaceSpacing.sm, vertical = WorkspaceSpacing.md),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            TextButton(onClick = { showCreateDialog = true }) {
+            TextButton(
+                onClick = { showCreateDialog = true },
+                modifier = Modifier.defaultMinSize(minHeight = 48.dp).handCursor(),
+            ) {
                 Icon(
                     imageVector = Icons.Default.Add,
                     contentDescription = null,
@@ -455,25 +469,29 @@ private fun ProjectFileRow(
 
         // Git status badge
         file.gitStatus?.let { status ->
-            val (badgeColor, badgeText) = when (status) {
-                WorkspaceGitStatus.Added -> Pair(colorTokens.success, "A")
-                WorkspaceGitStatus.Modified -> Pair(colorTokens.warning, "M")
-                WorkspaceGitStatus.Deleted -> Pair(colorTokens.error, "D")
-                WorkspaceGitStatus.Renamed -> Pair(colorTokens.accent, "R")
-                WorkspaceGitStatus.Untracked -> Pair(colorTokens.textMuted, "U")
-                WorkspaceGitStatus.Conflicted -> Pair(colorTokens.error, "!")
+            val (badgeColor, badgeText, statusRes) = when (status) {
+                WorkspaceGitStatus.Added -> Triple(colorTokens.success, "A", Res.string.workspace_git_status_added)
+                WorkspaceGitStatus.Modified -> Triple(colorTokens.warning, "M", Res.string.workspace_git_status_modified)
+                WorkspaceGitStatus.Deleted -> Triple(colorTokens.error, "D", Res.string.workspace_git_status_deleted)
+                WorkspaceGitStatus.Renamed -> Triple(colorTokens.accent, "R", Res.string.workspace_git_status_renamed)
+                WorkspaceGitStatus.Untracked -> Triple(colorTokens.textMuted, "U", Res.string.workspace_git_status_untracked)
+                WorkspaceGitStatus.Conflicted -> Triple(colorTokens.error, "!", Res.string.workspace_git_status_conflicted)
             }
+            val statusLabel = stringResource(statusRes)
             Box(
                 modifier = Modifier
                     .size(16.dp)
+                    .clip(RoundedCornerShape(4.dp))
                     .background(badgeColor)
-                    .clip(RoundedCornerShape(4.dp)),
+                    .semantics { contentDescription = statusLabel },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = badgeText,
                     style = DoraiTypography.labelSmall,
-                    color = DesignTokens.BrandInk,
+                    // Theme background is near-black on dark presets and white on light
+                    // presets, so it contrasts against both bright and dark status fills.
+                    color = colorTokens.background,
                 )
             }
         }

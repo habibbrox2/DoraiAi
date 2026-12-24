@@ -1,4 +1,4 @@
-﻿package com.dorai.ai.screenshots
+package com.dorai.ai.screenshots
 
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
@@ -1072,18 +1072,18 @@ class DoraiUiV2ScreenshotTest {
         recentChats = listOf(
             HomeChatSummary(
                 id = "1",
-                title = "à¦¡à¦¾à¦°à§à¦•-à¦®à§‹à¦¡ à¦¸à§à¦‡à¦š",
-                snippet = "à¦¸à§‡à¦Ÿà¦¿à¦‚à¦¸ à¦¸à§à¦•à§à¦°à¦¿à¦¨à§‡ à¦¡à¦¾à¦°à§à¦•-à¦®à§‹à¦¡ à¦¸à§à¦‡à¦š à¦¯à§‹à¦— à¦•à¦°à§‹à¥¤",
+                title = "কোডিং সহায়তা",
+                snippet = "প্রথম চ্যাটে কোডিং সহায়তা পান",
             ),
             HomeChatSummary(
                 id = "2",
-                title = "à¦•à§‹à¦¨ à¦¡à§‡à¦Ÿà¦¾à¦¬à§‡à¦¸ à¦¨à§‡à¦¬",
-                snippet = "à¦²à§‹à¦•à¦¾à¦² à¦¸à§à¦Ÿà§‹à¦°à§‡à¦œà§‡ à¦•à§‹à¦¨ à¦¡à§‡à¦Ÿà¦¾à¦¬à§‡à¦¸ à¦¬à§à¦¯à¦¬à¦¹à¦¾à¦° à¦•à¦°à¦¬?",
+                title = "ডকুমেন্টেশন সংক্ষেপণ",
+                snippet = "দীর্ঘ ডকুমেন্টের সংক্ষেপ তৈরি করুন",
             ),
             HomeChatSummary(
                 id = "3",
-                title = "à¦¬à§à¦¯à¦°à§à¦¥ à¦Ÿà§‡à¦¸à§à¦Ÿ à¦ à¦¿à¦• à¦•à¦°à¦¾",
-                snippet = "à¦Ÿà§‡à¦¸à§à¦Ÿ à¦«à§‡à¦‡à¦² à¦•à¦°à¦›à§‡, à¦¦à§‡à¦–à§‹ à¦¤à§‹à¥¤",
+                title = "বাংলা অনুবাদ",
+                snippet = "ইংরেজি থেকে বাংলা অনুবাদ করুন",
             ),
         ),
     )
@@ -1130,21 +1130,21 @@ class DoraiUiV2ScreenshotTest {
             name = "dorai-notes",
             path = "~/projects/dorai-notes",
             branch = "main",
-            lastUpdatedText = "à§¨ à¦˜à¦£à§à¦Ÿà¦¾ à¦†à¦—à§‡",
+            lastUpdatedText = "২ ঘণ্টা আগে",
             changesCount = 3,
         ),
         WorkspaceProjectItem(
             name = "weather-app",
             path = "~/projects/weather-app",
             branch = "dev",
-            lastUpdatedText = "à¦—à¦¤à¦•à¦¾à¦²",
+            lastUpdatedText = "গতকাল",
             changesCount = 0,
         ),
         WorkspaceProjectItem(
             name = "landing-page",
             path = "~/projects/landing-page",
             branch = "main",
-            lastUpdatedText = "à¦—à¦¤ à¦¸à¦ªà§à¦¤à¦¾à¦¹",
+            lastUpdatedText = "গত সপ্তাহ",
             changesCount = 0,
         ),
     )
