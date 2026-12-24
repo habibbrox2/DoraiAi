@@ -35,6 +35,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,6 +54,7 @@ import com.dorai.ai.theme.engine.doraiEdgeStyle
 import com.dorai.ai.theme.engine.doraiSurfaceStyle
 import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.LocalDoraiColors
+import com.dorai.ai.ui.DoraiShapes
 import com.dorai.ai.ui.adaptive.DoraiWindowWidthClass
 import com.dorai.ai.ui.adaptive.LocalDoraiWindowWidthClass
 import com.dorai.ai.ui.components.LogoAnimation
@@ -57,14 +62,9 @@ import com.dorai.ai.ui.components.v2.ActionButton
 import com.dorai.ai.ui.components.v2.ActionButtonVariant
 import com.dorai.ai.ui.components.v2.DoraiProviderBadge
 import com.dorai.ai.ui.components.v2.DoraiStatusBadge
-import com.dorai.ai.ui.DoraiShapes
 import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import dorai.composeapp.generated.resources.Res
-import dorai.composeapp.generated.resources.relative_time_days
-import dorai.composeapp.generated.resources.relative_time_hours
-import dorai.composeapp.generated.resources.relative_time_just_now
-import dorai.composeapp.generated.resources.relative_time_minutes
 import dorai.composeapp.generated.resources.app_updated_recently
 import dorai.composeapp.generated.resources.chat_auto_model
 import dorai.composeapp.generated.resources.chat_untitled
@@ -83,6 +83,7 @@ import dorai.composeapp.generated.resources.home_quick_start
 import dorai.composeapp.generated.resources.home_recent_chats
 import dorai.composeapp.generated.resources.home_review_approvals
 import dorai.composeapp.generated.resources.home_running
+import dorai.composeapp.generated.resources.home_running_count_plural
 import dorai.composeapp.generated.resources.home_sandbox_label
 import dorai.composeapp.generated.resources.home_setup_workspace
 import dorai.composeapp.generated.resources.home_setup_workspace_desc
@@ -96,6 +97,10 @@ import dorai.composeapp.generated.resources.home_terminal
 import dorai.composeapp.generated.resources.home_today_glance
 import dorai.composeapp.generated.resources.nav_brand_title
 import dorai.composeapp.generated.resources.nav_home
+import dorai.composeapp.generated.resources.relative_time_days
+import dorai.composeapp.generated.resources.relative_time_hours
+import dorai.composeapp.generated.resources.relative_time_just_now
+import dorai.composeapp.generated.resources.relative_time_minutes
 import dorai.composeapp.generated.resources.workspace_ready_desc
 import dorai.composeapp.generated.resources.workspace_ready_title
 import org.jetbrains.compose.resources.pluralStringResource

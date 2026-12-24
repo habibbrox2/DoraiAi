@@ -273,7 +273,7 @@ private fun AppContent(
                         waitingApprovalCount = chatUiState.pendingToolConfirmations.size,
                         currentModelName = currentModelName,
                         isAutoModel =
-                            activeService?.serviceName == com.dorai.ai.data.KeylessFreeTierFallback.DISPLAY_NAME,
+                        activeService?.serviceName == com.dorai.ai.data.KeylessFreeTierFallback.DISPLAY_NAME,
                         isModelLocal = isModelLocal,
                         isSandboxRunning = sandboxState.sandboxReady,
                         isSandboxStarting = sandboxState.isWorking,
