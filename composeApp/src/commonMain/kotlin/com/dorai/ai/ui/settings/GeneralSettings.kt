@@ -1,9 +1,12 @@
 package com.dorai.ai.ui.settings
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -224,23 +227,29 @@ private fun ThemeModeButton(
     val unselectedBg = LocalDesignColorTokens.current.surfaceRaised
     val unselectedText = LocalDesignColorTokens.current.textPrimary
     val unselectedBorder = LocalDesignColorTokens.current.borderSubtle
+    val interactionSource = remember { MutableInteractionSource() }
+    val focused by interactionSource.collectIsFocusedAsState()
 
     Box(
         modifier = Modifier
             .defaultMinSize(minHeight = 48.dp)
             .clip(SettingsShapes.pill)
             .handCursor()
-            .clickable(role = Role.RadioButton) { onClick() }
-            .semantics { selected = isSelected }
             .background(if (isSelected) selectedBg else unselectedBg, SettingsShapes.pill)
             .border(
-                if (!isSelected) {
-                    BorderStroke(1.dp, unselectedBorder)
-                } else {
-                    BorderStroke(1.dp, semanticColors.primary)
-                },
+                BorderStroke(
+                    width = if (focused) 2.dp else 1.dp,
+                    color = if (isSelected || focused) semanticColors.primary else unselectedBorder,
+                ),
                 SettingsShapes.pill,
-            ),
+            )
+            // Clickable after the fill/border so the ripple and focus state draw on top.
+            .clickable(
+                interactionSource = interactionSource,
+                indication = LocalIndication.current,
+                role = Role.RadioButton,
+            ) { onClick() }
+            .semantics { selected = isSelected },
         contentAlignment = Alignment.Center,
     ) {
         Text(

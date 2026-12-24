@@ -106,6 +106,7 @@ import dorai.composeapp.generated.resources.settings_workspace_error_unauthorize
 import dorai.composeapp.generated.resources.settings_workspace_hero_title
 import dorai.composeapp.generated.resources.settings_workspace_installations
 import dorai.composeapp.generated.resources.settings_workspace_last_sync
+import dorai.composeapp.generated.resources.settings_datetime_format
 import dorai.composeapp.generated.resources.settings_workspace_loading
 import dorai.composeapp.generated.resources.settings_workspace_no_repositories_hint
 import dorai.composeapp.generated.resources.settings_workspace_not_connected
@@ -588,7 +589,14 @@ internal fun WorkspaceSection() {
                             Text(
                                 text = stringResource(
                                     Res.string.settings_workspace_last_sync,
-                                    "${local.day}/${local.monthNumber}/${local.year} ${local.hour.toString().padStart(2, '0')}:${local.minute.toString().padStart(2, '0')}",
+                                    stringResource(
+                                        Res.string.settings_datetime_format,
+                                        local.day.toString(),
+                                        local.monthNumber.toString(),
+                                        local.year.toString(),
+                                        local.hour.toString().padStart(2, '0'),
+                                        local.minute.toString().padStart(2, '0'),
+                                    ),
                                 ),
                                 style = DoraiTypography.bodySmall,
                                 color = colors.textSecondary,

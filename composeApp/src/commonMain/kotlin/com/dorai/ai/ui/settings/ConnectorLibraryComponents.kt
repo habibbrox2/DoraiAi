@@ -329,8 +329,6 @@ internal fun ConnectorDiscoverRow(
         modifier = modifier
             .fillMaxWidth()
             .clip(SettingsShapes.row)
-            .clickable(enabled = !isAdded && !isConnecting, role = Role.Button, onClick = onAdd)
-            .handCursor()
             .padding(horizontal = 12.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -352,7 +350,7 @@ internal fun ConnectorDiscoverRow(
                 color = LocalDesignColorTokens.current.textSecondary,
                 maxLines = if (expanded) Int.MAX_VALUE else 2,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.clickable { expanded = !expanded },
+                modifier = Modifier.clickable(role = Role.Button) { expanded = !expanded }.handCursor(),
             )
             Spacer(Modifier.size(4.dp))
             Text(
@@ -380,7 +378,7 @@ internal fun ConnectorDiscoverRow(
                 onClick = onAdd,
                 shape = RoundedCornerShape(20.dp),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                modifier = Modifier.defaultMinSize(minHeight = 36.dp).handCursor(),
+                modifier = Modifier.defaultMinSize(minHeight = 48.dp).handCursor(),
                 border = BorderStroke(1.dp, LocalDesignColorTokens.current.accentPrimary),
             ) {
                 Icon(

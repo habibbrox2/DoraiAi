@@ -804,7 +804,12 @@ internal fun ServicesContent(uiState: SettingsUiState, actions: SettingsActions)
         ) {
             val addServiceScrollState = rememberScrollState()
             Box {
-                Column(modifier = Modifier.verticalScroll(addServiceScrollState).padding(16.dp)) {
+                Column(
+                    modifier = Modifier
+                        .settingsSheetKeys { showAddServiceSheet = false }
+                        .verticalScroll(addServiceScrollState)
+                        .padding(16.dp),
+                ) {
                     val services = uiState.availableServicesToAdd
                     // Grouped discovery (Plan 5, Phase 2): hosted providers, then
                     // on-device, then custom endpoints — each entry summarizing

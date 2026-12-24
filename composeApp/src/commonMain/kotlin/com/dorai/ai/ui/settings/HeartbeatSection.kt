@@ -69,6 +69,10 @@ import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.a11y_permission_required
 import dorai.composeapp.generated.resources.chat_action_copied
+import dorai.composeapp.generated.resources.duration_unit_hours
+import dorai.composeapp.generated.resources.duration_unit_minutes
+import dorai.composeapp.generated.resources.settings_datetime_format
+import dorai.composeapp.generated.resources.time_format_hm
 import dorai.composeapp.generated.resources.cron_daily_at
 import dorai.composeapp.generated.resources.cron_day_friday
 import dorai.composeapp.generated.resources.cron_day_monday
@@ -211,13 +215,15 @@ internal fun HeartbeatSection(
         if (isHeartbeatEnabled) {
             Spacer(Modifier.height(12.dp))
 
+            val minutesUnit = stringResource(Res.string.duration_unit_minutes)
+            val hoursUnit = stringResource(Res.string.duration_unit_hours)
             PresetSlider(
                 currentValue = heartbeatIntervalMinutes,
                 presets = persistentListOf(5, 10, 15, 30, 45, 60, 120, 240),
                 fallbackIndex = 2,
                 label = { stringResource(Res.string.settings_heartbeat_interval) },
                 formatValue = { minutes ->
-                    if (minutes < 60) "${minutes}m" else "${minutes / 60}h"
+                    if (minutes < 60) "$minutes$minutesUnit" else "${minutes / 60}$hoursUnit"
                 },
                 onValueChanged = onChangeInterval,
             )
@@ -228,8 +234,8 @@ internal fun HeartbeatSection(
             var activeEnd by remember(activeHoursEnd) { mutableStateOf(activeHoursEnd.toFloat()) }
             val startHour = activeStart.roundToInt() % 24
             val endHour = activeEnd.roundToInt() % 24
-            val startDisplay = "$startHour:00"
-            val endDisplay = "$endHour:00"
+            val startDisplay = stringResource(Res.string.time_format_hm, startHour.toString().padStart(2, '0'), "00")
+            val endDisplay = stringResource(Res.string.time_format_hm, endHour.toString().padStart(2, '0'), "00")
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -631,12 +637,13 @@ internal fun EmailSection(
                     Spacer(Modifier.height(8.dp))
                 }
                 val neverLabel = stringResource(Res.string.settings_email_poll_never)
+                val pollMinutesUnit = stringResource(Res.string.duration_unit_minutes)
                 PresetSlider(
                     currentValue = pollIntervalMinutes,
                     presets = persistentListOf(0, 5, 15, 30, 60),
                     fallbackIndex = 0,
                     label = { minutes -> stringResource(Res.string.settings_email_poll_interval, minutes) },
-                    formatValue = { minutes -> if (minutes == 0) neverLabel else "${minutes}m" },
+                    formatValue = { minutes -> if (minutes == 0) neverLabel else "$minutes$pollMinutesUnit" },
                     onValueChanged = onChangePollInterval,
                 )
 
@@ -722,12 +729,13 @@ internal fun SmsSection(
                 }
 
                 val neverLabel = stringResource(Res.string.settings_email_poll_never)
+                val pollMinutesUnit = stringResource(Res.string.duration_unit_minutes)
                 PresetSlider(
                     currentValue = pollIntervalMinutes,
                     presets = persistentListOf(0, 5, 15, 30, 60),
                     fallbackIndex = 0,
                     label = { minutes -> stringResource(Res.string.settings_sms_poll_interval, minutes) },
-                    formatValue = { minutes -> if (minutes == 0) neverLabel else "${minutes}m" },
+                    formatValue = { minutes -> if (minutes == 0) neverLabel else "$minutes$pollMinutesUnit" },
                     onValueChanged = onChangePollInterval,
                 )
 
@@ -940,11 +948,19 @@ private fun formatPollRelative(diffMs: Long): String {
     }
 }
 
+@Composable
 private fun formatHeartbeatTime(epochMs: Long): String {
     if (epochMs <= 0L) return "—"
     val instant = kotlinx.datetime.Instant.fromEpochMilliseconds(epochMs)
     val local = instant.toLocalDateTime(TimeZone.currentSystemDefault())
-    return "${local.day}/${local.monthNumber}/${local.year} ${local.hour}:${local.minute.toString().padStart(2, '0')}"
+    return stringResource(
+        Res.string.settings_datetime_format,
+        local.day.toString(),
+        local.monthNumber.toString(),
+        local.year.toString(),
+        local.hour.toString().padStart(2, '0'),
+        local.minute.toString().padStart(2, '0'),
+    )
 }
 
 @Composable

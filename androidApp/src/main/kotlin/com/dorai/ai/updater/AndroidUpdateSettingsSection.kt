@@ -38,7 +38,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -47,13 +46,38 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.dorai.ai.Version
 import com.dorai.ai.data.AppSettings
+import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.ui.DoraiTypography
 import com.dorai.ai.ui.handCursor
-import com.dorai.ai.ui.theme.DesignTokens
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
+import dorai.composeapp.generated.resources.Res
+import dorai.composeapp.generated.resources.settings_android_update_auto
+import dorai.composeapp.generated.resources.settings_android_update_build_meta
+import dorai.composeapp.generated.resources.settings_android_update_bytes_of
+import dorai.composeapp.generated.resources.settings_android_update_cancel
+import dorai.composeapp.generated.resources.settings_android_update_check_now
+import dorai.composeapp.generated.resources.settings_android_update_connecting
+import dorai.composeapp.generated.resources.settings_android_update_description
+import dorai.composeapp.generated.resources.settings_android_update_download
+import dorai.composeapp.generated.resources.settings_android_update_download_cancelled
+import dorai.composeapp.generated.resources.settings_android_update_download_failed
+import dorai.composeapp.generated.resources.settings_android_update_downloading_progress
+import dorai.composeapp.generated.resources.settings_android_update_installed_version
+import dorai.composeapp.generated.resources.settings_android_update_installing
+import dorai.composeapp.generated.resources.settings_android_update_new_release
+import dorai.composeapp.generated.resources.settings_android_update_open_confirm
+import dorai.composeapp.generated.resources.settings_android_update_status_checking
+import dorai.composeapp.generated.resources.settings_android_update_status_downloading
+import dorai.composeapp.generated.resources.settings_android_update_status_not_checked
+import dorai.composeapp.generated.resources.settings_android_update_status_up_to_date
+import dorai.composeapp.generated.resources.settings_android_update_status_update_available
+import dorai.composeapp.generated.resources.settings_android_update_success
+import dorai.composeapp.generated.resources.settings_android_update_title
+import dorai.composeapp.generated.resources.settings_android_update_verify_install
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.stringResource
 import java.io.File
 
 /**
@@ -113,6 +137,8 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
     }
     var manifest by rememberSaveable(stateSaver = manifestSaver) { mutableStateOf<AndroidUpdateManifest?>(null) }
     var downloadedApkPath by rememberSaveable { mutableStateOf<String?>(null) }
+    // Null until the first check finishes; drives the "Not checked" vs "Up to date" badge.
+    var checkSucceeded by rememberSaveable { mutableStateOf<Boolean?>(null) }
     val downloadedApk = remember(downloadedApkPath) { downloadedApkPath?.let(::File) }
     var installerMessage by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -223,6 +249,7 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
             if (auto) appSettings.setLastAutoUpdateCheckMs(System.currentTimeMillis())
             result.fold(
                 onSuccess = { update ->
+                    checkSucceeded = update !is AndroidUpdateDiscovery.Result.InvalidRelease
                     when (update) {
                         AndroidUpdateDiscovery.Result.UpToDate -> {
                             discoveryMessage = "This installation is up to date."
@@ -243,6 +270,7 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
                     }
                 },
                 onFailure = {
+                    checkSucceeded = false
                     discoveryMessage = "Update check failed. Check your connection and try again."
                 },
             )
@@ -289,6 +317,7 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
     }
 
     val colors = LocalDesignColorTokens.current
+    val doraiColors = LocalDoraiColors.current
     val cardShape = RoundedCornerShape(16.dp)
     val subCardShape = RoundedCornerShape(12.dp)
 
@@ -312,13 +341,13 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "App updates",
+                        text = stringResource(Res.string.settings_android_update_title),
                         style = DoraiTypography.titleMedium,
                         color = colors.textPrimary,
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
-                        text = "Automatic download & install for official releases",
+                        text = stringResource(Res.string.settings_android_update_description),
                         style = DoraiTypography.bodySmall,
                         color = colors.textSecondary,
                     )
@@ -326,9 +355,9 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
                 Spacer(Modifier.width(12.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = "Auto",
+                        text = stringResource(Res.string.settings_android_update_auto),
                         style = DoraiTypography.labelMedium,
-                        color = if (autoUpdateEnabled) DesignTokens.PrimaryCyan else colors.textSecondary,
+                        color = if (autoUpdateEnabled) colors.primary else colors.textSecondary,
                         modifier = Modifier.padding(end = 8.dp),
                     )
                     Switch(
@@ -378,17 +407,41 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Text(
-                                text = "Installed: v${Version.appVersion}",
+                                text = stringResource(
+                                    Res.string.settings_android_update_installed_version,
+                                    Version.appVersion,
+                                ),
                                 style = DoraiTypography.labelLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 color = colors.textPrimary,
                             )
                             // Status badge
                             val (badgeText, badgeBg, badgeColor) = when {
-                                checking -> Triple("Checking…", DesignTokens.Warning.copy(alpha = 0.15f), DesignTokens.Warning)
-                                isDownloading -> Triple("Downloading", DesignTokens.PrimaryCyan.copy(alpha = 0.15f), DesignTokens.PrimaryCyan)
-                                manifest != null -> Triple("Update Available", DesignTokens.PrimaryCyan.copy(alpha = 0.2f), DesignTokens.PrimaryCyan)
-                                else -> Triple("Up to date", DesignTokens.Success.copy(alpha = 0.15f), DesignTokens.Success)
+                                checking -> Triple(
+                                    stringResource(Res.string.settings_android_update_status_checking),
+                                    colors.warning.copy(alpha = 0.15f),
+                                    colors.warning,
+                                )
+                                isDownloading -> Triple(
+                                    stringResource(Res.string.settings_android_update_status_downloading),
+                                    colors.primary.copy(alpha = 0.15f),
+                                    colors.primary,
+                                )
+                                manifest != null -> Triple(
+                                    stringResource(Res.string.settings_android_update_status_update_available),
+                                    colors.primary.copy(alpha = 0.2f),
+                                    colors.primary,
+                                )
+                                checkSucceeded == true -> Triple(
+                                    stringResource(Res.string.settings_android_update_status_up_to_date),
+                                    colors.success.copy(alpha = 0.15f),
+                                    colors.success,
+                                )
+                                else -> Triple(
+                                    stringResource(Res.string.settings_android_update_status_not_checked),
+                                    colors.textSecondary.copy(alpha = 0.15f),
+                                    colors.textSecondary,
+                                )
                             }
                             Box(
                                 modifier = Modifier
@@ -418,7 +471,13 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
                         enabled = !checking && !isDownloading,
                         modifier = Modifier.handCursor(),
                     ) {
-                        Text(if (checking) "Checking…" else "Check now")
+                        Text(
+                            if (checking) {
+                                stringResource(Res.string.settings_android_update_status_checking)
+                            } else {
+                                stringResource(Res.string.settings_android_update_check_now)
+                            },
+                        )
                     }
                 }
             }
@@ -429,8 +488,8 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(subCardShape)
-                        .background(DesignTokens.PrimaryCyan.copy(alpha = 0.08f))
-                        .border(1.dp, DesignTokens.PrimaryCyan.copy(alpha = 0.35f), subCardShape)
+                        .background(colors.primary.copy(alpha = 0.08f))
+                        .border(1.dp, colors.primary.copy(alpha = 0.35f), subCardShape)
                         .padding(14.dp),
                 ) {
                     Column(
@@ -444,13 +503,20 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "New Release Available: v${available.versionName}",
+                                    text = stringResource(
+                                        Res.string.settings_android_update_new_release,
+                                        available.versionName,
+                                    ),
                                     style = DoraiTypography.titleSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = colors.textPrimary,
                                 )
                                 Text(
-                                    text = "Build ${available.versionCode} • ${available.assetName}",
+                                    text = stringResource(
+                                        Res.string.settings_android_update_build_meta,
+                                        available.versionCode.toString(),
+                                        available.assetName,
+                                    ),
                                     style = DoraiTypography.bodySmall,
                                     color = colors.textSecondary,
                                 )
@@ -475,22 +541,28 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
                                     enabled = !isDownloading,
                                     modifier = Modifier.handCursor(),
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = DesignTokens.PrimaryCyan,
-                                        contentColor = DesignTokens.BrandNavy,
+                                        containerColor = colors.primary,
+                                        contentColor = doraiColors.onPrimary,
                                     ),
                                 ) {
-                                    Text("Download update", fontWeight = FontWeight.SemiBold)
+                                    Text(
+                                        stringResource(Res.string.settings_android_update_download),
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
                                 }
                             } else {
                                 Button(
                                     onClick = { launchVerifiedInstall() },
                                     modifier = Modifier.handCursor(),
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = DesignTokens.Success,
-                                        contentColor = Color.White,
+                                        containerColor = colors.success,
+                                        contentColor = doraiColors.onPrimary,
                                     ),
                                 ) {
-                                    Text("Verify & Install", fontWeight = FontWeight.SemiBold)
+                                    Text(
+                                        stringResource(Res.string.settings_android_update_verify_install),
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
                                 }
                             }
                         }
@@ -519,7 +591,7 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = "Downloading update…",
+                                text = stringResource(Res.string.settings_android_update_downloading_progress),
                                 style = DoraiTypography.labelLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 color = colors.textPrimary,
@@ -529,7 +601,7 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
                                     text = "${(pct * 100).toInt()}%",
                                     style = DoraiTypography.labelLarge,
                                     fontWeight = FontWeight.Bold,
-                                    color = DesignTokens.PrimaryCyan,
+                                    color = colors.primary,
                                 )
                             }
                         }
@@ -541,7 +613,7 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
                                     .fillMaxWidth()
                                     .height(6.dp)
                                     .clip(CircleShape),
-                                color = DesignTokens.PrimaryCyan,
+                                color = colors.primary,
                                 trackColor = colors.borderSubtle,
                             )
                         } else {
@@ -550,7 +622,7 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
                                     .fillMaxWidth()
                                     .height(6.dp)
                                     .clip(CircleShape),
-                                color = DesignTokens.PrimaryCyan,
+                                color = colors.primary,
                                 trackColor = colors.borderSubtle,
                             )
                         }
@@ -561,7 +633,15 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = if (total > 0L) "${formatBytes(bytes)} of ${formatBytes(total)}" else "Connecting…",
+                                text = if (total > 0L) {
+                                    stringResource(
+                                        Res.string.settings_android_update_bytes_of,
+                                        formatBytes(bytes),
+                                        formatBytes(total),
+                                    )
+                                } else {
+                                    stringResource(Res.string.settings_android_update_connecting)
+                                },
                                 style = DoraiTypography.bodySmall,
                                 color = colors.textSecondary,
                             )
@@ -569,7 +649,7 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
                                 onClick = { AndroidUpdateDownloadScheduler.cancel(context) },
                                 modifier = Modifier.handCursor(),
                             ) {
-                                Text("Cancel")
+                                Text(stringResource(Res.string.settings_android_update_cancel))
                             }
                         }
                     }
@@ -587,19 +667,19 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
                         },
                         modifier = Modifier.fillMaxWidth().handCursor(),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = DesignTokens.PrimaryCyan,
-                            contentColor = DesignTokens.BrandNavy,
+                            containerColor = colors.primary,
+                            contentColor = doraiColors.onPrimary,
                         ),
                     ) {
-                        Text("Open install confirmation dialog")
+                        Text(stringResource(Res.string.settings_android_update_open_confirm))
                     }
                 }
 
                 is AndroidUpdateSessionState.InstallState.Installing -> {
                     Text(
-                        text = "Installing update with system package installer…",
+                        text = stringResource(Res.string.settings_android_update_installing),
                         style = DoraiTypography.bodySmall,
-                        color = DesignTokens.PrimaryCyan,
+                        color = colors.primary,
                     )
                 }
 
@@ -608,13 +688,16 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(8.dp))
-                            .background(DesignTokens.Success.copy(alpha = 0.12f))
-                            .border(1.dp, DesignTokens.Success.copy(alpha = 0.3f), RoundedCornerShape(8.dp))
+                            .background(colors.success.copy(alpha = 0.12f))
+                            .border(1.dp, colors.success.copy(alpha = 0.3f), RoundedCornerShape(8.dp))
                             .padding(10.dp),
                     ) {
                         Text(
-                            text = "Update succeeded! Running version ${currentSession.versionName}",
-                            color = DesignTokens.Success,
+                            text = stringResource(
+                                Res.string.settings_android_update_success,
+                                currentSession.versionName,
+                            ),
+                            color = colors.success,
                             fontWeight = FontWeight.SemiBold,
                             style = DoraiTypography.bodySmall,
                         )
@@ -626,13 +709,13 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(8.dp))
-                            .background(DesignTokens.Error.copy(alpha = 0.12f))
-                            .border(1.dp, DesignTokens.Error.copy(alpha = 0.3f), RoundedCornerShape(8.dp))
+                            .background(colors.error.copy(alpha = 0.12f))
+                            .border(1.dp, colors.error.copy(alpha = 0.3f), RoundedCornerShape(8.dp))
                             .padding(10.dp),
                     ) {
                         Text(
                             text = currentSession.reason,
-                            color = DesignTokens.Error,
+                            color = colors.error,
                             style = DoraiTypography.bodySmall,
                         )
                     }
@@ -645,14 +728,14 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
             workInfos.firstOrNull { it.state == WorkInfo.State.FAILED }?.let { failed ->
                 val error = failed.outputData.getString(AndroidUpdateDownloadWorker.KEY_ERROR)
                 Text(
-                    text = error ?: "Update download failed.",
-                    color = DesignTokens.Error,
+                    text = error ?: stringResource(Res.string.settings_android_update_download_failed),
+                    color = colors.error,
                     style = DoraiTypography.bodySmall,
                 )
             }
             if (!isDownloading && workInfos.any { it.state == WorkInfo.State.CANCELLED }) {
                 Text(
-                    text = "Update download was cancelled.",
+                    text = stringResource(Res.string.settings_android_update_download_cancelled),
                     style = DoraiTypography.bodySmall,
                     color = colors.textSecondary,
                 )

@@ -511,6 +511,7 @@ private fun AllMemoriesSheet(
     ) {
         Column(
             modifier = Modifier
+                .settingsSheetKeys(onDismiss)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -569,6 +570,7 @@ private fun EditMemorySheet(
     ) {
         Column(
             modifier = Modifier
+                .settingsSheetKeys(onDismiss)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -710,6 +712,7 @@ private fun TaskDetailsSheet(
     ) {
         Column(
             modifier = Modifier
+                .settingsSheetKeys(onDismiss)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 8.dp),

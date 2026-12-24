@@ -658,19 +658,21 @@ fun DoraiCloudSection(
 
     if (showEmailSignIn || showEmailSignUp) {
         val registrationMode = showEmailSignUp
+        val dismissEmailSheet = {
+            showEmailSignIn = false
+            showEmailSignUp = false
+            password = ""
+            confirmPassword = ""
+            showPassword = false
+            clearError()
+        }
         ModalBottomSheet(
-            onDismissRequest = {
-                showEmailSignIn = false
-                showEmailSignUp = false
-                password = ""
-                confirmPassword = ""
-                showPassword = false
-                clearError()
-            },
+            onDismissRequest = dismissEmailSheet,
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         ) {
             Column(
                 modifier = Modifier
+                    .settingsSheetKeys(dismissEmailSheet)
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
                     .imePadding()

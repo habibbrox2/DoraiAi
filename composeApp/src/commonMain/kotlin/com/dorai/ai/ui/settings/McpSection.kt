@@ -24,6 +24,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -84,6 +86,8 @@ import com.dorai.ai.ui.doraiAdaptiveCardBorder
 import com.dorai.ai.ui.doraiAdaptiveCardColors
 import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
+import dorai.composeapp.generated.resources.a11y_collapse
+import dorai.composeapp.generated.resources.a11y_expand
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.ic_arrow_drop_down
 import dorai.composeapp.generated.resources.mcp_remove_confirm_action
@@ -148,7 +152,6 @@ import dorai.composeapp.generated.resources.status_not_checked
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 internal fun McpServersSection(
@@ -406,15 +409,9 @@ private fun McpServerCard(
 
     val expandStateDesc = stringResource(if (expanded) Res.string.state_expanded else Res.string.state_collapsed)
     Card(
-        onClick = { expanded = !expanded },
         modifier = Modifier
             .fillMaxWidth()
-            .handCursor()
-            .semantics {
-                role = Role.Button
-                stateDescription = expandStateDesc
-                liveRegion = LiveRegionMode.Polite
-            },
+            .semantics { liveRegion = LiveRegionMode.Polite },
         colors = doraiAdaptiveCardColors(),
         border = doraiAdaptiveCardBorder(),
     ) {
@@ -452,11 +449,24 @@ private fun McpServerCard(
 
                 Spacer(Modifier.width(8.dp))
 
-                Icon(
-                    imageVector = vectorResource(Res.drawable.ic_arrow_drop_down),
-                    contentDescription = null,
-                    tint = LocalDesignColorTokens.current.textSecondary,
-                )
+                IconButton(
+                    onClick = { expanded = !expanded },
+                    modifier = Modifier
+                        .handCursor()
+                        .semantics { stateDescription = expandStateDesc },
+                ) {
+                    Icon(
+                        imageVector = if (expanded) {
+                            Icons.Default.KeyboardArrowUp
+                        } else {
+                            Icons.Default.KeyboardArrowDown
+                        },
+                        contentDescription = stringResource(
+                            if (expanded) Res.string.a11y_collapse else Res.string.a11y_expand,
+                        ),
+                        tint = LocalDesignColorTokens.current.textSecondary,
+                    )
+                }
             }
 
             Spacer(Modifier.height(8.dp))
@@ -615,11 +625,6 @@ private fun McpServerCard(
                                         Color.Transparent
                                     },
                                 )
-                                .clickable(
-                                    role = Role.Button,
-                                    onClick = { expandedToolId = if (isToolExpanded) null else tool.id },
-                                )
-                                .handCursor()
                                 .padding(horizontal = 10.dp, vertical = 8.dp),
                         ) {
                             Row(
@@ -642,7 +647,27 @@ private fun McpServerCard(
                                         )
                                     }
                                 }
-                                Spacer(Modifier.width(8.dp))
+                                if (tool.description.isNotEmpty()) {
+                                    IconButton(
+                                        onClick = {
+                                            expandedToolId = if (isToolExpanded) null else tool.id
+                                        },
+                                        modifier = Modifier.handCursor(),
+                                    ) {
+                                        Icon(
+                                            imageVector = if (isToolExpanded) {
+                                                Icons.Default.KeyboardArrowUp
+                                            } else {
+                                                Icons.Default.KeyboardArrowDown
+                                            },
+                                            contentDescription = stringResource(
+                                                if (isToolExpanded) Res.string.a11y_collapse else Res.string.a11y_expand,
+                                            ),
+                                            tint = LocalDesignColorTokens.current.textSecondary,
+                                        )
+                                    }
+                                }
+                                Spacer(Modifier.width(4.dp))
                                 Switch(
                                     checked = tool.isEnabled,
                                     onCheckedChange = { enabled -> onToggleTool(tool.id, enabled) },
@@ -729,6 +754,7 @@ fun NewMcpConnectionContent(
 
     Column(
         modifier = modifier
+            .settingsSheetKeys(onDismiss)
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
     ) {
@@ -980,6 +1006,7 @@ private fun AddMcpServerDialog(
         Box {
             Column(
                 modifier = Modifier
+                    .settingsSheetKeys(onDismiss)
                     .verticalScroll(mcpScrollState)
                     .padding(16.dp),
             ) {
