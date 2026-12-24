@@ -1,9 +1,11 @@
 package com.dorai.ai.ui.settings
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,6 +22,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -48,6 +51,7 @@ import androidx.compose.ui.unit.sp
 import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.ui.DoraiTypography
+import com.dorai.ai.ui.handCursor
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.a11y_navigate_back
 import org.jetbrains.compose.resources.stringResource
@@ -222,12 +226,14 @@ internal fun SettingsSwitchCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .defaultMinSize(minHeight = 48.dp)
-                .clickable(
+                .handCursor()
+                .toggleable(
+                    value = checked,
                     enabled = enabled,
                     interactionSource = interactionSource,
                     indication = androidx.compose.foundation.LocalIndication.current,
                     role = Role.Switch,
-                ) { onCheckedChange(!checked) },
+                ) { onCheckedChange(it) },
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
@@ -289,6 +295,7 @@ internal fun SettingsChipRow(
             val shape = CircleShape
             val interactionSource = remember { MutableInteractionSource() }
             val pressed by interactionSource.collectIsPressedAsState()
+            val focused by interactionSource.collectIsFocusedAsState()
             // Pressed gets its own tone so a fast tap registers before the
             // selection flips; selected always wins over it.
             val chipBackground = when {
@@ -297,7 +304,7 @@ internal fun SettingsChipRow(
                 else -> colors.surface2
             }
             val chipBorder = when {
-                isSelected -> colors.primary
+                isSelected || focused -> colors.primary
                 pressed -> colors.primary.copy(alpha = 0.45f)
                 else -> colors.line
             }
@@ -306,10 +313,10 @@ internal fun SettingsChipRow(
                     .defaultMinSize(minHeight = 48.dp)
                     .clip(shape)
                     .background(chipBackground)
-                    .border(1.dp, chipBorder, shape)
+                    .border(if (focused && !isSelected) 2.dp else 1.dp, chipBorder, shape)
                     .clickable(
                         interactionSource = interactionSource,
-                        indication = null,
+                        indication = LocalIndication.current,
                         role = Role.RadioButton,
                     ) { onSelect(option.id) }
                     .semantics { selected = isSelected }

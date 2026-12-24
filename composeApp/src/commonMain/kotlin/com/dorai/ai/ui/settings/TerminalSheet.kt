@@ -92,7 +92,7 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
 
-internal val TerminalDarkBg = Color(0xFF1E1E1E)
+internal val TerminalDarkBg = DesignTokens.TerminalBackground
 
 internal data class TerminalColors(
     val bg: Color,
@@ -116,10 +116,10 @@ internal fun terminalColors(darkBackground: Boolean = false): TerminalColors {
         return TerminalColors(
             bg = DesignTokens.TerminalBackground,
             inputBg = LocalDesignColorTokens.current.surfaceElevated,
-            text = LocalDesignColorTokens.current.textPrimary,
+            text = Color(0xFFE7ECF2),
             prompt = DesignTokens.PrimaryCyan,
             error = DesignTokens.Error,
-            dimText = LocalDesignColorTokens.current.textTertiary,
+            dimText = Color(0xFFA8B4C4),
         )
     }
     return TerminalColors(
@@ -187,7 +187,7 @@ fun TerminalContent(
         ?: LinuxDistro.DEFAULT.displayName
     val focusRequester = remember { FocusRequester() }
     val canSubmit = sandboxController != null && inputText.isNotBlank()
-    val canCancel = isRunning && activeHandle != null && inputText.isBlank()
+    val canCancel = isRunning && activeHandle != null
     val isInputEnabled = sandboxController != null
     val submitInput = {
         if (sessionViewModel != null) {
@@ -437,28 +437,33 @@ fun TerminalContent(
                 ),
                 singleLine = true,
             )
-            IconButton(
-                onClick = {
-                    when {
-                        canSubmit -> submitInput()
-                        canCancel -> cancelRunning()
-                    }
-                },
-                enabled = canSubmit || canCancel,
-                modifier = Modifier.handCursor(),
-            ) {
-                Icon(
-                    imageVector = if (canCancel) Icons.Filled.Stop else Icons.AutoMirrored.Filled.Send,
-                    contentDescription = stringResource(
-                        if (canCancel) {
-                            Res.string.terminal_stop_content_description
-                        } else {
-                            Res.string.terminal_run_content_description
-                        },
-                    ),
-                    tint = if (canSubmit || canCancel) colors.prompt else colors.dimText,
-                    modifier = Modifier.size(20.dp),
-                )
+            if (canSubmit) {
+                IconButton(
+                    onClick = { submitInput() },
+                    modifier = Modifier.handCursor(),
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.Send,
+                        contentDescription = stringResource(Res.string.terminal_run_content_description),
+                        tint = colors.prompt,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            }
+            // Stop stays reachable even while a draft is typed, so a running
+            // command can be cancelled without clearing the input field.
+            if (canCancel) {
+                IconButton(
+                    onClick = { cancelRunning() },
+                    modifier = Modifier.handCursor(),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Stop,
+                        contentDescription = stringResource(Res.string.terminal_stop_content_description),
+                        tint = colors.prompt,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
             }
         }
     }

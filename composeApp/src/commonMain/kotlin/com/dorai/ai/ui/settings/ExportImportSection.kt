@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
@@ -45,6 +46,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -75,6 +77,7 @@ import dorai.composeapp.generated.resources.settings_import_partial
 import dorai.composeapp.generated.resources.settings_import_preview_title
 import dorai.composeapp.generated.resources.settings_import_replace_all
 import dorai.composeapp.generated.resources.settings_import_replace_all_description
+import dorai.composeapp.generated.resources.settings_import_replace_confirm
 import dorai.composeapp.generated.resources.settings_import_section_conversations
 import dorai.composeapp.generated.resources.settings_import_section_email
 import dorai.composeapp.generated.resources.settings_import_section_heartbeat
@@ -358,12 +361,17 @@ internal fun ExportImportSection(
         }
 
         Spacer(Modifier.height(8.dp))
-        CloudVaultCard(
-            onBackup = { onCloudBackup?.invoke(it) },
-            onRestore = { onCloudRestore?.invoke(it) },
-            isSyncing = isCloudSyncing,
-            syncStatusMessage = cloudSyncStatus,
-        )
+        // The Cloud Vault card is only rendered when real backup/restore callbacks are wired.
+        // DoraiCloudSection (above) hosts the single, wired encrypted-sync UI; this duplicate
+        // card had all callbacks null, so its Backup/Restore buttons did nothing.
+        if (onCloudBackup != null || onCloudRestore != null) {
+            CloudVaultCard(
+                onBackup = { onCloudBackup?.invoke(it) },
+                onRestore = { onCloudRestore?.invoke(it) },
+                isSyncing = isCloudSyncing,
+                syncStatusMessage = cloudSyncStatus,
+            )
+        }
     }
 }
 
@@ -373,7 +381,7 @@ private fun ImportPreviewDialog(
     onConfirm: (Set<ImportSection>, Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var replace by remember { mutableStateOf(true) }
+    var replace by remember { mutableStateOf(false) }
     var selectedSections by remember(sectionDetails) { mutableStateOf<Set<ImportSection>>(sectionDetails.keys) }
     val sortedEntries = remember(sectionDetails) { sectionDetails.entries.sortedBy { it.key } }
 
@@ -419,25 +427,29 @@ private fun ImportPreviewDialog(
                     }
                     Spacer(Modifier.height(12.dp))
                     for ((section, count) in sortedEntries) {
+                        val isSelected = section in selectedSections
                         Row(
                             verticalAlignment = CenterVertically,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable(role = Role.Button) {
-                                    selectedSections = if (section in selectedSections) {
-                                        selectedSections - section
-                                    } else {
-                                        selectedSections + section
-                                    }
-                                }
+                                .defaultMinSize(minHeight = 48.dp)
+                                .toggleable(
+                                    value = isSelected,
+                                    role = Role.Checkbox,
+                                    onValueChange = { checked ->
+                                        selectedSections = if (checked) {
+                                            selectedSections + section
+                                        } else {
+                                            selectedSections - section
+                                        }
+                                    },
+                                )
                                 .handCursor()
                                 .padding(vertical = 4.dp),
                         ) {
                             Checkbox(
-                                checked = section in selectedSections,
-                                onCheckedChange = { checked ->
-                                    selectedSections = if (checked) selectedSections + section else selectedSections - section
-                                },
+                                checked = isSelected,
+                                onCheckedChange = null,
                             )
                             Spacer(Modifier.width(8.dp))
                             Text(
@@ -465,9 +477,21 @@ private fun ImportPreviewDialog(
             Button(
                 onClick = { onConfirm(selectedSections, replace) },
                 enabled = selectedSections.isNotEmpty(),
+                colors = if (replace) {
+                    ButtonDefaults.buttonColors(
+                        containerColor = LocalDesignColorTokens.current.error,
+                        contentColor = Color.White,
+                    )
+                } else {
+                    ButtonDefaults.buttonColors()
+                },
                 modifier = Modifier.handCursor(),
             ) {
-                Text(stringResource(Res.string.settings_import))
+                Text(
+                    stringResource(
+                        if (replace) Res.string.settings_import_replace_confirm else Res.string.settings_import,
+                    ),
+                )
             }
         },
         dismissButton = {
@@ -524,25 +548,29 @@ private fun ExportPreviewDialog(
                     Spacer(Modifier.height(12.dp))
 
                     for ((section, count) in sortedEntries) {
+                        val isSelected = section in selectedSections
                         Row(
                             verticalAlignment = CenterVertically,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable(role = Role.Button) {
-                                    selectedSections = if (section in selectedSections) {
-                                        selectedSections - section
-                                    } else {
-                                        selectedSections + section
-                                    }
-                                }
+                                .defaultMinSize(minHeight = 48.dp)
+                                .toggleable(
+                                    value = isSelected,
+                                    role = Role.Checkbox,
+                                    onValueChange = { checked ->
+                                        selectedSections = if (checked) {
+                                            selectedSections + section
+                                        } else {
+                                            selectedSections - section
+                                        }
+                                    },
+                                )
                                 .handCursor()
                                 .padding(vertical = 4.dp),
                         ) {
                             Checkbox(
-                                checked = section in selectedSections,
-                                onCheckedChange = { checked ->
-                                    selectedSections = if (checked) selectedSections + section else selectedSections - section
-                                },
+                                checked = isSelected,
+                                onCheckedChange = null,
                             )
                             Spacer(Modifier.width(8.dp))
                             Text(

@@ -29,6 +29,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -67,6 +68,7 @@ import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.a11y_permission_required
+import dorai.composeapp.generated.resources.chat_action_copied
 import dorai.composeapp.generated.resources.cron_daily_at
 import dorai.composeapp.generated.resources.cron_day_friday
 import dorai.composeapp.generated.resources.cron_day_monday
@@ -77,6 +79,8 @@ import dorai.composeapp.generated.resources.cron_day_tuesday
 import dorai.composeapp.generated.resources.cron_day_wednesday
 import dorai.composeapp.generated.resources.cron_monthly_on_day
 import dorai.composeapp.generated.resources.cron_weekly_at
+import dorai.composeapp.generated.resources.duration_unit_hours
+import dorai.composeapp.generated.resources.duration_unit_minutes
 import dorai.composeapp.generated.resources.error_hint_model_not_found
 import dorai.composeapp.generated.resources.error_hint_timeout
 import dorai.composeapp.generated.resources.execution_log_status_fail
@@ -86,6 +90,7 @@ import dorai.composeapp.generated.resources.relative_time_hours
 import dorai.composeapp.generated.resources.relative_time_just_now
 import dorai.composeapp.generated.resources.relative_time_minutes
 import dorai.composeapp.generated.resources.settings_chars_used
+import dorai.composeapp.generated.resources.settings_datetime_format
 import dorai.composeapp.generated.resources.settings_email
 import dorai.composeapp.generated.resources.settings_email_connect
 import dorai.composeapp.generated.resources.settings_email_description
@@ -115,6 +120,9 @@ import dorai.composeapp.generated.resources.settings_heartbeat_refresh
 import dorai.composeapp.generated.resources.settings_heartbeat_reset_confirm
 import dorai.composeapp.generated.resources.settings_notifications_access_button
 import dorai.composeapp.generated.resources.settings_notifications_access_required
+import dorai.composeapp.generated.resources.settings_notifications_clear_confirm_action
+import dorai.composeapp.generated.resources.settings_notifications_clear_confirm_message
+import dorai.composeapp.generated.resources.settings_notifications_clear_confirm_title
 import dorai.composeapp.generated.resources.settings_notifications_clear_queue
 import dorai.composeapp.generated.resources.settings_notifications_description
 import dorai.composeapp.generated.resources.settings_notifications_label
@@ -140,10 +148,12 @@ import dorai.composeapp.generated.resources.settings_soul_save
 import dorai.composeapp.generated.resources.status_invalid_api_key
 import dorai.composeapp.generated.resources.status_quota_exhausted
 import dorai.composeapp.generated.resources.status_rate_limited
+import dorai.composeapp.generated.resources.time_format_hm
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.coroutines.delay
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
@@ -205,13 +215,15 @@ internal fun HeartbeatSection(
         if (isHeartbeatEnabled) {
             Spacer(Modifier.height(12.dp))
 
+            val minutesUnit = stringResource(Res.string.duration_unit_minutes)
+            val hoursUnit = stringResource(Res.string.duration_unit_hours)
             PresetSlider(
                 currentValue = heartbeatIntervalMinutes,
                 presets = persistentListOf(5, 10, 15, 30, 45, 60, 120, 240),
                 fallbackIndex = 2,
                 label = { stringResource(Res.string.settings_heartbeat_interval) },
                 formatValue = { minutes ->
-                    if (minutes < 60) "${minutes}m" else "${minutes / 60}h"
+                    if (minutes < 60) "$minutes$minutesUnit" else "${minutes / 60}$hoursUnit"
                 },
                 onValueChanged = onChangeInterval,
             )
@@ -222,8 +234,8 @@ internal fun HeartbeatSection(
             var activeEnd by remember(activeHoursEnd) { mutableStateOf(activeHoursEnd.toFloat()) }
             val startHour = activeStart.roundToInt() % 24
             val endHour = activeEnd.roundToInt() % 24
-            val startDisplay = "$startHour:00"
-            val endDisplay = "$endHour:00"
+            val startDisplay = stringResource(Res.string.time_format_hm, startHour.toString().padStart(2, '0'), "00")
+            val endDisplay = stringResource(Res.string.time_format_hm, endHour.toString().padStart(2, '0'), "00")
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -592,6 +604,13 @@ internal fun EmailSection(
                 // Offer an explicit action that copies the exact chat command, so the
                 // toggle's ON state has a clear, actionable next step.
                 val clipboard = LocalClipboardManager.current
+                var copied by remember { mutableStateOf(false) }
+                LaunchedEffect(copied) {
+                    if (copied) {
+                        delay(2000)
+                        copied = false
+                    }
+                }
                 Text(
                     text = stringResource(Res.string.settings_email_empty),
                     style = DoraiTypography.bodySmall,
@@ -599,8 +618,13 @@ internal fun EmailSection(
                 )
                 Spacer(Modifier.height(8.dp))
                 ActionButton(
-                    text = stringResource(Res.string.settings_email_connect),
-                    onClick = { clipboard.setText(AnnotatedString("connect my email")) },
+                    text = stringResource(
+                        if (copied) Res.string.chat_action_copied else Res.string.settings_email_connect,
+                    ),
+                    onClick = {
+                        clipboard.setText(AnnotatedString("connect my email"))
+                        copied = true
+                    },
                     variant = ActionButtonVariant.OUTLINED,
                 )
             } else {
@@ -613,12 +637,13 @@ internal fun EmailSection(
                     Spacer(Modifier.height(8.dp))
                 }
                 val neverLabel = stringResource(Res.string.settings_email_poll_never)
+                val pollMinutesUnit = stringResource(Res.string.duration_unit_minutes)
                 PresetSlider(
                     currentValue = pollIntervalMinutes,
                     presets = persistentListOf(0, 5, 15, 30, 60),
                     fallbackIndex = 0,
                     label = { minutes -> stringResource(Res.string.settings_email_poll_interval, minutes) },
-                    formatValue = { minutes -> if (minutes == 0) neverLabel else "${minutes}m" },
+                    formatValue = { minutes -> if (minutes == 0) neverLabel else "$minutes$pollMinutesUnit" },
                     onValueChanged = onChangePollInterval,
                 )
 
@@ -704,12 +729,13 @@ internal fun SmsSection(
                 }
 
                 val neverLabel = stringResource(Res.string.settings_email_poll_never)
+                val pollMinutesUnit = stringResource(Res.string.duration_unit_minutes)
                 PresetSlider(
                     currentValue = pollIntervalMinutes,
                     presets = persistentListOf(0, 5, 15, 30, 60),
                     fallbackIndex = 0,
                     label = { minutes -> stringResource(Res.string.settings_sms_poll_interval, minutes) },
-                    formatValue = { minutes -> if (minutes == 0) neverLabel else "${minutes}m" },
+                    formatValue = { minutes -> if (minutes == 0) neverLabel else "$minutes$pollMinutesUnit" },
                     onValueChanged = onChangePollInterval,
                 )
 
@@ -864,6 +890,7 @@ internal fun NotificationsSection(
                 }
 
                 if (pendingCount > 0) {
+                    var showClearConfirm by remember { mutableStateOf(false) }
                     Spacer(Modifier.height(8.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -875,9 +902,24 @@ internal fun NotificationsSection(
                             style = DoraiTypography.labelMedium,
                             color = AccentPrimary,
                         )
-                        TextButton(onClick = onClearPending) {
+                        TextButton(
+                            onClick = { showClearConfirm = true },
+                            modifier = Modifier.handCursor(),
+                        ) {
                             Text(stringResource(Res.string.settings_notifications_clear_queue))
                         }
+                    }
+                    if (showClearConfirm) {
+                        SettingsConfirmationDialog(
+                            title = stringResource(Res.string.settings_notifications_clear_confirm_title),
+                            message = stringResource(Res.string.settings_notifications_clear_confirm_message),
+                            confirmLabel = stringResource(Res.string.settings_notifications_clear_confirm_action),
+                            onConfirm = {
+                                showClearConfirm = false
+                                onClearPending()
+                            },
+                            onDismiss = { showClearConfirm = false },
+                        )
                     }
                 }
             }
@@ -906,11 +948,19 @@ private fun formatPollRelative(diffMs: Long): String {
     }
 }
 
+@Composable
 private fun formatHeartbeatTime(epochMs: Long): String {
     if (epochMs <= 0L) return "—"
     val instant = kotlinx.datetime.Instant.fromEpochMilliseconds(epochMs)
     val local = instant.toLocalDateTime(TimeZone.currentSystemDefault())
-    return "${local.day}/${local.monthNumber}/${local.year} ${local.hour}:${local.minute.toString().padStart(2, '0')}"
+    return stringResource(
+        Res.string.settings_datetime_format,
+        local.day.toString(),
+        local.monthNumber.toString(),
+        local.year.toString(),
+        local.hour.toString().padStart(2, '0'),
+        local.minute.toString().padStart(2, '0'),
+    )
 }
 
 @Composable
