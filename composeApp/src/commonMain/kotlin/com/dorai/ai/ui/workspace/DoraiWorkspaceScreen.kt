@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
@@ -36,6 +37,7 @@ import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -119,6 +121,13 @@ import dorai.composeapp.generated.resources.workspace_setup_retry
 import dorai.composeapp.generated.resources.workspace_setup_step_1
 import dorai.composeapp.generated.resources.workspace_setup_step_2
 import dorai.composeapp.generated.resources.workspace_setup_step_3
+import dorai.composeapp.generated.resources.workspace_setup_agents_description
+import dorai.composeapp.generated.resources.workspace_setup_agents_title
+import dorai.composeapp.generated.resources.workspace_step_base_packages
+import dorai.composeapp.generated.resources.workspace_step_configure
+import dorai.composeapp.generated.resources.workspace_step_download
+import dorai.composeapp.generated.resources.workspace_step_extract
+import dorai.composeapp.generated.resources.workspace_step_install_agent
 import dorai.composeapp.generated.resources.workspace_tab_editor
 import dorai.composeapp.generated.resources.workspace_tab_git
 import dorai.composeapp.generated.resources.workspace_tab_terminal
@@ -199,6 +208,9 @@ fun DoraiWorkspaceScreen(
     sandboxSlot: (@Composable () -> Unit)? = null,
     isInstalling: Boolean = false,
     installProgress: Float? = null,
+    installingStep: com.dorai.ai.workspace.WorkspaceStep? = null,
+    selectedAgents: Set<String> = emptySet(),
+    onToggleAgent: (String) -> Unit = {},
     setupError: String? = null,
     onCancelSetup: (() -> Unit)? = null,
 ) {
@@ -219,6 +231,9 @@ fun DoraiWorkspaceScreen(
                 onCompleteSetup = onCompleteSetup,
                 isInstalling = isInstalling,
                 installProgress = installProgress,
+                installingStep = installingStep,
+                selectedAgents = selectedAgents,
+                onToggleAgent = onToggleAgent,
                 setupError = setupError,
                 onCancelSetup = onCancelSetup,
             )
@@ -334,6 +349,9 @@ private fun WorkspaceSetupView(
     onCompleteSetup: () -> Unit,
     isInstalling: Boolean = false,
     installProgress: Float? = null,
+    installingStep: com.dorai.ai.workspace.WorkspaceStep? = null,
+    selectedAgents: Set<String> = emptySet(),
+    onToggleAgent: (String) -> Unit = {},
     setupError: String? = null,
     onCancelSetup: (() -> Unit)? = null,
 ) {
@@ -371,17 +389,66 @@ private fun WorkspaceSetupView(
 
             Spacer(modifier = Modifier.height(DoraiSpacing.SM))
 
-            SetupStepRow(number = "1", text = stringResource(Res.string.workspace_setup_step_1), isDone = isInstalling)
-            SetupStepRow(
-                number = "2",
-                text = stringResource(Res.string.workspace_setup_step_2),
-                isDone = isInstalling && (installProgress ?: 0f) >= 0.5f,
+            if (isInstalling && installingStep != null) {
+                com.dorai.ai.workspace.WorkspaceStep.entries.forEach { step ->
+                    val label = when (step) {
+                        com.dorai.ai.workspace.WorkspaceStep.Download -> stringResource(
+                            Res.string.workspace_step_download,
+                            ((installProgress ?: 0f) * 100f).toInt().coerceIn(0, 100),
+                        )
+                        com.dorai.ai.workspace.WorkspaceStep.Extract ->
+                            stringResource(Res.string.workspace_step_extract)
+                        com.dorai.ai.workspace.WorkspaceStep.Configure ->
+                            stringResource(Res.string.workspace_step_configure)
+                        com.dorai.ai.workspace.WorkspaceStep.BasePackages ->
+                            stringResource(Res.string.workspace_step_base_packages)
+                        com.dorai.ai.workspace.WorkspaceStep.Agent ->
+                            stringResource(Res.string.workspace_step_install_agent, "agent")
+                    }
+                    SetupStepRow(
+                        number = (step.ordinal + 1).toString(),
+                        text = label,
+                        isDone = step.ordinal < installingStep.ordinal,
+                    )
+                }
+            } else {
+                SetupStepRow(number = "1", text = stringResource(Res.string.workspace_setup_step_1), isDone = false)
+                SetupStepRow(number = "2", text = stringResource(Res.string.workspace_setup_step_2), isDone = false)
+                SetupStepRow(number = "3", text = stringResource(Res.string.workspace_setup_step_3), isDone = false)
+            }
+
+            // Coding-agent selection: these ticked CLIs are installed with Debian.
+            Text(
+                text = stringResource(Res.string.workspace_setup_agents_title),
+                color = colors.text,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
             )
-            SetupStepRow(
-                number = "3",
-                text = stringResource(Res.string.workspace_setup_step_3),
-                isDone = isInstalling && (installProgress ?: 0f) >= 0.9f,
+            Text(
+                text = stringResource(Res.string.workspace_setup_agents_description),
+                color = colors.muted,
+                fontSize = 12.5.sp,
             )
+            com.dorai.ai.workspace.WorkspaceAgents.all.forEach { agent ->
+                val checked = agent.id in selectedAgents
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .defaultMinSize(minHeight = 48.dp)
+                        .toggleable(
+                            value = checked,
+                            enabled = !isInstalling,
+                            role = Role.Checkbox,
+                            onValueChange = { onToggleAgent(agent.id) },
+                        )
+                        .handCursor(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Checkbox(checked = checked, onCheckedChange = null, enabled = !isInstalling)
+                    Spacer(Modifier.width(8.dp))
+                    Text(agent.title, color = colors.text, fontSize = 14.sp)
+                }
+            }
 
             if (isInstalling) {
                 if (installProgress != null && installProgress > 0f) {

@@ -47,7 +47,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.OffsetMapping
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TransformedText
+import androidx.compose.ui.text.VisualTransformation
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
@@ -577,7 +580,7 @@ private fun KeyCap(key: String, onClick: () -> Unit) {
     }
 }
 
-/** Editable code buffer backed by a BasicTextField. */
+/** Editable code buffer backed by a BasicTextField with live syntax highlighting. */
 @Composable
 private fun EditableCodeArea(
     content: String,
@@ -585,20 +588,47 @@ private fun EditableCodeArea(
     modifier: Modifier = Modifier,
 ) {
     val scrollState = rememberScrollState()
+    val horizontalScrollState = rememberScrollState()
     val colorTokens = LocalDesignColorTokens.current
-    BasicTextField(
-        value = content,
-        onValueChange = onContentChange,
+    Box(
         modifier = modifier
             .fillMaxHeight()
             .verticalScroll(scrollState)
+            .horizontalScroll(horizontalScrollState)
             .background(MaterialTheme.colorScheme.surface),
-        textStyle = TextStyle(
-            fontFamily = FontFamily.Monospace,
-            fontSize = 12.5.sp,
-            lineHeight = 1.6.em,
-            color = colorTokens.textPrimary,
-        ),
-        keyboardOptions = KeyboardOptions(),
-    )
+    ) {
+        BasicTextField(
+            value = content,
+            onValueChange = onContentChange,
+            visualTransformation = CodeHighlightTransformation,
+            modifier = Modifier.padding(8.dp),
+            textStyle = TextStyle(
+                fontFamily = FontFamily.Monospace,
+                fontSize = 12.5.sp,
+                lineHeight = 1.6.em,
+                color = colorTokens.textPrimary,
+            ),
+            keyboardOptions = KeyboardOptions(),
+        )
+    }
+}
+
+/** Colors edits with the same highlighter as the read-only preview without altering text. */
+private val CodeHighlightTransformation = VisualTransformation { text ->
+    val lines = highlightSource(text.text)
+    if (lines.isEmpty()) {
+        TransformedText(text, OffsetMapping.Identity)
+    } else {
+        val highlighted = buildAnnotatedString {
+            lines.forEachIndexed { index, line ->
+                if (index > 0) append('\n')
+                line.segments.forEach { segment ->
+                    withStyle(SpanStyle(color = segment.style.color())) {
+                        append(segment.text)
+                    }
+                }
+            }
+        }
+        TransformedText(highlighted, OffsetMapping.Identity)
+    }
 }

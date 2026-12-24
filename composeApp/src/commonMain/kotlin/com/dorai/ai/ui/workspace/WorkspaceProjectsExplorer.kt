@@ -46,16 +46,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dorai.ai.ui.DoraiShapes
 import com.dorai.ai.ui.DoraiTypography
 import com.dorai.ai.ui.components.DoraiChip
 import com.dorai.ai.ui.handCursor
-import com.dorai.ai.ui.theme.DesignTokens
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import com.dorai.ai.workspace.WorkspaceGitStatus
 import dorai.composeapp.generated.resources.Res
+import dorai.composeapp.generated.resources.workspace_git_status_added
+import dorai.composeapp.generated.resources.workspace_git_status_conflicted
+import dorai.composeapp.generated.resources.workspace_git_status_deleted
+import dorai.composeapp.generated.resources.workspace_git_status_modified
+import dorai.composeapp.generated.resources.workspace_git_status_renamed
+import dorai.composeapp.generated.resources.workspace_git_status_untracked
 import dorai.composeapp.generated.resources.workspace_explorer_clear_search
 import dorai.composeapp.generated.resources.workspace_explorer_create_hint
 import dorai.composeapp.generated.resources.workspace_explorer_error
@@ -462,25 +469,29 @@ private fun ProjectFileRow(
 
         // Git status badge
         file.gitStatus?.let { status ->
-            val (badgeColor, badgeText) = when (status) {
-                WorkspaceGitStatus.Added -> Pair(colorTokens.success, "A")
-                WorkspaceGitStatus.Modified -> Pair(colorTokens.warning, "M")
-                WorkspaceGitStatus.Deleted -> Pair(colorTokens.error, "D")
-                WorkspaceGitStatus.Renamed -> Pair(colorTokens.accent, "R")
-                WorkspaceGitStatus.Untracked -> Pair(colorTokens.textMuted, "U")
-                WorkspaceGitStatus.Conflicted -> Pair(colorTokens.error, "!")
+            val (badgeColor, badgeText, statusRes) = when (status) {
+                WorkspaceGitStatus.Added -> Triple(colorTokens.success, "A", Res.string.workspace_git_status_added)
+                WorkspaceGitStatus.Modified -> Triple(colorTokens.warning, "M", Res.string.workspace_git_status_modified)
+                WorkspaceGitStatus.Deleted -> Triple(colorTokens.error, "D", Res.string.workspace_git_status_deleted)
+                WorkspaceGitStatus.Renamed -> Triple(colorTokens.accent, "R", Res.string.workspace_git_status_renamed)
+                WorkspaceGitStatus.Untracked -> Triple(colorTokens.textMuted, "U", Res.string.workspace_git_status_untracked)
+                WorkspaceGitStatus.Conflicted -> Triple(colorTokens.error, "!", Res.string.workspace_git_status_conflicted)
             }
+            val statusLabel = stringResource(statusRes)
             Box(
                 modifier = Modifier
                     .size(16.dp)
+                    .clip(RoundedCornerShape(4.dp))
                     .background(badgeColor)
-                    .clip(RoundedCornerShape(4.dp)),
+                    .semantics { contentDescription = statusLabel },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = badgeText,
                     style = DoraiTypography.labelSmall,
-                    color = DesignTokens.BrandInk,
+                    // Theme background is near-black on dark presets and white on light
+                    // presets, so it contrasts against both bright and dark status fills.
+                    color = colorTokens.background,
                 )
             }
         }

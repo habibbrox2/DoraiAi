@@ -36,6 +36,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -55,6 +57,12 @@ import dorai.composeapp.generated.resources.workspace_git_branch
 import dorai.composeapp.generated.resources.workspace_git_changes_title
 import dorai.composeapp.generated.resources.workspace_git_diff
 import dorai.composeapp.generated.resources.workspace_git_diff_error
+import dorai.composeapp.generated.resources.workspace_git_status_added
+import dorai.composeapp.generated.resources.workspace_git_status_conflicted
+import dorai.composeapp.generated.resources.workspace_git_status_deleted
+import dorai.composeapp.generated.resources.workspace_git_status_modified
+import dorai.composeapp.generated.resources.workspace_git_status_renamed
+import dorai.composeapp.generated.resources.workspace_git_status_untracked
 import dorai.composeapp.generated.resources.workspace_git_diff_title
 import dorai.composeapp.generated.resources.workspace_git_discard
 import dorai.composeapp.generated.resources.workspace_git_discard_message
@@ -261,14 +269,15 @@ private fun GitChangeRow(
     onDiscard: () -> Unit,
 ) {
     val colors = LocalDoraiColors.current
-    val (badgeColor, badgeText) = when (change.status) {
-        WorkspaceGitStatus.Added -> colors.ok to "A"
-        WorkspaceGitStatus.Modified -> colors.warn to "M"
-        WorkspaceGitStatus.Deleted -> colors.err to "D"
-        WorkspaceGitStatus.Renamed -> colors.info to "R"
-        WorkspaceGitStatus.Untracked -> colors.muted to "U"
-        WorkspaceGitStatus.Conflicted -> colors.err to "!"
+    val (badgeColor, badgeText, statusRes) = when (change.status) {
+        WorkspaceGitStatus.Added -> Triple(colors.ok, "A", Res.string.workspace_git_status_added)
+        WorkspaceGitStatus.Modified -> Triple(colors.warn, "M", Res.string.workspace_git_status_modified)
+        WorkspaceGitStatus.Deleted -> Triple(colors.err, "D", Res.string.workspace_git_status_deleted)
+        WorkspaceGitStatus.Renamed -> Triple(colors.info, "R", Res.string.workspace_git_status_renamed)
+        WorkspaceGitStatus.Untracked -> Triple(colors.muted, "U", Res.string.workspace_git_status_untracked)
+        WorkspaceGitStatus.Conflicted -> Triple(colors.err, "!", Res.string.workspace_git_status_conflicted)
     }
+    val statusLabel = stringResource(statusRes)
     val shape = RoundedCornerShape(10.dp)
 
     Row(
@@ -285,7 +294,8 @@ private fun GitChangeRow(
             modifier = Modifier
                 .size(18.dp)
                 .clip(RoundedCornerShape(4.dp))
-                .background(badgeColor),
+                .background(badgeColor)
+                .semantics { contentDescription = statusLabel },
             contentAlignment = Alignment.Center,
         ) {
             Text(
