@@ -51,32 +51,52 @@ import com.dorai.ai.ui.DoraiTypography
 import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import dorai.composeapp.generated.resources.Res
+import dorai.composeapp.generated.resources.settings_android_update_allow_source_auto
+import dorai.composeapp.generated.resources.settings_android_update_allow_source_install
 import dorai.composeapp.generated.resources.settings_android_update_auto
+import dorai.composeapp.generated.resources.settings_android_update_auto_off
 import dorai.composeapp.generated.resources.settings_android_update_build_meta
 import dorai.composeapp.generated.resources.settings_android_update_bytes_of
 import dorai.composeapp.generated.resources.settings_android_update_cancel
+import dorai.composeapp.generated.resources.settings_android_update_check_failed
+import dorai.composeapp.generated.resources.settings_android_update_check_hint
 import dorai.composeapp.generated.resources.settings_android_update_check_now
+import dorai.composeapp.generated.resources.settings_android_update_checking_release
 import dorai.composeapp.generated.resources.settings_android_update_connecting
 import dorai.composeapp.generated.resources.settings_android_update_description
 import dorai.composeapp.generated.resources.settings_android_update_download
 import dorai.composeapp.generated.resources.settings_android_update_download_cancelled
+import dorai.composeapp.generated.resources.settings_android_update_download_complete_staging
+import dorai.composeapp.generated.resources.settings_android_update_download_complete_verify
 import dorai.composeapp.generated.resources.settings_android_update_download_failed
 import dorai.composeapp.generated.resources.settings_android_update_downloading_progress
 import dorai.composeapp.generated.resources.settings_android_update_installed_version
 import dorai.composeapp.generated.resources.settings_android_update_installing
+import dorai.composeapp.generated.resources.settings_android_update_metadata_invalid
 import dorai.composeapp.generated.resources.settings_android_update_new_release
 import dorai.composeapp.generated.resources.settings_android_update_open_confirm
+import dorai.composeapp.generated.resources.settings_android_update_permission_denied
+import dorai.composeapp.generated.resources.settings_android_update_permission_granted
+import dorai.composeapp.generated.resources.settings_android_update_permission_required
+import dorai.composeapp.generated.resources.settings_android_update_staged
+import dorai.composeapp.generated.resources.settings_android_update_staging_confirm
 import dorai.composeapp.generated.resources.settings_android_update_status_checking
 import dorai.composeapp.generated.resources.settings_android_update_status_downloading
 import dorai.composeapp.generated.resources.settings_android_update_status_not_checked
 import dorai.composeapp.generated.resources.settings_android_update_status_up_to_date
 import dorai.composeapp.generated.resources.settings_android_update_status_update_available
 import dorai.composeapp.generated.resources.settings_android_update_success
+import dorai.composeapp.generated.resources.settings_android_update_successfully_updated
 import dorai.composeapp.generated.resources.settings_android_update_title
+import dorai.composeapp.generated.resources.settings_android_update_up_to_date_body
+import dorai.composeapp.generated.resources.settings_android_update_verification_failed
 import dorai.composeapp.generated.resources.settings_android_update_verify_install
+import dorai.composeapp.generated.resources.settings_android_update_version_available
+import dorai.composeapp.generated.resources.settings_android_update_version_available_downloading
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import java.io.File
 
@@ -96,9 +116,20 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
         .collectAsState(initial = emptyList())
     val sessionState by AndroidUpdateSessionState.state.collectAsState()
 
+    val initialDiscovery = stringResource(Res.string.settings_android_update_check_hint)
+    val checkingReleaseMessage = stringResource(Res.string.settings_android_update_checking_release)
+    val permissionDeniedMessage = stringResource(Res.string.settings_android_update_permission_denied)
+    val stagedMessage = stringResource(Res.string.settings_android_update_staged)
+    val permissionStillRequiredMessage = stringResource(Res.string.settings_android_update_permission_required)
+    val permissionGrantedMessage = stringResource(Res.string.settings_android_update_permission_granted)
+    val stagingConfirmMessage = stringResource(Res.string.settings_android_update_staging_confirm)
+    val allowSourceInstallMessage = stringResource(Res.string.settings_android_update_allow_source_install)
+    val allowSourceAutoMessage = stringResource(Res.string.settings_android_update_allow_source_auto)
+    val autoOffMessage = stringResource(Res.string.settings_android_update_auto_off)
+
     var checking by remember { mutableStateOf(false) }
     var autoUpdateEnabled by remember { mutableStateOf(appSettings.isAutoUpdateEnabled()) }
-    var discoveryMessage by rememberSaveable { mutableStateOf("Check GitHub for the latest stable release.") }
+    var discoveryMessage by rememberSaveable { mutableStateOf(initialDiscovery) }
     val manifestSaver = remember {
         listSaver<AndroidUpdateManifest?, Any>(
             save = { value ->
@@ -158,19 +189,19 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
         val currentManifest = manifest
         val apk = downloadedApk
         if (!context.packageManager.canRequestPackageInstalls()) {
-            installerMessage = "Installation permission was not granted. The existing app was not changed."
+            installerMessage = permissionDeniedMessage
         } else if (currentManifest != null && apk != null) {
             scope.launch(Dispatchers.IO) {
                 when (val result = AndroidUpdateInstaller(context).prepareInstall(currentManifest, apk)) {
                     is AndroidUpdateInstaller.InstallPreparation.Staged -> {
                         withContext(Dispatchers.Main) {
-                            installerMessage = "Update staged with Android installer. Please confirm installation."
+                            installerMessage = stagedMessage
                         }
                     }
 
                     is AndroidUpdateInstaller.InstallPreparation.PermissionRequired -> {
                         withContext(Dispatchers.Main) {
-                            installerMessage = "Installation permission is still required."
+                            installerMessage = permissionStillRequiredMessage
                         }
                     }
 
@@ -181,14 +212,18 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
                     }
 
                     is AndroidUpdateInstaller.InstallPreparation.Invalid -> {
+                        val message = getString(
+                            Res.string.settings_android_update_verification_failed,
+                            result.reason,
+                        )
                         withContext(Dispatchers.Main) {
-                            installerMessage = "APK verification failed: ${result.reason}"
+                            installerMessage = message
                         }
                     }
                 }
             }
         } else {
-            installerMessage = "Install permission granted. Future updates can install automatically."
+            installerMessage = permissionGrantedMessage
         }
     }
 
@@ -199,13 +234,13 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
             when (val result = AndroidUpdateInstaller(context).prepareInstall(currentManifest, apk)) {
                 is AndroidUpdateInstaller.InstallPreparation.Staged -> {
                     withContext(Dispatchers.Main) {
-                        installerMessage = "Staging update with system installer. Confirm the install dialog to continue."
+                        installerMessage = stagingConfirmMessage
                     }
                 }
 
                 is AndroidUpdateInstaller.InstallPreparation.PermissionRequired -> {
                     withContext(Dispatchers.Main) {
-                        installerMessage = "Allow installation from this source, then return here to install."
+                        installerMessage = allowSourceInstallMessage
                         permissionLauncher.launch(result.settingsIntent)
                     }
                 }
@@ -217,8 +252,12 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
                 }
 
                 is AndroidUpdateInstaller.InstallPreparation.Invalid -> {
+                    val message = getString(
+                        Res.string.settings_android_update_verification_failed,
+                        result.reason,
+                    )
                     withContext(Dispatchers.Main) {
-                        installerMessage = "APK verification failed: ${result.reason}"
+                        installerMessage = message
                     }
                 }
             }
@@ -233,7 +272,7 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
             return
         }
         checking = true
-        discoveryMessage = "Checking the latest stable GitHub release…"
+        discoveryMessage = checkingReleaseMessage
         manifest = null
         downloadedApkPath = null
         installerMessage = null
@@ -252,26 +291,35 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
                     checkSucceeded = if (update is AndroidUpdateDiscovery.Result.InvalidRelease) 2 else 1
                     when (update) {
                         AndroidUpdateDiscovery.Result.UpToDate -> {
-                            discoveryMessage = "This installation is up to date."
+                            discoveryMessage = getString(Res.string.settings_android_update_up_to_date_body)
                         }
 
                         is AndroidUpdateDiscovery.Result.InvalidRelease -> {
-                            discoveryMessage = "Update metadata could not be validated: ${update.reason}"
+                            discoveryMessage = getString(
+                                Res.string.settings_android_update_metadata_invalid,
+                                update.reason,
+                            )
                         }
 
                         is AndroidUpdateDiscovery.Result.UpdateAvailable -> {
                             manifest = update.manifest
                             discoveryMessage = if (auto) {
-                                "Version ${update.manifest.versionName} is available. Downloading automatically…"
+                                getString(
+                                    Res.string.settings_android_update_version_available_downloading,
+                                    update.manifest.versionName,
+                                )
                             } else {
-                                "Version ${update.manifest.versionName} is available."
+                                getString(
+                                    Res.string.settings_android_update_version_available,
+                                    update.manifest.versionName,
+                                )
                             }
                         }
                     }
                 },
                 onFailure = {
                     checkSucceeded = 2
-                    discoveryMessage = "Update check failed. Check your connection and try again."
+                    discoveryMessage = getString(Res.string.settings_android_update_check_failed)
                 },
             )
         }
@@ -284,7 +332,10 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
         val currentCode = context.installedVersionCode()
         if (targetVersionCode > 0L && currentCode >= targetVersionCode) {
             val targetName = AndroidUpdateSessionState.getTargetVersionName(context) ?: ""
-            installerMessage = "Successfully updated to version $targetName!"
+            installerMessage = getString(
+                Res.string.settings_android_update_successfully_updated,
+                targetName,
+            )
             AndroidUpdateSessionState.clearActiveSession(context)
             AndroidUpdateAutoUpdate.clearPendingManifest(context)
         } else {
@@ -295,8 +346,11 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
 
         if (manifest == null) {
             manifest = AndroidUpdateAutoUpdate.readPendingManifest(context)
-            if (manifest != null) {
-                discoveryMessage = "Version ${manifest?.versionName} is available."
+            manifest?.let { pending ->
+                discoveryMessage = getString(
+                    Res.string.settings_android_update_version_available,
+                    pending.versionName,
+                )
             }
         }
     }
@@ -309,9 +363,9 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
         if (file.name == currentManifest.assetName && file.isFile && file.length() > 0L) {
             downloadedApkPath = file.absolutePath
             installerMessage = if (autoUpdateEnabled) {
-                "Download complete. Staging update with Android installer…"
+                getString(Res.string.settings_android_update_download_complete_staging)
             } else {
-                "Download complete. Verify and install when ready."
+                getString(Res.string.settings_android_update_download_complete_verify)
             }
         }
     }
@@ -367,8 +421,7 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
                             appSettings.setAutoUpdateEnabled(enabled)
                             if (enabled) {
                                 if (!context.packageManager.canRequestPackageInstalls()) {
-                                    installerMessage =
-                                        "Allow installs from this source so updates can install automatically."
+                                    installerMessage = allowSourceAutoMessage
                                     runCatching {
                                         permissionLauncher.launch(
                                             Intent(
@@ -380,7 +433,7 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
                                 }
                                 runCheck(auto = true, force = true)
                             } else {
-                                installerMessage = "Automatic updates are off."
+                                installerMessage = autoOffMessage
                             }
                         },
                     )
