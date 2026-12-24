@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Snackbar
@@ -40,6 +41,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dorai.ai.linux.PackageEntry
 import com.dorai.ai.ui.DoraiShapes
@@ -49,13 +51,16 @@ import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.theme.DesignTokens
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import dorai.composeapp.generated.resources.Res
+import dorai.composeapp.generated.resources.action_retry
 import dorai.composeapp.generated.resources.sandbox_files_dialog_cancel
 import dorai.composeapp.generated.resources.sandbox_packages_action_clear_search
 import dorai.composeapp.generated.resources.sandbox_packages_action_install
 import dorai.composeapp.generated.resources.sandbox_packages_action_uninstall
 import dorai.composeapp.generated.resources.sandbox_packages_action_upgrade
+import dorai.composeapp.generated.resources.sandbox_packages_badge_base
 import dorai.composeapp.generated.resources.sandbox_packages_empty_installed
 import dorai.composeapp.generated.resources.sandbox_packages_empty_results
+import dorai.composeapp.generated.resources.sandbox_packages_exit_code
 import dorai.composeapp.generated.resources.sandbox_packages_search_hint
 import dorai.composeapp.generated.resources.sandbox_packages_uninstall_confirm
 import dorai.composeapp.generated.resources.sandbox_packages_uninstall_message
@@ -80,14 +85,24 @@ fun SandboxPackagesContent(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    LaunchedEffect(Unit) {
+    LifecycleResumeEffect(Unit) {
         viewModel.start()
+        onPauseOrDispose { }
     }
 
     val snackbarHostState = remember { SnackbarHostState() }
     LaunchedEffect(state.snackbarMessage) {
         val msg = state.snackbarMessage ?: return@LaunchedEffect
-        val text = msg.arg?.let { getString(msg.resource, it) } ?: getString(msg.resource)
+        val text = when {
+            msg.arg != null -> getString(msg.resource, msg.arg)
+
+            msg.exitCode != null -> getString(
+                msg.resource,
+                getString(Res.string.sandbox_packages_exit_code, msg.exitCode),
+            )
+
+            else -> getString(msg.resource)
+        }
         snackbarHostState.showSnackbar(text)
         viewModel.consumeSnackbar()
     }
@@ -105,6 +120,22 @@ fun SandboxPackagesContent(
                 onUpgrade = viewModel::upgradePackages,
             )
             val isSearching = state.searchQuery.isNotBlank()
+            state.error?.let { errorRes ->
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(errorRes),
+                        color = LocalDesignColorTokens.current.error,
+                        style = DoraiTypography.bodySmall,
+                        modifier = Modifier.weight(1f),
+                    )
+                    TextButton(onClick = viewModel::retry, modifier = Modifier.handCursor()) {
+                        Text(stringResource(Res.string.action_retry))
+                    }
+                }
+            }
             PackagesList(
                 entries = if (isSearching) state.searchResults else state.installed,
                 installedNames = state.installedNames,
@@ -112,6 +143,7 @@ fun SandboxPackagesContent(
                 protectedPackages = state.protectedPackages,
                 isLoading = if (isSearching) state.searching else state.loadingInstalled,
                 isSearching = isSearching,
+                hasError = state.error != null,
                 onInstall = { viewModel.install(it) },
                 onUninstall = { viewModel.requestUninstall(it) },
             )
@@ -166,6 +198,7 @@ private fun PackagesList(
     protectedPackages: ImmutableSet<String>,
     isLoading: Boolean,
     isSearching: Boolean,
+    hasError: Boolean,
     onInstall: (PackageEntry) -> Unit,
     onUninstall: (PackageEntry) -> Unit,
 ) {
@@ -176,6 +209,8 @@ private fun PackagesList(
         return
     }
     if (entries.isEmpty()) {
+        // A failed load/search is reported by the error banner, not as "none found".
+        if (hasError) return
         Box(Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.Center) {
             val emptyRes = if (isSearching) {
                 Res.string.sandbox_packages_empty_results
@@ -190,20 +225,28 @@ private fun PackagesList(
         }
         return
     }
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .semantics { liveRegion = LiveRegionMode.Polite },
-    ) {
-        items(entries, key = { "${it.name}@${it.version}" }) { entry ->
-            PackageRow(
-                entry = entry,
-                installed = entry.name in installedNames,
-                mutating = entry.name in mutating,
-                protected = entry.name in protectedPackages,
-                onInstall = onInstall,
-                onUninstall = onUninstall,
-            )
+    Column(modifier = Modifier.fillMaxSize()) {
+        if (isLoading) {
+            // Keep previous rows visible while a new query/refresh loads, with an
+            // explicit progress bar so stale results are never mistaken for current.
+            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+        }
+        LazyColumn(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .semantics { liveRegion = LiveRegionMode.Polite },
+        ) {
+            items(entries, key = { "${it.name}@${it.version}" }) { entry ->
+                PackageRow(
+                    entry = entry,
+                    installed = entry.name in installedNames,
+                    mutating = entry.name in mutating,
+                    protected = entry.name in protectedPackages,
+                    onInstall = onInstall,
+                    onUninstall = onUninstall,
+                )
+            }
         }
     }
 }
@@ -285,6 +328,12 @@ private fun PackageRow(
                         TextButton(onClick = { onUninstall(entry) }, modifier = Modifier.handCursor()) {
                             Text(stringResource(Res.string.sandbox_packages_action_uninstall))
                         }
+                    } else {
+                        Text(
+                            text = stringResource(Res.string.sandbox_packages_badge_base),
+                            style = DoraiTypography.bodySmall,
+                            color = LocalDesignColorTokens.current.textSecondary,
+                        )
                     }
                 } else {
                     TextButton(onClick = { onInstall(entry) }, modifier = Modifier.handCursor()) {

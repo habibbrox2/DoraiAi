@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
@@ -56,6 +57,7 @@ import com.dorai.ai.ui.DoraiTypography
 import com.dorai.ai.ui.components.OperationalStatus
 import com.dorai.ai.ui.components.StatusBadge
 import com.dorai.ai.ui.handCursor
+import com.dorai.ai.ui.settings.DistroPicker
 import com.dorai.ai.ui.settings.SandboxUiState
 import com.dorai.ai.ui.settings.SettingsCard
 import com.dorai.ai.ui.settings.TerminalContent
@@ -88,6 +90,7 @@ internal fun SandboxTabsContent(
     sandboxState: SandboxUiState,
     onSetupSandbox: () -> Unit = {},
     onCancelSandbox: () -> Unit = {},
+    onSelectDistro: ((LinuxDistro) -> Unit)? = null,
     previewLines: ImmutableList<TerminalLine> = persistentListOf(),
     modifier: Modifier = Modifier,
 ) {
@@ -124,6 +127,8 @@ internal fun SandboxTabsContent(
                         text = stringResource(Res.string.sandbox_workspace_heading),
                         style = com.dorai.ai.ui.DoraiTypography.titleMedium,
                         color = LocalDesignColorTokens.current.textPrimary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f).semantics { heading() },
                     )
                     StatusBadge(status = OperationalStatus.Ready)
@@ -167,7 +172,11 @@ internal fun SandboxTabsContent(
             }
         }
     } else {
-        Column(modifier = modifier.fillMaxWidth()) {
+        Column(
+            modifier = modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+        ) {
             SettingsCard {
                 // Readiness flow (Plan 4, Phase 3): which environment, what state
                 // it is in, what setup costs, progress, and an explicit retry â€”
@@ -187,9 +196,19 @@ internal fun SandboxTabsContent(
                         text = sandboxState.distro.displayName,
                         style = DoraiTypography.titleMedium,
                         color = LocalDesignColorTokens.current.textPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
                     )
                     StatusBadge(status = badgeStatus)
+                }
+
+                if (onSelectDistro != null) {
+                    DistroPicker(
+                        selected = sandboxState.distro,
+                        installed = sandboxState.installedDistros,
+                        onSelect = onSelectDistro,
+                    )
                 }
 
                 Spacer(Modifier.height(4.dp))
@@ -282,7 +301,7 @@ private fun SessionChipRow(viewModel: SandboxSessionViewModel) {
                     LocalDesignColorTokens.current.surfaceElevated
                 },
                 contentColor = if (isSelected) {
-                    MaterialTheme.colorScheme.background
+                    LocalDesignColorTokens.current.textPrimary
                 } else {
                     com.dorai.ai.ui.theme.LocalDesignColorTokens.current.textSecondary
                 },
@@ -372,7 +391,7 @@ private fun SandboxSubTabSelector(
                     else -> LocalDesignColorTokens.current.surfaceElevated
                 },
                 contentColor = if (isSelected) {
-                    MaterialTheme.colorScheme.background
+                    LocalDesignColorTokens.current.textPrimary
                 } else {
                     com.dorai.ai.ui.theme.LocalDesignColorTokens.current.textSecondary
                 },
