@@ -42,9 +42,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dorai.ai.theme.data.ThemePalette
+import com.dorai.ai.theme.ui.localizedDisplayName
 import com.dorai.ai.ui.DoraiShapes
 import com.dorai.ai.ui.handCursor
-import com.dorai.ai.ui.theme.DesignTokens
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
 
 /**
@@ -68,12 +68,13 @@ fun ThemeSwatchCard(
         label = "swatchRingWidth",
     )
     val ringColor by animateColorAsState(
-        targetValue = if (selected) DesignTokens.PrimaryCyan else palette.outlineColor,
+        targetValue = if (selected) palette.primaryColor else palette.outlineColor,
         animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium),
         label = "swatchRingColor",
     )
     val cardWidth = 132.dp
     val cardHeight = 96.dp
+    val displayName = palette.localizedDisplayName()
 
     Column(modifier = modifier.width(cardWidth)) {
         Box(
@@ -91,7 +92,7 @@ fun ThemeSwatchCard(
                 )
                 .border(BorderStroke(ringWidth, ringColor), shape)
                 .semantics {
-                    contentDescription = palette.displayName
+                    contentDescription = displayName
                     this.selected = selected
                 },
         ) {
@@ -154,7 +155,7 @@ fun ThemeSwatchCard(
             }
         }
         Text(
-            text = palette.displayName,
+            text = displayName,
             style = LocalTextStyle.current.copy(fontSize = 12.sp, lineHeight = 16.sp),
             color = if (selected) LocalDesignColorTokens.current.textPrimary else LocalDesignColorTokens.current.textSecondary,
             fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.SemiBold else androidx.compose.ui.text.font.FontWeight.Medium,

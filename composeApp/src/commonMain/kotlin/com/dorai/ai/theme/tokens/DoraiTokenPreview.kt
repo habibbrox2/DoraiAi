@@ -27,6 +27,7 @@ import com.dorai.ai.theme.engine.LocalDoraiPalette
 import com.dorai.ai.theme.engine.LocalDoraiThemeStyle
 import com.dorai.ai.theme.engine.doraiEdgeStyle
 import com.dorai.ai.theme.engine.doraiSurfaceStyle
+import com.dorai.ai.theme.ui.localizedDisplayName
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /**
@@ -67,7 +68,7 @@ private fun DoraiTokenPresetSection(palette: ThemePalette) {
             verticalArrangement = Arrangement.spacedBy(DoraiSpacing.SM),
         ) {
             Text(
-                text = palette.displayName,
+                text = palette.localizedDisplayName(),
                 style = DoraiType.Body,
                 color = tokens.text,
             )

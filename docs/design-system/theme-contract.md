@@ -59,7 +59,7 @@ The 2027 theme engine ships thirteen built-in presets in `ThemePresets.kt`. Each
 |---|---|---|---|---|---|---|---|---|
 | `dark` | Dark (Obsidian Default) | Dark | `#050A1C` | `#08132B` | `#0D1C38` | `#13284A` | `#25CDE2` | `#8B78FF` |
 | `light` | Light | Light | `#FFFFFF` | `#FFFFFF` | `#EBF1F7` | `#E2E8F0` | `#245FD8` | `#377CFF` |
-| `og_shine` | OG Shine | Dark | `#14082B` | `#1E1038` | `#29184A` | `#35205E` | `#FF2E9A` | `#FFC24B` |
+| `og_shine` | OG Shine | Dark | `#14082B` | `#1E1038` | `#29184A` | `#35205E` | `#25E2F5` | `#FFC24B` |
 | `peach` | Peach | Light | `#FFF4EC` | `#FFFFFF` | `#FFE8D6` | `#FFD8BF` | `#D9531E` | `#B45309` |
 | `midnight` | Midnight | Dark | `#06152E` | `#0E2A4D` | `#173A5E` | `#1F4A73` | `#25E2F5` | `#377CFF` |
 | `lilac` | Lilac | Light | `#FAF7FF` | `#F3F0FF` | `#EDE9FE` | `#E0D9FA` | `#6B46C1` | `#8B5CF6` |
