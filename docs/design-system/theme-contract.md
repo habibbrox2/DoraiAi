@@ -133,7 +133,7 @@ shared roles:
 | Role | Canonical primitive | Legacy / ad hoc alternatives |
 | --- | --- | --- |
 | Buttons | `ActionButton` (`PRIMARY`, `SECONDARY`, `DESTRUCTIVE`, `OUTLINED`) | Raw Material `Button`/`TextButton` in screens |
-| Status labels | `StatusChip`, `DoraiStatusBadge` | `DoraiBadge` (deprecated, no remaining usages) |
+| Status labels | `StatusChip`, `DoraiStatusBadge` | `DoraiBadge` (removed — migrate any revive to `StatusChip`) |
 | Selectable chips | `DoraiChip` | — |
 | Switches / sliders | `AppSwitch`, `AppSlider` | Raw `Switch`/`Slider` outside `AppSwitch`/`AppSlider` |
 | Segmented selection | `SegmentedPillSelector` | — |
