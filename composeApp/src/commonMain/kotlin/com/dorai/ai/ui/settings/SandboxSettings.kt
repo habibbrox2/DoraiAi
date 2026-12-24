@@ -238,7 +238,7 @@ fun SandboxSettingsCard(
 }
 
 @Composable
-private fun DistroPicker(
+internal fun DistroPicker(
     selected: LinuxDistro,
     installed: Set<LinuxDistro>,
     onSelect: (LinuxDistro) -> Unit,

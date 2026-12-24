@@ -76,6 +76,7 @@ import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.a11y_file
+import dorai.composeapp.generated.resources.action_retry
 import dorai.composeapp.generated.resources.a11y_folder
 import dorai.composeapp.generated.resources.a11y_navigate_back
 import dorai.composeapp.generated.resources.find_replace_toggle_hide
@@ -184,6 +185,7 @@ fun SandboxFilesContent(
                 FileList(
                     state = state,
                     rootPath = rootPath,
+                    onRetry = viewModel::retry,
                     onOpen = viewModel::openEntry,
                     onOpenExternal = viewModel::openInExternalApp,
                     onOpenAsText = viewModel::openInEditor,
@@ -364,6 +366,7 @@ private fun Separator() {
 private fun FileList(
     state: FileBrowserUiState,
     rootPath: String,
+    onRetry: () -> Unit,
     onOpen: (SandboxFileEntry) -> Unit,
     onOpenExternal: (String) -> Unit,
     onOpenAsText: (String) -> Unit,
@@ -376,9 +379,21 @@ private fun FileList(
         }
         return
     }
-    if (state.error != null) {
-        Box(Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.Center) {
-            Text(state.error, color = LocalDesignColorTokens.current.error)
+    val errorRes = state.error
+    if (errorRes != null) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(16.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                text = stringResource(errorRes),
+                color = LocalDesignColorTokens.current.error,
+            )
+            Spacer(Modifier.height(8.dp))
+            TextButton(onClick = onRetry, modifier = Modifier.handCursor()) {
+                Text(stringResource(Res.string.action_retry))
+            }
         }
         return
     }

@@ -295,10 +295,13 @@ class AndroidSandboxController : SandboxController {
         return PersistentCommandHandle(shell, deferred, cancelled)
     }
 
-    override suspend fun listDirectory(path: String): List<SandboxFileEntry> = withContext(Dispatchers.IO) {
+    override suspend fun listDirectory(path: String): List<SandboxFileEntry> =
+        listDirectoryResult(path).getOrElse { emptyList() }
+
+    override suspend fun listDirectoryResult(path: String): Result<List<SandboxFileEntry>> = withContext(Dispatchers.IO) {
         val dir = sandboxManager.fileMap().resolve(path)
-            ?: return@withContext emptyList()
-        if (!dir.isDirectory) return@withContext emptyList()
+            ?: return@withContext Result.failure(IllegalArgumentException("Invalid path: $path"))
+        if (!dir.isDirectory) return@withContext Result.failure(IllegalArgumentException("Not a directory: $path"))
 
         val normalized = if (path.endsWith("/")) path.dropLast(1) else path
         val isRoot = normalized.isEmpty() || normalized == "/"
@@ -306,7 +309,11 @@ class AndroidSandboxController : SandboxController {
         // rootfs listing shows an empty mount point — swap it for the real thing.
         val homeIsSeparate = isRoot && !sandboxManager.homeOnRootfs
 
-        val children = dir.listFiles().orEmpty()
+        val listed = dir.listFiles()
+        if (listed == null && !homeIsSeparate) {
+            return@withContext Result.failure(IllegalStateException("Cannot read directory: $path"))
+        }
+        val children = listed.orEmpty()
             .filterNot { homeIsSeparate && it.name == "root" }
             .map { it.toFileEntry(parent = if (isRoot) "" else normalized) }
             .toMutableList()
@@ -325,9 +332,11 @@ class AndroidSandboxController : SandboxController {
                 )
             }
         }
-        children.sortedWith(
-            compareByDescending<SandboxFileEntry> { it.isDirectory }
-                .thenBy { it.name.lowercase() },
+        Result.success(
+            children.sortedWith(
+                compareByDescending<SandboxFileEntry> { it.isDirectory }
+                    .thenBy { it.name.lowercase() },
+            ),
         )
     }
 

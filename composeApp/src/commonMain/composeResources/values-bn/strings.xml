@@ -494,6 +494,7 @@
     <string name="sandbox_files_save_failed">সংরক্ষণ ব্যর্থ</string>
     <string name="sandbox_files_open_failed">বাহ্যিকভাবে খোলা যায়নি</string>
     <string name="sandbox_files_empty_directory">খালি ডিরেক্টরি</string>
+    <string name="sandbox_files_list_failed">এই ফোল্ডার পড়া যায়নি</string>
     <string name="sandbox_files_editor_binary_warning">টেক্সট নয় — এই ফাইলটি বৈধ UTF-8 নয়।</string>
     <string name="sandbox_files_editor_force_open_as_text">টেক্সট হিসেবে খুলতে বাধ্য করুন</string>
     <string name="sandbox_files_editor_save">সংরক্ষণ করুন</string>

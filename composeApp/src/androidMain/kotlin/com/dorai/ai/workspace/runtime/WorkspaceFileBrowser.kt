@@ -43,16 +43,24 @@ class WorkspaceFileBrowser(
 
     private fun isRoot(file: File): Boolean = files.isRoot(file)
 
-    override suspend fun listDirectory(path: String): List<SandboxFileEntry> = withContext(Dispatchers.IO) {
-        val dir = resolve(path) ?: return@withContext emptyList()
-        if (!dir.isDirectory) return@withContext emptyList()
+    override suspend fun listDirectory(path: String): List<SandboxFileEntry> =
+        listDirectoryResult(path).getOrElse { emptyList() }
+
+    override suspend fun listDirectoryResult(path: String): Result<List<SandboxFileEntry>> = withContext(Dispatchers.IO) {
+        val dir = resolve(path)
+            ?: return@withContext Result.failure(IllegalArgumentException("Invalid path: $path"))
+        if (!dir.isDirectory) return@withContext Result.failure(IllegalArgumentException("Not a directory: $path"))
+        val listed = dir.listFiles()
+            ?: return@withContext Result.failure(IllegalStateException("Cannot read directory: $path"))
         val parent = if (path.endsWith("/")) path.dropLast(1) else path
-        dir.listFiles().orEmpty()
-            .map { it.toFileEntry(parent = if (parent == "/") "" else parent) }
-            .sortedWith(
-                compareByDescending<SandboxFileEntry> { it.isDirectory }
-                    .thenBy { it.name.lowercase() },
-            )
+        Result.success(
+            listed
+                .map { it.toFileEntry(parent = if (parent == "/") "" else parent) }
+                .sortedWith(
+                    compareByDescending<SandboxFileEntry> { it.isDirectory }
+                        .thenBy { it.name.lowercase() },
+                ),
+        )
     }
 
     override suspend fun readTextFile(path: String, maxBytes: Int, force: Boolean): TextFileResult = withContext(Dispatchers.IO) {
