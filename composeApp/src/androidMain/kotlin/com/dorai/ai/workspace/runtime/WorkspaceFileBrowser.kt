@@ -43,8 +43,7 @@ class WorkspaceFileBrowser(
 
     private fun isRoot(file: File): Boolean = files.isRoot(file)
 
-    override suspend fun listDirectory(path: String): List<SandboxFileEntry> =
-        listDirectoryResult(path).getOrElse { emptyList() }
+    override suspend fun listDirectory(path: String): List<SandboxFileEntry> = listDirectoryResult(path).getOrElse { emptyList() }
 
     override suspend fun listDirectoryResult(path: String): Result<List<SandboxFileEntry>> = withContext(Dispatchers.IO) {
         val dir = resolve(path)

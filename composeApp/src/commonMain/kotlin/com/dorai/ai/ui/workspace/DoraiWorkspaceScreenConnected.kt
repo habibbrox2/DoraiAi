@@ -221,7 +221,7 @@ fun DoraiWorkspaceScreenConnected(
                     }
                 },
                 isLoading = filesState.loading,
-                error = filesState.error,
+                error = filesState.error?.let { stringResource(it) },
                 onRefresh = { filesViewModel.start(filesState.currentPath) },
             )
         },

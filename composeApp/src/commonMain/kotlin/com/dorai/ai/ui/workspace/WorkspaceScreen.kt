@@ -469,7 +469,7 @@ fun WorkspaceScreen(
                     }
                 },
                 isLoading = drawerFilesState.loading,
-                error = drawerFilesState.error,
+                error = drawerFilesState.error?.let { stringResource(it) },
                 onRefresh = {
                     // Silent re-list of the visible directory; keeps any open
                     // editor buffer (unlike navigateTo, which clears it).

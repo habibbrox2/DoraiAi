@@ -325,23 +325,57 @@ class TerminalScreen(
             first.code
         }
         return when {
-            cp in 0x1100..0x115F -> true // Hangul Jamo
-            cp in 0x2E80..0x303E -> true // CJK radicals, punctuation
-            cp in 0x3041..0x33FF -> true // Hiragana/Katakana/CJK compatibility
-            cp in 0x3400..0x4DBF -> true // CJK ext A
-            cp in 0x4E00..0x9FFF -> true // CJK unified
-            cp in 0xA000..0xA4CF -> true // Yi
-            cp in 0xA960..0xA97F -> true // Hangul Jamo ext A
-            cp in 0xAC00..0xD7A3 -> true // Hangul syllables
-            cp in 0xF900..0xFAFF -> true // CJK compatibility ideographs
-            cp in 0xFE10..0xFE19 -> true // vertical forms
-            cp in 0xFE30..0xFE6F -> true // CJK compatibility forms
-            cp in 0xFF00..0xFF60 -> true // full-width forms
-            cp in 0xFFE0..0xFFE6 -> true // full-width signs
-            cp in 0x1F004..0x1F2FF -> true // emoji/mahjong/cards
-            cp in 0x1F300..0x1F64F -> true // emoji
-            cp in 0x1F900..0x1F9FF -> true // supplemental emoji
-            cp in 0x20000..0x3FFFD -> true // CJK ext B+
+            cp in 0x1100..0x115F -> true
+
+            // Hangul Jamo
+            cp in 0x2E80..0x303E -> true
+
+            // CJK radicals, punctuation
+            cp in 0x3041..0x33FF -> true
+
+            // Hiragana/Katakana/CJK compatibility
+            cp in 0x3400..0x4DBF -> true
+
+            // CJK ext A
+            cp in 0x4E00..0x9FFF -> true
+
+            // CJK unified
+            cp in 0xA000..0xA4CF -> true
+
+            // Yi
+            cp in 0xA960..0xA97F -> true
+
+            // Hangul Jamo ext A
+            cp in 0xAC00..0xD7A3 -> true
+
+            // Hangul syllables
+            cp in 0xF900..0xFAFF -> true
+
+            // CJK compatibility ideographs
+            cp in 0xFE10..0xFE19 -> true
+
+            // vertical forms
+            cp in 0xFE30..0xFE6F -> true
+
+            // CJK compatibility forms
+            cp in 0xFF00..0xFF60 -> true
+
+            // full-width forms
+            cp in 0xFFE0..0xFFE6 -> true
+
+            // full-width signs
+            cp in 0x1F004..0x1F2FF -> true
+
+            // emoji/mahjong/cards
+            cp in 0x1F300..0x1F64F -> true
+
+            // emoji
+            cp in 0x1F900..0x1F9FF -> true
+
+            // supplemental emoji
+            cp in 0x20000..0x3FFFD -> true
+
+            // CJK ext B+
             else -> false
         }
     }

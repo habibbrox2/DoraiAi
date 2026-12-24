@@ -44,8 +44,7 @@ interface FileBrowserSource {
      * Like [listDirectory], but distinguishes an unreadable/missing path from a
      * genuinely empty directory by returning failure for the former.
      */
-    suspend fun listDirectoryResult(path: String): Result<List<SandboxFileEntry>> =
-        runCatching { listDirectory(path) }
+    suspend fun listDirectoryResult(path: String): Result<List<SandboxFileEntry>> = runCatching { listDirectory(path) }
 
     /**
      * Reads [path] as text. [force] decodes non-UTF-8 bytes lossily instead of

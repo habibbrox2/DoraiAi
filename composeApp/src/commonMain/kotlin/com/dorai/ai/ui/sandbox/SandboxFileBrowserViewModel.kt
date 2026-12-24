@@ -8,11 +8,11 @@ import com.dorai.ai.SandboxFileEntry
 import com.dorai.ai.TextFileResult
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.sandbox_files_delete_failed
-import dorai.composeapp.generated.resources.sandbox_files_list_failed
 import dorai.composeapp.generated.resources.sandbox_files_delete_success
 import dorai.composeapp.generated.resources.sandbox_files_editor_closed_after_delete
 import dorai.composeapp.generated.resources.sandbox_files_import_failed
 import dorai.composeapp.generated.resources.sandbox_files_import_success
+import dorai.composeapp.generated.resources.sandbox_files_list_failed
 import dorai.composeapp.generated.resources.sandbox_files_open_failed
 import dorai.composeapp.generated.resources.sandbox_files_rename_error_collision
 import dorai.composeapp.generated.resources.sandbox_files_rename_error_invalid
@@ -183,16 +183,16 @@ class SandboxFileBrowserViewModel(
         viewModelScope.launch { refreshCurrent(silent = samePath) }
     }
 
+    // Re-lists the current directory after a listing error.
+    fun retry() {
+        viewModelScope.launch { refreshCurrent() }
+    }
+
     /**
      * A [silent] refresh leaves the state instance untouched when the listing is
      * unchanged. That matters: an equal state is conflated by the StateFlow, so the
      * list never recomposes and its scroll position cannot shift.
      */
-    /** Re-lists the current directory after a listing error. */
-    fun retry() {
-        viewModelScope.launch { refreshCurrent() }
-    }
-
     private suspend fun refreshCurrent(silent: Boolean = false) {
         val path = _state.value.currentPath
         val result = files.listDirectoryResult(path)

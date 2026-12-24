@@ -95,10 +95,12 @@ fun SandboxPackagesContent(
         val msg = state.snackbarMessage ?: return@LaunchedEffect
         val text = when {
             msg.arg != null -> getString(msg.resource, msg.arg)
+
             msg.exitCode != null -> getString(
                 msg.resource,
                 getString(Res.string.sandbox_packages_exit_code, msg.exitCode),
             )
+
             else -> getString(msg.resource)
         }
         snackbarHostState.showSnackbar(text)

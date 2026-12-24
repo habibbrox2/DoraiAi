@@ -339,9 +339,8 @@ class SandboxPackagesViewModel(
         }
     }
 
-    private fun failureMessage(failureRes: StringResource, result: CommandResult): SnackbarMessage =
-        result.errorSummary()?.let { SnackbarMessage(failureRes, it) }
-            ?: SnackbarMessage(failureRes, exitCode = result.exit)
+    private fun failureMessage(failureRes: StringResource, result: CommandResult): SnackbarMessage = result.errorSummary()?.let { SnackbarMessage(failureRes, it) }
+        ?: SnackbarMessage(failureRes, exitCode = result.exit)
 
     private data class CommandResult(val exit: Int, val stdout: String, val stderr: String) {
         /** Last non-blank output line, or null when the command printed nothing. */

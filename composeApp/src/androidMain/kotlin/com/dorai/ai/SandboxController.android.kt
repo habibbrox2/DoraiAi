@@ -295,8 +295,7 @@ class AndroidSandboxController : SandboxController {
         return PersistentCommandHandle(shell, deferred, cancelled)
     }
 
-    override suspend fun listDirectory(path: String): List<SandboxFileEntry> =
-        listDirectoryResult(path).getOrElse { emptyList() }
+    override suspend fun listDirectory(path: String): List<SandboxFileEntry> = listDirectoryResult(path).getOrElse { emptyList() }
 
     override suspend fun listDirectoryResult(path: String): Result<List<SandboxFileEntry>> = withContext(Dispatchers.IO) {
         val dir = sandboxManager.fileMap().resolve(path)
