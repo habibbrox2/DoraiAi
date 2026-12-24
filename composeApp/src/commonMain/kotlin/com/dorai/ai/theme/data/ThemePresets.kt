@@ -72,7 +72,7 @@ object ThemePresets {
         surfaceRaised = "#35205E",
         primary = "#25E2F5",
         accent = "#FFC24B",
-        onPrimary = "#FFFFFF",
+        onPrimary = "#08132B",
         onBackground = "#FBE9FF",
         onSurface = "#FBE9FF",
         onSurfaceVariant = "#D8B4D8",
