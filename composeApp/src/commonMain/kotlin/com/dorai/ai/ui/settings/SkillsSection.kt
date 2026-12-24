@@ -14,8 +14,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -65,6 +65,7 @@ import com.dorai.ai.ui.doraiAdaptiveCardColors
 import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import dorai.composeapp.generated.resources.Res
+import dorai.composeapp.generated.resources.settings_library_added
 import dorai.composeapp.generated.resources.settings_skills
 import dorai.composeapp.generated.resources.settings_skills_add
 import dorai.composeapp.generated.resources.settings_skills_add_github
@@ -78,7 +79,6 @@ import dorai.composeapp.generated.resources.settings_skills_empty_discover
 import dorai.composeapp.generated.resources.settings_skills_github_hint
 import dorai.composeapp.generated.resources.settings_skills_github_url
 import dorai.composeapp.generated.resources.settings_skills_install
-import dorai.composeapp.generated.resources.settings_library_added
 import dorai.composeapp.generated.resources.settings_skills_installing
 import dorai.composeapp.generated.resources.settings_skills_needs_sandbox
 import dorai.composeapp.generated.resources.settings_skills_no_match

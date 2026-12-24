@@ -6,11 +6,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -72,6 +72,7 @@ import com.dorai.ai.ui.rememberCopyToClipboard
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.github_mark
+import dorai.composeapp.generated.resources.settings_datetime_format
 import dorai.composeapp.generated.resources.settings_workspace_account_connected
 import dorai.composeapp.generated.resources.settings_workspace_cancel_flow
 import dorai.composeapp.generated.resources.settings_workspace_clear_selection
@@ -106,7 +107,6 @@ import dorai.composeapp.generated.resources.settings_workspace_error_unauthorize
 import dorai.composeapp.generated.resources.settings_workspace_hero_title
 import dorai.composeapp.generated.resources.settings_workspace_installations
 import dorai.composeapp.generated.resources.settings_workspace_last_sync
-import dorai.composeapp.generated.resources.settings_datetime_format
 import dorai.composeapp.generated.resources.settings_workspace_loading
 import dorai.composeapp.generated.resources.settings_workspace_no_repositories_hint
 import dorai.composeapp.generated.resources.settings_workspace_not_connected

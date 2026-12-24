@@ -475,21 +475,25 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
                                     colors.warning.copy(alpha = 0.15f),
                                     colors.warning,
                                 )
+
                                 isDownloading -> Triple(
                                     stringResource(Res.string.settings_android_update_status_downloading),
                                     colors.primary.copy(alpha = 0.15f),
                                     colors.primary,
                                 )
+
                                 manifest != null -> Triple(
                                     stringResource(Res.string.settings_android_update_status_update_available),
                                     colors.primary.copy(alpha = 0.2f),
                                     colors.primary,
                                 )
+
                                 checkSucceeded == 1 -> Triple(
                                     stringResource(Res.string.settings_android_update_status_up_to_date),
                                     colors.success.copy(alpha = 0.15f),
                                     colors.success,
                                 )
+
                                 else -> Triple(
                                     stringResource(Res.string.settings_android_update_status_not_checked),
                                     colors.textSecondary.copy(alpha = 0.15f),

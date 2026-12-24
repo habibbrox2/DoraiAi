@@ -114,10 +114,9 @@ import com.dorai.ai.inference.ModelImportError
 import com.dorai.ai.inference.calculateDevicePerformance
 import com.dorai.ai.inference.estimateGpuMemoryMb
 import com.dorai.ai.network.dtos.SponsorsResponseDto
-import com.dorai.ai.ui.DoraiTypography
 import com.dorai.ai.ui.DoraiClearableTextField
 import com.dorai.ai.ui.DoraiShapes
-import com.dorai.ai.ui.handCursor
+import com.dorai.ai.ui.DoraiTypography
 import com.dorai.ai.ui.components.CapabilityCountCard
 import com.dorai.ai.ui.components.DoraiSlider
 import com.dorai.ai.ui.components.OperationalStatus
@@ -129,6 +128,7 @@ import com.dorai.ai.ui.components.v2.SettingsRow
 import com.dorai.ai.ui.doraiAdaptiveCardBorder
 import com.dorai.ai.ui.doraiAdaptiveCardColors
 import com.dorai.ai.ui.doraiAdaptiveCardSurface
+import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.icons.DragIndicator
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import dorai.composeapp.generated.resources.Res
@@ -192,9 +192,9 @@ import dorai.composeapp.generated.resources.settings_free_fallback_description
 import dorai.composeapp.generated.resources.settings_free_tier_description
 import dorai.composeapp.generated.resources.settings_free_tier_title
 import dorai.composeapp.generated.resources.settings_gateway_name_hint
-import dorai.composeapp.generated.resources.settings_nvidia_provider_link_prefix
 import dorai.composeapp.generated.resources.settings_gateway_name_label
 import dorai.composeapp.generated.resources.settings_model_label
+import dorai.composeapp.generated.resources.settings_nvidia_provider_link_prefix
 import dorai.composeapp.generated.resources.settings_open_app_settings
 import dorai.composeapp.generated.resources.settings_openai_compatible_or_other_service
 import dorai.composeapp.generated.resources.settings_openai_compatible_providers

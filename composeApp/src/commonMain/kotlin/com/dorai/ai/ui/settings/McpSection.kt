@@ -86,9 +86,9 @@ import com.dorai.ai.ui.doraiAdaptiveCardBorder
 import com.dorai.ai.ui.doraiAdaptiveCardColors
 import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
+import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.a11y_collapse
 import dorai.composeapp.generated.resources.a11y_expand
-import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.ic_arrow_drop_down
 import dorai.composeapp.generated.resources.mcp_remove_confirm_action
 import dorai.composeapp.generated.resources.mcp_remove_confirm_message
@@ -475,13 +475,9 @@ private fun McpServerCard(
             // must not squeeze the name/URL column or wrap the card layout.
             val status = when {
                 !server.isEnabled -> OperationalStatus.Disabled
-
                 server.connectionStatus == McpConnectionStatus.Connected -> OperationalStatus.Connected
-
                 server.connectionStatus == McpConnectionStatus.Connecting -> OperationalStatus.Connecting
-
                 server.connectionStatus == McpConnectionStatus.Error -> OperationalStatus.Error
-
                 else -> OperationalStatus.Ready
             }
             val statusLabel = when {

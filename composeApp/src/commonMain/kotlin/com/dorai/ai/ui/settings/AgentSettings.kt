@@ -52,13 +52,13 @@ import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.icons.Replay
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import dorai.composeapp.generated.resources.Res
+import dorai.composeapp.generated.resources.action_delete
 import dorai.composeapp.generated.resources.default_soul
 import dorai.composeapp.generated.resources.execution_log_status_fail
 import dorai.composeapp.generated.resources.execution_log_status_ok
 import dorai.composeapp.generated.resources.settings_agent_memory
 import dorai.composeapp.generated.resources.settings_agent_notifications
 import dorai.composeapp.generated.resources.settings_agent_tasks
-import dorai.composeapp.generated.resources.action_delete
 import dorai.composeapp.generated.resources.settings_chars_used
 import dorai.composeapp.generated.resources.settings_heartbeat_recent
 import dorai.composeapp.generated.resources.settings_memories
@@ -88,6 +88,7 @@ import dorai.composeapp.generated.resources.settings_soul_reset
 import dorai.composeapp.generated.resources.settings_soul_reset_cancel
 import dorai.composeapp.generated.resources.settings_soul_reset_confirm
 import dorai.composeapp.generated.resources.settings_soul_save
+import dorai.composeapp.generated.resources.settings_task_datetime_format
 import dorai.composeapp.generated.resources.settings_task_details_consecutive_failures
 import dorai.composeapp.generated.resources.settings_task_details_created
 import dorai.composeapp.generated.resources.settings_task_details_last_result
@@ -99,7 +100,6 @@ import dorai.composeapp.generated.resources.settings_task_details_schedule
 import dorai.composeapp.generated.resources.settings_task_details_scheduled_for
 import dorai.composeapp.generated.resources.settings_task_details_status
 import dorai.composeapp.generated.resources.settings_task_details_trigger
-import dorai.composeapp.generated.resources.settings_task_datetime_format
 import dorai.composeapp.generated.resources.settings_task_schedule_cron_fallback
 import dorai.composeapp.generated.resources.settings_task_status_completed
 import dorai.composeapp.generated.resources.settings_task_status_pending
@@ -438,7 +438,10 @@ private fun MemoryList(
                     SettingsListItem(
                         title = memory.key,
                         subtitle = memory.content,
-                        onDelete = { memoryToDelete = memory.key; showMemoryDeleteConfirm = true },
+                        onDelete = {
+                            memoryToDelete = memory.key
+                            showMemoryDeleteConfirm = true
+                        },
                         deleteContentDescription = stringResource(Res.string.settings_memories_delete),
                         subtitleMaxLines = 3,
                         onClick = { editingMemory = memory },
@@ -526,7 +529,10 @@ private fun AllMemoriesSheet(
                 SettingsListItem(
                     title = memory.key,
                     subtitle = memory.content,
-                    onDelete = { memoryToDelete = memory.key; showMemoryDeleteConfirm = true },
+                    onDelete = {
+                        memoryToDelete = memory.key
+                        showMemoryDeleteConfirm = true
+                    },
                     deleteContentDescription = deleteContentDescription,
                     subtitleMaxLines = 3,
                     onClick = { onEditMemory(memory) },
@@ -664,7 +670,10 @@ private fun ScheduledTaskList(
                         title = task.description,
                         subtitle = subtitle,
                         onClick = { selectedTaskId = task.id },
-                        onDelete = { taskToDelete = task.id; showTaskDeleteConfirm = true },
+                        onDelete = {
+                            taskToDelete = task.id
+                            showTaskDeleteConfirm = true
+                        },
                         deleteContentDescription = stringResource(Res.string.settings_scheduled_tasks_cancel),
                     )
                     Spacer(Modifier.height(8.dp))
