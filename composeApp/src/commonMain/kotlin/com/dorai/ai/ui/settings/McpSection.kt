@@ -24,6 +24,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -85,6 +87,8 @@ import com.dorai.ai.ui.doraiAdaptiveCardColors
 import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import dorai.composeapp.generated.resources.Res
+import dorai.composeapp.generated.resources.a11y_collapse
+import dorai.composeapp.generated.resources.a11y_expand
 import dorai.composeapp.generated.resources.ic_arrow_drop_down
 import dorai.composeapp.generated.resources.mcp_remove_confirm_action
 import dorai.composeapp.generated.resources.mcp_remove_confirm_message
@@ -148,7 +152,6 @@ import dorai.composeapp.generated.resources.status_not_checked
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 internal fun McpServersSection(
@@ -406,15 +409,9 @@ private fun McpServerCard(
 
     val expandStateDesc = stringResource(if (expanded) Res.string.state_expanded else Res.string.state_collapsed)
     Card(
-        onClick = { expanded = !expanded },
         modifier = Modifier
             .fillMaxWidth()
-            .handCursor()
-            .semantics {
-                role = Role.Button
-                stateDescription = expandStateDesc
-                liveRegion = LiveRegionMode.Polite
-            },
+            .semantics { liveRegion = LiveRegionMode.Polite },
         colors = doraiAdaptiveCardColors(),
         border = doraiAdaptiveCardBorder(),
     ) {
@@ -452,11 +449,24 @@ private fun McpServerCard(
 
                 Spacer(Modifier.width(8.dp))
 
-                Icon(
-                    imageVector = vectorResource(Res.drawable.ic_arrow_drop_down),
-                    contentDescription = null,
-                    tint = LocalDesignColorTokens.current.textSecondary,
-                )
+                IconButton(
+                    onClick = { expanded = !expanded },
+                    modifier = Modifier
+                        .handCursor()
+                        .semantics { stateDescription = expandStateDesc },
+                ) {
+                    Icon(
+                        imageVector = if (expanded) {
+                            Icons.Default.KeyboardArrowUp
+                        } else {
+                            Icons.Default.KeyboardArrowDown
+                        },
+                        contentDescription = stringResource(
+                            if (expanded) Res.string.a11y_collapse else Res.string.a11y_expand,
+                        ),
+                        tint = LocalDesignColorTokens.current.textSecondary,
+                    )
+                }
             }
 
             Spacer(Modifier.height(8.dp))
@@ -465,23 +475,13 @@ private fun McpServerCard(
             // must not squeeze the name/URL column or wrap the card layout.
             val status = when {
                 !server.isEnabled -> OperationalStatus.Disabled
-
-                server.connectionStatus == McpConnectionStatus.Connected && !server.oauthAuthorized ->
-                    OperationalStatus.Connecting
-
                 server.connectionStatus == McpConnectionStatus.Connected -> OperationalStatus.Connected
-
                 server.connectionStatus == McpConnectionStatus.Connecting -> OperationalStatus.Connecting
-
                 server.connectionStatus == McpConnectionStatus.Error -> OperationalStatus.Error
-
                 else -> OperationalStatus.Ready
             }
             val statusLabel = when {
                 !server.isEnabled -> stringResource(Res.string.settings_mcp_status_disabled)
-
-                server.connectionStatus == McpConnectionStatus.Connected && !server.oauthAuthorized ->
-                    stringResource(Res.string.settings_mcp_auth_failed)
 
                 server.connectionStatus == McpConnectionStatus.Connected ->
                     stringResource(Res.string.settings_mcp_status_connected)
@@ -621,11 +621,6 @@ private fun McpServerCard(
                                         Color.Transparent
                                     },
                                 )
-                                .clickable(
-                                    role = Role.Button,
-                                    onClick = { expandedToolId = if (isToolExpanded) null else tool.id },
-                                )
-                                .handCursor()
                                 .padding(horizontal = 10.dp, vertical = 8.dp),
                         ) {
                             Row(
@@ -648,7 +643,27 @@ private fun McpServerCard(
                                         )
                                     }
                                 }
-                                Spacer(Modifier.width(8.dp))
+                                if (tool.description.isNotEmpty()) {
+                                    IconButton(
+                                        onClick = {
+                                            expandedToolId = if (isToolExpanded) null else tool.id
+                                        },
+                                        modifier = Modifier.handCursor(),
+                                    ) {
+                                        Icon(
+                                            imageVector = if (isToolExpanded) {
+                                                Icons.Default.KeyboardArrowUp
+                                            } else {
+                                                Icons.Default.KeyboardArrowDown
+                                            },
+                                            contentDescription = stringResource(
+                                                if (isToolExpanded) Res.string.a11y_collapse else Res.string.a11y_expand,
+                                            ),
+                                            tint = LocalDesignColorTokens.current.textSecondary,
+                                        )
+                                    }
+                                }
+                                Spacer(Modifier.width(4.dp))
                                 Switch(
                                     checked = tool.isEnabled,
                                     onCheckedChange = { enabled -> onToggleTool(tool.id, enabled) },
@@ -735,6 +750,7 @@ fun NewMcpConnectionContent(
 
     Column(
         modifier = modifier
+            .settingsSheetKeys(onDismiss)
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
     ) {
@@ -770,13 +786,6 @@ fun NewMcpConnectionContent(
                 color = colors.textPrimary,
                 modifier = Modifier.weight(1f),
             )
-            server.apiKeyUrl?.let { keyUrl ->
-                TextButton(onClick = { uriHandler.openUri(keyUrl) }, modifier = Modifier.handCursor()) {
-                    Text(stringResource(Res.string.settings_mcp_get_api_key))
-                    Spacer(Modifier.width(4.dp))
-                    Icon(Icons.Default.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
-                }
-            }
         }
         Spacer(Modifier.height(16.dp))
 
@@ -831,6 +840,7 @@ fun NewMcpConnectionContent(
                 style = DoraiTypography.bodyMedium,
                 color = colors.textSecondary,
             )
+            Spacer(Modifier.height(16.dp))
         } else {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -992,6 +1002,7 @@ private fun AddMcpServerDialog(
         Box {
             Column(
                 modifier = Modifier
+                    .settingsSheetKeys(onDismiss)
                     .verticalScroll(mcpScrollState)
                     .padding(16.dp),
             ) {

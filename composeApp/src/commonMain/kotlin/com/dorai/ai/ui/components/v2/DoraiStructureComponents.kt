@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.sp
 import com.dorai.ai.theme.data.ThemePalette
 import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.LocalDoraiColors
+import com.dorai.ai.theme.ui.localizedDisplayName
 import com.dorai.ai.ui.adaptive.LocalDoraiWindowWidthClass
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.chat_provider_cloud
@@ -197,7 +198,7 @@ fun DoraiThemePresetTile(
         Spacer(modifier = Modifier.height(DoraiSpacing.XS))
 
         Text(
-            text = palette.displayName,
+            text = palette.localizedDisplayName(),
             color = palette.onSurfaceColor,
             fontSize = 12.sp,
             fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,

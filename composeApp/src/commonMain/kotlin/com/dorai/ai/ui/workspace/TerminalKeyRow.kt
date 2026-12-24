@@ -4,16 +4,15 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -33,14 +32,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -236,7 +230,7 @@ private fun IconKeyCap(
     ) { tint ->
         Icon(
             imageVector = icon,
-            contentDescription = contentDescription,
+            contentDescription = null,
             tint = tint,
             modifier = Modifier.size(iconSize),
         )
@@ -284,51 +278,29 @@ private fun KeyCapSurface(
         Modifier
     }
 
-    val focusRequester = remember { FocusRequester() }
+    val focusRingColor = AnsiPalette[10]
     var isFocused by remember { mutableStateOf(false) }
 
-    // Focus ring color - visible when focused
-    val focusRingColor = AnsiPalette[10]
-
-    Box(
+    // A single Button owns focus, semantics and click so accessibility services
+    // see one labelled control per key, not a focusable box wrapping a button.
+    Button(
+        onClick = onClick,
+        enabled = enabled,
         modifier = modifier
-            .height(KeyCapHeight)
+            .heightIn(min = KeyCapHeight)
             .defaultMinSize(minWidth = minWidth)
             .clip(KeyCapShape)
-            .focusRequester(focusRequester)
-            .focusable()
-            .onFocusChanged { focused ->
-                isFocused = focused.isFocused
-            }
-            .onKeyEvent { event ->
-                when (event.key) {
-                    Key.Enter, Key.NumPadEnter, Key.Spacebar -> {
-                        onClick()
-                        true
-                    }
-
-                    else -> false
-                }
-            }
+            .handCursor()
             .border(
                 if (isFocused && enabled) BorderStroke(2.dp, focusRingColor) else BorderStroke(0.dp, Color.Transparent),
                 KeyCapShape,
             )
-            .padding(horizontal = 8.dp)
+            .onFocusChanged { focused -> isFocused = focused.isFocused }
             .then(semanticsModifier),
+        colors = buttonColors,
+        shape = KeyCapShape,
+        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
     ) {
-        Button(
-            onClick = onClick,
-            enabled = enabled,
-            modifier = Modifier
-                .fillMaxSize()
-                .clip(KeyCapShape)
-                .handCursor(),
-            colors = buttonColors,
-            shape = KeyCapShape,
-            contentPadding = PaddingValues(0.dp),
-        ) {
-            content(tint)
-        }
+        content(tint)
     }
 }

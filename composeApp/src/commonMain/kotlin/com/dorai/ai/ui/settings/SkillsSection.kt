@@ -4,8 +4,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -13,14 +15,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -50,7 +50,6 @@ import androidx.compose.ui.unit.dp
 import com.dorai.ai.skills.RegistrySkillEntry
 import com.dorai.ai.skills.SkillManifest
 import com.dorai.ai.theme.tokens.DoraiSpacing
-import com.dorai.ai.ui.AccentPrimary
 import com.dorai.ai.ui.DangerAlert
 import com.dorai.ai.ui.DoraiOutlinedTextField
 import com.dorai.ai.ui.DoraiShapes
@@ -59,11 +58,14 @@ import com.dorai.ai.ui.SurfaceRaised
 import com.dorai.ai.ui.components.OperationalStatus
 import com.dorai.ai.ui.components.StatusBadge
 import com.dorai.ai.ui.components.VerticalScrollbarForScroll
+import com.dorai.ai.ui.components.v2.StatusChip
+import com.dorai.ai.ui.components.v2.StatusType
 import com.dorai.ai.ui.doraiAdaptiveCardBorder
 import com.dorai.ai.ui.doraiAdaptiveCardColors
 import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import dorai.composeapp.generated.resources.Res
+import dorai.composeapp.generated.resources.settings_library_added
 import dorai.composeapp.generated.resources.settings_skills
 import dorai.composeapp.generated.resources.settings_skills_add
 import dorai.composeapp.generated.resources.settings_skills_add_github
@@ -379,6 +381,7 @@ private fun AddSkillDialog(
         Box {
             Column(
                 modifier = Modifier
+                    .settingsSheetKeys(onDismiss)
                     .verticalScroll(scrollState)
                     .padding(16.dp)
                     .semantics { liveRegion = LiveRegionMode.Polite },
@@ -538,8 +541,7 @@ private fun RegistrySkillRow(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(DoraiShapes.card)
-            .then(if (enabled && !alreadyInstalled) Modifier.clickable(role = Role.Button) { onInstall() }.handCursor() else Modifier),
+            .clip(DoraiShapes.card),
         colors = CardDefaults.cardColors(
             containerColor = SurfaceRaised.copy(alpha = 0.3f),
         ),
@@ -574,15 +576,27 @@ private fun RegistrySkillRow(
                     color = LocalDesignColorTokens.current.textSecondary,
                 )
             }
+            Spacer(Modifier.width(8.dp))
             if (installing) {
                 CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
             } else if (alreadyInstalled) {
-                Icon(
-                    imageVector = Icons.Default.Check,
-                    contentDescription = null,
-                    tint = AccentPrimary,
-                    modifier = Modifier.size(20.dp),
+                StatusChip(
+                    text = stringResource(Res.string.settings_library_added),
+                    type = StatusType.SUCCESS,
                 )
+            } else {
+                OutlinedButton(
+                    onClick = onInstall,
+                    enabled = enabled,
+                    shape = RoundedCornerShape(20.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                    modifier = Modifier.defaultMinSize(minHeight = 48.dp).handCursor(),
+                ) {
+                    Text(
+                        text = stringResource(Res.string.settings_skills_install),
+                        style = DoraiTypography.labelMedium,
+                    )
+                }
             }
         }
     }

@@ -7,11 +7,18 @@ import kotlinx.collections.immutable.persistentListOf
 /** One cell in the terminal grid. [fg]/[bg] are 0–15 ANSI palette indices. */
 @Immutable
 data class TerminalCell(
-    val char: Char = ' ',
+    /**
+     * One grapheme cluster (base + combining marks / surrogate pair), so Bengali
+     * vowel signs, viramas and emoji are never split across cells.
+     */
+    val grapheme: String = " ",
     val fg: Int = 7,
     val bg: Int = 0,
     val bold: Boolean = false,
-)
+) {
+    /** First UTF-16 unit of [grapheme] — convenience for simple callers and tests. */
+    val char: Char get() = grapheme.firstOrNull() ?: ' '
+}
 
 /**
  * Immutable view of the screen for Compose. [revision] bumps on every change so

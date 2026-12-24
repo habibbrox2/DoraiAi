@@ -12,6 +12,7 @@ import dorai.composeapp.generated.resources.sandbox_files_delete_success
 import dorai.composeapp.generated.resources.sandbox_files_editor_closed_after_delete
 import dorai.composeapp.generated.resources.sandbox_files_import_failed
 import dorai.composeapp.generated.resources.sandbox_files_import_success
+import dorai.composeapp.generated.resources.sandbox_files_list_failed
 import dorai.composeapp.generated.resources.sandbox_files_open_failed
 import dorai.composeapp.generated.resources.sandbox_files_rename_error_collision
 import dorai.composeapp.generated.resources.sandbox_files_rename_error_invalid
@@ -95,7 +96,7 @@ data class FileBrowserUiState(
     val currentPath: String = "/",
     val entries: List<SandboxFileEntry> = emptyList(),
     val loading: Boolean = false,
-    val error: String? = null,
+    val error: StringResource? = null,
     val editor: EditorState? = null,
     val snackbarMessage: StringResource? = null,
     val pendingDelete: SandboxFileEntry? = null,
@@ -182,6 +183,11 @@ class SandboxFileBrowserViewModel(
         viewModelScope.launch { refreshCurrent(silent = samePath) }
     }
 
+    // Re-lists the current directory after a listing error.
+    fun retry() {
+        viewModelScope.launch { refreshCurrent() }
+    }
+
     /**
      * A [silent] refresh leaves the state instance untouched when the listing is
      * unchanged. That matters: an equal state is conflated by the StateFlow, so the
@@ -189,15 +195,26 @@ class SandboxFileBrowserViewModel(
      */
     private suspend fun refreshCurrent(silent: Boolean = false) {
         val path = _state.value.currentPath
-        val entries = files.listDirectory(path)
+        val result = files.listDirectoryResult(path)
         _state.update {
             when {
                 // Navigated away while listing — the newer load owns the state.
                 it.currentPath != path -> it
 
-                silent && it.entries == entries -> it
+                result.isFailure -> it.copy(
+                    entries = emptyList(),
+                    loading = false,
+                    error = Res.string.sandbox_files_list_failed,
+                )
 
-                else -> it.copy(entries = entries, loading = false)
+                else -> {
+                    val entries = result.getOrNull().orEmpty()
+                    if (silent && it.entries == entries && it.error == null) {
+                        it
+                    } else {
+                        it.copy(entries = entries, loading = false, error = null)
+                    }
+                }
             }
         }
     }
@@ -296,6 +313,14 @@ class SandboxFileBrowserViewModel(
         if (editor.dirty) {
             pendingBuffers[editor.path] = editor.current
         }
+    }
+
+    /** Leaves the open editor and returns to the current directory listing. */
+    fun closeEditor() {
+        preservePendingEditor()
+        undoStack.clear()
+        loadSequence++
+        _state.update { it.copy(editor = null, canUndoEditor = false) }
     }
 
     fun updateEditorContent(content: String) {

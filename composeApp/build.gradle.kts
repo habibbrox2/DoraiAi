@@ -209,6 +209,12 @@ kotlin {
     }
 }
 
+compose.resources {
+    // Expose the generated Res class so :androidApp can reuse the shared string
+    // resources (e.g. the Android updater settings section) without duplicating them.
+    publicResClass = true
+}
+
 compose.desktop {
     application {
         mainClass = "com.dorai.ai.MainKt"

@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -231,11 +232,12 @@ internal fun ToggleableHeadline(
         modifier = Modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = 48.dp)
-            .clickable(
+            .toggleable(
+                value = checked,
                 interactionSource = switchInteractionSource,
                 indication = LocalIndication.current,
                 role = Role.Switch,
-            ) { onCheckedChange(!checked) }
+            ) { onCheckedChange(it) }
             .handCursor(),
         verticalAlignment = Alignment.CenterVertically,
     ) {

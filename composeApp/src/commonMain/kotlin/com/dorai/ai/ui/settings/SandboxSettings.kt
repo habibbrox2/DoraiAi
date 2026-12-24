@@ -2,6 +2,7 @@ package com.dorai.ai.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
@@ -181,7 +182,7 @@ fun SandboxSettingsCard(
 
         if (!sandboxState.isWorking) {
             Spacer(Modifier.height(DoraiSpacing.MD))
-            Row(horizontalArrangement = Arrangement.spacedBy(DoraiSpacing.SM)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(DoraiSpacing.SM)) {
                 if (!sandboxState.sandboxReady) {
                     Button(onClick = onSetupSandbox, modifier = Modifier.handCursor()) {
                         Text(stringResource(Res.string.settings_sandbox_install))

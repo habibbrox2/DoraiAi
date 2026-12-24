@@ -1,5 +1,7 @@
 package com.dorai.ai.workspace.terminal
 
+import com.dorai.ai.text.graphemeClusterEnd
+
 /**
  * Minimal VT100 / xterm CSI parser. Enough for shells, apt, and agent TUIs to
  * paint a usable screen.
@@ -21,9 +23,20 @@ internal class VtParser(private val screen: TerminalScreen) {
         while (i < text.length) {
             val ch = text[i]
             when (state) {
-                State.Ground -> when (ch) {
-                    '\u001b' -> state = State.Escape
-                    else -> screen.putChar(ch)
+                State.Ground -> when {
+                    ch == '\u001b' -> state = State.Escape
+
+                    // Control characters keep their per-char handling (CR/LF/BS/TAB/BEL).
+                    ch.code < 32 -> screen.putChar(ch)
+
+                    else -> {
+                        // Printable text is grouped into grapheme clusters so Bengali
+                        // vowel signs / viramas / surrogate pairs land in one cell.
+                        val end = graphemeClusterEnd(text, i)
+                        screen.putGrapheme(text.substring(i, end))
+                        i = end
+                        continue
+                    }
                 }
 
                 State.Escape -> when (ch) {

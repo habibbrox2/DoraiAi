@@ -11,6 +11,7 @@ import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.sandbox_files_delete_failed
 import dorai.composeapp.generated.resources.sandbox_files_delete_success
 import dorai.composeapp.generated.resources.sandbox_files_editor_closed_after_delete
+import dorai.composeapp.generated.resources.sandbox_files_list_failed
 import dorai.composeapp.generated.resources.sandbox_files_rename_error_collision
 import dorai.composeapp.generated.resources.sandbox_files_rename_error_invalid
 import dorai.composeapp.generated.resources.sandbox_files_rename_success
@@ -54,6 +55,7 @@ class SandboxFileBrowserViewModelTest {
 
         var lastDeleteCall: Pair<String, Boolean>? = null
         var lastRenameCall: Pair<String, String>? = null
+        val failedPaths = mutableSetOf<String>()
         var writeCount = 0
         var lastWriteContent: String? = null
 
@@ -72,6 +74,14 @@ class SandboxFileBrowserViewModelTest {
         override suspend fun listDirectory(path: String): List<SandboxFileEntry> {
             listDelays[path]?.let { delay(it) }
             return entriesByPath[path]?.toList().orEmpty()
+        }
+
+        override suspend fun listDirectoryResult(path: String): Result<List<SandboxFileEntry>> {
+            listDelays[path]?.let { delay(it) }
+            if (path in failedPaths) {
+                return Result.failure(IllegalStateException("Cannot read directory: $path"))
+            }
+            return Result.success(entriesByPath[path]?.toList().orEmpty())
         }
 
         override suspend fun readTextFile(path: String, maxBytes: Int, force: Boolean): TextFileResult {
@@ -152,6 +162,25 @@ class SandboxFileBrowserViewModelTest {
 
     private fun seedDir(path: String, vararg entries: SandboxFileEntry) {
         controller.entriesByPath[path] = entries.toMutableList()
+    }
+
+    @Test
+    fun `unreadable directory shows error with retry instead of empty state`() = runTest {
+        controller.failedPaths += "/gone"
+        val vm = SandboxFileBrowserViewModel(controller)
+        vm.start("/gone")
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        assertEquals(Res.string.sandbox_files_list_failed, vm.state.value.error)
+        assertTrue(vm.state.value.entries.isEmpty())
+
+        controller.failedPaths.clear()
+        seedDir("/gone", dirEntry("restored"))
+        vm.retry()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        assertNull(vm.state.value.error)
+        assertEquals(1, vm.state.value.entries.size)
     }
 
     @Test

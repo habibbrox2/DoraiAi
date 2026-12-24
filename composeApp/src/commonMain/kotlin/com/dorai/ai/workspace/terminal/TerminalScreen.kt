@@ -1,5 +1,6 @@
 package com.dorai.ai.workspace.terminal
 
+import com.dorai.ai.text.startsWithGraphemeExtend
 import kotlinx.collections.immutable.toImmutableList
 
 /**
@@ -18,7 +19,7 @@ class TerminalScreen(
     var rows: Int = rows.coerceAtLeast(1)
         private set
 
-    private var chars = CharArray(this.columns * this.rows) { ' ' }
+    private var graphemes = arrayOfNulls<String>(this.columns * this.rows)
     private var fg = ByteArray(this.columns * this.rows) { 7 }
     private var bg = ByteArray(this.columns * this.rows) { 0 }
     private var bold = BooleanArray(this.columns * this.rows)
@@ -99,7 +100,7 @@ class TerminalScreen(
         val nr = newRows.coerceIn(MIN_ROWS, MAX_ROWS)
         if (nc == columns && nr == rows) return
 
-        val newChars = CharArray(nc * nr) { ' ' }
+        val newGraphemes = arrayOfNulls<String>(nc * nr)
         val newFg = ByteArray(nc * nr) { 7 }
         val newBg = ByteArray(nc * nr) { 0 }
         val newBold = BooleanArray(nc * nr)
@@ -110,7 +111,7 @@ class TerminalScreen(
             for (col in 0 until copyCols) {
                 val oi = row * columns + col
                 val ni = row * nc + col
-                newChars[ni] = chars[oi]
+                newGraphemes[ni] = graphemes[oi]
                 newFg[ni] = fg[oi]
                 newBg[ni] = bg[oi]
                 newBold[ni] = bold[oi]
@@ -119,7 +120,7 @@ class TerminalScreen(
 
         columns = nc
         rows = nr
-        chars = newChars
+        graphemes = newGraphemes
         fg = newFg
         bg = newBg
         bold = newBold
@@ -129,8 +130,8 @@ class TerminalScreen(
     }
 
     fun clear() {
-        for (i in chars.indices) {
-            chars[i] = ' '
+        for (i in graphemes.indices) {
+            graphemes[i] = null
             fg[i] = 7
             bg[i] = 0
             bold[i] = false
@@ -156,10 +157,10 @@ class TerminalScreen(
 
     fun snapshot(): TerminalSnapshot {
         val cells = ArrayList<TerminalCell>(columns * rows)
-        for (i in chars.indices) {
+        for (i in graphemes.indices) {
             cells.add(
                 TerminalCell(
-                    char = chars[i],
+                    grapheme = graphemes[i] ?: " ",
                     fg = fg[i].toInt() and 0xFF,
                     bg = bg[i].toInt() and 0xFF,
                     bold = bold[i],
@@ -274,16 +275,109 @@ class TerminalScreen(
         }
         if (ch.code < 32 && ch != '\u001b') return
 
-        if (cursorCol >= columns) {
+        putGrapheme(ch.toString())
+    }
+
+    /**
+     * Writes one grapheme cluster into the cell grid at the cursor.
+     *
+     * A cluster that begins with an extending mark (a stray vowel sign / combining
+     * mark) attaches to the previous cell instead of taking a new one, so Bengali
+     * clusters are never split across cells. The cursor advances one cell per
+     * completed cluster, matching the guest shell's wcwidth(1) for Bengali text.
+     */
+    internal fun putGrapheme(grapheme: String) {
+        if (grapheme.isEmpty()) return
+        if (startsWithGraphemeExtend(grapheme) && cursorCol > 0) {
+            val prev = index(cursorCol - 1, cursorRow)
+            graphemes[prev] = (graphemes[prev] ?: " ") + grapheme
+            return
+        }
+        // East-Asian-wide clusters (CJK, emoji) take two columns on the guest's wcwidth,
+        // so reserve a continuation cell for them rather than letting the cursor drift.
+        val width = if (isWideGrapheme(grapheme)) 2 else 1
+        if (cursorCol + width > columns) {
             cursorCol = 0
             lineFeed()
         }
         val i = index(cursorCol, cursorRow)
-        chars[i] = ch
+        graphemes[i] = grapheme
         fg[i] = currentFg.toByte()
         bg[i] = currentBg.toByte()
         bold[i] = currentBold
-        cursorCol++
+        if (width == 2) {
+            // Continuation cell: empty grapheme (renders nothing), same style.
+            val cont = index(cursorCol + 1, cursorRow)
+            graphemes[cont] = ""
+            fg[cont] = currentFg.toByte()
+            bg[cont] = currentBg.toByte()
+            bold[cont] = currentBold
+        }
+        cursorCol += width
+    }
+
+    /** True for clusters that occupy two terminal columns (CJK, Hangul, full-width forms, emoji). */
+    private fun isWideGrapheme(grapheme: String): Boolean {
+        val first = grapheme[0]
+        val cp = if (first.isHighSurrogate() && grapheme.length > 1 && grapheme[1].isLowSurrogate()) {
+            0x10000 + ((first.code - 0xD800) shl 10) + (grapheme[1].code - 0xDC00)
+        } else {
+            first.code
+        }
+        return when {
+            cp in 0x1100..0x115F -> true
+
+            // Hangul Jamo
+            cp in 0x2E80..0x303E -> true
+
+            // CJK radicals, punctuation
+            cp in 0x3041..0x33FF -> true
+
+            // Hiragana/Katakana/CJK compatibility
+            cp in 0x3400..0x4DBF -> true
+
+            // CJK ext A
+            cp in 0x4E00..0x9FFF -> true
+
+            // CJK unified
+            cp in 0xA000..0xA4CF -> true
+
+            // Yi
+            cp in 0xA960..0xA97F -> true
+
+            // Hangul Jamo ext A
+            cp in 0xAC00..0xD7A3 -> true
+
+            // Hangul syllables
+            cp in 0xF900..0xFAFF -> true
+
+            // CJK compatibility ideographs
+            cp in 0xFE10..0xFE19 -> true
+
+            // vertical forms
+            cp in 0xFE30..0xFE6F -> true
+
+            // CJK compatibility forms
+            cp in 0xFF00..0xFF60 -> true
+
+            // full-width forms
+            cp in 0xFFE0..0xFFE6 -> true
+
+            // full-width signs
+            cp in 0x1F004..0x1F2FF -> true
+
+            // emoji/mahjong/cards
+            cp in 0x1F300..0x1F64F -> true
+
+            // emoji
+            cp in 0x1F900..0x1F9FF -> true
+
+            // supplemental emoji
+            cp in 0x20000..0x3FFFD -> true
+
+            // CJK ext B+
+            else -> false
+        }
     }
 
     internal fun lineFeed() {
@@ -428,7 +522,7 @@ class TerminalScreen(
         var dest = from
         var src = shiftEnd
         while (src < rowEnd) {
-            chars[dest] = chars[src]
+            graphemes[dest] = graphemes[src]
             fg[dest] = fg[src]
             bg[dest] = bg[src]
             bold[dest] = bold[src]
@@ -467,10 +561,10 @@ class TerminalScreen(
     private fun index(col: Int, row: Int) = row * columns + col
 
     private fun clearRange(start: Int, end: Int) {
-        val s = start.coerceIn(0, chars.size)
-        val e = end.coerceIn(0, chars.size)
+        val s = start.coerceIn(0, graphemes.size)
+        val e = end.coerceIn(0, graphemes.size)
         for (i in s until e) {
-            chars[i] = ' '
+            graphemes[i] = null
             fg[i] = 7
             bg[i] = 0
             bold[i] = false
@@ -485,7 +579,7 @@ class TerminalScreen(
         val from = fromRow * columns
         val to = toRow * columns
         for (c in 0 until columns) {
-            chars[to + c] = chars[from + c]
+            graphemes[to + c] = graphemes[from + c]
             fg[to + c] = fg[from + c]
             bg[to + c] = bg[from + c]
             bold[to + c] = bold[from + c]

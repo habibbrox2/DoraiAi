@@ -2,6 +2,8 @@
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -38,6 +40,7 @@ import org.jetbrains.compose.resources.stringResource
  * delegates replacement to the caller through the editor's existing content
  * change path, so replace-all can never bypass dirty tracking or Save.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun FindReplacePanel(
     text: String,
@@ -56,10 +59,10 @@ internal fun FindReplacePanel(
         modifier = modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.Center,
         ) {
             OutlinedTextField(
                 value = query,
