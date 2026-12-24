@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import com.dorai.ai.theme.ui.localizedDisplayName
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -28,6 +27,7 @@ import com.dorai.ai.theme.engine.LocalDoraiPalette
 import com.dorai.ai.theme.engine.LocalDoraiThemeStyle
 import com.dorai.ai.theme.engine.doraiEdgeStyle
 import com.dorai.ai.theme.engine.doraiSurfaceStyle
+import com.dorai.ai.theme.ui.localizedDisplayName
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /**

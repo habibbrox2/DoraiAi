@@ -51,12 +51,12 @@ import androidx.compose.ui.unit.sp
 import com.dorai.ai.theme.data.ThemePalette
 import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.LocalDoraiColors
+import com.dorai.ai.theme.ui.localizedDisplayName
 import com.dorai.ai.ui.adaptive.LocalDoraiWindowWidthClass
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.chat_provider_cloud
 import dorai.composeapp.generated.resources.chat_provider_local
 import org.jetbrains.compose.resources.stringResource
-import com.dorai.ai.theme.ui.localizedDisplayName
 import kotlin.math.roundToInt
 
 /**
