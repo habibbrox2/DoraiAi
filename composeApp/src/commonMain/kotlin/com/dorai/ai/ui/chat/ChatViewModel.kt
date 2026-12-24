@@ -24,6 +24,7 @@ import com.dorai.ai.getBackgroundDispatcher
 import com.dorai.ai.network.UiError
 import com.dorai.ai.network.shouldShowFreeProviderSuggestions
 import com.dorai.ai.network.toUiError
+import com.dorai.ai.text.graphemeSafeTruncateWithEllipsis
 import com.dorai.ai.tools.AppPermission
 import com.dorai.ai.tools.PermissionController
 import com.dorai.ai.tools.isLocalNetworkUrl

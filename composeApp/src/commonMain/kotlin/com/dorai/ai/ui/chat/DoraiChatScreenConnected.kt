@@ -8,9 +8,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -62,12 +62,12 @@ import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.tools.AppPermission
 import com.dorai.ai.tools.PermissionController
 import com.dorai.ai.ui.chat.ChatSpacing
-import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.components.DoraiSearchField
 import com.dorai.ai.ui.components.v2.DoraiModalSheet
 import com.dorai.ai.ui.components.v2.DoraiProviderBadge
 import com.dorai.ai.ui.components.v2.DoraiStatusBadge
 import com.dorai.ai.ui.dynamicui.toSpeakableText
+import com.dorai.ai.ui.handCursor
 import com.dorai.ai.voice.VoiceError
 import com.dorai.ai.voice.VoiceModeState
 import com.dorai.ai.voice.toVoiceSentences
@@ -84,11 +84,11 @@ import dorai.composeapp.generated.resources.chat_model_picker_empty
 import dorai.composeapp.generated.resources.chat_model_picker_no_results
 import dorai.composeapp.generated.resources.chat_model_picker_title
 import dorai.composeapp.generated.resources.chat_picker_free_service
-import dorai.composeapp.generated.resources.chat_prompt_fix_tool
-import dorai.composeapp.generated.resources.chat_prompt_run_plan
 import dorai.composeapp.generated.resources.chat_press_back_to_exit
 import dorai.composeapp.generated.resources.chat_privacy_cloud
 import dorai.composeapp.generated.resources.chat_privacy_local
+import dorai.composeapp.generated.resources.chat_prompt_fix_tool
+import dorai.composeapp.generated.resources.chat_prompt_run_plan
 import dorai.composeapp.generated.resources.chat_voice_busy
 import dorai.composeapp.generated.resources.chat_voice_disabled
 import dorai.composeapp.generated.resources.chat_voice_listening
@@ -333,6 +333,8 @@ fun DoraiChatScreenConnected(
     val refocusComposer: () -> Unit = {
         runCatching { composerFocusRequester.requestFocus() }
     }
+    val fixToolPrompt = stringResource(Res.string.chat_prompt_fix_tool)
+    val runPlanPrompt = stringResource(Res.string.chat_prompt_run_plan)
 
     Box(modifier = modifier.fillMaxSize()) {
         DoraiChatScreen(
@@ -370,11 +372,11 @@ fun DoraiChatScreenConnected(
                 uiState.actions.regenerate()
             },
             onAskFixTool = {
-                uiState.actions.ask(stringResource(Res.string.chat_prompt_fix_tool))
+                uiState.actions.ask(fixToolPrompt)
             },
             onRunPlan = {
                 uiState.actions.setAgentMode("build")
-                uiState.actions.ask(stringResource(Res.string.chat_prompt_run_plan))
+                uiState.actions.ask(runPlanPrompt)
             },
             onSpeak = { messageId ->
                 val msg = messages.find { it.id == messageId }
@@ -643,7 +645,7 @@ fun DoraiChatScreenConnected(
                         }
                         val shape = RoundedCornerShape(12.dp)
 
-                                Row(
+                        Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(shape)

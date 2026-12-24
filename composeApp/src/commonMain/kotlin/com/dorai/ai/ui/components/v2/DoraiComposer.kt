@@ -63,11 +63,11 @@ import com.dorai.ai.data.imageExtensions
 import com.dorai.ai.isPlatformMobile
 import com.dorai.ai.theme.engine.doraiEdgeStyle
 import com.dorai.ai.theme.tokens.DoraiSpacing
-import com.dorai.ai.theme.tokens.LocalDesignColorTokens
 import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.ui.chat.ChatShapes
 import com.dorai.ai.ui.chat.ChatStatusColors
 import com.dorai.ai.ui.chat.ChatTypography
+import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.composer_attach_content_description
 import dorai.composeapp.generated.resources.composer_hint_newline

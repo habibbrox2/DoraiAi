@@ -74,13 +74,13 @@ import dorai.composeapp.generated.resources.bot_message_thinking_expand_content_
 import dorai.composeapp.generated.resources.bot_message_thinking_label
 import dorai.composeapp.generated.resources.chat_copy_thoughts
 import dorai.composeapp.generated.resources.chat_plan_run_build
-import dorai.composeapp.generated.resources.duration_format_hours_minutes
-import dorai.composeapp.generated.resources.duration_format_minutes_seconds
-import dorai.composeapp.generated.resources.duration_format_seconds
 import dorai.composeapp.generated.resources.chat_plan_title
 import dorai.composeapp.generated.resources.chat_reasoning_label
 import dorai.composeapp.generated.resources.chat_thought_steps
 import dorai.composeapp.generated.resources.chat_worked_for
+import dorai.composeapp.generated.resources.duration_format_hours_minutes
+import dorai.composeapp.generated.resources.duration_format_minutes_seconds
+import dorai.composeapp.generated.resources.duration_format_seconds
 import dorai.composeapp.generated.resources.state_collapsed
 import dorai.composeapp.generated.resources.state_expanded
 import org.jetbrains.compose.resources.stringResource
@@ -347,11 +347,13 @@ private fun formatDuration(ms: Long): String {
             hours.toString(),
             minutes.toString(),
         )
+
         minutes > 0 -> stringResource(
             Res.string.duration_format_minutes_seconds,
             minutes.toString(),
             seconds.toString(),
         )
+
         else -> stringResource(Res.string.duration_format_seconds, seconds.toString())
     }
 }

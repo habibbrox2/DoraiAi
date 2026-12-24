@@ -4,7 +4,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
@@ -65,9 +65,9 @@ import androidx.compose.ui.unit.sp
 import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.ui.adaptive.LocalDoraiWindowWidthClass
 import com.dorai.ai.ui.chat.ChatSpacing
-import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.components.LogoAnimation
 import com.dorai.ai.ui.components.v2.DoraiModalSheet
+import com.dorai.ai.ui.handCursor
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.chat_clear_cd
 import dorai.composeapp.generated.resources.chat_close_cd
@@ -396,7 +396,6 @@ private fun ConversationItemRow(
             .selectable(
                 selected = isActive,
                 role = Role.Button,
-                onClickLabel = displayTitle,
                 onClick = onOpen,
             )
             .padding(horizontal = 10.dp, vertical = 8.dp),

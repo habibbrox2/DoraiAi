@@ -227,6 +227,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dorai.ai.prefersReducedMotion
+import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.ui.BorderSoft
 import com.dorai.ai.ui.CardFill
 import com.dorai.ai.ui.DoraiOutlinedTextField
@@ -240,7 +241,6 @@ import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.rememberCopyToClipboard
 import com.dorai.ai.ui.theme.DesignTokens
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
-import com.dorai.ai.theme.tokens.LocalDoraiColors
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.bot_message_copy_content_description
 import dorai.composeapp.generated.resources.dorai_ui_code_copy

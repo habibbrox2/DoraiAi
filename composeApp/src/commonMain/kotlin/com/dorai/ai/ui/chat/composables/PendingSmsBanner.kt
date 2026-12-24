@@ -37,11 +37,11 @@ import dorai.composeapp.generated.resources.ic_close
 import dorai.composeapp.generated.resources.sms_draft_banner_discard
 import dorai.composeapp.generated.resources.sms_draft_banner_dismiss
 import dorai.composeapp.generated.resources.sms_draft_banner_failed
-import dorai.composeapp.generated.resources.sms_draft_banner_unknown_error
 import dorai.composeapp.generated.resources.sms_draft_banner_send
 import dorai.composeapp.generated.resources.sms_draft_banner_sending
 import dorai.composeapp.generated.resources.sms_draft_banner_sent
 import dorai.composeapp.generated.resources.sms_draft_banner_to
+import dorai.composeapp.generated.resources.sms_draft_banner_unknown_error
 import kotlinx.collections.immutable.ImmutableList
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
