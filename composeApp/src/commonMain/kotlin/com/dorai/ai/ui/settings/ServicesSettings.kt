@@ -114,15 +114,9 @@ import com.dorai.ai.inference.ModelImportError
 import com.dorai.ai.inference.calculateDevicePerformance
 import com.dorai.ai.inference.estimateGpuMemoryMb
 import com.dorai.ai.network.dtos.SponsorsResponseDto
-import com.dorai.ai.ui.AccentPrimary
-import com.dorai.ai.ui.BorderSoft
-import com.dorai.ai.ui.CardFill
-import com.dorai.ai.ui.DangerAlert
 import com.dorai.ai.ui.DoraiClearableTextField
 import com.dorai.ai.ui.DoraiShapes
 import com.dorai.ai.ui.DoraiTypography
-import com.dorai.ai.ui.SurfaceRaised
-import com.dorai.ai.ui.WarningAmber
 import com.dorai.ai.ui.components.CapabilityCountCard
 import com.dorai.ai.ui.components.DoraiSlider
 import com.dorai.ai.ui.components.OperationalStatus
@@ -200,6 +194,7 @@ import dorai.composeapp.generated.resources.settings_free_tier_title
 import dorai.composeapp.generated.resources.settings_gateway_name_hint
 import dorai.composeapp.generated.resources.settings_gateway_name_label
 import dorai.composeapp.generated.resources.settings_model_label
+import dorai.composeapp.generated.resources.settings_nvidia_provider_link_prefix
 import dorai.composeapp.generated.resources.settings_open_app_settings
 import dorai.composeapp.generated.resources.settings_openai_compatible_or_other_service
 import dorai.composeapp.generated.resources.settings_openai_compatible_providers
@@ -274,7 +269,7 @@ internal fun FreeSettings(
             Text(
                 text = stringResource(Res.string.settings_free_tier_title),
                 style = DoraiTypography.titleMedium,
-                color = AccentPrimary,
+                color = LocalDesignColorTokens.current.primary,
             )
 
             Spacer(Modifier.height(6.dp))
@@ -469,7 +464,7 @@ private fun OwnerProfileCard(profile: SupportProfile) {
                 modifier = Modifier
                     .size(48.dp)
                     .clip(CircleShape)
-                    .background(SurfaceRaised),
+                    .background(LocalDesignColorTokens.current.surfaceRaised),
                 contentAlignment = Alignment.Center,
             ) {
                 // Local branded avatar — no network dependency (Plan 5, Phase 3).
@@ -535,7 +530,7 @@ private fun SponsorTile(profile: SupportProfile, tileWidth: Dp) {
             modifier = Modifier
                 .size(40.dp)
                 .clip(CircleShape)
-                .background(SurfaceRaised),
+                .background(LocalDesignColorTokens.current.surfaceRaised),
             contentAlignment = Alignment.Center,
         ) {
             if (profile.avatarUrl != null) {
@@ -552,7 +547,7 @@ private fun SponsorTile(profile: SupportProfile, tileWidth: Dp) {
                 Text(
                     text = profile.name.take(1).uppercase(),
                     style = DoraiTypography.titleMedium,
-                    color = AccentPrimary,
+                    color = LocalDesignColorTokens.current.primary,
                 )
             }
         }
@@ -809,7 +804,12 @@ internal fun ServicesContent(uiState: SettingsUiState, actions: SettingsActions)
         ) {
             val addServiceScrollState = rememberScrollState()
             Box {
-                Column(modifier = Modifier.verticalScroll(addServiceScrollState).padding(16.dp)) {
+                Column(
+                    modifier = Modifier
+                        .settingsSheetKeys { showAddServiceSheet = false }
+                        .verticalScroll(addServiceScrollState)
+                        .padding(16.dp),
+                ) {
                     val services = uiState.availableServicesToAdd
                     // Grouped discovery (Plan 5, Phase 2): hosted providers, then
                     // on-device, then custom endpoints — each entry summarizing
@@ -864,7 +864,7 @@ private fun ProviderGroupHeader(title: String) {
     Text(
         text = title,
         style = DoraiTypography.labelLarge,
-        color = AccentPrimary,
+        color = LocalDesignColorTokens.current.primary,
         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 6.dp),
     )
 }
@@ -1119,6 +1119,7 @@ private fun ConfiguredServiceCardContent(
                     OpenAICompatibleSettings(
                         isCloudflare = entry.service is Service.Cloudflare || entry.service is Service.CloudflareAIGateway,
                         isNvidia = entry.service is Service.Nvidia,
+                        showDisplayName = entry.service is Service.OpenAICompatible,
                         displayName = entry.customName,
                         onChangeDisplayName = onChangeDisplayName,
                         isCloudflareGateway = entry.service is Service.CloudflareAIGateway,
@@ -1174,16 +1175,16 @@ private fun ConfiguredServiceCardContent(
                 ) {
                     OutlinedButton(
                         onClick = { showRemoveConfirm = true },
-                        border = BorderStroke(1.dp, DangerAlert.copy(alpha = 0.45f)),
+                        border = BorderStroke(1.dp, LocalDesignColorTokens.current.error.copy(alpha = 0.45f)),
                         colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = DangerAlert,
+                            contentColor = LocalDesignColorTokens.current.error,
                         ),
                         shape = RoundedCornerShape(999.dp),
                         modifier = Modifier.handCursor(),
                     ) {
                         Text(
                             text = stringResource(Res.string.settings_remove_service),
-                            color = DangerAlert,
+                            color = LocalDesignColorTokens.current.error,
                         )
                     }
                 }
@@ -1244,7 +1245,7 @@ private fun ServiceSettings(
 
     Spacer(Modifier.height(8.dp))
 
-    val linkColor = AccentPrimary
+    val linkColor = LocalDesignColorTokens.current.primary
 
     val copyApiKeyPromptString = stringResource(Res.string.settings_sign_in_copy_api_key_from)
     val annotatedString = remember(apiKeyUrl, apiKeyUrlDisplay) {
@@ -1326,7 +1327,7 @@ private fun ModelFetchFeedback(
                 Text(
                     text = error,
                     style = DoraiTypography.bodySmall,
-                    color = DangerAlert,
+                    color = LocalDesignColorTokens.current.error,
                 )
                 TextButton(
                     onClick = onRetry,
@@ -1354,6 +1355,8 @@ private fun ModelFetchFeedback(
 private fun OpenAICompatibleSettings(
     isCloudflare: Boolean = false,
     isNvidia: Boolean = false,
+    /** Only custom OpenAI-compatible gateways have a user-chosen name; hosted providers keep their fixed name. */
+    showDisplayName: Boolean = true,
     displayName: String = "",
     onChangeDisplayName: (String) -> Unit = {},
     /** Only the Cloudflare AI Gateway shows this — blank means the account's auto-created "default" gateway. */
@@ -1381,7 +1384,7 @@ private fun OpenAICompatibleSettings(
     onOpenAppPermissionSettings: () -> Unit = {},
 ) {
     val modelFetchErrorMessage = modelFetchErrorText ?: modelFetchError?.let { stringResource(it) }
-    if (!isCloudflare) {
+    if (!isCloudflare && showDisplayName) {
         DoraiClearableTextField(
             value = displayName,
             onValueChange = onChangeDisplayName,
@@ -1485,7 +1488,7 @@ private fun OpenAICompatibleSettings(
 
     Spacer(Modifier.height(8.dp))
 
-    val linkColor = AccentPrimary
+    val linkColor = LocalDesignColorTokens.current.primary
     val setupOllamaText = stringResource(Res.string.settings_openai_compatible_setup_ollama)
     val orOtherServiceText = stringResource(Res.string.settings_openai_compatible_or_other_service)
     val providersText = stringResource(Res.string.settings_openai_compatible_providers)
@@ -1509,10 +1512,11 @@ private fun OpenAICompatibleSettings(
         }
     }
     if (isNvidia) {
-        val linkColor = AccentPrimary
-        val annotatedNvidia = remember(linkColor) {
+        val linkColor = LocalDesignColorTokens.current.primary
+        val nvidiaPrefix = stringResource(Res.string.settings_nvidia_provider_link_prefix)
+        val annotatedNvidia = remember(linkColor, nvidiaPrefix) {
             buildAnnotatedString {
-                append("Build and deploy with NVIDIA NIM microservices at ")
+                append(nvidiaPrefix)
                 withLink(LinkAnnotation.Url(url = "https://build.nvidia.com")) {
                     withStyle(style = SpanStyle(color = linkColor)) {
                         append("build.nvidia.com")
@@ -1729,7 +1733,7 @@ private fun LiteRTSettings(
                 },
             ),
             style = DoraiTypography.bodySmall,
-            color = DangerAlert,
+            color = LocalDesignColorTokens.current.error,
         )
     }
 
@@ -1794,7 +1798,7 @@ private fun LiteRTSettings(
                 },
             ),
             style = DoraiTypography.bodySmall,
-            color = DangerAlert,
+            color = LocalDesignColorTokens.current.error,
         )
     }
 
@@ -1838,8 +1842,8 @@ private fun LocalModelCard(
             .fillMaxWidth()
             .padding(vertical = 4.dp)
             .clip(DoraiShapes.xs)
-            .background(SurfaceRaised, DoraiShapes.xs)
-            .border(BorderStroke(1.dp, BorderSoft), DoraiShapes.xs),
+            .background(LocalDesignColorTokens.current.surfaceRaised, DoraiShapes.xs)
+            .border(BorderStroke(1.dp, LocalDesignColorTokens.current.borderSoft), DoraiShapes.xs),
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(
@@ -2005,7 +2009,7 @@ private fun ConnectionStatusIndicator(status: ConnectionStatus, onOpenAppPermiss
         // Header badge already displays Connected status.
 
         ConnectionStatus.ErrorQuotaExhausted -> {
-            val warningColor = WarningAmber
+            val warningColor = LocalDesignColorTokens.current.warning
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -2046,13 +2050,13 @@ private fun ConnectionStatusIndicator(status: ConnectionStatus, onOpenAppPermiss
                     imageVector = Icons.Default.Warning,
                     contentDescription = null,
                     modifier = Modifier.size(16.dp),
-                    tint = DangerAlert,
+                    tint = LocalDesignColorTokens.current.error,
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
                     text = errorMessage,
                     style = DoraiTypography.bodySmall,
-                    color = DangerAlert,
+                    color = LocalDesignColorTokens.current.error,
                 )
             }
             if (status == ConnectionStatus.ErrorLocalNetworkDenied) {

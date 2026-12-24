@@ -1,12 +1,16 @@
 package com.dorai.ai.ui.settings
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,12 +18,16 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -49,6 +57,9 @@ import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -100,18 +111,20 @@ internal fun ModelSelection(
     var expanded by remember { mutableStateOf(false) }
     // Provider list only â€” synthetic manual entries stay out of the picker grid.
     val pickerModels = remember(models) { models.filter { !it.isManualEntry } }
+    val modelLabel = stringResource(Res.string.settings_model_label)
+    val currentModelText = currentSelectedModel?.let { it.displayName ?: it.id }.orEmpty()
     if (pickerModels.isNotEmpty()) {
         Box(
             modifier = Modifier.fillMaxWidth(),
         ) {
             DoraiOutlinedTextField(
                 modifier = Modifier.fillMaxWidth(),
-                value = currentSelectedModel?.let { it.displayName ?: it.id } ?: "",
+                value = currentModelText,
                 onValueChange = {},
                 readOnly = true,
                 label = {
                     Text(
-                        stringResource(Res.string.settings_model_label),
+                        modelLabel,
                         color = LocalDesignColorTokens.current.textPrimary,
                     )
                 },
@@ -124,12 +137,19 @@ internal fun ModelSelection(
                     )
                 },
             )
-            // Transparent overlay to capture clicks reliably on all platforms
+            // Transparent overlay to capture clicks reliably on all platforms; it carries
+            // the accessible label/state because the read-only field cannot be tapped.
             Box(
                 modifier = Modifier
                     .matchParentSize()
                     .handCursor()
-                    .clickable(role = Role.Button) { expanded = true },
+                    .semantics {
+                        contentDescription = "$modelLabel: $currentModelText"
+                        role = Role.Button
+                    }
+                    .clickable(
+                        onClickLabel = modelLabel,
+                    ) { expanded = true },
             )
         }
         if (expanded) {
@@ -201,9 +221,10 @@ internal fun ModelSelection(
                             }
                         }
                     }
-                    Row(
+                    FlowRow(
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         ModelSortOption.entries.forEach { option ->
                             FilterChip(
@@ -333,13 +354,32 @@ private fun ModelCard(model: SettingsModel, isSelected: Boolean, onClick: () -> 
     } else {
         LocalDesignColorTokens.current.textSecondary
     }
+    val selectedBorder = if (isSelected) {
+        BorderStroke(2.dp, LocalDesignColorTokens.current.primary)
+    } else {
+        BorderStroke(1.dp, LocalDesignColorTokens.current.borderSubtle)
+    }
+    val interactionSource = remember { MutableInteractionSource() }
+    val focused by interactionSource.collectIsFocusedAsState()
+    val borderStroke = if (focused) {
+        BorderStroke(2.dp, LocalDesignColorTokens.current.primary)
+    } else {
+        selectedBorder
+    }
     Box(
         modifier = Modifier
             .handCursor()
             .clip(DoraiShapes.card)
-            .clickable(role = Role.Button) { onClick() }
             .background(if (isSelected) LocalDesignColorTokens.current.surfaceRaised else LocalDesignColorTokens.current.surfaceElevated, DoraiShapes.card)
-            .border(BorderStroke(1.dp, LocalDesignColorTokens.current.borderSubtle), DoraiShapes.card),
+            .border(borderStroke, DoraiShapes.card)
+            // Selectable after fill/border so the ripple and focus state draw on top.
+            .selectable(
+                selected = isSelected,
+                interactionSource = interactionSource,
+                indication = LocalIndication.current,
+                role = Role.RadioButton,
+                onClick = { onClick() },
+            ),
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -358,6 +398,15 @@ private fun ModelCard(model: SettingsModel, isSelected: Boolean, onClick: () -> 
                         overflow = TextOverflow.Ellipsis,
                         color = primaryColor,
                         modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                if (isSelected) {
+                    Spacer(Modifier.width(8.dp))
+                    Icon(
+                        imageVector = Icons.Default.Check,
+                        contentDescription = null,
+                        tint = LocalDesignColorTokens.current.primary,
+                        modifier = Modifier.size(18.dp),
                     )
                 }
                 if (model.isFreeTier) {

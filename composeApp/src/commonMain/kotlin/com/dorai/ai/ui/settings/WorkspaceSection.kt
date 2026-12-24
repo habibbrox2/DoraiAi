@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
@@ -71,6 +72,7 @@ import com.dorai.ai.ui.rememberCopyToClipboard
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.github_mark
+import dorai.composeapp.generated.resources.settings_datetime_format
 import dorai.composeapp.generated.resources.settings_workspace_account_connected
 import dorai.composeapp.generated.resources.settings_workspace_cancel_flow
 import dorai.composeapp.generated.resources.settings_workspace_clear_selection
@@ -290,7 +292,7 @@ internal fun WorkspaceSection() {
                             }
                         }
 
-                        Row(
+                        FlowRow(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.End,
                         ) {
@@ -527,7 +529,7 @@ internal fun WorkspaceSection() {
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
                         )
-                        Row(
+                        FlowRow(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.End,
                         ) {
@@ -587,7 +589,14 @@ internal fun WorkspaceSection() {
                             Text(
                                 text = stringResource(
                                     Res.string.settings_workspace_last_sync,
-                                    "${local.day}/${local.monthNumber}/${local.year} ${local.hour.toString().padStart(2, '0')}:${local.minute.toString().padStart(2, '0')}",
+                                    stringResource(
+                                        Res.string.settings_datetime_format,
+                                        local.day.toString(),
+                                        local.monthNumber.toString(),
+                                        local.year.toString(),
+                                        local.hour.toString().padStart(2, '0'),
+                                        local.minute.toString().padStart(2, '0'),
+                                    ),
                                 ),
                                 style = DoraiTypography.bodySmall,
                                 color = colors.textSecondary,
