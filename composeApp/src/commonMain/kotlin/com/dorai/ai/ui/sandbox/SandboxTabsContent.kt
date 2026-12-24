@@ -56,6 +56,7 @@ import com.dorai.ai.ui.DoraiTypography
 import com.dorai.ai.ui.components.OperationalStatus
 import com.dorai.ai.ui.components.StatusBadge
 import com.dorai.ai.ui.handCursor
+import com.dorai.ai.ui.settings.DistroPicker
 import com.dorai.ai.ui.settings.SandboxUiState
 import com.dorai.ai.ui.settings.SettingsCard
 import com.dorai.ai.ui.settings.TerminalContent
@@ -88,6 +89,7 @@ internal fun SandboxTabsContent(
     sandboxState: SandboxUiState,
     onSetupSandbox: () -> Unit = {},
     onCancelSandbox: () -> Unit = {},
+    onSelectDistro: ((LinuxDistro) -> Unit)? = null,
     previewLines: ImmutableList<TerminalLine> = persistentListOf(),
     modifier: Modifier = Modifier,
 ) {
@@ -190,6 +192,14 @@ internal fun SandboxTabsContent(
                         modifier = Modifier.weight(1f),
                     )
                     StatusBadge(status = badgeStatus)
+                }
+
+                if (onSelectDistro != null) {
+                    DistroPicker(
+                        selected = sandboxState.distro,
+                        installed = sandboxState.installedDistros,
+                        onSelect = onSelectDistro,
+                    )
                 }
 
                 Spacer(Modifier.height(4.dp))

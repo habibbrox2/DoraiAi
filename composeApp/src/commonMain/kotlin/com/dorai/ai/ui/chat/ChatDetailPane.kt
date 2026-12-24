@@ -498,6 +498,7 @@ internal fun ChatDetailPane(
                         sandboxState = sandboxState,
                         onSetupSandbox = sandboxViewModel::onSetupSandbox,
                         onCancelSandbox = sandboxViewModel::onCancelSandbox,
+                        onSelectDistro = sandboxViewModel::onSelectDistro,
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
