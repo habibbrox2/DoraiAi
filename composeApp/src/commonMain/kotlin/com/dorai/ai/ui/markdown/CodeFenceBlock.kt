@@ -125,8 +125,10 @@ internal fun CodeFenceBlock(
                         tint = tokens.textMuted,
                     )
                     Text(
-                        text = (language?.takeIf { it.isNotBlank() }
-                            ?: stringResource(Res.string.markdown_code_label)).lowercase(),
+                        text = (
+                            language?.takeIf { it.isNotBlank() }
+                                ?: stringResource(Res.string.markdown_code_label)
+                            ).lowercase(),
                         style = DoraiTypography.labelSmall,
                         fontFamily = FontFamily.Monospace,
                         color = tokens.textMuted,
