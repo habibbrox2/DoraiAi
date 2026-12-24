@@ -57,12 +57,6 @@ import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import com.dorai.ai.workspace.WorkspaceGitStatus
 import dorai.composeapp.generated.resources.Res
-import dorai.composeapp.generated.resources.workspace_git_status_added
-import dorai.composeapp.generated.resources.workspace_git_status_conflicted
-import dorai.composeapp.generated.resources.workspace_git_status_deleted
-import dorai.composeapp.generated.resources.workspace_git_status_modified
-import dorai.composeapp.generated.resources.workspace_git_status_renamed
-import dorai.composeapp.generated.resources.workspace_git_status_untracked
 import dorai.composeapp.generated.resources.workspace_explorer_clear_search
 import dorai.composeapp.generated.resources.workspace_explorer_create_hint
 import dorai.composeapp.generated.resources.workspace_explorer_error
@@ -79,6 +73,12 @@ import dorai.composeapp.generated.resources.workspace_explorer_projects_other
 import dorai.composeapp.generated.resources.workspace_explorer_refresh
 import dorai.composeapp.generated.resources.workspace_explorer_retry
 import dorai.composeapp.generated.resources.workspace_explorer_search_placeholder
+import dorai.composeapp.generated.resources.workspace_git_status_added
+import dorai.composeapp.generated.resources.workspace_git_status_conflicted
+import dorai.composeapp.generated.resources.workspace_git_status_deleted
+import dorai.composeapp.generated.resources.workspace_git_status_modified
+import dorai.composeapp.generated.resources.workspace_git_status_renamed
+import dorai.composeapp.generated.resources.workspace_git_status_untracked
 import dorai.composeapp.generated.resources.workspace_new_project_content_description
 import dorai.composeapp.generated.resources.workspace_projects_create
 import org.jetbrains.compose.resources.stringResource

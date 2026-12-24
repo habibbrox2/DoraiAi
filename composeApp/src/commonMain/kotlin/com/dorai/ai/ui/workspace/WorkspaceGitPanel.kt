@@ -53,16 +53,12 @@ import com.dorai.ai.workspace.WorkspaceGitDiff
 import com.dorai.ai.workspace.WorkspaceGitError
 import com.dorai.ai.workspace.WorkspaceGitStatus
 import dorai.composeapp.generated.resources.Res
+import dorai.composeapp.generated.resources.action_cancel
+import dorai.composeapp.generated.resources.action_close
 import dorai.composeapp.generated.resources.workspace_git_branch
 import dorai.composeapp.generated.resources.workspace_git_changes_title
 import dorai.composeapp.generated.resources.workspace_git_diff
 import dorai.composeapp.generated.resources.workspace_git_diff_error
-import dorai.composeapp.generated.resources.workspace_git_status_added
-import dorai.composeapp.generated.resources.workspace_git_status_conflicted
-import dorai.composeapp.generated.resources.workspace_git_status_deleted
-import dorai.composeapp.generated.resources.workspace_git_status_modified
-import dorai.composeapp.generated.resources.workspace_git_status_renamed
-import dorai.composeapp.generated.resources.workspace_git_status_untracked
 import dorai.composeapp.generated.resources.workspace_git_diff_title
 import dorai.composeapp.generated.resources.workspace_git_discard
 import dorai.composeapp.generated.resources.workspace_git_discard_message
@@ -75,10 +71,14 @@ import dorai.composeapp.generated.resources.workspace_git_no_project
 import dorai.composeapp.generated.resources.workspace_git_not_repository
 import dorai.composeapp.generated.resources.workspace_git_stage
 import dorai.composeapp.generated.resources.workspace_git_staged
+import dorai.composeapp.generated.resources.workspace_git_status_added
+import dorai.composeapp.generated.resources.workspace_git_status_conflicted
+import dorai.composeapp.generated.resources.workspace_git_status_deleted
+import dorai.composeapp.generated.resources.workspace_git_status_modified
+import dorai.composeapp.generated.resources.workspace_git_status_renamed
+import dorai.composeapp.generated.resources.workspace_git_status_untracked
 import dorai.composeapp.generated.resources.workspace_git_unstage
 import dorai.composeapp.generated.resources.workspace_git_unstaged
-import dorai.composeapp.generated.resources.action_cancel
-import dorai.composeapp.generated.resources.action_close
 import org.jetbrains.compose.resources.stringResource
 
 /**

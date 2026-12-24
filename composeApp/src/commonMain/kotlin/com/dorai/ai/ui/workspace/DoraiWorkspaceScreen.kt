@@ -21,11 +21,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
@@ -39,15 +39,16 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.rememberDrawerState
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -55,8 +56,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.persistentListOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -69,20 +68,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dorai.ai.PlatformBackHandler
 import com.dorai.ai.theme.engine.doraiEdgeStyle
 import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.LocalDoraiColors
+import com.dorai.ai.ui.DoraiShapes
 import com.dorai.ai.ui.adaptive.DoraiAdaptiveDefaults
 import com.dorai.ai.ui.adaptive.LocalDoraiWindowWidthClass
-import com.dorai.ai.ui.DoraiShapes
-import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.components.v2.DoraiPillTabs
 import com.dorai.ai.ui.components.v2.DoraiStatusBadge
+import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.settings.SettingsConfirmationDialog
 import com.dorai.ai.workspace.WorkspaceAgents
 import com.dorai.ai.workspace.WorkspaceTerminalSession
 import dorai.composeapp.generated.resources.Res
-import com.dorai.ai.PlatformBackHandler
 import dorai.composeapp.generated.resources.home_cancel_sandbox
 import dorai.composeapp.generated.resources.workspace_agents_section_subtitle
 import dorai.composeapp.generated.resources.workspace_agents_section_title
@@ -95,9 +94,9 @@ import dorai.composeapp.generated.resources.workspace_last_updated
 import dorai.composeapp.generated.resources.workspace_new_project
 import dorai.composeapp.generated.resources.workspace_open_with
 import dorai.composeapp.generated.resources.workspace_project_more_options
+import dorai.composeapp.generated.resources.workspace_projects_cancel_rename
 import dorai.composeapp.generated.resources.workspace_projects_delete_confirm
 import dorai.composeapp.generated.resources.workspace_projects_delete_confirm_btn
-import dorai.composeapp.generated.resources.workspace_projects_cancel_rename
 import dorai.composeapp.generated.resources.workspace_projects_delete_title
 import dorai.composeapp.generated.resources.workspace_projects_empty
 import dorai.composeapp.generated.resources.workspace_projects_new_placeholder
@@ -107,12 +106,14 @@ import dorai.composeapp.generated.resources.workspace_projects_rename_title
 import dorai.composeapp.generated.resources.workspace_ready_desc
 import dorai.composeapp.generated.resources.workspace_ready_title
 import dorai.composeapp.generated.resources.workspace_sandbox_install_action
-import dorai.composeapp.generated.resources.workspace_session_close_content_description
-import dorai.composeapp.generated.resources.workspace_session_new_content_description
 import dorai.composeapp.generated.resources.workspace_sandbox_not_installed_title
 import dorai.composeapp.generated.resources.workspace_sandbox_not_ready_badge
 import dorai.composeapp.generated.resources.workspace_sandbox_ready_badge
+import dorai.composeapp.generated.resources.workspace_session_close_content_description
+import dorai.composeapp.generated.resources.workspace_session_new_content_description
 import dorai.composeapp.generated.resources.workspace_session_shell
+import dorai.composeapp.generated.resources.workspace_setup_agents_description
+import dorai.composeapp.generated.resources.workspace_setup_agents_title
 import dorai.composeapp.generated.resources.workspace_setup_desc
 import dorai.composeapp.generated.resources.workspace_setup_failed_desc
 import dorai.composeapp.generated.resources.workspace_setup_failed_title
@@ -121,8 +122,6 @@ import dorai.composeapp.generated.resources.workspace_setup_retry
 import dorai.composeapp.generated.resources.workspace_setup_step_1
 import dorai.composeapp.generated.resources.workspace_setup_step_2
 import dorai.composeapp.generated.resources.workspace_setup_step_3
-import dorai.composeapp.generated.resources.workspace_setup_agents_description
-import dorai.composeapp.generated.resources.workspace_setup_agents_title
 import dorai.composeapp.generated.resources.workspace_step_base_packages
 import dorai.composeapp.generated.resources.workspace_step_configure
 import dorai.composeapp.generated.resources.workspace_step_download
@@ -133,6 +132,8 @@ import dorai.composeapp.generated.resources.workspace_tab_git
 import dorai.composeapp.generated.resources.workspace_tab_terminal
 import dorai.composeapp.generated.resources.workspace_terminal_unavailable
 import dorai.composeapp.generated.resources.workspace_v2_setup_title
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -249,6 +250,15 @@ fun DoraiWorkspaceScreen(
                 onLaunchAgentSelected = onLaunchAgentSelected,
                 onInstallAgent = onInstallAgent,
                 sandboxSlot = sandboxSlot,
+                onRequestRenameProject = { proj ->
+                    projectToRename = proj
+                    newProjectName = proj.name
+                    showProjectRenameConfirm = true
+                },
+                onRequestDeleteProject = { proj ->
+                    projectToDelete = proj
+                    showProjectDeleteConfirm = true
+                },
             )
         } else {
             ActiveProjectView(
@@ -396,12 +406,16 @@ private fun WorkspaceSetupView(
                             Res.string.workspace_step_download,
                             ((installProgress ?: 0f) * 100f).toInt().coerceIn(0, 100),
                         )
+
                         com.dorai.ai.workspace.WorkspaceStep.Extract ->
                             stringResource(Res.string.workspace_step_extract)
+
                         com.dorai.ai.workspace.WorkspaceStep.Configure ->
                             stringResource(Res.string.workspace_step_configure)
+
                         com.dorai.ai.workspace.WorkspaceStep.BasePackages ->
                             stringResource(Res.string.workspace_step_base_packages)
+
                         com.dorai.ai.workspace.WorkspaceStep.Agent ->
                             stringResource(Res.string.workspace_step_install_agent, "agent")
                     }
@@ -568,6 +582,8 @@ private fun WorkspaceProjectsView(
     onLaunchAgentSelected: (String?) -> Unit = {},
     onInstallAgent: (String) -> Unit = {},
     sandboxSlot: (@Composable () -> Unit)? = null,
+    onRequestRenameProject: (WorkspaceProjectItem) -> Unit = {},
+    onRequestDeleteProject: (WorkspaceProjectItem) -> Unit = {},
 ) {
     val colors = LocalDoraiColors.current
     val scrollState = rememberScrollState()
@@ -760,17 +776,14 @@ private fun WorkspaceProjectsView(
                     text = { Text(text = stringResource(Res.string.workspace_projects_rename_title)) },
                     onClick = {
                         showProjectMenu = false
-                        projectToRename = proj
-                        newProjectName = proj.name
-                        showProjectRenameConfirm = true
+                        onRequestRenameProject(proj)
                     },
                 )
                 DropdownMenuItem(
                     text = { Text(text = stringResource(Res.string.workspace_projects_delete_title)) },
                     onClick = {
                         showProjectMenu = false
-                        projectToDelete = proj
-                        showProjectDeleteConfirm = true
+                        onRequestDeleteProject(proj)
                     },
                 )
             }
