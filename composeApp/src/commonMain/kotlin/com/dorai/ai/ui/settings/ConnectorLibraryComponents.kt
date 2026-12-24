@@ -38,6 +38,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -93,6 +95,7 @@ internal fun SettingsSectionHeader(
                 style = DoraiTypography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = LocalDesignColorTokens.current.textPrimary,
+                modifier = Modifier.semantics { heading() },
             )
             if (count != null) {
                 Spacer(Modifier.width(8.dp))
@@ -326,8 +329,6 @@ internal fun ConnectorDiscoverRow(
         modifier = modifier
             .fillMaxWidth()
             .clip(SettingsShapes.row)
-            .clickable(enabled = !isAdded && !isConnecting, role = Role.Button, onClick = onAdd)
-            .handCursor()
             .padding(horizontal = 12.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -349,7 +350,7 @@ internal fun ConnectorDiscoverRow(
                 color = LocalDesignColorTokens.current.textSecondary,
                 maxLines = if (expanded) Int.MAX_VALUE else 2,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.clickable { expanded = !expanded },
+                modifier = Modifier.clickable(role = Role.Button) { expanded = !expanded }.handCursor(),
             )
             Spacer(Modifier.size(4.dp))
             Text(
@@ -377,7 +378,7 @@ internal fun ConnectorDiscoverRow(
                 onClick = onAdd,
                 shape = RoundedCornerShape(20.dp),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                modifier = Modifier.defaultMinSize(minHeight = 36.dp).handCursor(),
+                modifier = Modifier.defaultMinSize(minHeight = 48.dp).handCursor(),
                 border = BorderStroke(1.dp, LocalDesignColorTokens.current.accentPrimary),
             ) {
                 Icon(

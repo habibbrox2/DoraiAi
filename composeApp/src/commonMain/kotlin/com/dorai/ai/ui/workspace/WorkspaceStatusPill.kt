@@ -22,13 +22,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dorai.ai.ui.CardFill
 import com.dorai.ai.ui.DoraiBorders
 import com.dorai.ai.ui.DoraiTypography
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import dorai.composeapp.generated.resources.Res
+import dorai.composeapp.generated.resources.workspace_status_failed
+import dorai.composeapp.generated.resources.workspace_status_idle
 import dorai.composeapp.generated.resources.workspace_status_label
+import dorai.composeapp.generated.resources.workspace_status_running
+import dorai.composeapp.generated.resources.workspace_status_success
+import dorai.composeapp.generated.resources.workspace_status_warning
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -72,6 +78,8 @@ fun WorkspaceStatusPill(
                 style = DoraiTypography.labelSmall,
                 color = color,
                 fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -129,7 +137,16 @@ fun BuildProgressBlock(
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f),
                 )
-                WorkspaceStatusPill(label = kind.name.lowercase().replaceFirstChar { it.uppercase() }, kind = kind)
+                val statusLabel = stringResource(
+                    when (kind) {
+                        WorkspaceStatusKind.Idle -> Res.string.workspace_status_idle
+                        WorkspaceStatusKind.Running -> Res.string.workspace_status_running
+                        WorkspaceStatusKind.Success -> Res.string.workspace_status_success
+                        WorkspaceStatusKind.Warning -> Res.string.workspace_status_warning
+                        WorkspaceStatusKind.Failed -> Res.string.workspace_status_failed
+                    },
+                )
+                WorkspaceStatusPill(label = statusLabel, kind = kind)
             }
             if (subtitle != null) {
                 Text(

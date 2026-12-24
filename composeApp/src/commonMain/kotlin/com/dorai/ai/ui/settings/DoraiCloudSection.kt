@@ -12,10 +12,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.CloudQueue
@@ -44,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalInspectionMode
@@ -79,6 +84,8 @@ import dorai.composeapp.generated.resources.settings_dorai_cloud_email_label
 import dorai.composeapp.generated.resources.settings_dorai_cloud_oauth_failed
 import dorai.composeapp.generated.resources.settings_dorai_cloud_or_email
 import dorai.composeapp.generated.resources.settings_dorai_cloud_password_label
+import dorai.composeapp.generated.resources.settings_dorai_cloud_password_min_length
+import dorai.composeapp.generated.resources.settings_dorai_cloud_password_mismatch
 import dorai.composeapp.generated.resources.settings_dorai_cloud_profile
 import dorai.composeapp.generated.resources.settings_dorai_cloud_provider_facebook
 import dorai.composeapp.generated.resources.settings_dorai_cloud_provider_github
@@ -98,6 +105,7 @@ import dorai.composeapp.generated.resources.settings_dorai_cloud_sync_descriptio
 import dorai.composeapp.generated.resources.settings_dorai_cloud_sync_disabled
 import dorai.composeapp.generated.resources.settings_dorai_cloud_sync_enabled
 import dorai.composeapp.generated.resources.settings_dorai_cloud_sync_passphrase
+import dorai.composeapp.generated.resources.settings_dorai_cloud_sync_passphrase_min
 import dorai.composeapp.generated.resources.settings_dorai_cloud_sync_title
 import dorai.composeapp.generated.resources.settings_dorai_cloud_title
 import dorai.composeapp.generated.resources.settings_dorai_cloud_usage
@@ -133,7 +141,11 @@ private enum class CloudSocialProvider(val id: String) {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DoraiCloudSection(modifier: Modifier = Modifier) {
+fun DoraiCloudSection(
+    modifier: Modifier = Modifier,
+    /** Routes Local-only-storage changes through Settings state so the top Account switch stays in sync. */
+    onLocalOnlyStorageChange: ((Boolean) -> Unit)? = null,
+) {
     val appSettings: AppSettings = koinInject()
     val inspectionMode = LocalInspectionMode.current
     // Screenshot tests run without a DataRepository in their Koin graph, so the
@@ -160,8 +172,11 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
     var showEmailSignUp by remember { mutableStateOf(false) }
     var confirmPassword by remember { mutableStateOf("") }
     var syncPassphrase by remember { mutableStateOf("") }
+    var showSyncPassphrase by remember { mutableStateOf(false) }
+    var syncPassphraseError by remember { mutableStateOf(false) }
     var syncEnabled by remember { mutableStateOf(!appSettings.isLocalOnlyStorage()) }
     var syncStatus by remember { mutableStateOf<SyncOutcome?>(null) }
+    val updateLocalOnlyStorage: (Boolean) -> Unit = onLocalOnlyStorageChange ?: { appSettings.setLocalOnlyStorage(it) }
 
     val httpClient = remember { httpClient { } }
     val authClient = remember { DoraiFirebaseAuth() }
@@ -183,8 +198,8 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
 
     val oauthFailedMessage = stringResource(Res.string.settings_dorai_cloud_oauth_failed)
     val signInFailedMessage = stringResource(Res.string.settings_dorai_cloud_sign_in_failed)
+    val mismatchMessage = stringResource(Res.string.settings_dorai_cloud_password_mismatch)
     val providerSignInFailedMessage = stringResource(Res.string.settings_dorai_cloud_provider_sign_in_failed)
-    val syncPassphraseRequiredMessage = stringResource(Res.string.settings_dorai_cloud_sync_passphrase)
 
     fun clearError() {
         errorMessage = null
@@ -531,13 +546,16 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
                             onCheckedChange = { enabled ->
                                 if (!enabled) {
                                     syncEnabled = false
-                                    appSettings.setLocalOnlyStorage(true)
+                                    updateLocalOnlyStorage(true)
                                 } else if (syncPassphrase.length >= 8) {
+                                    syncPassphraseError = false
+                                    appSettings.setDoraiCloudSyncPassphrase(activeSession.userId, syncPassphrase)
                                     syncEnabled = true
-                                    appSettings.setLocalOnlyStorage(false)
+                                    updateLocalOnlyStorage(false)
                                     syncIfEnabled(activeSession)
                                 } else {
-                                    showError(syncPassphraseRequiredMessage)
+                                    // Inline next to the field instead of a card-top banner with a dead Retry.
+                                    syncPassphraseError = true
                                 }
                             },
                         )
@@ -552,13 +570,54 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
                         value = syncPassphrase,
                         onValueChange = {
                             syncPassphrase = it
-                            if (it.length >= 8) appSettings.setDoraiCloudSyncPassphrase(activeSession.userId, it)
+                            if (it.length >= 8) syncPassphraseError = false
                         },
                         label = { Text(stringResource(Res.string.settings_dorai_cloud_sync_passphrase)) },
                         singleLine = true,
-                        visualTransformation = PasswordVisualTransformation(),
+                        isError = syncPassphraseError,
+                        supportingText = if (syncPassphraseError) {
+                            { Text(stringResource(Res.string.settings_dorai_cloud_sync_passphrase_min)) }
+                        } else {
+                            null
+                        },
+                        visualTransformation = if (showSyncPassphrase) {
+                            VisualTransformation.None
+                        } else {
+                            PasswordVisualTransformation()
+                        },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                        modifier = Modifier.fillMaxWidth(),
+                        trailingIcon = {
+                            IconButton(
+                                onClick = { showSyncPassphrase = !showSyncPassphrase },
+                                modifier = Modifier.defaultMinSize(
+                                    minWidth = SettingsSpacing.minTouchTarget,
+                                    minHeight = SettingsSpacing.minTouchTarget,
+                                ),
+                            ) {
+                                Icon(
+                                    imageVector = if (showSyncPassphrase) {
+                                        Icons.Default.VisibilityOff
+                                    } else {
+                                        Icons.Default.Visibility
+                                    },
+                                    contentDescription = stringResource(
+                                        if (showSyncPassphrase) {
+                                            Res.string.sp_hide_password
+                                        } else {
+                                            Res.string.sp_show_password
+                                        },
+                                    ),
+                                )
+                            }
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .onFocusChanged { focusState ->
+                                // Persist on focus loss (or when sync is enabled), not on every keystroke.
+                                if (!focusState.isFocused && syncPassphrase.length >= 8) {
+                                    appSettings.setDoraiCloudSyncPassphrase(activeSession.userId, syncPassphrase)
+                                }
+                            },
                     )
                     if (syncStatus == SyncOutcome.Conflict || appSettings.isDoraiCloudSyncNeedsResolution(activeSession.userId)) {
                         Spacer(Modifier.height(SettingsSpacing.xxs))
@@ -599,20 +658,25 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
 
     if (showEmailSignIn || showEmailSignUp) {
         val registrationMode = showEmailSignUp
+        val dismissEmailSheet = {
+            showEmailSignIn = false
+            showEmailSignUp = false
+            password = ""
+            confirmPassword = ""
+            showPassword = false
+            clearError()
+        }
         ModalBottomSheet(
-            onDismissRequest = {
-                showEmailSignIn = false
-                showEmailSignUp = false
-                password = ""
-                confirmPassword = ""
-                showPassword = false
-                clearError()
-            },
+            onDismissRequest = dismissEmailSheet,
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         ) {
             Column(
                 modifier = Modifier
+                    .settingsSheetKeys(dismissEmailSheet)
                     .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .imePadding()
+                    .navigationBarsPadding()
                     .padding(horizontal = SettingsSpacing.lg, vertical = SettingsSpacing.md),
                 verticalArrangement = Arrangement.spacedBy(SettingsSpacing.md),
             ) {
@@ -630,24 +694,20 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                if (registrationMode) {
-                    OutlinedTextField(
-                        value = confirmPassword,
-                        onValueChange = { confirmPassword = it },
-                        label = { Text(stringResource(Res.string.settings_dorai_cloud_confirm_password_label)) },
-                        singleLine = true,
-                        enabled = !isBusy,
-                        visualTransformation = PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
+                val passwordTooShort = registrationMode && password.isNotEmpty() && password.length < 6
+                val passwordsMismatch = registrationMode && confirmPassword.isNotEmpty() && password != confirmPassword
                 OutlinedTextField(
                     value = password,
                     onValueChange = { password = it },
                     label = { Text(stringResource(Res.string.settings_dorai_cloud_password_label)) },
                     singleLine = true,
                     enabled = !isBusy,
+                    isError = passwordTooShort,
+                    supportingText = if (passwordTooShort) {
+                        { Text(stringResource(Res.string.settings_dorai_cloud_password_min_length)) }
+                    } else {
+                        null
+                    },
                     visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     trailingIcon = {
@@ -668,10 +728,29 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
                     },
                     modifier = Modifier.fillMaxWidth(),
                 )
+                if (registrationMode) {
+                    OutlinedTextField(
+                        value = confirmPassword,
+                        onValueChange = { confirmPassword = it },
+                        label = { Text(stringResource(Res.string.settings_dorai_cloud_confirm_password_label)) },
+                        singleLine = true,
+                        enabled = !isBusy,
+                        isError = passwordsMismatch,
+                        supportingText = if (passwordsMismatch) {
+                            { Text(stringResource(Res.string.settings_dorai_cloud_password_mismatch)) }
+                        } else {
+                            null
+                        },
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
                 if (!errorMessage.isNullOrBlank()) {
+                    // Validation failures have no retry; only network/auth failures do.
                     SettingsErrorState(
                         message = errorMessage.orEmpty(),
-                        onRetry = ::clearError,
+                        onRetry = if (registrationMode) null else ::clearError,
                     )
                 }
                 Button(
@@ -680,7 +759,7 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
                         clearError()
                         scope.launch {
                             if (registrationMode && password != confirmPassword) {
-                                showError(signInFailedMessage)
+                                showError(mismatchMessage)
                                 isBusy = false
                                 return@launch
                             }
@@ -706,7 +785,8 @@ fun DoraiCloudSection(modifier: Modifier = Modifier) {
                             isBusy = false
                         }
                     },
-                    enabled = !isBusy && email.contains('@') && password.length >= 6,
+                    enabled = !isBusy && email.contains('@') && password.length >= 6 &&
+                        (!registrationMode || password == confirmPassword),
                     modifier = Modifier
                         .fillMaxWidth()
                         .defaultMinSize(minHeight = SettingsSpacing.minTouchTarget)

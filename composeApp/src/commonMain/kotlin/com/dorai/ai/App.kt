@@ -272,12 +272,14 @@ private fun AppContent(
                         runningCount = if (chatUiState.isLoading) 1 else 0,
                         waitingApprovalCount = chatUiState.pendingToolConfirmations.size,
                         currentModelName = currentModelName,
+                        isAutoModel =
+                        activeService?.serviceName == com.dorai.ai.data.KeylessFreeTierFallback.DISPLAY_NAME,
                         isModelLocal = isModelLocal,
                         isSandboxRunning = sandboxState.sandboxReady,
                         isSandboxStarting = sandboxState.isWorking,
                         recentChats = chatUiState.savedConversations.take(3).map {
                             // null snippet → localized "Updated recently" placeholder
-                            HomeChatSummary(it.id, it.title)
+                            HomeChatSummary(it.id, it.title, updatedAt = it.updatedAt)
                         },
                     )
                 }

@@ -40,7 +40,9 @@ import androidx.compose.ui.unit.dp
 import com.dorai.ai.data.HeartbeatLogEntry
 import com.dorai.ai.data.MemoryEntry
 import com.dorai.ai.data.ScheduledTask
+import com.dorai.ai.data.TaskStatus
 import com.dorai.ai.data.TaskTrigger
+import com.dorai.ai.isPlatformMobile
 import com.dorai.ai.ui.AccentPrimary
 import com.dorai.ai.ui.DangerAlert
 import com.dorai.ai.ui.DoraiOutlinedTextField
@@ -50,6 +52,7 @@ import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.icons.Replay
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import dorai.composeapp.generated.resources.Res
+import dorai.composeapp.generated.resources.action_delete
 import dorai.composeapp.generated.resources.default_soul
 import dorai.composeapp.generated.resources.execution_log_status_fail
 import dorai.composeapp.generated.resources.execution_log_status_ok
@@ -61,6 +64,8 @@ import dorai.composeapp.generated.resources.settings_heartbeat_recent
 import dorai.composeapp.generated.resources.settings_memories
 import dorai.composeapp.generated.resources.settings_memories_all_title
 import dorai.composeapp.generated.resources.settings_memories_delete
+import dorai.composeapp.generated.resources.settings_memories_delete_confirm
+import dorai.composeapp.generated.resources.settings_memories_delete_title
 import dorai.composeapp.generated.resources.settings_memories_description
 import dorai.composeapp.generated.resources.settings_memories_edit_cancel
 import dorai.composeapp.generated.resources.settings_memories_edit_save
@@ -73,6 +78,8 @@ import dorai.composeapp.generated.resources.settings_memory_instructions_placeho
 import dorai.composeapp.generated.resources.settings_memory_instructions_save
 import dorai.composeapp.generated.resources.settings_scheduled_tasks
 import dorai.composeapp.generated.resources.settings_scheduled_tasks_cancel
+import dorai.composeapp.generated.resources.settings_scheduled_tasks_delete_confirm
+import dorai.composeapp.generated.resources.settings_scheduled_tasks_delete_title
 import dorai.composeapp.generated.resources.settings_scheduled_tasks_description
 import dorai.composeapp.generated.resources.settings_scheduled_tasks_empty
 import dorai.composeapp.generated.resources.settings_soul
@@ -81,6 +88,7 @@ import dorai.composeapp.generated.resources.settings_soul_reset
 import dorai.composeapp.generated.resources.settings_soul_reset_cancel
 import dorai.composeapp.generated.resources.settings_soul_reset_confirm
 import dorai.composeapp.generated.resources.settings_soul_save
+import dorai.composeapp.generated.resources.settings_task_datetime_format
 import dorai.composeapp.generated.resources.settings_task_details_consecutive_failures
 import dorai.composeapp.generated.resources.settings_task_details_created
 import dorai.composeapp.generated.resources.settings_task_details_last_result
@@ -92,6 +100,12 @@ import dorai.composeapp.generated.resources.settings_task_details_schedule
 import dorai.composeapp.generated.resources.settings_task_details_scheduled_for
 import dorai.composeapp.generated.resources.settings_task_details_status
 import dorai.composeapp.generated.resources.settings_task_details_trigger
+import dorai.composeapp.generated.resources.settings_task_schedule_cron_fallback
+import dorai.composeapp.generated.resources.settings_task_status_completed
+import dorai.composeapp.generated.resources.settings_task_status_pending
+import dorai.composeapp.generated.resources.settings_task_trigger_cron
+import dorai.composeapp.generated.resources.settings_task_trigger_heartbeat
+import dorai.composeapp.generated.resources.settings_task_trigger_time
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.datetime.toLocalDateTime
@@ -160,18 +174,20 @@ internal fun AgentContent(uiState: SettingsUiState, actions: SettingsActions) {
                     onRefresh = actions.onRefreshHeartbeat,
                 )
             }
-            FirebaseAlertsCard(
-                enabled = uiState.isFirebaseAlertsEnabled,
-                onToggleEnabled = actions.onToggleFirebaseAlerts,
-                deviceToken = uiState.fcmDeviceToken,
-                projectId = uiState.firebaseProjectId,
-                apiKey = uiState.firebaseApiKey,
-                onChangeProjectId = actions.onChangeFirebaseProjectId,
-                onChangeApiKey = actions.onChangeFirebaseApiKey,
-                onSendTestAlert = actions.onSendTestAlert,
-                isSending = uiState.isSendingTestAlert,
-                testResult = uiState.testAlertResult,
-            )
+            if (isPlatformMobile) {
+                FirebaseAlertsCard(
+                    enabled = uiState.isFirebaseAlertsEnabled,
+                    onToggleEnabled = actions.onToggleFirebaseAlerts,
+                    deviceToken = uiState.fcmDeviceToken,
+                    projectId = uiState.firebaseProjectId,
+                    apiKey = uiState.firebaseApiKey,
+                    onChangeProjectId = actions.onChangeFirebaseProjectId,
+                    onChangeApiKey = actions.onChangeFirebaseApiKey,
+                    onSendTestAlert = actions.onSendTestAlert,
+                    isSending = uiState.isSendingTestAlert,
+                    testResult = uiState.testAlertResult,
+                )
+            }
             if (uiState.showEmailToggle) {
                 SettingsCard {
                     EmailSection(
@@ -301,30 +317,17 @@ private fun SoulEditor(
     }
 
     if (showResetDialog) {
-        AlertDialog(
-            onDismissRequest = { showResetDialog = false },
-            title = { Text(stringResource(Res.string.settings_soul_reset)) },
-            text = { Text(stringResource(Res.string.settings_soul_reset_confirm)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showResetDialog = false
-                        onSaveSoul("")
-                        editedText = localizedDefault
-                    },
-                    modifier = Modifier.handCursor(),
-                ) {
-                    Text(stringResource(Res.string.settings_soul_reset))
-                }
+        SettingsConfirmationDialog(
+            title = stringResource(Res.string.settings_soul_reset),
+            message = stringResource(Res.string.settings_soul_reset_confirm),
+            confirmLabel = stringResource(Res.string.settings_soul_reset),
+            dismissLabel = stringResource(Res.string.settings_soul_reset_cancel),
+            onConfirm = {
+                showResetDialog = false
+                onSaveSoul("")
+                editedText = localizedDefault
             },
-            dismissButton = {
-                TextButton(
-                    onClick = { showResetDialog = false },
-                    modifier = Modifier.handCursor(),
-                ) {
-                    Text(stringResource(Res.string.settings_soul_reset_cancel))
-                }
-            },
+            onDismiss = { showResetDialog = false },
         )
     }
 }
@@ -408,6 +411,8 @@ private fun MemoryList(
 ) {
     var showAllDialog by remember { mutableStateOf(false) }
     var editingMemory by remember { mutableStateOf<MemoryEntry?>(null) }
+    var showMemoryDeleteConfirm by remember { mutableStateOf(false) }
+    var memoryToDelete by remember { mutableStateOf<String?>(null) }
 
     val sortedMemories = remember(memories) {
         memories.sortedByDescending { it.updatedAt }.toImmutableList()
@@ -433,7 +438,10 @@ private fun MemoryList(
                     SettingsListItem(
                         title = memory.key,
                         subtitle = memory.content,
-                        onDelete = { onDeleteMemory(memory.key) },
+                        onDelete = {
+                            memoryToDelete = memory.key
+                            showMemoryDeleteConfirm = true
+                        },
                         deleteContentDescription = stringResource(Res.string.settings_memories_delete),
                         subtitleMaxLines = 3,
                         onClick = { editingMemory = memory },
@@ -471,6 +479,23 @@ private fun MemoryList(
             },
         )
     }
+
+    if (showMemoryDeleteConfirm) {
+        SettingsConfirmationDialog(
+            title = stringResource(Res.string.settings_memories_delete_title),
+            message = stringResource(Res.string.settings_memories_delete_confirm),
+            confirmLabel = stringResource(Res.string.action_delete),
+            onConfirm = {
+                showMemoryDeleteConfirm = false
+                memoryToDelete?.let { onDeleteMemory(it) }
+                memoryToDelete = null
+            },
+            onDismiss = {
+                showMemoryDeleteConfirm = false
+                memoryToDelete = null
+            },
+        )
+    }
 }
 
 @Composable
@@ -480,6 +505,8 @@ private fun AllMemoriesSheet(
     onDeleteMemory: (String) -> Unit,
     onEditMemory: (MemoryEntry) -> Unit,
 ) {
+    var showMemoryDeleteConfirm by remember { mutableStateOf(false) }
+    var memoryToDelete by remember { mutableStateOf<String?>(null) }
     val deleteContentDescription = stringResource(Res.string.settings_memories_delete)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -487,6 +514,7 @@ private fun AllMemoriesSheet(
     ) {
         Column(
             modifier = Modifier
+                .settingsSheetKeys(onDismiss)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -501,7 +529,10 @@ private fun AllMemoriesSheet(
                 SettingsListItem(
                     title = memory.key,
                     subtitle = memory.content,
-                    onDelete = { onDeleteMemory(memory.key) },
+                    onDelete = {
+                        memoryToDelete = memory.key
+                        showMemoryDeleteConfirm = true
+                    },
                     deleteContentDescription = deleteContentDescription,
                     subtitleMaxLines = 3,
                     onClick = { onEditMemory(memory) },
@@ -509,6 +540,23 @@ private fun AllMemoriesSheet(
                 Spacer(Modifier.height(8.dp))
             }
             Spacer(Modifier.height(8.dp))
+        }
+
+        if (showMemoryDeleteConfirm) {
+            SettingsConfirmationDialog(
+                title = stringResource(Res.string.settings_memories_delete_title),
+                message = stringResource(Res.string.settings_memories_delete_confirm),
+                confirmLabel = stringResource(Res.string.action_delete),
+                onConfirm = {
+                    showMemoryDeleteConfirm = false
+                    memoryToDelete?.let { onDeleteMemory(it) }
+                    memoryToDelete = null
+                },
+                onDismiss = {
+                    showMemoryDeleteConfirm = false
+                    memoryToDelete = null
+                },
+            )
         }
     }
 }
@@ -528,6 +576,7 @@ private fun EditMemorySheet(
     ) {
         Column(
             modifier = Modifier
+                .settingsSheetKeys(onDismiss)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -585,6 +634,8 @@ private fun ScheduledTaskList(
     onToggleScheduling: (Boolean) -> Unit,
 ) {
     var selectedTaskId by remember { mutableStateOf<String?>(null) }
+    var showTaskDeleteConfirm by remember { mutableStateOf(false) }
+    var taskToDelete by remember { mutableStateOf<String?>(null) }
 
     Column(modifier = Modifier.fillMaxWidth()) {
         ToggleableHeadline(
@@ -603,21 +654,26 @@ private fun ScheduledTaskList(
                 )
             } else {
                 tasks.forEach { task ->
+                    val statusLabel = taskStatusLabel(task.status)
                     val subtitle = when (task.trigger) {
-                        TaskTrigger.HEARTBEAT -> "${task.status} - $onEveryHeartbeat"
+                        TaskTrigger.HEARTBEAT -> "$statusLabel - $onEveryHeartbeat"
 
                         TaskTrigger.CRON -> {
-                            val cronDesc = task.cron?.let { describeCron(it) } ?: "cron"
-                            "${task.status} - $cronDesc"
+                            val cronDesc = task.cron?.let { describeCron(it) }
+                                ?: stringResource(Res.string.settings_task_schedule_cron_fallback)
+                            "$statusLabel - $cronDesc"
                         }
 
-                        TaskTrigger.TIME -> "${task.status} - ${formatTaskInstant(task.scheduledAtEpochMs)}"
+                        TaskTrigger.TIME -> "$statusLabel - ${formatTaskInstant(task.scheduledAtEpochMs)}"
                     }
                     SettingsListItem(
                         title = task.description,
                         subtitle = subtitle,
                         onClick = { selectedTaskId = task.id },
-                        onDelete = { onCancelTask(task.id) },
+                        onDelete = {
+                            taskToDelete = task.id
+                            showTaskDeleteConfirm = true
+                        },
                         deleteContentDescription = stringResource(Res.string.settings_scheduled_tasks_cancel),
                     )
                     Spacer(Modifier.height(8.dp))
@@ -634,6 +690,23 @@ private fun ScheduledTaskList(
             onDismiss = { selectedTaskId = null },
         )
     }
+
+    if (showTaskDeleteConfirm) {
+        SettingsConfirmationDialog(
+            title = stringResource(Res.string.settings_scheduled_tasks_delete_title),
+            message = stringResource(Res.string.settings_scheduled_tasks_delete_confirm),
+            confirmLabel = stringResource(Res.string.action_delete),
+            onConfirm = {
+                showTaskDeleteConfirm = false
+                taskToDelete?.let { onCancelTask(it) }
+                taskToDelete = null
+            },
+            onDismiss = {
+                showTaskDeleteConfirm = false
+                taskToDelete = null
+            },
+        )
+    }
 }
 
 @Composable
@@ -648,6 +721,7 @@ private fun TaskDetailsSheet(
     ) {
         Column(
             modifier = Modifier
+                .settingsSheetKeys(onDismiss)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -661,11 +735,11 @@ private fun TaskDetailsSheet(
 
             TaskDetailRow(
                 label = stringResource(Res.string.settings_task_details_trigger),
-                value = task.trigger.name,
+                value = taskTriggerLabel(task.trigger),
             )
             TaskDetailRow(
                 label = stringResource(Res.string.settings_task_details_status),
-                value = task.status.name,
+                value = taskStatusLabel(task.status),
             )
             when (task.trigger) {
                 TaskTrigger.TIME -> TaskDetailRow(
@@ -676,7 +750,8 @@ private fun TaskDetailsSheet(
                 TaskTrigger.CRON -> {
                     TaskDetailRow(
                         label = stringResource(Res.string.settings_task_details_schedule),
-                        value = task.cron?.let { describeCron(it) } ?: "cron",
+                        value = task.cron?.let { describeCron(it) }
+                            ?: stringResource(Res.string.settings_task_schedule_cron_fallback),
                     )
                     TaskDetailRow(
                         label = stringResource(Res.string.settings_task_details_next_run),
@@ -811,9 +886,34 @@ private fun EmptyLogText(text: String) {
     )
 }
 
+@Composable
+private fun taskTriggerLabel(trigger: TaskTrigger): String = stringResource(
+    when (trigger) {
+        TaskTrigger.TIME -> Res.string.settings_task_trigger_time
+        TaskTrigger.CRON -> Res.string.settings_task_trigger_cron
+        TaskTrigger.HEARTBEAT -> Res.string.settings_task_trigger_heartbeat
+    },
+)
+
+@Composable
+private fun taskStatusLabel(status: TaskStatus): String = stringResource(
+    when (status) {
+        TaskStatus.PENDING -> Res.string.settings_task_status_pending
+        TaskStatus.COMPLETED -> Res.string.settings_task_status_completed
+    },
+)
+
+@Composable
 private fun formatTaskInstant(epochMs: Long): String {
     if (epochMs <= 0L) return "—"
     val instant = kotlinx.datetime.Instant.fromEpochMilliseconds(epochMs)
     val local = instant.toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault())
-    return "${local.day}/${local.monthNumber}/${local.year} ${local.hour}:${local.minute.toString().padStart(2, '0')}"
+    return stringResource(
+        Res.string.settings_task_datetime_format,
+        local.day.toString(),
+        local.monthNumber.toString(),
+        local.year.toString(),
+        local.hour.toString().padStart(2, '0'),
+        local.minute.toString().padStart(2, '0'),
+    )
 }
