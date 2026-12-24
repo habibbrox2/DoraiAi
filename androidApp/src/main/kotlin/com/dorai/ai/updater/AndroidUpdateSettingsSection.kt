@@ -137,8 +137,8 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
     }
     var manifest by rememberSaveable(stateSaver = manifestSaver) { mutableStateOf<AndroidUpdateManifest?>(null) }
     var downloadedApkPath by rememberSaveable { mutableStateOf<String?>(null) }
-    // Null until the first check finishes; drives the "Not checked" vs "Up to date" badge.
-    var checkSucceeded by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    // 0 = not checked yet, 1 = checked successfully, 2 = check failed.
+    var checkSucceeded by rememberSaveable { mutableStateOf(0) }
     val downloadedApk = remember(downloadedApkPath) { downloadedApkPath?.let(::File) }
     var installerMessage by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -249,7 +249,7 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
             if (auto) appSettings.setLastAutoUpdateCheckMs(System.currentTimeMillis())
             result.fold(
                 onSuccess = { update ->
-                    checkSucceeded = update !is AndroidUpdateDiscovery.Result.InvalidRelease
+                    checkSucceeded = if (update is AndroidUpdateDiscovery.Result.InvalidRelease) 2 else 1
                     when (update) {
                         AndroidUpdateDiscovery.Result.UpToDate -> {
                             discoveryMessage = "This installation is up to date."
@@ -270,7 +270,7 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
                     }
                 },
                 onFailure = {
-                    checkSucceeded = false
+                    checkSucceeded = 2
                     discoveryMessage = "Update check failed. Check your connection and try again."
                 },
             )
@@ -432,7 +432,7 @@ internal fun AndroidUpdateSettingsSection(appSettings: AppSettings) {
                                     colors.primary.copy(alpha = 0.2f),
                                     colors.primary,
                                 )
-                                checkSucceeded == true -> Triple(
+                                checkSucceeded == 1 -> Triple(
                                     stringResource(Res.string.settings_android_update_status_up_to_date),
                                     colors.success.copy(alpha = 0.15f),
                                     colors.success,
