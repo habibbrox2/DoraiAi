@@ -979,11 +979,15 @@
 
     <!-- UI v2 Home / Dashboard -->
     <string name="home_today_glance">Today at a glance</string>
+    <string name="home_agent_activity">Agent activity</string>
     <string name="home_setup_workspace">Set up your workspace</string>
     <string name="home_setup_workspace_desc">One-time setup before opening projects</string>
     <string name="home_start_setup">Start setup</string>
     <string name="home_continue_project">Continue</string>
-    <string name="home_running_count">running</string>
+    <plurals name="home_running_count_plural">
+        <item quantity="one">response in progress</item>
+        <item quantity="other">responses in progress</item>
+    </plurals>
     <string name="home_need_approval">need approval</string>
     <string name="home_review_approvals">Review approvals</string>
     <string name="home_no_approvals">Nothing is waiting for you.</string>
@@ -1217,6 +1221,9 @@
     <string name="settings_delete_chats_confirm">Are you sure you want to delete all saved conversations? This cannot be undone.</string>
     <string name="code_block_show_more">Show %1$d more lines</string>
     <string name="code_block_show_less">Show less</string>
+    <string name="markdown_code_label">code</string>
+    <string name="markdown_diff_label">diff</string>
+    <string name="markdown_files_changed_count">%1$d files changed</string>
     <string name="image_unavailable">Image unavailable</string>
     <string name="palette_hint">Type a command or search conversations…</string>
     <string name="palette_new_chat">New Chat</string>

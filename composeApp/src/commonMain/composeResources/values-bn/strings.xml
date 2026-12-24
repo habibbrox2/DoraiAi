@@ -688,11 +688,15 @@
 
     <!-- UI v2 Home / Dashboard -->
     <string name="home_today_glance">আজকের সারসংক্ষেপ</string>
+    <string name="home_agent_activity">এজেন্ট কার্যকলাপ</string>
     <string name="home_setup_workspace">ওয়ার্কস্পেস সেটআপ করুন</string>
     <string name="home_setup_workspace_desc">প্রজেক্ট খোলার আগে একবার সেটআপ লাগবে</string>
     <string name="home_start_setup">সেটআপ শুরু</string>
     <string name="home_continue_project">কাজ চালিয়ে যান</string>
-    <string name="home_running_count">চলছে</string>
+    <plurals name="home_running_count_plural">
+        <item quantity="one">প্রতিক্রিয়া চলছে</item>
+        <item quantity="other">প্রতিক্রিয়া চলছে</item>
+    </plurals>
     <string name="home_need_approval">অনুমতির অপেক্ষায়</string>
     <string name="home_review_approvals">অনুমোদন দেখুন</string>
     <string name="home_no_approvals">এখন কোনো অনুমোদন বাকি নেই।</string>
@@ -925,6 +929,9 @@
     <string name="settings_delete_chats_confirm">আপনি কি নিশ্চিত যে সংরক্ষিত সব চ্যাট মুছে ফেলতে চান? এটি পূর্বাবস্থায় ফেরানো যাবে না।</string>
     <string name="code_block_show_more">আরও %1$d লাইন দেখুন</string>
     <string name="code_block_show_less">কম দেখুন</string>
+    <string name="markdown_code_label">কোড</string>
+    <string name="markdown_diff_label">পার্থক্য</string>
+    <string name="markdown_files_changed_count">%1$dটি ফাইল পরিবর্তিত</string>
     <string name="image_unavailable">ছবিটি দেখানো যাচ্ছে না</string>
     <string name="palette_hint">কমান্ড টাইপ করুন বা কথোপকথন খুঁজুন…</string>
     <string name="palette_new_chat">নতুন চ্যাট</string>

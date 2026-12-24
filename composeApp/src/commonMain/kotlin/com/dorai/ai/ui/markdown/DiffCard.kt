@@ -45,6 +45,8 @@ import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.a11y_copy_diff
 import dorai.composeapp.generated.resources.chat_action_copied
+import dorai.composeapp.generated.resources.markdown_diff_label
+import dorai.composeapp.generated.resources.markdown_files_changed_count
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 
@@ -232,9 +234,9 @@ internal fun DiffCard(
     val totalAdded = entries.sumOf { it.added }
     val totalRemoved = entries.sumOf { it.removed }
     val title = when {
-        entries.isEmpty() -> "diff"
-        entries.size == 1 -> entries.first().file ?: "diff"
-        else -> "${entries.size} files changed"
+        entries.isEmpty() -> stringResource(Res.string.markdown_diff_label)
+        entries.size == 1 -> entries.first().file ?: stringResource(Res.string.markdown_diff_label)
+        else -> stringResource(Res.string.markdown_files_changed_count, entries.size)
     }
     val blockShape = RoundedCornerShape(10.dp)
     val tokens = LocalDesignColorTokens.current
