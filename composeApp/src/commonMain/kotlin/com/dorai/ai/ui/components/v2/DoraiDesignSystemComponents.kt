@@ -251,8 +251,8 @@ fun SectionHeader(
 
 /**
  * 4. AppSwitch:
- * Compact M3 switch using Primary Magenta for active state, subtle surface for inactive.
- * Never uses cyan. Minimum 48dp touch target, with proper right padding so it is never
+ * Compact M3 switch using the theme's primary color for the active state, subtle surface for inactive.
+ * Minimum 48dp touch target, with proper right padding so it is never
  * glued to the right edge of cards.
  */
 @Composable
@@ -388,7 +388,7 @@ fun AppSlider(
 /**
  * 6. SegmentedPillSelector:
  * Container-matching segmented control with pill options. Selected option highlighted
- * with primary magenta, unselected with subtle surface.
+ * with the theme's primary color and `onPrimary` content, unselected with subtle surface.
  */
 @Composable
 fun <T> SegmentedPillSelector(
@@ -513,7 +513,7 @@ fun StatusChip(
 
 /**
  * 8. ActionButton:
- * Primary (filled magenta), Secondary (tonal surface), Destructive (soft red outline/tonal),
+ * Primary (filled `primary`), Secondary (tonal surface), Destructive (soft red outline/tonal),
  * and Outlined variants. Min 48dp touch target.
  */
 enum class ActionButtonVariant {

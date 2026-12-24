@@ -53,6 +53,7 @@ import dorai.composeapp.generated.resources.a11y_run
 import dorai.composeapp.generated.resources.chat_action_copied
 import dorai.composeapp.generated.resources.code_block_show_less
 import dorai.composeapp.generated.resources.code_block_show_more
+import dorai.composeapp.generated.resources.markdown_code_label
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 
@@ -124,7 +125,10 @@ internal fun CodeFenceBlock(
                         tint = tokens.textMuted,
                     )
                     Text(
-                        text = (language?.takeIf { it.isNotBlank() } ?: "code").lowercase(),
+                        text = (
+                            language?.takeIf { it.isNotBlank() }
+                                ?: stringResource(Res.string.markdown_code_label)
+                            ).lowercase(),
                         style = DoraiTypography.labelSmall,
                         fontFamily = FontFamily.Monospace,
                         color = tokens.textMuted,

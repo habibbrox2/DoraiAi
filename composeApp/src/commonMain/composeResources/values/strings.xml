@@ -712,6 +712,13 @@
     <string name="workspace_projects_add_agent">Add agent:</string>
     <string name="workspace_new_project_title">New project</string>
     <string name="workspace_new_project_content_description">New project</string>
+    <string name="workspace_project_more_options">More project options</string>
+    <string name="workspace_projects_delete_title">Delete project</string>
+    <string name="workspace_projects_delete_confirm">Deleting "%1$s" cannot be undone. Are you sure?</string>
+    <string name="workspace_projects_delete_confirm_btn">Delete</string>
+    <string name="workspace_projects_rename_title">Rename project</string>
+    <string name="workspace_projects_rename_confirm">Rename "%1$s" to:</string>
+    <string name="workspace_projects_rename_confirm_btn">Rename</string>
     <string name="workspace_open_with">Open with:</string>
     <string name="workspace_session_shell">Shell</string>
     <string name="workspace_files_tab">Files</string>
@@ -935,7 +942,14 @@
     <string name="workspace_project_folder_content_description">Project folder</string>
     <string name="workspace_setup_verify">Verify</string>
     <string name="workspace_setup_failed_title">Setup failed</string>
+    <string name="workspace_setup_failed_desc">The Linux environment could not be installed. Retry below; technical details are shown after the message.</string>
+    <string name="workspace_setup_retry">Retry setup</string>
     <string name="workspace_status_label">Status: %1$s</string>
+    <string name="workspace_status_idle">Idle</string>
+    <string name="workspace_status_running">Running</string>
+    <string name="workspace_status_success">Success</string>
+    <string name="workspace_status_warning">Warning</string>
+    <string name="workspace_status_failed">Failed</string>
     <string name="workspace_env_not_installed_label">Not installed</string>
     <string name="workspace_env_not_installed_guidance">Set up the Linux environment to create and open projects.</string>
     <string name="workspace_env_installing_label">Installing</string>
@@ -986,11 +1000,15 @@
 
     <!-- UI v2 Home / Dashboard -->
     <string name="home_today_glance">Today at a glance</string>
+    <string name="home_agent_activity">Agent activity</string>
     <string name="home_setup_workspace">Set up your workspace</string>
     <string name="home_setup_workspace_desc">One-time setup before opening projects</string>
     <string name="home_start_setup">Start setup</string>
     <string name="home_continue_project">Continue</string>
-    <string name="home_running_count">running</string>
+    <plurals name="home_running_count_plural">
+        <item quantity="one">response in progress</item>
+        <item quantity="other">responses in progress</item>
+    </plurals>
     <string name="home_need_approval">need approval</string>
     <string name="home_review_approvals">Review approvals</string>
     <string name="home_no_approvals">Nothing is waiting for you.</string>
@@ -1225,6 +1243,9 @@
     <string name="settings_delete_chats_confirm">Are you sure you want to delete all saved conversations? This cannot be undone.</string>
     <string name="code_block_show_more">Show %1$d more lines</string>
     <string name="code_block_show_less">Show less</string>
+    <string name="markdown_code_label">code</string>
+    <string name="markdown_diff_label">diff</string>
+    <string name="markdown_files_changed_count">%1$d files changed</string>
     <string name="image_unavailable">Image unavailable</string>
     <string name="palette_hint">Type a command or search conversations…</string>
     <string name="palette_new_chat">New Chat</string>
