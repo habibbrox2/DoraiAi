@@ -19,14 +19,14 @@ The canonical `update.json` is published at the repository root on `main` and at
 | `versionName` | Human-readable release version, e.g. `2.0.75`. |
 | `versionCode` | Authoritative Android upgrade ordering value. |
 | `assetName` | Exact universal APK filename attached to this release. |
-| `downloadUrl` | HTTPS URL for that exact APK asset. |
+| `downloadUrl` | HTTPS URL for that exact APK asset; either the GitHub Release asset URL or the Cloudflare-proxied URL (`https://download-apk.hrhabib.workers.dev/api/download/<tag>/<assetName>`). |
 | `sha256` | Lowercase SHA-256 digest of the APK bytes. |
 | `signerCertificateSha256` | Lowercase SHA-256 digest of the APK signing certificate. |
 
 ## Client requirements
 
 - Compare `versionCode` with the installed package version code. Never use `versionName` for upgrade ordering.
-- Reject an unexpected schema version, package name, asset name, URL origin, malformed digest, or non-increasing version code.
+- Reject an unexpected schema version, package name, asset name, download URL (other than the GitHub direct URL or the Cloudflare-proxied URL for that exact asset), malformed digest, or non-increasing version code.
 - Verify APK SHA-256 and signing certificate before invoking Android's package installer.
 - Treat the manifest as untrusted remote input. HTTPS alone is not an integrity or signer-trust guarantee.
 - The installed signing certificate remains the trust anchor; never trust a signer fingerprint solely because it is supplied by the remote manifest.
