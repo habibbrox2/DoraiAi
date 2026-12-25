@@ -336,7 +336,7 @@ jobs:
               "versionName": version,
               "versionCode": int(version_code),
               "assetName": asset_name,
-              "downloadUrl": f"https://github.com/{os.environ['REPO_OWNER']}/{os.environ['REPO_NAME']}/releases/download/v{version}/{asset_name}",
+              "downloadUrl": f"https://download-apk.hrhabib.workers.dev/api/download/v{version}/{asset_name}",
               "sha256": sha256,
               "signerCertificateSha256": cert_sha256,
           }
@@ -896,7 +896,7 @@ jobs:
 
           APK_SHA256=$(sha256sum "$APK" | awk '{print $1}')
           ASSET_NAME="DORAI-AI-v${VERSION}-Android.apk"
-          DOWNLOAD_URL="https://github.com/${REPO_OWNER}/${REPO_NAME}/releases/download/v${VERSION}/${ASSET_NAME}"
+          DOWNLOAD_URL="https://download-apk.hrhabib.workers.dev/api/download/v${VERSION}/${ASSET_NAME}"
           jq -e \
             --arg version "$VERSION" \
             --arg asset "$ASSET_NAME" \

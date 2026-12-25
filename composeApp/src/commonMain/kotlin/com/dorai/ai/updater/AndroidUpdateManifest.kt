@@ -28,8 +28,10 @@ data class AndroidUpdateManifest(
         if (versionCode <= 0L) return ManifestValidation.Invalid("Invalid version code")
         val expectedAsset = "DORAI-AI-v$versionName-Android.apk"
         if (assetName != expectedAsset) return ManifestValidation.Invalid("Unexpected APK asset name")
-        val expectedUrl = "$RELEASE_DOWNLOAD_PREFIX$tagName/$assetName"
-        if (downloadUrl != expectedUrl) return ManifestValidation.Invalid("Unexpected APK download URL")
+        // Accept both the GitHub direct URL and the Cloudflare-proxied URL
+        if (downloadUrl !in acceptedDownloadUrls(tagName, assetName)) {
+            return ManifestValidation.Invalid("Unexpected APK download URL")
+        }
         if (!SHA256.matches(sha256)) return ManifestValidation.Invalid("Invalid APK SHA-256")
         if (!SHA256.matches(signerCertificateSha256)) return ManifestValidation.Invalid("Invalid signer SHA-256")
         return ManifestValidation.Valid
@@ -37,7 +39,8 @@ data class AndroidUpdateManifest(
 
     companion object {
         const val EXPECTED_PACKAGE_NAME = "com.dorai.ai"
-        const val RELEASE_DOWNLOAD_PREFIX = "https://github.com/habibbrox2/DoraiAi/releases/download/"
+        const val GITHUB_DOWNLOAD_PREFIX = "https://github.com/habibbrox2/DoraiAi/releases/download/"
+        const val CLOUDFLARE_DOWNLOAD_BASE = "https://download-apk.hrhabib.workers.dev/api/download/"
         private val VERSION_NAME = Regex("^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$")
         private val SHA256 = Regex("^[a-f0-9]{64}$")
         private val json = Json {
@@ -46,6 +49,15 @@ data class AndroidUpdateManifest(
             coerceInputValues = false
         }
         fun parse(rawJson: String): AndroidUpdateManifest = json.decodeFromString(rawJson)
+
+        /**
+         * All download URLs accepted for the given release tag and asset name:
+         * the GitHub direct asset URL and the Cloudflare-proxied URL.
+         */
+        fun acceptedDownloadUrls(tagName: String, assetName: String): Set<String> = setOf(
+            "$GITHUB_DOWNLOAD_PREFIX$tagName/$assetName",
+            "$CLOUDFLARE_DOWNLOAD_BASE$tagName/$assetName",
+        )
     }
 }
 
