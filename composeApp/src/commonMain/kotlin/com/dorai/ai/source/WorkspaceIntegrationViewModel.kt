@@ -329,7 +329,7 @@ class WorkspaceIntegrationViewModel(
                     repoInstallationIds = emptyMap()
                     _state.value.copy(
                         connectionStatus = GitHubConnectionStatus.NotConnected,
-                        error = GitHubDeviceFlowError.Network("session expired - connect GitHub again"),
+                        error = GitHubDeviceFlowError.SessionExpired,
                         isLoading = false,
                         installations = emptyList(),
                         repositories = emptyList(),
@@ -434,7 +434,7 @@ class WorkspaceIntegrationViewModel(
                     repoInstallationIds = emptyMap()
                     _state.value.copy(
                         connectionStatus = GitHubConnectionStatus.NotConnected,
-                        error = GitHubDeviceFlowError.Network("session expired - connect GitHub again"),
+                        error = GitHubDeviceFlowError.SessionExpired,
                         isLoading = false,
                         installations = emptyList(),
                         repositories = emptyList(),

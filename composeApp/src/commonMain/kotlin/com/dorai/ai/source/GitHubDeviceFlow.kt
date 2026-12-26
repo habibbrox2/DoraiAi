@@ -55,6 +55,7 @@ sealed interface GitHubDeviceFlowError {
     data object AccessDenied : GitHubDeviceFlowError
     data object DeviceFlowDisabled : GitHubDeviceFlowError
     data object BadRefreshToken : GitHubDeviceFlowError
+    data object SessionExpired : GitHubDeviceFlowError
     data class Network(val message: String) : GitHubDeviceFlowError
     data object MissingClientId : GitHubDeviceFlowError
 }

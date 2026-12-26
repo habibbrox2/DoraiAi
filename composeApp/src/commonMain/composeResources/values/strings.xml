@@ -437,6 +437,7 @@
     <string name="notification_workspace_connected_title">Workspace connected</string>
     <string name="notification_workspace_connected_body">Return to DORAI AI to browse your repositories.</string>
     <string name="settings_workspace_connect">Connect to Workspace</string>
+    <string name="settings_workspace_reconnect">Reconnect to Workspace</string>
     <string name="settings_workspace_connected">Connected</string>
     <string name="settings_workspace_not_connected">Not connected</string>
     <string name="settings_workspace_repositories">Repositories</string>
@@ -479,6 +480,7 @@
     <string name="settings_workspace_error_device_disabled">Device Flow is disabled for this GitHub App.</string>
     <string name="settings_workspace_error_unauthorized">GitHub rejected the stored token. Disconnect and connect again.</string>
     <string name="settings_workspace_error_rate_limited">GitHub rate limit reached. Try again later.</string>
+    <string name="settings_workspace_error_session_expired">Your Workspace session expired. Reconnect to continue.</string>
     <string name="settings_workspace_clone_error_failed">Clone failed. Check your connection and try again.</string>
     <string name="settings_workspace_clone_error_not_repository">That folder is not a git repository.</string>
     <string name="settings_workspace_clone_error_missing_git">Git is not available on this device.</string>
