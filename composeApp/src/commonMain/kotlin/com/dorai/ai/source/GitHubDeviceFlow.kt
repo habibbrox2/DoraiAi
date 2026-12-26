@@ -78,7 +78,7 @@ open class GitHubDeviceFlow(
             val response = httpClient.post("https://github.com/login/device/code") {
                 header(HttpHeaders.Accept, "application/json")
                 contentType(ContentType.Application.FormUrlEncoded)
-                setBody("client_id=$id")
+                setBody(buildFormBody("client_id" to id))
             }
             val body = response.bodyAsText()
             if (!response.status.isSuccess()) throw GitHubDeviceFlowException(githubErrorFromBody(body))
@@ -97,6 +97,7 @@ open class GitHubDeviceFlow(
         deviceCode: String,
         intervalSeconds: Long,
         expiresAtEpochMs: Long,
+        userCode: String = "",
     ): GitHubDeviceFlowState {
         if (Clock.System.now().toEpochMilliseconds() >= expiresAtEpochMs) {
             return GitHubDeviceFlowState.Error(GitHubDeviceFlowError.ExpiredToken)
@@ -122,11 +123,11 @@ open class GitHubDeviceFlow(
             }
             val error = githubErrorFromBody(body)
             when (error) {
-                GitHubDeviceFlowError.AuthorizationPending -> GitHubDeviceFlowState.Polling(userCode = "", interval = intervalSeconds)
+                GitHubDeviceFlowError.AuthorizationPending -> GitHubDeviceFlowState.Polling(userCode = userCode, interval = intervalSeconds)
 
                 GitHubDeviceFlowError.SlowDown -> {
                     val slowDownInterval = errorIntervalFromBody(body) ?: (intervalSeconds + 5)
-                    GitHubDeviceFlowState.Polling(userCode = "", interval = slowDownInterval)
+                    GitHubDeviceFlowState.Polling(userCode = userCode, interval = slowDownInterval)
                 }
 
                 else -> GitHubDeviceFlowState.Error(error)

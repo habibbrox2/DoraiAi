@@ -18,8 +18,10 @@ class GitHubDeviceFlowTest {
 
     @Test
     fun `requestDeviceCode returns awaiting user when device flow succeeds`() = runTest {
+        var capturedBody = ""
         val client = HttpClient(
-            MockEngine {
+            MockEngine { request ->
+                capturedBody = (request.body as TextContent).text
                 respond(
                     content = """{"device_code":"device-123","user_code":"WDJB-MJHT","verification_uri":"https://github.com/login/device","expires_in":900,"interval":5}""",
                     status = HttpStatusCode.OK,
@@ -28,12 +30,13 @@ class GitHubDeviceFlowTest {
             },
         )
 
-        val result = flow(client).requestDeviceCode()
+        val result = flow(client, clientId = "test client+id").requestDeviceCode()
 
         assertTrue(result.isSuccess)
         assertEquals("WDJB-MJHT", result.getOrThrow().userCode)
         assertEquals("https://github.com/login/device", result.getOrThrow().verificationUri)
         assertEquals(5, result.getOrThrow().interval)
+        assertEquals("client_id=test%20client%2Bid", capturedBody)
         client.close()
     }
 

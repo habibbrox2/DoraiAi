@@ -82,6 +82,7 @@ class WorkspaceIntegrationViewModelTest {
             deviceCode: String,
             intervalSeconds: Long,
             expiresAtEpochMs: Long,
+            userCode: String,
         ): GitHubDeviceFlowState {
             lastPolledDeviceCode = deviceCode
             return pollForTokenResult
