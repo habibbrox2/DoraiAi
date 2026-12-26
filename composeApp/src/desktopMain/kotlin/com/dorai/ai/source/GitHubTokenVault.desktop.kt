@@ -30,6 +30,8 @@ private class DesktopGitHubTokenVault : GitHubTokenVault {
 
     override fun readAccessToken(): String? = settings.getStringOrNull(KEY_ACCESS_TOKEN)
     override fun readRefreshToken(): String? = settings.getStringOrNull(KEY_REFRESH_TOKEN)
+    override fun readAccessExpiresAtEpochMs(): Long? = settings.getLongOrNull(KEY_ACCESS_EXPIRES_AT)
+    override fun readRefreshExpiresAtEpochMs(): Long? = settings.getLongOrNull(KEY_REFRESH_EXPIRES_AT)
     override fun readLogin(): String? = settings.getStringOrNull(KEY_LOGIN)
 
     override fun store(

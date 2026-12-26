@@ -12,6 +12,8 @@ class GitCredentialBrokerTest {
         var accessToken: String? = "ghs_test_token_12345"
         override fun readAccessToken(): String? = accessToken
         override fun readRefreshToken(): String? = null
+        override fun readAccessExpiresAtEpochMs(): Long? = null
+        override fun readRefreshExpiresAtEpochMs(): Long? = null
         override fun readLogin(): String? = "test-user"
         override fun store(
             accessToken: String,

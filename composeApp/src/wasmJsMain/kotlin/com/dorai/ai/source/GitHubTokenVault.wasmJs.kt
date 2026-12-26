@@ -7,6 +7,8 @@ actual fun createGitHubTokenVault(): GitHubTokenVault = UnsupportedGitHubTokenVa
 private class UnsupportedGitHubTokenVault : GitHubTokenVault {
     override fun readAccessToken(): String? = null
     override fun readRefreshToken(): String? = null
+    override fun readAccessExpiresAtEpochMs(): Long? = null
+    override fun readRefreshExpiresAtEpochMs(): Long? = null
     override fun readLogin(): String? = null
 
     override fun store(

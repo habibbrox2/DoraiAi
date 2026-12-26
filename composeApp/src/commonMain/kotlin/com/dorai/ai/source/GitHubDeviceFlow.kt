@@ -39,6 +39,8 @@ sealed interface GitHubDeviceFlowState {
         val login: String,
         val accessToken: String? = null,
         val refreshToken: String? = null,
+        val expiresIn: Long? = null,
+        val refreshTokenExpiresIn: Long? = null,
     ) : GitHubDeviceFlowState
 
     data class Error(
@@ -119,7 +121,13 @@ open class GitHubDeviceFlow(
             val token = runCatching { json.decodeFromString(GitHubTokenResponse.serializer(), body) }.getOrNull()
             if (!body.isErrorResponse() && token?.accessToken != null) {
                 val login = fetchLogin(token.accessToken)
-                return GitHubDeviceFlowState.Success(login, token.accessToken, token.refreshToken)
+                return GitHubDeviceFlowState.Success(
+                    login = login,
+                    accessToken = token.accessToken,
+                    refreshToken = token.refreshToken,
+                    expiresIn = token.expiresIn,
+                    refreshTokenExpiresIn = token.refreshTokenExpiresIn,
+                )
             }
             val error = githubErrorFromBody(body)
             when (error) {

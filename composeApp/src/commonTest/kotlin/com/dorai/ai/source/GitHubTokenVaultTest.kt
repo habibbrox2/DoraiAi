@@ -39,6 +39,8 @@ private class InMemoryGitHubTokenVault : GitHubTokenVault {
 
     override fun readAccessToken(): String? = accessToken
     override fun readRefreshToken(): String? = refreshToken
+    override fun readAccessExpiresAtEpochMs(): Long? = accessExpiresAtEpochMs
+    override fun readRefreshExpiresAtEpochMs(): Long? = refreshExpiresAtEpochMs
     override fun readLogin(): String? = login
 
     override fun store(
