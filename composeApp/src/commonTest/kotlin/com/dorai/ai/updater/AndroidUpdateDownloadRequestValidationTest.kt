@@ -15,6 +15,24 @@ class AndroidUpdateDownloadRequestValidationTest {
     }
 
     @Test
+    fun acceptsCloudflareProxiedUrl() {
+        val cloudflareUrl = "https://download-apk.hrhabib.workers.dev/api/download/v2.0.75/$asset"
+        assertTrue(AndroidUpdateDownloadRequestValidation.isValid(cloudflareUrl, sha256, asset))
+    }
+
+    @Test
+    fun rejectsCloudflareUrlWithWrongPath() {
+        val wrongCloudflareUrl = "https://download-apk.hrhabib.workers.dev/api/download/v2.0.76/$asset"
+        assertFalse(AndroidUpdateDownloadRequestValidation.isValid(wrongCloudflareUrl, sha256, asset))
+    }
+
+    @Test
+    fun rejectsCloudflareUrlWithWrongHost() {
+        val wrongHostUrl = "https://evil.example.com/api/download/v2.0.75/$asset"
+        assertFalse(AndroidUpdateDownloadRequestValidation.isValid(wrongHostUrl, sha256, asset))
+    }
+
+    @Test
     fun rejectsNonGitHubHost() {
         assertFalse(AndroidUpdateDownloadRequestValidation.isValid(url.replace("github.com", "example.com"), sha256, asset))
     }

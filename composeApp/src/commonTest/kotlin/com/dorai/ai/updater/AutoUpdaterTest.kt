@@ -243,6 +243,36 @@ class AutoUpdaterTest {
     }
 
     @Test
+    fun validAndroidManifestAcceptsCloudflareProxiedDownloadUrl() {
+        val cloudflareUrl = AndroidUpdateManifest.CLOUDFLARE_DOWNLOAD_BASE + "v2.0.75/DORAI-AI-v2.0.75-Android.apk"
+        assertEquals(ManifestValidation.Valid, validAndroidManifest(downloadUrl = cloudflareUrl))
+    }
+
+    @Test
+    fun manifestRejectsCloudflareProxiedUrlWithWrongPath() {
+        val wrongCloudflareUrl = AndroidUpdateManifest.CLOUDFLARE_DOWNLOAD_BASE + "v9.9.9/DORAI-AI-v9.9.9-Android.apk"
+        assertTrue(
+            validAndroidManifest(downloadUrl = wrongCloudflareUrl) is ManifestValidation.Invalid,
+        )
+    }
+
+    @Test
+    fun manifestRejectsGitHubUrlWithWrongPath() {
+        val wrongGithubUrl = "https://github.com/habibbrox2/DoraiAi/releases/download/v9.9.9/DORAI-AI-v9.9.9-Android.apk"
+        assertTrue(
+            validAndroidManifest(downloadUrl = wrongGithubUrl) is ManifestValidation.Invalid,
+        )
+    }
+
+    @Test
+    fun manifestRejectsCloudflareUrlWithWrongHost() {
+        val wrongHostUrl = "https://evil.example.com/api/download/v2.0.75/DORAI-AI-v2.0.75-Android.apk"
+        assertTrue(
+            validAndroidManifest(downloadUrl = wrongHostUrl) is ManifestValidation.Invalid,
+        )
+    }
+
+    @Test
     fun manifestRejectsMalformedApkChecksum() {
         assertTrue(validAndroidManifest(sha256 = "not-a-sha256") is ManifestValidation.Invalid)
     }

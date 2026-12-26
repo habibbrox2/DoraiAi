@@ -1,3 +1,38 @@
+## DORAI AI - Cloudflare APK download proxy (Unreleased)
+
+### Added
+- A Cloudflare Worker (`download-apk`, served at `https://download-apk.hrhabib.workers.dev`) that proxies GitHub release APK downloads at `/api/download/:version/:assetName`, streaming the upstream asset with the required GitHub request headers.
+
+### Changed
+- `AndroidUpdateManifest.validateForRelease` and the Android download request validation accept the Cloudflare-proxied URL in addition to the GitHub direct URL, and the Android download worker allows the `download-apk.hrhabib.workers.dev` host.
+- `update.json` and the release workflow now publish/validate the Cloudflare-proxied `downloadUrl` for Android releases.
+
+---
+
+## DORAI AI - UI/UX Screen Audit (Unreleased)
+
+### Fixed
+- **Shared**: canonical primitives, localized markdown labels, and shared surfaces audit fixes (PR #310)
+- **Home**: screen layout/state/accessibility fixes, recency label, agent-activity metric renamed to "responses in progress" (PR #311)
+- **Workspace**: session tabs/project rename-delete overflow menus, explorer file marking, git dialogs, Bengali yya canonical forms, setup agent picker (PR #312)
+- **Settings**: destructive delete confirmations, semantic theme/error tokens, switch toggleable state, full Android updater localization (publicResClass + composeApp Res public), canonical Bengali yya spelling, Gemma local goldens (PR #313)
+- **Sandbox**: grapheme-cluster terminal grid for Bengali/emoji, find/replace wrap on compact, packages list height fill, file browser error state with retry, key cap accessibility, localized strings (PR #314)
+- **Appearance**: OG Shine contrast fix (primary #25E2F5, onPrimary #08132B); theme contract docs updated; 55 goldens re-recorded (PR #315)
+- **Chat**: chat screen UI/UX audit fixes CHAT-001..CHAT-028; selection/accessibility tokens, pill line limits, localized palette matching; keyboard/IME and focus handling; reasoning state gate; image viewer alt text/Escape/zoom; sandbox surface wired into chat; 19 goldens re-recorded; locale baseline updated (PR #318)
+
+### Changed
+- **Locale baselines**: English key counts updated from 1664 to 1775 across all branches; Settings reached 1729; Bengali canonical-form parity maintained across all active targets
+- **Theme contract**: OG Shine primary/onPrimary contrast documented at `docs/design-system/theme-contract.md`; Bengali yya spelling canonicalization in `values-bn/strings.xml`
+- **Android updater localization**: `composeApp` Compose Resources made public (`publicResClass = true`) and `implementation(libs.compose.components.resources)` wired in `androidApp`; Android updater status/discovery/install messages fully localized
+- **Optional iOS validation**: `.github/workflows/ios-optional.yml` removed — advisory-only workflow that caused CI noise on PRs due to pre-existing `RuntimeSync.kt`/`RuntimeModels.kt` compile errors
+- **Bengali language support**: canonical yya spelling fixes across all `values-bn/strings.xml`; Bengali fixture timestamps/spelling normalized; resource tests added; locale coverage baseline maintained
+
+### Removed
+- `.github/workflows/ios-optional.yml` — advisory CI workflow with pre-existing compile failures
+- Feature branches: `fix/ui-ux-shared`, `fix/ui-ux-home`, `fix/ui-ux-workspace`, `fix/ui-ux-settings`, `fix/ui-ux-sandbox`, `fix/ui-ux-appearance`, `fix/ui-ux-chat`
+
+---
+
 ## DORAI AI - Audit follow-ups: updater, skills, chat, settings (Unreleased)
 
 ### Fixed

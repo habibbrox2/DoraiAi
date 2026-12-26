@@ -178,6 +178,7 @@ internal class AndroidUpdateDownloadWorker(
             "objects.githubusercontent.com",
             "release-assets.githubusercontent.com",
             "github-releases.githubusercontent.com",
+            "download-apk.hrhabib.workers.dev",
         )
 
         fun inputData(downloadUrl: String, sha256: String, assetName: String): Data = workDataOf(
