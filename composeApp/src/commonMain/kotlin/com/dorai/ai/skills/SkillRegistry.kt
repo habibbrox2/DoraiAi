@@ -106,7 +106,11 @@ class SkillRegistry(
 
         // A root-level skill has an empty path; "$path/SKILL.md" would request
         // ".../main//SKILL.md" (double slash) instead of the real file.
-        val skillMdPath = if (path.isBlank()) "SKILL.md" else "${path.trimEnd('/')}/SKILL.md"
+        val normalizedPath = path.trim().trim('/')
+        if (normalizedPath.isNotEmpty() && !isSafeRelativePath(normalizedPath)) {
+            error("Unsafe skill path: $normalizedPath")
+        }
+        val skillMdPath = if (normalizedPath.isBlank()) "SKILL.md" else "$normalizedPath/SKILL.md"
         val skillMd = fetchRawFile(owner, repo, ref, skillMdPath)
             ?: error("SKILL.md not found at $owner/$repo:$ref:$skillMdPath")
         val parsed = when (val r = SkillFrontmatterParser.parse(skillMd)) {
@@ -117,9 +121,13 @@ class SkillRegistry(
         // One recursive tree call enumerates every file under the skill folder —
         // including nested ones — without a Contents API call per folder.
         val tree = runCatching { fetchRepoTree(owner, repo, ref) }.getOrDefault(emptySet())
-        val siblings = tree
-            .filter { it.startsWith("$path/") && it != "$path/SKILL.md" }
-            .map { it.removePrefix("$path/") } // relative subpath, may contain '/'
+        val siblings = if (normalizedPath.isBlank()) {
+            emptyList()
+        } else {
+            tree
+                .filter { it.startsWith("$normalizedPath/") && it != "$normalizedPath/SKILL.md" }
+                .map { it.removePrefix("$normalizedPath/") } // relative subpath, may contain '/'
+        }
 
         // Download the bundled files in parallel — sequential round-trips here were
         // the main source of the install delay. Binaries and oversized files are dropped.
@@ -128,7 +136,7 @@ class SkillRegistry(
                 .filter { it.substringAfterLast('.', "").lowercase() !in BINARY_EXTENSIONS }
                 .map { file ->
                     async {
-                        val content = fetchRawFile(owner, repo, ref, "$path/$file")
+                        val content = fetchRawFile(owner, repo, ref, "$normalizedPath/$file")
                         if (content != null && content.length <= MAX_BUNDLED_FILE_CHARS) file to content else null
                     }
                 }
@@ -150,6 +158,7 @@ class SkillRegistry(
      * call instead of a Contents call per folder. Returns an empty set on failure.
      */
     private suspend fun fetchRepoTree(owner: String, repo: String, ref: String): Set<String> {
+        if (!isSafeSegment(owner) || !isSafeSegment(repo) || !isSafeRef(ref)) return emptySet()
         val url = "https://api.github.com/repos/$owner/$repo/git/trees/$ref?recursive=1"
         val response = client.get(url) {
             header("Accept", "application/vnd.github+json")
@@ -163,16 +172,30 @@ class SkillRegistry(
             val obj = entry.jsonObject
             val type = obj["type"]?.jsonPrimitive?.contentOrNull
             val path = obj["path"]?.jsonPrimitive?.contentOrNull
-            if (type == "blob" && path != null) path else null
+            if (type == "blob" && path != null && isSafeRelativePath(path)) path else null
         }.toSet()
     }
 
     private suspend fun fetchRawFile(owner: String, repo: String, ref: String, path: String): String? {
+        if (!isSafeSegment(owner) || !isSafeSegment(repo) || !isSafeRef(ref) || !isSafeRelativePath(path)) return null
         val url = "https://raw.githubusercontent.com/$owner/$repo/$ref/$path"
         val response = client.get(url)
         if (response.status == HttpStatusCode.NotFound) return null
         if (!response.status.isSuccess()) return null
         return response.bodyAsText()
+    }
+
+    private fun isSafeSegment(value: String): Boolean = value.isNotEmpty() && value != "." && value != ".." &&
+        value.all { it.isLetterOrDigit() || it == '-' || it == '_' || it == '.' }
+
+    private fun isSafeRef(value: String): Boolean {
+        if (value.isBlank() || value.startsWith('/') || value.endsWith('/') || value.contains("//")) return false
+        return value.split('/').all { isSafeSegment(it) }
+    }
+
+    private fun isSafeRelativePath(value: String): Boolean {
+        if (value.isBlank() || value.startsWith('/') || value.endsWith('/') || value.contains('\\') || value.contains("//")) return false
+        return value.split('/').all { isSafeSegment(it) }
     }
 
     private data class Quad(val a: String, val b: String, val c: String, val d: String)
