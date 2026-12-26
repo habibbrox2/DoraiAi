@@ -57,6 +57,7 @@
 - **Android Workspace clone** removes the destination directory it created when the clone fails, so a retry no longer fails with "destination already exists"; `git log` count is clamped like the desktop controller.
 - **Workspace API client** returns `Failed` for a malformed page instead of throwing a decoding exception.
 - **GitHub URL validation** rejects `.`/`..` owner or repository segments that the HTTP client would normalize away.
+- **Workspace expired GitHub sessions**: a 401 during installations/repositories refresh now retries once with the stored refresh token; if refresh fails, the dead vault is cleared and the connection returns to `NotConnected` with "session expired - connect GitHub again" so the user can reconnect.
 
 ---
 

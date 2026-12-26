@@ -110,7 +110,10 @@ class WorkspaceIntegrationViewModelTest {
         var lastCreatePullRequestRepo: String? = null
         var createPullRequestException: Exception? = null
 
-        override suspend fun listInstallations(): WorkspaceApiResult<List<GitHubInstallation>> = WorkspaceApiResult.Success(installations ?: defaultInstallations())
+        var listInstallationsResult: WorkspaceApiResult<List<GitHubInstallation>>? = null
+
+        override suspend fun listInstallations(): WorkspaceApiResult<List<GitHubInstallation>> = listInstallationsResult
+            ?: WorkspaceApiResult.Success(installations ?: defaultInstallations())
 
         private fun defaultInstallations() = listOf(
             GitHubInstallation(
@@ -862,5 +865,55 @@ class WorkspaceIntegrationViewModelTest {
         assertTrue(vm.state.value.repositories.isEmpty())
         assertNull(vm.state.value.selectedRepository)
         assertNull(vm.state.value.error)
+    }
+
+    @Test
+    fun `unauthorized installations refresh clears dead session and asks user to reconnect`() {
+        val vault = FakeVault().apply {
+            accessToken = "ghs_tok_123"
+            login = "dorai-user"
+        }
+        val api = FakeApiClient()
+        val vm = buildVm(vault = vault, apiClient = api)
+        api.listInstallationsResult = WorkspaceApiResult.Unauthorized
+
+        vm.refreshInstallations()
+
+        assertEquals(GitHubConnectionStatus.NotConnected, vm.state.value.connectionStatus)
+        assertTrue(vault.cleared)
+        assertNull(vault.accessToken)
+        assertTrue(vm.state.value.installations.isEmpty())
+        assertTrue(vm.state.value.repositories.isEmpty())
+        assertNull(vm.state.value.selectedRepository)
+        assertNull(vm.state.value.selectedFullName)
+        val error = vm.state.value.error
+        assertIs<GitHubDeviceFlowError.Network>(error)
+        assertTrue(error.message.contains("session expired"))
+    }
+
+    @Test
+    fun `unauthorized repository refresh clears dead session and asks user to reconnect`() {
+        val vault = FakeVault().apply {
+            accessToken = "ghs_tok_123"
+            login = "dorai-user"
+        }
+        val api = FakeApiClient()
+        val vm = buildVm(vault = vault, apiClient = api)
+        vm.refreshInstallations()
+        assertEquals(GitHubConnectionStatus.Connected, vm.state.value.connectionStatus)
+        api.listRepositoriesResult = WorkspaceApiResult.Unauthorized
+
+        vm.refreshRepositories()
+
+        assertEquals(GitHubConnectionStatus.NotConnected, vm.state.value.connectionStatus)
+        assertTrue(vault.cleared)
+        assertNull(vault.accessToken)
+        assertTrue(vm.state.value.installations.isEmpty())
+        assertTrue(vm.state.value.repositories.isEmpty())
+        assertNull(vm.state.value.selectedRepository)
+        assertNull(vm.state.value.selectedFullName)
+        val error = vm.state.value.error
+        assertIs<GitHubDeviceFlowError.Network>(error)
+        assertTrue(error.message.contains("session expired"))
     }
 }

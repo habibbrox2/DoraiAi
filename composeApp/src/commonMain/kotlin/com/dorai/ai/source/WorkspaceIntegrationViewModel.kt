@@ -324,11 +324,16 @@ class WorkspaceIntegrationViewModel(
                         refreshInstallations()
                         return@launch
                     }
+                    runCatching { vault.clear() }
                     repoInstallationIds = emptyMap()
                     _state.value.copy(
-                        connectionStatus = GitHubConnectionStatus.Error,
-                        error = GitHubDeviceFlowError.Network("unauthorized"),
+                        connectionStatus = GitHubConnectionStatus.NotConnected,
+                        error = GitHubDeviceFlowError.Network("session expired - connect GitHub again"),
                         isLoading = false,
+                        installations = emptyList(),
+                        repositories = emptyList(),
+                        selectedRepository = null,
+                        selectedFullName = null,
                     )
                 }
 
@@ -424,11 +429,16 @@ class WorkspaceIntegrationViewModel(
                         refreshRepositories()
                         return@launch
                     }
+                    runCatching { vault.clear() }
                     repoInstallationIds = emptyMap()
                     _state.value.copy(
-                        connectionStatus = GitHubConnectionStatus.Error,
-                        error = GitHubDeviceFlowError.Network("unauthorized"),
+                        connectionStatus = GitHubConnectionStatus.NotConnected,
+                        error = GitHubDeviceFlowError.Network("session expired - connect GitHub again"),
                         isLoading = false,
+                        installations = emptyList(),
+                        repositories = emptyList(),
+                        selectedRepository = null,
+                        selectedFullName = null,
                     )
                 }
 

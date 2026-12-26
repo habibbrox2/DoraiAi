@@ -1,6 +1,6 @@
 # Workspace Integration
 
-**Last verified:** 2026-12-26 (multi-installation repo listing: repositories are merged across all installations and PR permission checks use the selected repo's owning installation; zero-installation refresh no longer loops)
+**Last verified:** 2026-12-27 (multi-installation repo listing: repositories are merged across all installations and PR permission checks use the selected repo's owning installation; zero-installation refresh no longer loops; expired tokens retry refresh once, then reset to NotConnected with a reconnect prompt)
 
 DORAI AI can connect to source repositories through a GitHub App using the **Device Flow** and browse the repositories an installation can see — read-only. The Workspace integration is local-first: authentication, token custody, repository browsing, cloning and git operations all happen on the device. The OAuth authorization-code (web) flow is not used: the app ships no client secret and has no callback that delivers the authorization code, so `connect()` always starts the Device Flow.
 
@@ -40,7 +40,7 @@ The screen has two states:
 - Shows the connection status; the connect button is replaced by a **Disconnect** button that clears the vault after a confirmation dialog.
 - The account's installations (`GET /user/installations`) are listed and rendered (account name + type), followed by their repositories (`GET /user/installations/{installation_id}/repositories`) — read-only list from the **first installation** in v1; a Refresh button re-fetches (falls back to installations when none is loaded).
 - The repository list's empty copy follows the connection state: connected-but-empty points at the missing GitHub App installation, not-connected invites the user to connect, and a failed connection points at Retry — an error state never reads as "no repositories found".
-- **Refresh failures never destroy a valid session.** A missing/expired token (401) does end it; rate limits and transient network failures keep `Connected` and surface a dismissible banner instead of flipping to `Error`.
+- **Refresh failures never destroy a valid session.** A missing/expired token (401) triggers one refresh-token retry; if that fails, the vault is cleared and the connection resets to NotConnected ("session expired - connect GitHub again") so the user can reconnect. Rate limits and transient network failures keep `Connected` and surface a dismissible banner instead of flipping to `Error`.
 - The authenticated user's `login` (`GET /user`) is fetched best-effort on connect and shown as "Signed in as …".
 - **Disconnect** clears the vault after a confirmation dialog.
 - Clone/sync failures render localized messages (git enum names → localized strings), never raw `error.toString()` leakage.
@@ -55,7 +55,7 @@ The screen has two states:
 - Vault writes are verified after `store()` — a throwing or silently no-op vault surfaces `Error("token could not be saved")`, never a fake `Connected`.
 - `GitUrlValidator.isValidGitHubUrl` is https-only with `[A-Za-z0-9._-]` path segments (this is what keeps shell metacharacters off the Android `/bin/sh` clone path, which also quotes the URL).
 - The desktop credential broker emits credentials only when git requests host `github.com`; any other host (repo `insteadOf` redirects, proxies) gets silence.
-- A token that exists in the vault is the source of truth for "refresh can run" — recoverable refresh failures (rate limit, transient network) keep `Connected` with a dismissible banner; only 401 ends the session.
+- A token that exists in the vault is the source of truth for "refresh can run" — recoverable refresh failures (rate limit, transient network) keep `Connected` with a dismissible banner; a 401 retries once with the stored refresh token, and if refresh fails the vault is cleared and the connection returns to `NotConnected` with a reconnect prompt.
 
 ## Platform support
 
