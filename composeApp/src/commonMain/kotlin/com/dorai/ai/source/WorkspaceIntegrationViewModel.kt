@@ -59,6 +59,9 @@ class WorkspaceIntegrationViewModel(
     /** Background polling job; cancelled on disconnect or when a new connect starts. */
     private var pollingJob: Job? = null
 
+    /** Repo id -> installation id (for permission checks across multiple installations). */
+    private var repoInstallationIds: Map<Long, Long> = emptyMap()
+
     init {
         // A platform vault can fail during first access (for example, Android Keystore
         // state can be invalidated after backup/restore). Never let that failure escape
@@ -264,6 +267,7 @@ class WorkspaceIntegrationViewModel(
         // A throwing platform vault (Keystore/disk failure) must not crash the click handler;
         // the UI state is reset either way.
         runCatching { vault.clear() }
+        repoInstallationIds = emptyMap()
         _state.value = WorkspaceIntegrationState(
             connectionStatus = GitHubConnectionStatus.NotConnected,
         )
@@ -280,6 +284,7 @@ class WorkspaceIntegrationViewModel(
     fun cancelDeviceFlow() {
         if (_state.value.connectionStatus != GitHubConnectionStatus.WaitingForDevice) return
         stopPolling()
+        repoInstallationIds = emptyMap()
         _state.value = WorkspaceIntegrationState(
             connectionStatus = GitHubConnectionStatus.NotConnected,
         )
@@ -305,17 +310,23 @@ class WorkspaceIntegrationViewModel(
                     if (e is kotlinx.coroutines.CancellationException) throw e
                     WorkspaceApiResult.Failed
                 }
+            if (_state.value.connectionStatus == GitHubConnectionStatus.NotConnected) return@launch
             _state.value = when (result) {
                 is WorkspaceApiResult.Success -> _state.value.copy(
                     installations = result.data,
+                    repositories = if (result.data.isEmpty()) emptyList() else _state.value.repositories,
+                    selectedRepository = if (result.data.isEmpty()) null else _state.value.selectedRepository,
                     isLoading = false,
                 )
 
-                WorkspaceApiResult.Unauthorized -> _state.value.copy(
-                    connectionStatus = GitHubConnectionStatus.Error,
-                    error = GitHubDeviceFlowError.Network("unauthorized"),
-                    isLoading = false,
-                )
+                WorkspaceApiResult.Unauthorized -> {
+                    repoInstallationIds = emptyMap()
+                    _state.value.copy(
+                        connectionStatus = GitHubConnectionStatus.Error,
+                        error = GitHubDeviceFlowError.Network("unauthorized"),
+                        isLoading = false,
+                    )
+                }
 
                 is WorkspaceApiResult.RateLimited -> _state.value.copy(
                     // Recoverable and non-fatal — surface a dismissible banner, keep Connected.
@@ -331,46 +342,90 @@ class WorkspaceIntegrationViewModel(
             }
             // No separate UI trigger exists; the repositories list must load as soon as the
             // installations are known or it stays empty forever.
-            if (result is WorkspaceApiResult.Success) {
+            if (result is WorkspaceApiResult.Success && result.data.isNotEmpty()) {
                 refreshRepositories()
+            } else if (result is WorkspaceApiResult.Success) {
+                repoInstallationIds = emptyMap()
             }
         }
     }
 
     /** Selects an installation repository by full name (`owner/repo`). */
     fun selectRepository(fullName: String) {
-        _state.value = _state.value.copy(selectedFullName = fullName)
+        val selected = _state.value.repositories.firstOrNull { it.fullName == fullName }
+        _state.value = _state.value.copy(selectedFullName = fullName, selectedRepository = selected)
     }
 
-    /** Refreshes repositories for the selected installation (falls back to installations refresh). */
+    /** Refreshes repositories for all connected installations (falls back to installations refresh). */
     fun refreshRepositories() {
-        val installationId = _state.value.installations.firstOrNull()?.id
-            ?: run {
-                // Nothing known yet — load installations first (which chains a repository refresh).
-                refreshInstallations()
-                return
-            }
+        val installationIds = _state.value.installations.map { it.id }
+        if (installationIds.isEmpty()) {
+            // Nothing known yet - load installations first (which chains a repository refresh).
+            refreshInstallations()
+            return
+        }
         _state.value = _state.value.copy(isLoading = true, error = null)
         scope.launch {
-            val result = runCatching { apiClient.listInstallationRepositories(installationId) }
-                .getOrElse { e ->
-                    if (e is kotlinx.coroutines.CancellationException) throw e
-                    WorkspaceApiResult.Failed
-                }
-            _state.value = when (result) {
-                is WorkspaceApiResult.Success -> _state.value.copy(
-                    repositories = result.data,
-                    isLoading = false,
-                )
+            val collected = linkedMapOf<Long, GitHubRepository>()
+            val mapping = mutableMapOf<Long, Long>()
+            var terminalError: WorkspaceApiResult<Nothing>? = null
 
-                WorkspaceApiResult.Unauthorized -> _state.value.copy(
-                    connectionStatus = GitHubConnectionStatus.Error,
-                    error = GitHubDeviceFlowError.Network("unauthorized"),
-                    isLoading = false,
-                )
+            for (installationId in installationIds) {
+                val result = runCatching { apiClient.listInstallationRepositories(installationId) }
+                    .getOrElse { e ->
+                        if (e is kotlinx.coroutines.CancellationException) throw e
+                        WorkspaceApiResult.Failed
+                    }
+                when (result) {
+                    is WorkspaceApiResult.Success -> {
+                        result.data.forEach { repo ->
+                            collected[repo.id] = repo
+                            mapping.putIfAbsent(repo.id, installationId)
+                        }
+                    }
+
+                    WorkspaceApiResult.Unauthorized -> {
+                        terminalError = WorkspaceApiResult.Unauthorized
+                        break
+                    }
+
+                    is WorkspaceApiResult.RateLimited -> {
+                        terminalError = result
+                        break
+                    }
+
+                    else -> {
+                        terminalError = WorkspaceApiResult.Failed
+                        break
+                    }
+                }
+            }
+
+            if (_state.value.connectionStatus == GitHubConnectionStatus.NotConnected) return@launch
+            _state.value = when (val error = terminalError) {
+                null -> {
+                    repoInstallationIds = mapping
+                    val selected = _state.value.selectedFullName?.let { fullName ->
+                        collected.values.firstOrNull { it.fullName == fullName }
+                    } ?: _state.value.selectedRepository?.let { prev -> collected[prev.id] }
+                    _state.value.copy(
+                        repositories = collected.values.sortedBy { it.fullName.lowercase() },
+                        selectedRepository = selected,
+                        isLoading = false,
+                    )
+                }
+
+                WorkspaceApiResult.Unauthorized -> {
+                    repoInstallationIds = emptyMap()
+                    _state.value.copy(
+                        connectionStatus = GitHubConnectionStatus.Error,
+                        error = GitHubDeviceFlowError.Network("unauthorized"),
+                        isLoading = false,
+                    )
+                }
 
                 is WorkspaceApiResult.RateLimited -> _state.value.copy(
-                    // Recoverable and non-fatal — surface a dismissible banner, keep Connected.
+                    // Recoverable and non-fatal - surface a dismissible banner, keep Connected.
                     error = GitHubDeviceFlowError.Network("rate limited"),
                     isLoading = false,
                 )
@@ -564,15 +619,16 @@ class WorkspaceIntegrationViewModel(
             return
         }
 
-        // The repository list comes from the first installation (see refreshRepositories).
-        val canWrite = _state.value.installations.firstOrNull()?.permissions?.get("pull_requests") == "write"
+        val installationId = repoInstallationIds[repo.id]
+            ?: _state.value.installations.singleOrNull()?.id
+        val installation = installationId?.let { id -> _state.value.installations.firstOrNull { it.id == id } }
+        val canWrite = installation?.permissions?.get("pull_requests") == "write"
         if (!canWrite) {
             _state.value = _state.value.copy(
                 lastError = "Grant write permission in GitHub App settings (Pull requests: Write), then try again",
             )
             return
         }
-
         val owner = repo.fullName.substringBefore('/')
         val name = repo.fullName.substringAfter('/', missingDelimiterValue = "")
         if (owner.isBlank() || name.isBlank()) {
