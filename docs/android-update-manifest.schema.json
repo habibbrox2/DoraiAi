@@ -22,7 +22,6 @@
     "assetName": { "type": "string", "pattern": "^DORAI-AI-v[0-9]+\\.[0-9]+\\.[0-9]+-Android\\.apk$" },
     "downloadUrl": {
       "type": "string",
-      "format": "uri",
       "pattern": "^https://(github\\.com/habibbrox2/DoraiAi/releases/download/|download-apk\\.hrhabib\\.workers\\.dev/api/download/)[^/]+/DORAI-AI-v[0-9]+\\.[0-9]+\\.[0-9]+-Android\\.apk$"
     },
     "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
