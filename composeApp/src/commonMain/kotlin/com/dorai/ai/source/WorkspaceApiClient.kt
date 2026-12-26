@@ -11,6 +11,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
+import io.ktor.http.encodeURLPathPart
 import io.ktor.http.isSuccess
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.SerializationStrategy
@@ -51,7 +52,7 @@ open class WorkspaceApiClient(
      */
     open suspend fun listInstallationRepositories(installationId: Long): WorkspaceApiResult<List<GitHubRepository>> = requestAllPages("$GITHUB_API_BASE/user/installations/$installationId/repositories", GitHubRepository.serializer(), arrayKey = "repositories")
 
-    open suspend fun getRepository(owner: String, repo: String): WorkspaceApiResult<GitHubRepository> = request("$GITHUB_API_BASE/repos/$owner/$repo", GitHubRepository.serializer())
+    open suspend fun getRepository(owner: String, repo: String): WorkspaceApiResult<GitHubRepository> = request("$GITHUB_API_BASE/repos/${owner.encodeURLPathPart()}/${repo.encodeURLPathPart()}", GitHubRepository.serializer())
 
     /**
      * Creates a pull request (`POST /repos/{owner}/{repo}/pulls`).
@@ -73,7 +74,7 @@ open class WorkspaceApiClient(
         if (title.isBlank() || head.isBlank() || base.isBlank()) return WorkspaceApiResult.Failed
         val token = vault.readAccessToken() ?: return WorkspaceApiResult.Unauthorized
         return postAuthenticated(
-            "$GITHUB_API_BASE/repos/$owner/$repo/pulls",
+            "$GITHUB_API_BASE/repos/${owner.encodeURLPathPart()}/${repo.encodeURLPathPart()}/pulls",
             CreatePullRequestBody(title = title, head = head, base = base, body = body),
             CreatePullRequestBody.serializer(),
             token,

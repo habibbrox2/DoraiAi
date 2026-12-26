@@ -252,4 +252,27 @@ class WorkspaceApiClientTest {
         assertFalse(repo.`private`)
         assertEquals("main", repo.defaultBranch)
     }
+
+    @Test
+    fun `getRepository percent-encodes owner and repo path segments`() = runTest {
+        val vault = FakeVault("access-token-123")
+        var requestedUrl = ""
+        val client = WorkspaceApiClient(
+            vault,
+            HttpClient(
+                MockEngine { request ->
+                    requestedUrl = request.url.toString()
+                    respond(
+                        content = "{\"id\":1,\"name\":\"repo\",\"full_name\":\"owner/repo\",\"owner\":{\"id\":1,\"login\":\"owner\",\"type\":\"User\"},\"private\":false,\"default_branch\":\"main\",\"html_url\":\"https://github.com/owner/repo\"}",
+                        status = HttpStatusCode.OK,
+                    )
+                },
+            ),
+        )
+
+        val result = client.getRepository("owner/evil", "repo name")
+
+        assertIs<WorkspaceApiResult.Success<GitHubRepository>>(result)
+        assertEquals("https://api.github.com/repos/owner%2Fevil/repo%20name", requestedUrl)
+    }
 }
