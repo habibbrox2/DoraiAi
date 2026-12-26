@@ -21,6 +21,8 @@ class WorkspaceIntegrationViewModelTest {
     private class FakeVault : GitHubTokenVault {
         var accessToken: String? = null
         var refreshToken: String? = null
+        var accessExpiresAtEpochMs: Long? = null
+        var refreshExpiresAtEpochMs: Long? = null
         var login: String? = null
         var cleared = false
         var storeCalls = 0
@@ -30,6 +32,8 @@ class WorkspaceIntegrationViewModelTest {
 
         override fun readAccessToken(): String? = accessToken
         override fun readRefreshToken(): String? = refreshToken
+        override fun readAccessExpiresAtEpochMs(): Long? = accessExpiresAtEpochMs
+        override fun readRefreshExpiresAtEpochMs(): Long? = refreshExpiresAtEpochMs
         override fun readLogin(): String? = login
         override fun store(
             accessToken: String,
@@ -196,6 +200,8 @@ class WorkspaceIntegrationViewModelTest {
         val brokenVault = object : GitHubTokenVault {
             override fun readAccessToken(): String? = null
             override fun readRefreshToken(): String? = null
+            override fun readAccessExpiresAtEpochMs(): Long? = null
+            override fun readRefreshExpiresAtEpochMs(): Long? = null
             override fun readLogin(): String? = null
             override fun store(
                 accessToken: String,

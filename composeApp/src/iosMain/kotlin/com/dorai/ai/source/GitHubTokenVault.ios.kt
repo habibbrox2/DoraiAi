@@ -27,6 +27,16 @@ private class IosGitHubTokenVault : GitHubTokenVault {
 
     override fun readAccessToken(): String? = readString(KEY_ACCESS_TOKEN)
     override fun readRefreshToken(): String? = readString(KEY_REFRESH_TOKEN)
+    override fun readAccessExpiresAtEpochMs(): Long? = try {
+        settings.getLongOrNull(KEY_ACCESS_EXPIRES_AT)
+    } catch (_: Exception) {
+        null
+    }
+    override fun readRefreshExpiresAtEpochMs(): Long? = try {
+        settings.getLongOrNull(KEY_REFRESH_EXPIRES_AT)
+    } catch (_: Exception) {
+        null
+    }
     override fun readLogin(): String? = readString(KEY_LOGIN)
 
     private fun readString(key: String): String? = try {

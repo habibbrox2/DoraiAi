@@ -10,6 +10,8 @@ package com.dorai.ai.source
 interface GitHubTokenVault {
     fun readAccessToken(): String?
     fun readRefreshToken(): String?
+    fun readAccessExpiresAtEpochMs(): Long?
+    fun readRefreshExpiresAtEpochMs(): Long?
     fun readLogin(): String?
     fun store(
         accessToken: String,

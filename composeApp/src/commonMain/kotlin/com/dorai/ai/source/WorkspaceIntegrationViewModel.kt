@@ -179,8 +179,8 @@ class WorkspaceIntegrationViewModel(
                             vault.store(
                                 accessToken = accessToken,
                                 refreshToken = refreshToken,
-                                expiresAtEpochMs = null,
-                                refreshExpiresAtEpochMs = null,
+                                expiresAtEpochMs = state.expiresIn?.let { Clock.System.now().toEpochMilliseconds() + it * 1000L },
+                                refreshExpiresAtEpochMs = state.refreshTokenExpiresIn?.let { Clock.System.now().toEpochMilliseconds() + it * 1000L },
                                 login = login,
                                 installationIds = emptyList(),
                             )
@@ -320,6 +320,10 @@ class WorkspaceIntegrationViewModel(
                 )
 
                 WorkspaceApiResult.Unauthorized -> {
+                    if (tryRefreshAccessToken()) {
+                        refreshInstallations()
+                        return@launch
+                    }
                     repoInstallationIds = emptyMap()
                     _state.value.copy(
                         connectionStatus = GitHubConnectionStatus.Error,
@@ -416,6 +420,10 @@ class WorkspaceIntegrationViewModel(
                 }
 
                 WorkspaceApiResult.Unauthorized -> {
+                    if (tryRefreshAccessToken()) {
+                        refreshRepositories()
+                        return@launch
+                    }
                     repoInstallationIds = emptyMap()
                     _state.value.copy(
                         connectionStatus = GitHubConnectionStatus.Error,
@@ -691,6 +699,23 @@ class WorkspaceIntegrationViewModel(
         }
     }
 
+    private suspend fun tryRefreshAccessToken(): Boolean {
+        val refreshToken = runCatching { vault.readRefreshToken() }.getOrNull() ?: return false
+        val login = runCatching { vault.readLogin() }.getOrNull() ?: return false
+        val result = deviceFlow.refreshToken(refreshToken).getOrNull() ?: return false
+        val nowMs = Clock.System.now().toEpochMilliseconds()
+        return runCatching {
+            vault.store(
+                accessToken = result.accessToken,
+                refreshToken = result.refreshToken ?: refreshToken,
+                expiresAtEpochMs = result.expiresIn?.let { nowMs + it * 1000L },
+                refreshExpiresAtEpochMs = result.refreshTokenExpiresIn?.let { nowMs + it * 1000L },
+                login = login,
+                installationIds = _state.value.installations.map { it.id },
+            )
+            true
+        }.getOrDefault(false)
+    }
     private fun stopPolling() {
         pollingJob?.cancel()
         pollingJob = null

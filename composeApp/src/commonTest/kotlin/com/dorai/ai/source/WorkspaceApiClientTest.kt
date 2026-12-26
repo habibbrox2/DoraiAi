@@ -20,6 +20,8 @@ class WorkspaceApiClientTest {
     private class FakeVault(var token: String? = "access-token-123") : GitHubTokenVault {
         override fun readAccessToken(): String? = token
         override fun readRefreshToken(): String? = null
+        override fun readAccessExpiresAtEpochMs(): Long? = null
+        override fun readRefreshExpiresAtEpochMs(): Long? = null
         override fun readLogin(): String? = "dorai-user"
         override fun store(
             accessToken: String,
