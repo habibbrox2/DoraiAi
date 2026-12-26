@@ -335,6 +335,9 @@ class FakeDataRepository : DataRepository {
         }
     }
 
+    override fun clearRecentChatPrompts() {
+    }
+
     override suspend fun deleteConversation(id: String) {
         if (currentConversationId.value == id) {
             currentConversationId.value = null
