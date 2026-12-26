@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Security
@@ -143,32 +144,60 @@ private data class QuickPromptSpec(
     val tagRes: StringResource,
 )
 
+private data class QuickPromptItem(
+    val title: String,
+    val prompt: String,
+    val icon: ImageVector,
+)
+
+/**
+ * Mixes local usage history (device/browser) + mode/session defaults.
+ * Keeps order stable (personalized, then defaults) and de-dupes.
+ */
+internal fun buildChatSuggestions(
+    defaults: List<String>,
+    recentPrompts: List<String>,
+    maxItems: Int = 4,
+): List<String> {
+    val out = LinkedHashSet<String>()
+    fun addAll(items: List<String>, limit: Int = Int.MAX_VALUE) {
+        var accepted = 0
+        for (item in items) {
+            val normalized = item.trim().replace(Regex("\\s+"), " ")
+            if (normalized.length < 3) continue
+            val exists = out.any { it.equals(normalized, ignoreCase = true) }
+            if (!exists) {
+                out.add(normalized)
+                accepted++
+                if (out.size >= maxItems) return
+                if (accepted >= limit) return
+            }
+        }
+    }
+
+    addAll(recentPrompts, limit = 2)
+    addAll(defaults)
+    return out.take(maxItems)
+}
+
 @Composable
 private fun QuickPromptCard(
-    spec: QuickPromptSpec,
+    item: QuickPromptItem,
     onSelectPrompt: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalDoraiColors.current
-    val title = stringResource(spec.titleRes)
-    val prompt = stringResource(spec.promptRes)
-    // Stable click lambda: the row does not create a new callback on every
-    // recomposition of the empty state.
-    val onClick = remember(prompt, onSelectPrompt) { { onSelectPrompt(prompt) } }
+    val onClick = remember(item.prompt, onSelectPrompt) { { onSelectPrompt(item.prompt) } }
 
-    // Meridian-style flat suggestion row: leading icon + prompt text, hairline
-    // divider below. No card surface, so the list reads like the prototype.
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(onClick = onClick, role = Role.Button, onClickLabel = title)
+                .clickable(onClick = onClick, role = Role.Button, onClickLabel = item.title)
                 .minimumInteractiveComponentSize()
                 .padding(horizontal = 4.dp, vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // Tinted chip gives each suggestion a stable visual anchor at a glance;
-            // the prompt itself carries full text emphasis (it is the tap target).
             Box(
                 modifier = Modifier
                     .size(32.dp)
@@ -177,7 +206,7 @@ private fun QuickPromptCard(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = spec.icon,
+                    imageVector = item.icon,
                     contentDescription = null,
                     tint = colors.primary,
                     modifier = Modifier.size(16.dp),
@@ -185,7 +214,7 @@ private fun QuickPromptCard(
             }
             Spacer(modifier = Modifier.width(12.dp))
             Text(
-                text = prompt,
+                text = item.prompt,
                 color = colors.text,
                 fontSize = ChatTypography.bodyMedium,
                 lineHeight = ChatTypography.lineHeightTight,
@@ -255,6 +284,7 @@ internal fun ChatEmptyState(
     onAttachImage: (() -> Unit)? = null,
     onAttachFile: (() -> Unit)? = null,
     onNavigateToWorkspace: (() -> Unit)? = null,
+    recentPrompts: List<String> = emptyList(),
 ) {
     val colors = LocalDoraiColors.current
 
@@ -275,7 +305,7 @@ internal fun ChatEmptyState(
 
     // The prompt list only depends on the selected mode, so it is built once per
     // mode instead of re-resolving twelve localized strings on every recomposition.
-    val prompts = remember(selectedModeId) {
+    val defaultSpecs = remember(selectedModeId) {
         when (selectedModeId) {
             "plan" -> listOf(
                 QuickPromptSpec(Res.string.qp_plan_1_title, Res.string.qp_plan_1_prompt, Icons.AutoMirrored.Filled.Rule, Res.string.qp_plan_1_tag),
@@ -303,6 +333,30 @@ internal fun ChatEmptyState(
                 QuickPromptSpec(Res.string.qp_ask_2_title, Res.string.qp_ask_2_prompt, Icons.Default.Bolt, Res.string.qp_ask_2_tag),
                 QuickPromptSpec(Res.string.qp_ask_3_title, Res.string.qp_ask_3_prompt, Icons.AutoMirrored.Filled.CompareArrows, Res.string.qp_ask_3_tag),
                 QuickPromptSpec(Res.string.qp_ask_4_title, Res.string.qp_ask_4_prompt, Icons.Default.Extension, Res.string.qp_ask_4_tag),
+            )
+        }
+    }
+
+    val defaultItems = defaultSpecs.map { spec ->
+        QuickPromptItem(
+            title = stringResource(spec.titleRes),
+            prompt = stringResource(spec.promptRes),
+            icon = spec.icon,
+        )
+    }
+    val prompts = remember(selectedModeId, recentPrompts, defaultItems) {
+        val defaults = defaultItems.map { it.prompt }
+        val mixed = buildChatSuggestions(
+            defaults = defaults,
+            recentPrompts = recentPrompts,
+            maxItems = 4,
+        )
+        val byPrompt = defaultItems.associateBy { it.prompt.lowercase() }
+        mixed.map { prompt ->
+            byPrompt[prompt.lowercase()] ?: QuickPromptItem(
+                title = prompt,
+                prompt = prompt,
+                icon = Icons.Default.History,
             )
         }
     }
@@ -395,9 +449,9 @@ internal fun ChatEmptyState(
             // hairline dividers on every width class.
             HorizontalDivider(color = colors.line.copy(alpha = 0.6f), thickness = 1.dp)
             Column(modifier = Modifier.fillMaxWidth()) {
-                prompts.forEach { spec ->
+                prompts.forEach { item ->
                     QuickPromptCard(
-                        spec = spec,
+                        item = item,
                         onSelectPrompt = onSelectQuickPrompt,
                     )
                 }

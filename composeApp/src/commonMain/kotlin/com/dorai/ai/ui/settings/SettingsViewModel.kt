@@ -1465,7 +1465,7 @@ class SettingsViewModel(
 
     fun clearAllConversations() {
         viewModelScope.launch {
-            // A failing delete (permissions, DB locked by the OS) must not abort the batch —
+            // A failing delete (permissions, DB locked by the OS) must not abort the batch -
             // the remaining conversations still get a chance to be deleted.
             for (c in dataRepository.savedConversations.value.toList()) {
                 try {
@@ -1474,6 +1474,7 @@ class SettingsViewModel(
                     println("SettingsViewModel: failed to delete conversation ${c.id} (${e.message?.take(120)})")
                 }
             }
+            runCatching { dataRepository.clearRecentChatPrompts() }
         }
     }
 

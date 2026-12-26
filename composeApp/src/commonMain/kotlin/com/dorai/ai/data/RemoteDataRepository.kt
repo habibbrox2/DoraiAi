@@ -2578,6 +2578,10 @@ class RemoteDataRepository(
         }
     }
 
+    override fun clearRecentChatPrompts() {
+        appSettings.clearRecentChatPrompts()
+    }
+
     override suspend fun deleteConversation(id: String) {
         if (_currentConversationId.value == id) {
             setCurrentConversationId(null)

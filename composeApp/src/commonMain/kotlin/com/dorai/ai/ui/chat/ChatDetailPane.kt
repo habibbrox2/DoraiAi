@@ -202,6 +202,7 @@ internal fun ChatDetailPane(
      * when the sheet closes. When null, the pane creates its own.
      */
     composerFocusRequester: FocusRequester? = null,
+    recentPrompts: List<String> = emptyList(),
 ) {
     val colors = LocalDoraiColors.current
     val widthClass = LocalDoraiWindowWidthClass.current
@@ -526,6 +527,7 @@ internal fun ChatDetailPane(
                     onAttachImage = onAttachImage,
                     onAttachFile = onAttachFile,
                     onNavigateToWorkspace = onNavigateToWorkspace,
+                    recentPrompts = recentPrompts,
                 )
             } else {
                 // Centered max-width column for large windows (was unbounded).

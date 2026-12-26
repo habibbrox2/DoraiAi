@@ -92,6 +92,7 @@ interface DataRepository {
     fun loadConversations()
     fun loadConversation(id: String)
     suspend fun deleteConversation(id: String)
+    fun clearRecentChatPrompts()
     fun renameConversation(id: String, title: String)
     fun togglePinConversation(id: String)
     fun startNewChat()
