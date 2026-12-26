@@ -37,4 +37,14 @@ class SkillRegistryTest {
         assertTrue(result.isSuccess)
         assertFalse(requested.any { it.contains("//SKILL.md") }, "requested URLs: $requested")
     }
+
+    @Test
+    fun `unsafe skill path is rejected before fetch`() = runTest {
+        val client = HttpClient(MockEngine { error("network should not be called for unsafe path") })
+        val registry = SkillRegistry(client)
+
+        val result = registry.fetchSkillFiles(SkillSource.GitHub("owner", "repo", "main", "../evil"))
+
+        assertTrue(result.isFailure)
+    }
 }
