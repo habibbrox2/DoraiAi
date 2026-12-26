@@ -116,6 +116,7 @@ fun DoraiChatScreen(
     composerFocusRequester: FocusRequester? = null,
     /** True while the conversation is being restored from storage at cold start. */
     isRestoringConversation: Boolean = false,
+    recentPrompts: List<String> = emptyList(),
 ) {
     val widthClass = LocalDoraiWindowWidthClass.current
     val colors = LocalDoraiColors.current
@@ -209,6 +210,7 @@ fun DoraiChatScreen(
                 onDismissError = onDismissError,
                 composerFocusRequester = composerFocusRequester,
                 isRestoringConversation = isRestoringConversation,
+                recentPrompts = recentPrompts,
             )
         }
     } else {
@@ -280,6 +282,7 @@ fun DoraiChatScreen(
                     onCancelVoice = onCancelVoice,
                     composerFocusRequester = composerFocusRequester,
                     isRestoringConversation = isRestoringConversation,
+                    recentPrompts = recentPrompts,
                 )
             },
             modifier = modifier,

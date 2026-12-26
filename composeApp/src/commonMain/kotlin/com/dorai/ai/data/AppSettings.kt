@@ -12,8 +12,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -742,6 +742,41 @@ class AppSettings(internal val settings: Settings) {
         settings.putString(KEY_MCP_SERVERS, json)
     }
 
+    // Recent chat prompt suggestions (local/device history for empty-state chips).
+    fun getRecentChatPrompts(): List<String> {
+        val raw = settings.getString(KEY_RECENT_CHAT_PROMPTS, "[]")
+        return runCatching {
+            Json.parseToJsonElement(raw).jsonArray
+                .mapNotNull { el ->
+                    (el as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()?.takeIf(String::isNotEmpty)
+                }
+                .map { it.replace(Regex("\\s+"), " ") }
+                .filter { it.length >= 3 }
+                .distinctBy { it.lowercase() }
+                .take(MAX_RECENT_CHAT_PROMPTS)
+        }.getOrDefault(emptyList())
+    }
+
+    fun recordRecentChatPrompt(prompt: String) {
+        val normalized = prompt.trim().replace(Regex("\\s+"), " ")
+        if (normalized.length < 3 || normalized.length > 1000) return
+        val existing = getRecentChatPrompts()
+        if (existing.firstOrNull()?.equals(normalized, ignoreCase = true) == true) return
+        val deduped = buildList {
+            add(normalized)
+            existing.forEach { item ->
+                if (!item.equals(normalized, ignoreCase = true)) add(item)
+            }
+        }.take(MAX_RECENT_CHAT_PROMPTS)
+        runCatching {
+            settings.putString(KEY_RECENT_CHAT_PROMPTS, Json.encodeToString(deduped))
+        }
+    }
+
+    fun clearRecentChatPrompts() {
+        runCatching { settings.remove(KEY_RECENT_CHAT_PROMPTS) }
+    }
+
     // UI Scale
     private val _uiScaleFlow = MutableStateFlow(settings.getFloat(KEY_UI_SCALE, defaultUiScale))
     val uiScaleFlow: StateFlow<Float> = _uiScaleFlow
@@ -1087,6 +1122,8 @@ class AppSettings(internal val settings: Settings) {
         const val KEY_SANDBOX_ENABLED = "sandbox_enabled"
         const val KEY_SANDBOX_DISTRO = "sandbox_distro"
         const val KEY_WORKSPACE_LAUNCH_AGENT = "workspace_launch_agent"
+        const val KEY_RECENT_CHAT_PROMPTS = "recent_chat_prompts"
+        const val MAX_RECENT_CHAT_PROMPTS = 12
         const val KEY_TOOL_PERMISSIONS = "tool_permissions"
         const val KEY_UI_V2 = "ui_v2_enabled"
         const val KEY_DEFAULT_AGENT_MODE = "default_agent_mode"

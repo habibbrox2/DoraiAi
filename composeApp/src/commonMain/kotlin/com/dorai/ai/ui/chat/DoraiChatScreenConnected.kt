@@ -335,6 +335,7 @@ fun DoraiChatScreenConnected(
     }
     val fixToolPrompt = stringResource(Res.string.chat_prompt_fix_tool)
     val runPlanPrompt = stringResource(Res.string.chat_prompt_run_plan)
+    val recentChatPrompts = if (messages.isEmpty()) appSettings.getRecentChatPrompts() else emptyList()
 
     Box(modifier = modifier.fillMaxSize()) {
         DoraiChatScreen(
@@ -345,6 +346,7 @@ fun DoraiChatScreenConnected(
             selectedModeId = selectedModeId,
             onModeSelected = { uiState.actions.setAgentMode(it) },
             onSendMessage = { prompt ->
+                appSettings.recordRecentChatPrompt(prompt)
                 uiState.actions.ask(prompt)
             },
             onNewChat = { uiState.actions.startNewChat() },
@@ -516,6 +518,7 @@ fun DoraiChatScreenConnected(
             onConsumeComposerPrefill = { uiState.actions.consumeComposerPrefill() },
             composerFocusRequester = composerFocusRequester,
             isRestoringConversation = uiState.isRestoring,
+            recentPrompts = recentChatPrompts,
             // dorai-ui blocks in interactive answers call back here; the action routes to the
             // VM with the submission so it can be recorded and the answer regenerated.
             onUiCallback = { event, data -> uiState.actions.submitUiCallback(event, data) },

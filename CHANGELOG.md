@@ -1,3 +1,10 @@
+## DORAI AI - Chat suggestions (Unreleased)
+
+### Changed
+- Chat empty-state suggestions now mix locally saved recent sent prompts (device/browser local storage via app settings) with mode-specific default prompts, deduped with safe fallback.
+
+---
+
 ## DORAI AI - Cloudflare APK download proxy (Unreleased)
 
 ### Added
