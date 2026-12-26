@@ -1,16 +1,10 @@
-## DORAI AI - Chat suggestions (Unreleased)
-
-### Changed
-- Chat empty-state suggestions now mix locally saved recent sent prompts (device/browser local storage via app settings) with mode-specific default prompts, deduped with safe fallback.
-
----
-
-## DORAI AI - Cloudflare APK download proxy (Unreleased)
+## Unreleased
 
 ### Added
 - A Cloudflare Worker (`download-apk`, served at `https://download-apk.hrhabib.workers.dev`) that proxies GitHub release APK downloads at `/api/download/:version/:assetName`, streaming the upstream asset with the required GitHub request headers.
 
 ### Changed
+- Chat empty-state suggestions now mix locally saved recent sent prompts (device/browser local storage via app settings) with mode-specific default prompts, deduped with safe fallback.
 - `AndroidUpdateManifest.validateForRelease` and the Android download request validation accept the Cloudflare-proxied URL in addition to the GitHub direct URL, and the Android download worker allows the `download-apk.hrhabib.workers.dev` host.
 - `update.json` and the release workflow now publish/validate the Cloudflare-proxied `downloadUrl` for Android releases.
 
