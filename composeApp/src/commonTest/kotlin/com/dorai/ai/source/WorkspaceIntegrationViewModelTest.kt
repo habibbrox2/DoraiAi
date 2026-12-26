@@ -102,6 +102,8 @@ class WorkspaceIntegrationViewModelTest {
                 ),
             )
         var createPullRequestCalls = 0
+        var lastCreatePullRequestOwner: String? = null
+        var lastCreatePullRequestRepo: String? = null
         var createPullRequestException: Exception? = null
 
         override suspend fun listInstallations(): WorkspaceApiResult<List<GitHubInstallation>> = WorkspaceApiResult.Success(installations ?: defaultInstallations())
@@ -124,16 +126,19 @@ class WorkspaceIntegrationViewModelTest {
             writeEnabled: Boolean,
         ): WorkspaceApiResult<GitHubPullRequest> {
             createPullRequestCalls += 1
+            lastCreatePullRequestOwner = owner
+            lastCreatePullRequestRepo = repo
             createPullRequestException?.let { throw it }
             return createPullRequestResult
         }
 
         var listRepositoriesResult: WorkspaceApiResult<List<GitHubRepository>> =
             WorkspaceApiResult.Success(emptyList())
+        var repositoriesByInstallation: Map<Long, WorkspaceApiResult<List<GitHubRepository>>>? = null
 
         override suspend fun listInstallationRepositories(
             installationId: Long,
-        ): WorkspaceApiResult<List<GitHubRepository>> = listRepositoriesResult
+        ): WorkspaceApiResult<List<GitHubRepository>> = repositoriesByInstallation?.get(installationId) ?: listRepositoriesResult
     }
 
     /** Workspace controller that records git calls and returns canned results. */
@@ -749,5 +754,107 @@ class WorkspaceIntegrationViewModelTest {
 
         assertIs<CloneState.Failure>(vm.state.value.cloneState)
         assertNull(vm.state.value.selectedRepository)
+    }
+
+    @Test
+    fun `refreshRepositories merges all installations and createPullRequest uses selected repo installation permission`() {
+        val vault = FakeVault().apply {
+            accessToken = "ghs_tok_123"
+            login = "dorai-user"
+        }
+        val repo1 = testRepo().copy(
+            id = 1,
+            name = "repo1",
+            fullName = "owner/repo1",
+            htmlUrl = "https://github.com/owner/repo1",
+        )
+        val repo2 = testRepo().copy(
+            id = 2,
+            name = "repo2",
+            fullName = "owner/repo2",
+            htmlUrl = "https://github.com/owner/repo2",
+        )
+        val api = FakeApiClient().apply {
+            installations = listOf(
+                GitHubInstallation(1, GitHubInstallationAccount("org-a", 10, "Organization"), permissions = mapOf("pull_requests" to "read")),
+                GitHubInstallation(2, GitHubInstallationAccount("org-b", 20, "Organization"), permissions = mapOf("pull_requests" to "write")),
+            )
+            repositoriesByInstallation = mapOf(
+                1L to WorkspaceApiResult.Success(listOf(repo1)),
+                2L to WorkspaceApiResult.Success(listOf(repo2)),
+            )
+        }
+        val vm = buildVm(vault = vault, apiClient = api)
+        vm.refreshInstallations()
+
+        assertEquals(listOf("owner/repo1", "owner/repo2"), vm.state.value.repositories.map { it.fullName })
+
+        vm.selectAndClone(repo2, "repo2")
+        vm.setWriteOperationsEnabled(true)
+        vm.createPullRequest("My PR", "feat/branch", "main", "body")
+
+        assertEquals(1, api.createPullRequestCalls)
+        assertEquals("owner", api.lastCreatePullRequestOwner)
+        assertEquals("repo2", api.lastCreatePullRequestRepo)
+        assertNull(vm.state.value.lastError)
+        assertEquals("https://github.com/owner/repo/pull/7", vm.state.value.lastPullRequestUrl)
+    }
+
+    @Test
+    fun `createPullRequest is denied for repo from read-only installation when another installation can write`() {
+        val vault = FakeVault().apply {
+            accessToken = "ghs_tok_123"
+            login = "dorai-user"
+        }
+        val repo1 = testRepo().copy(id = 1, name = "repo1", fullName = "owner/repo1", htmlUrl = "https://github.com/owner/repo1")
+        val repo2 = testRepo().copy(id = 2, name = "repo2", fullName = "owner/repo2", htmlUrl = "https://github.com/owner/repo2")
+        val api = FakeApiClient().apply {
+            installations = listOf(
+                GitHubInstallation(1, GitHubInstallationAccount("org-a", 10, "Organization"), permissions = mapOf("pull_requests" to "read")),
+                GitHubInstallation(2, GitHubInstallationAccount("org-b", 20, "Organization"), permissions = mapOf("pull_requests" to "write")),
+            )
+            repositoriesByInstallation = mapOf(
+                1L to WorkspaceApiResult.Success(listOf(repo1)),
+                2L to WorkspaceApiResult.Success(listOf(repo2)),
+            )
+        }
+        val vm = buildVm(vault = vault, apiClient = api)
+        vm.refreshInstallations()
+        vm.selectAndClone(repo1, "repo1")
+        vm.setWriteOperationsEnabled(true)
+
+        vm.createPullRequest("My PR", "feat/branch", "main", "body")
+
+        assertEquals(0, api.createPullRequestCalls)
+        assertEquals("Grant write permission in GitHub App settings (Pull requests: Write), then try again", vm.state.value.lastError)
+    }
+
+    @Test
+    fun `selectRepository resolves loaded repo and clears stale selection when not found`() {
+        val (vm, _) = connectedVm()
+        val repo = testRepo()
+        vm.selectAndClone(repo, "myproject")
+
+        vm.selectRepository("owner/missing")
+
+        assertEquals("owner/missing", vm.state.value.selectedFullName)
+        assertNull(vm.state.value.selectedRepository)
+    }
+
+    @Test
+    fun `refreshInstallations with no installations clears repos without looping`() {
+        val vault = FakeVault().apply {
+            accessToken = "ghs_tok_123"
+            login = "dorai-user"
+        }
+        val api = FakeApiClient().apply { installations = emptyList() }
+        val vm = buildVm(vault = vault, apiClient = api)
+
+        vm.refreshInstallations()
+
+        assertEquals(GitHubConnectionStatus.Connected, vm.state.value.connectionStatus)
+        assertTrue(vm.state.value.repositories.isEmpty())
+        assertNull(vm.state.value.selectedRepository)
+        assertNull(vm.state.value.error)
     }
 }

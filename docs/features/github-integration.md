@@ -1,6 +1,6 @@
 # Workspace Integration
 
-**Last verified:** 2026-12-22 (repository list fix: GitHub installation endpoints return `{total_count, installations/repositories}` envelopes and repositories must use the `/user/installations/{id}/repositories` route for user tokens — the bare-array decode + installation-token route left the list permanently empty)
+**Last verified:** 2026-12-26 (multi-installation repo listing: repositories are merged across all installations and PR permission checks use the selected repo's owning installation; zero-installation refresh no longer loops)
 
 DORAI AI can connect to source repositories through a GitHub App using the **Device Flow** and browse the repositories an installation can see — read-only. The Workspace integration is local-first: authentication, token custody, repository browsing, cloning and git operations all happen on the device. The OAuth authorization-code (web) flow is not used: the app ships no client secret and has no callback that delivers the authorization code, so `connect()` always starts the Device Flow.
 
@@ -80,7 +80,7 @@ The screen has two states:
 - The device-flow screen waits indefinitely while the token is pending — there is no countdown/UX for expiry beyond the terminal `expired_token` error state.
 - iOS and Web platforms have no Git CLI runner implementations (the Workspace integration is disabled on these targets).
 - `Pull requests: Read-only` keeps PR creation disabled until `writeOperationsEnabled` and the App is re-registered with `Pull requests: Write`.
-- The first installation is used for repository listing in v1; there is no installation selection UI yet (multi-installation accounts see only the first).
+- Repositories are merged across all connected installations in v1; there is no installation-picker UI yet (repository selection is by full name).
 - Foreground refresh only; no background polling in v1 — the device-flow wait is cancelled when the tab leaves composition.
 
 ## Key Files
