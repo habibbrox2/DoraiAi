@@ -119,7 +119,7 @@ class WorkspaceIntegrationViewModel(
                 userCode = awaiting.userCode,
                 verificationUri = awaiting.verificationUri,
             )
-            pollDeviceCode(awaiting.deviceCode, awaiting.expiresIn, awaiting.interval)
+            pollDeviceCode(awaiting.deviceCode, awaiting.userCode, awaiting.expiresIn, awaiting.interval)
         }
     }
 
@@ -132,6 +132,7 @@ class WorkspaceIntegrationViewModel(
      */
     private fun pollDeviceCode(
         deviceCode: String,
+        userCode: String,
         expiresIn: Long,
         initialInterval: Long,
     ) {
@@ -148,7 +149,7 @@ class WorkspaceIntegrationViewModel(
                     )
                     return@launch
                 }
-                val state = deviceFlow.pollForToken(deviceCode, interval, deadlineMs)
+                val state = deviceFlow.pollForToken(deviceCode, interval, deadlineMs, userCode)
                 when (state) {
                     is GitHubDeviceFlowState.Polling -> {
                         interval = state.interval.coerceAtLeast(5)
