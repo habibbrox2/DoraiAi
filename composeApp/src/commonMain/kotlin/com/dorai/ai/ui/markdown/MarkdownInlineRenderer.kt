@@ -22,6 +22,13 @@ internal fun List<InlineNode>.toAnnotatedString(
     linkColor: Color = AccentPrimary,
 ): AnnotatedString = buildAnnotatedString { appendInlines(this@toAnnotatedString, inlineCodeBackground, inlineCodeColor, linkColor) }
 
+/**
+ * Invisible break opportunities after common code punctuation so long tokens
+ * (e.g. `AnchoredDraggableDefaults.PositionalThreshold`) wrap at punctuation
+ * instead of splitting mid-word inside a paragraph.
+ */
+internal fun String.withSoftBreakOpportunities(): String = replace(Regex("([.,/()\\[\\]{}_])"), "$1\u200B")
+
 private fun AnnotatedString.Builder.appendInlines(
     nodes: List<InlineNode>,
     inlineCodeBackground: Color,
@@ -38,7 +45,7 @@ private fun AnnotatedString.Builder.appendInline(
     linkColor: Color,
 ) {
     when (node) {
-        is Text -> append(node.value)
+        is Text -> append(node.value.withSoftBreakOpportunities())
 
         is Strong -> withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
             appendInlines(node.children, inlineCodeBackground, inlineCodeColor, linkColor)

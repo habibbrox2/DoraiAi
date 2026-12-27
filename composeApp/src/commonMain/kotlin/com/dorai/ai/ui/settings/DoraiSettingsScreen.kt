@@ -422,8 +422,8 @@ private fun SettingsCategoryStrip(
             .fillMaxWidth()
             .onSizeChanged { viewportWidth = it.width }
             .horizontalScroll(scrollState)
-            .padding(horizontal = DoraiSpacing.SM, vertical = DoraiSpacing.XS),
-        horizontalArrangement = Arrangement.spacedBy(DoraiSpacing.XS),
+            .padding(horizontal = 16.dp, vertical = DoraiSpacing.XS),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         SettingsCategory.entries.forEach { category ->
             val selected = category == selectedCategory
@@ -462,6 +462,7 @@ private fun SettingsCategoryStrip(
                     fontSize = 12.sp,
                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                     maxLines = 1,
+                    softWrap = false,
                 )
             }
         }

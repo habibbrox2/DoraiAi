@@ -123,6 +123,13 @@ internal fun ChatHistoryPane(
                     it.preview.contains(searchQuery, ignoreCase = true)
             }
             .sortedByDescending { it.isPinned }
+            // Near-identical rows (same cleaned title + preview, e.g. repeated
+            // first-prompt titles) collapse to the first occurrence so the list
+            // stays scannable; pinned rows sort first and therefore win.
+            .distinctBy {
+                stripMarkdownForPreview(it.title).lowercase() + "|" +
+                    stripMarkdownForPreview(it.preview).lowercase()
+            }
     }
 
     val todayConvs = remember(filtered) { filtered.filter { it.isToday } }
@@ -377,8 +384,8 @@ private fun ConversationItemRow(
 ) {
     val colors = LocalDoraiColors.current
     val itemShape = RoundedCornerShape(10.dp)
-    val displayTitle = conv.title.ifBlank {
-        conv.preview.ifBlank { stringResource(Res.string.chat_untitled) }
+    val displayTitle = stripMarkdownForPreview(conv.title).ifBlank {
+        stripMarkdownForPreview(conv.preview).ifBlank { stringResource(Res.string.chat_untitled) }
     }
 
     Row(
@@ -425,7 +432,7 @@ private fun ConversationItemRow(
             }
             if (conv.preview.isNotBlank()) {
                 Text(
-                    text = conv.preview,
+                    text = stripMarkdownForPreview(conv.preview),
                     color = colors.muted,
                     fontSize = 12.sp,
                     lineHeight = 17.sp,

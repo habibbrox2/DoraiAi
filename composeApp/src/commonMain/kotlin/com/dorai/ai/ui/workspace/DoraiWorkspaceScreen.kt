@@ -1046,8 +1046,7 @@ private fun ActiveProjectView(
                 drawerContent = {
                     Column(
                         modifier = Modifier
-                            .widthIn(max = 300.dp)
-                            .fillMaxWidth()
+                            .fillMaxWidth(0.85f)
                             .fillMaxHeight()
                             .background(colors.surface)
                             .padding(DoraiSpacing.SM),

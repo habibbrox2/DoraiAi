@@ -300,6 +300,9 @@ fun DoraiModalSheet(
             sheetState = sheetState,
             containerColor = colors.surface,
             contentColor = colors.text,
+            // Stronger scrim: at the Material default the dimmed chat behind the
+            // sheet stayed half-readable and looked like clipped background text.
+            scrimColor = Color.Black.copy(alpha = 0.6f),
             modifier = modifier,
         ) {
             content()

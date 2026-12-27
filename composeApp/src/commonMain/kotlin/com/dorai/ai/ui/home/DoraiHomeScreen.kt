@@ -725,7 +725,7 @@ private fun RecentChatsCard(
                 verticalArrangement = Arrangement.spacedBy(DoraiSpacing.XS),
             ) {
                 displayChats.forEach { chat ->
-                    val displayTitle = chat.title.ifBlank {
+                    val displayTitle = com.dorai.ai.ui.chat.stripMarkdownForPreview(chat.title).ifBlank {
                         chat.snippet?.takeIf { it.isNotBlank() } ?: stringResource(Res.string.chat_untitled)
                     }
                     Row(

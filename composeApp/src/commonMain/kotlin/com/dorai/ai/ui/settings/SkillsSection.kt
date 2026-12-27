@@ -90,6 +90,10 @@ import dorai.composeapp.generated.resources.settings_skills_setup_sandbox
 import dorai.composeapp.generated.resources.settings_skills_top
 import dorai.composeapp.generated.resources.settings_skills_uninstall
 import dorai.composeapp.generated.resources.settings_skills_yours
+import dorai.composeapp.generated.resources.skill_summary_academy_guide
+import dorai.composeapp.generated.resources.skill_summary_algorithmic_art
+import dorai.composeapp.generated.resources.skill_summary_brainstorming
+import dorai.composeapp.generated.resources.skill_summary_writing_plans
 import dorai.composeapp.generated.resources.skills_uninstall_confirm_message
 import dorai.composeapp.generated.resources.skills_uninstall_confirm_title
 import dorai.composeapp.generated.resources.state_collapsed
@@ -313,7 +317,7 @@ private fun SkillCard(
                     state = rememberTooltipState(),
                 ) {
                     Text(
-                        text = skill.description,
+                        text = skillListSummary(skill.id, skill.description),
                         style = DoraiTypography.bodySmall,
                         color = LocalDesignColorTokens.current.textSecondary,
                         maxLines = if (expanded) Int.MAX_VALUE else 2,
@@ -529,6 +533,33 @@ private fun AddSkillDialog(
     }
 }
 
+/**
+ * Concise one-line summary for skill list rows. Registry/SKILL.md descriptions
+ * often start with agent-facing imperative instructions ("You MUST use this
+ * before...", "Stop and check this skill before..."); known skills get a
+ * localized summary, anything else has those leading imperatives stripped so
+ * rows stay scannable. The full description remains available in the tooltip.
+ */
+@Composable
+private fun skillListSummary(id: String, description: String): String {
+    val bareId = id.removePrefix("/")
+    return when (bareId) {
+        "brainstorming" -> stringResource(Res.string.skill_summary_brainstorming)
+
+        "writing-plans" -> stringResource(Res.string.skill_summary_writing_plans)
+
+        "academy-guide" -> stringResource(Res.string.skill_summary_academy_guide)
+
+        "algorithmic-art" -> stringResource(Res.string.skill_summary_algorithmic_art)
+
+        else ->
+            description
+                .replace(Regex("(?i)^(you must[^.]*\\.\\s*|stop and check[^.]*\\.\\s*)"), "")
+                .substringBefore(". ")
+                .ifBlank { description }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun RegistrySkillRow(
@@ -563,7 +594,7 @@ private fun RegistrySkillRow(
                     state = rememberTooltipState(),
                 ) {
                     Text(
-                        text = entry.description,
+                        text = skillListSummary(entry.id, entry.description),
                         style = DoraiTypography.bodySmall,
                         color = LocalDesignColorTokens.current.textSecondary,
                         maxLines = 2,
