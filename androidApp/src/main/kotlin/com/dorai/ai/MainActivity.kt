@@ -149,16 +149,16 @@ class MainActivity : ComponentActivity() {
         // Enable for FOSS flavor in both debug and release builds
         if (BuildConfig.FLAVOR != "foss") return
         val distribution = FirebaseAppDistribution.getInstance()
-        // Basic in-app alerts: prompts the tester to sign in once, then offers the
-        // pre-built update dialog when a newer App Distribution release is available.
+        // Stay completely silent until a tester has actually signed in. Both the
+        // new-build check and the feedback notification make the SDK show its
+        // "Enable testing features" sign-in dialog, which blocked the home screen
+        // on every cold start for every FOSS user — including GitHub-release users
+        // who have no App Distribution tester access at all. Signed-in testers keep
+        // the pre-built update dialog and the feedback notification.
+        if (!distribution.isTesterSignedIn()) return
         distribution.updateIfNewReleaseAvailable().addOnFailureListener { failure ->
             android.util.Log.d("DoraiAppDistribution", "Update check unavailable: ${failure.message}")
         }
-        // The feedback notification (and its permission request) must stay silent until
-        // a tester has actually signed in. Showing it on every cold start made the SDK's
-        // "Enable testing features" dialog block the home screen for every user,
-        // including accounts that have no App Distribution access at all.
-        if (!distribution.isTesterSignedIn()) return
         if (
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED

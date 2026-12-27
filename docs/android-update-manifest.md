@@ -19,7 +19,7 @@ The canonical `update.json` is published at the repository root on `main` and at
 | `versionName` | Human-readable release version, e.g. `2.0.75`. |
 | `versionCode` | Authoritative Android upgrade ordering value. |
 | `assetName` | Exact universal APK filename attached to this release. |
-| `downloadUrl` | HTTPS URL for that exact APK asset; either the GitHub Release asset URL or the Cloudflare-proxied URL (`https://download-apk.hrhabib.workers.dev/api/download/<tag>/<assetName>`). |
+| `downloadUrl` | HTTPS URL for that exact APK asset. **Published manifests must use the GitHub Release asset URL** (`https://github.com/habibbrox2/DoraiAi/releases/download/<tag>/<assetName>`): installed clients up to v2.1.63 accept only that exact URL and reject the manifest otherwise ("Unexpected APK download URL"), so a proxied URL strands them with no upgrade path. Newer clients also accept the Cloudflare-proxied URL (`https://download-apk.hrhabib.workers.dev/api/download/<tag>/<assetName>`) during validation, but the release workflow must never publish it. |
 | `sha256` | Lowercase SHA-256 digest of the APK bytes. |
 | `signerCertificateSha256` | Lowercase SHA-256 digest of the APK signing certificate. |
 

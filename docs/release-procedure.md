@@ -107,7 +107,7 @@ After a successful release:
    - `versionName` == released version (e.g. `2.1.10`)
    - `versionCode` == released Android versionCode
    - `assetName` == `DORAI-AI-vX.Y.Z-Android.apk`
-   - `downloadUrl` points to the GitHub Release asset URL or the Cloudflare-proxied URL (`https://download-apk.hrhabib.workers.dev/api/download/<tag>/<assetName>`)
+   - `downloadUrl` is the GitHub Release asset URL (`https://github.com/habibbrox2/DoraiAi/releases/download/<tag>/<assetName>`). Never publish the Cloudflare-proxied URL here: installed clients up to v2.1.63 reject any other download URL, which strands them without an upgrade path (see `docs/android-update-manifest.md`).
    - `sha256` matches the APK SHA-256
    - `signerCertificateSha256` matches the APK signing certificate digest
 

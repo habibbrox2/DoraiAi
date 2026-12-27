@@ -1,6 +1,6 @@
 # Firebase App Distribution
 
-**Last verified:** 2026-12-06
+**Last verified:** 2026-12-28
 
 Firebase App Distribution delivers pre-release DORAI AI builds to trusted testers and collects feedback without a Play Store listing. It is a release/QA capability, not an alternative update channel for stable installs: production users continue to update from the canonical GitHub Release and `update.json`.
 
@@ -23,7 +23,7 @@ The App Distribution Android SDK is in beta. Two artifacts are used:
 
 The Play Store flavor intentionally contains only the API-only artifact. Its self-update code can violate Google Play policy even when unused, so no such code is packaged in Play builds. Tester features are also skipped in debug builds; developers test them with `adb shell setprop debug.firebase.appdistro.devmode true` on a FOSS debug build.
 
-On a FOSS release build, the main activity requests `POST_NOTIFICATIONS` on Android 13+ and then shows the persistent feedback notification. Tapping it captures a screenshot and opens the feedback form (a one-time tester sign-in may be required). The same activity performs the basic new-build alert check on startup; an available release produces the SDK's pre-built update dialog. The notice text shown before submitting feedback is localized in Android resources (`values/strings.xml`, `values-bn/strings.xml`); model names and technical identifiers are never translated.
+On a FOSS release build, tester features stay completely silent until a tester has actually signed in (`isTesterSignedIn()`): both the new-build check and the feedback notification otherwise make the SDK show its "Enable testing features" sign-in dialog, which blocked the home screen for every FOSS user, including GitHub-release users with no tester access. For a signed-in tester, the main activity requests `POST_NOTIFICATIONS` on Android 13+ and shows the persistent feedback notification (tapping it captures a screenshot and opens the feedback form), and performs the basic new-build alert check on startup; an available release produces the SDK's pre-built update dialog. The notice text shown before submitting feedback is localized in Android resources (`values/strings.xml`, `values-bn/strings.xml`); model names and technical identifiers are never translated.
 
 ### Console prerequisites
 
