@@ -71,7 +71,6 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.DoraiType
 import com.dorai.ai.theme.tokens.LocalDoraiColors
@@ -213,10 +212,7 @@ fun SectionHeader(
         ) {
             Text(
                 text = title,
-                style = DoraiTypography.titleMedium.copy(
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 17.sp,
-                ),
+                style = DoraiTypography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 color = colors.text,
             )
             if (!badgeText.isNullOrBlank()) {
@@ -231,8 +227,7 @@ fun SectionHeader(
                     Text(
                         text = badgeText,
                         color = colors.primary,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
+                        style = DoraiTypography.labelSmall.copy(fontWeight = FontWeight.Bold),
                     )
                 }
             }
@@ -446,8 +441,7 @@ fun <T> SegmentedPillSelector(
                     Text(
                         text = labelProvider(item),
                         color = if (isSelected) colors.onPrimary else colors.muted,
-                        fontSize = 13.sp,
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                        style = DoraiTypography.labelLarge.copy(fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -504,8 +498,7 @@ fun StatusChip(
             Text(
                 text = text,
                 color = color,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.SemiBold,
+                style = DoraiTypography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
             )
         }
     }

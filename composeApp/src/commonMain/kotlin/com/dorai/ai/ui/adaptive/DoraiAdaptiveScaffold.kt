@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.LocalDoraiColors
+import com.dorai.ai.ui.DoraiTypography
 import com.dorai.ai.ui.components.LogoAnimation
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.logo
@@ -127,7 +128,8 @@ fun DoraiAdaptiveScaffold(
                         Box(
                             modifier = Modifier
                                 .weight(1f)
-                                .fillMaxHeight(),
+                                .fillMaxHeight()
+                                .windowInsetsPadding(WindowInsets.navigationBars),
                         ) {
                             content()
                         }
@@ -149,7 +151,8 @@ fun DoraiAdaptiveScaffold(
                         Box(
                             modifier = Modifier
                                 .weight(1f)
-                                .fillMaxHeight(),
+                                .fillMaxHeight()
+                                .windowInsetsPadding(WindowInsets.navigationBars),
                         ) {
                             content()
                         }
@@ -269,9 +272,9 @@ private fun DoraiBottomNavItem(
             Text(
                 text = label,
                 color = if (isSelected) colors.text else colors.muted,
-                fontSize = 12.sp,
-                lineHeight = 14.sp,
-                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                style = DoraiTypography.labelMedium.copy(
+                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                ),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -298,6 +301,7 @@ private fun DoraiNavRail(
             .fillMaxHeight()
             .background(colors.surface)
             .border(width = 1.dp, color = colors.line)
+            .windowInsetsPadding(WindowInsets.navigationBars)
             .padding(vertical = DoraiSpacing.MD, horizontal = DoraiSpacing.SM)
             .semantics { contentDescription = navA11yLabel },
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -393,9 +397,9 @@ private fun DoraiRailNavItem(
             Text(
                 text = label,
                 color = if (isSelected) colors.text else colors.muted,
-                fontSize = 12.sp,
-                lineHeight = 14.sp,
-                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                style = DoraiTypography.labelMedium.copy(
+                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                ),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -422,6 +426,7 @@ private fun DoraiPermanentNavDrawer(
             .fillMaxHeight()
             .background(colors.surface)
             .border(width = 1.dp, color = colors.line)
+            .windowInsetsPadding(WindowInsets.navigationBars)
             .padding(DoraiSpacing.MD)
             .semantics { contentDescription = navA11yLabel },
     ) {
@@ -441,9 +446,10 @@ private fun DoraiPermanentNavDrawer(
             Text(
                 text = stringResource(Res.string.nav_brand_title),
                 color = colors.text,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 0.5.sp,
+                style = DoraiTypography.titleMedium.copy(
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.5.sp,
+                ),
             )
         }
 
@@ -504,8 +510,9 @@ private fun DoraiDrawerNavItem(
         Text(
             text = label,
             color = if (isSelected) colors.text else colors.muted,
-            fontSize = 15.sp,
-            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+            style = DoraiTypography.bodyLarge.copy(
+                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+            ),
             modifier = Modifier.weight(1f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
