@@ -887,9 +887,8 @@ class WorkspaceIntegrationViewModelTest {
         assertTrue(vm.state.value.repositories.isEmpty())
         assertNull(vm.state.value.selectedRepository)
         assertNull(vm.state.value.selectedFullName)
-        val error = vm.state.value.error
-        assertIs<GitHubDeviceFlowError.Network>(error)
-        assertTrue(error.message.contains("session expired"))
+        assertIs<GitHubDeviceFlowError.SessionExpired>(vm.state.value.error)
+        assertFalse(vm.state.value.isLoading)
     }
 
     @Test
@@ -913,8 +912,7 @@ class WorkspaceIntegrationViewModelTest {
         assertTrue(vm.state.value.repositories.isEmpty())
         assertNull(vm.state.value.selectedRepository)
         assertNull(vm.state.value.selectedFullName)
-        val error = vm.state.value.error
-        assertIs<GitHubDeviceFlowError.Network>(error)
-        assertTrue(error.message.contains("session expired"))
+        assertIs<GitHubDeviceFlowError.SessionExpired>(vm.state.value.error)
+        assertFalse(vm.state.value.isLoading)
     }
 }

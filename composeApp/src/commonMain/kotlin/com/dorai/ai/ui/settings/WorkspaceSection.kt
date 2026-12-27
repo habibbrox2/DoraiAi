@@ -103,6 +103,7 @@ import dorai.composeapp.generated.resources.settings_workspace_error_network
 import dorai.composeapp.generated.resources.settings_workspace_error_not_configured
 import dorai.composeapp.generated.resources.settings_workspace_error_rate_limited
 import dorai.composeapp.generated.resources.settings_workspace_error_section_title
+import dorai.composeapp.generated.resources.settings_workspace_error_session_expired
 import dorai.composeapp.generated.resources.settings_workspace_error_unauthorized
 import dorai.composeapp.generated.resources.settings_workspace_hero_title
 import dorai.composeapp.generated.resources.settings_workspace_installations
@@ -114,6 +115,7 @@ import dorai.composeapp.generated.resources.settings_workspace_not_supported
 import dorai.composeapp.generated.resources.settings_workspace_open_github
 import dorai.composeapp.generated.resources.settings_workspace_project_name_hint
 import dorai.composeapp.generated.resources.settings_workspace_project_name_label
+import dorai.composeapp.generated.resources.settings_workspace_reconnect
 import dorai.composeapp.generated.resources.settings_workspace_refresh_repositories
 import dorai.composeapp.generated.resources.settings_workspace_refresh_status
 import dorai.composeapp.generated.resources.settings_workspace_repositories
@@ -193,6 +195,7 @@ internal fun WorkspaceSection() {
                 val isConnected = state.connectionStatus == GitHubConnectionStatus.Connected
                 val isWaiting = state.connectionStatus == GitHubConnectionStatus.WaitingForDevice
                 val isFailed = state.connectionStatus == GitHubConnectionStatus.Error
+                val isSessionExpired = state.error == GitHubDeviceFlowError.SessionExpired
                 val headline = when {
                     isConnected -> state.user?.login?.let {
                         stringResource(Res.string.settings_workspace_signed_in, it)
@@ -304,10 +307,10 @@ internal fun WorkspaceSection() {
                                 )
                             } else if (!isWaiting) {
                                 ActionButton(
-                                    text = if (state.isLoading) {
-                                        stringResource(Res.string.settings_workspace_connecting)
-                                    } else {
-                                        stringResource(Res.string.settings_workspace_connect)
+                                    text = when {
+                                        state.isLoading -> stringResource(Res.string.settings_workspace_connecting)
+                                        isSessionExpired -> stringResource(Res.string.settings_workspace_reconnect)
+                                        else -> stringResource(Res.string.settings_workspace_connect)
                                     },
                                     onClick = { vm.connect() },
                                     enabled = !state.isLoading,
@@ -360,7 +363,11 @@ internal fun WorkspaceSection() {
 
                 // Error banner: a dead session gets the full card with Retry; a recoverable
                 // failure (rate limit, transient network) stays a dismissible non-fatal banner.
-                if (state.error != null && state.connectionStatus == GitHubConnectionStatus.Error) {
+                // An expired session also gets the full card, with a dedicated Reconnect CTA.
+                if (
+                    state.error != null &&
+                    (state.connectionStatus == GitHubConnectionStatus.Error || isSessionExpired)
+                ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -380,9 +387,18 @@ internal fun WorkspaceSection() {
                         )
                         // A missing client ID is a build-time configuration failure, not a transient
                         // one: retrying repeats the same error forever, so the button is hidden here.
-                        if (state.error != GitHubDeviceFlowError.MissingClientId) {
-                            OutlinedButton(onClick = { vm.retry() }) {
-                                Text(text = stringResource(Res.string.settings_workspace_retry))
+                        // An expired session restarts the Device Flow through its own Reconnect CTA.
+                        workspaceErrorActionRes(state.error!!)?.let { actionRes ->
+                            OutlinedButton(
+                                onClick = {
+                                    if (state.error == GitHubDeviceFlowError.SessionExpired) {
+                                        vm.connect()
+                                    } else {
+                                        vm.retry()
+                                    }
+                                },
+                            ) {
+                                Text(text = stringResource(actionRes))
                             }
                         }
                     }
@@ -818,29 +834,44 @@ internal fun repositoryEmptyMessageRes(status: GitHubConnectionStatus): StringRe
 }
 
 @Composable
-private fun githubErrorMessage(error: GitHubDeviceFlowError): String = when (error) {
-    GitHubDeviceFlowError.MissingClientId -> stringResource(Res.string.settings_workspace_error_not_configured)
+private fun githubErrorMessage(error: GitHubDeviceFlowError): String = stringResource(workspaceErrorMessageRes(error))
 
-    GitHubDeviceFlowError.ExpiredToken -> stringResource(Res.string.settings_workspace_error_expired)
+internal fun workspaceErrorMessageRes(error: GitHubDeviceFlowError): StringResource = when (error) {
+    GitHubDeviceFlowError.MissingClientId -> Res.string.settings_workspace_error_not_configured
 
-    GitHubDeviceFlowError.AccessDenied -> stringResource(Res.string.settings_workspace_error_access_denied)
+    GitHubDeviceFlowError.ExpiredToken -> Res.string.settings_workspace_error_expired
 
-    GitHubDeviceFlowError.DeviceFlowDisabled -> stringResource(Res.string.settings_workspace_error_device_disabled)
+    GitHubDeviceFlowError.AccessDenied -> Res.string.settings_workspace_error_access_denied
 
-    GitHubDeviceFlowError.BadRefreshToken -> stringResource(Res.string.settings_workspace_error_network)
+    GitHubDeviceFlowError.DeviceFlowDisabled -> Res.string.settings_workspace_error_device_disabled
+
+    GitHubDeviceFlowError.BadRefreshToken -> Res.string.settings_workspace_error_network
+
+    GitHubDeviceFlowError.SessionExpired -> Res.string.settings_workspace_error_session_expired
 
     GitHubDeviceFlowError.AuthorizationPending,
     GitHubDeviceFlowError.SlowDown,
-    -> stringResource(Res.string.settings_workspace_waiting_title)
+    -> Res.string.settings_workspace_waiting_title
 
     is GitHubDeviceFlowError.Network -> {
         val message = error.message
         when {
-            message.contains("rate limit", ignoreCase = true) -> stringResource(Res.string.settings_workspace_error_rate_limited)
-            message.contains("unauthorized", ignoreCase = true) -> stringResource(Res.string.settings_workspace_error_unauthorized)
-            else -> stringResource(Res.string.settings_workspace_error_network)
+            message.contains("rate limit", ignoreCase = true) -> Res.string.settings_workspace_error_rate_limited
+            message.contains("unauthorized", ignoreCase = true) -> Res.string.settings_workspace_error_unauthorized
+            else -> Res.string.settings_workspace_error_network
         }
     }
+}
+
+/**
+ * Maps a connection error to the error card's inline action label: an expired session gets
+ * its own Reconnect CTA, other retryable failures get Retry, and a build-time configuration
+ * failure has no action (retrying repeats the same error forever).
+ */
+internal fun workspaceErrorActionRes(error: GitHubDeviceFlowError): StringResource? = when (error) {
+    GitHubDeviceFlowError.SessionExpired -> Res.string.settings_workspace_reconnect
+    GitHubDeviceFlowError.MissingClientId -> null
+    else -> Res.string.settings_workspace_retry
 }
 
 /**
