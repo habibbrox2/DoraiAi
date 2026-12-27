@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
@@ -42,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.LocalDoraiColors
+import com.dorai.ai.ui.DoraiTypography
 import com.dorai.ai.ui.handCursor
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.chat_mode_select
@@ -121,8 +123,7 @@ fun DoraiModeSelector(
                 Text(
                     text = stringResource(activeMode.nameRes),
                     color = colors.text,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    style = DoraiTypography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
@@ -138,7 +139,7 @@ fun DoraiModeSelector(
             DropdownMenu(
                 expanded = expanded,
                 onDismissRequest = { expanded = false },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.widthIn(min = 220.dp, max = 360.dp),
             ) {
                 modes.forEach { mode ->
                     val isSelected = mode.id == activeMode.id
@@ -151,8 +152,7 @@ fun DoraiModeSelector(
                                 )
                                 Text(
                                     text = stringResource(mode.descRes),
-                                    fontSize = 12.sp,
-                                    lineHeight = 16.sp,
+                                    style = DoraiTypography.bodySmall,
                                     color = colors.muted,
                                 )
                             }
@@ -193,8 +193,7 @@ fun DoraiModeSelector(
         Text(
             text = stringResource(activeMode.descRes),
             color = colors.muted,
-            fontSize = 13.sp,
-            lineHeight = 18.sp,
+            style = DoraiTypography.bodySmall,
             modifier = Modifier.padding(horizontal = DoraiSpacing.XS),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,

@@ -847,15 +847,3 @@ val GeminiColorScheme = darkColorScheme(
     onSurfaceVariant = Color(0xFF9AA0A6),
     outline = Color(0xFF3C4043),
 )
-
-/**
- * Glassmorphism effect modifier for cards and surfaces
- */
-@Composable
-fun Modifier.glassmorphicCard(
-    backgroundColor: Color? = null,
-    borderColor: Color? = null,
-    cornerRadius: androidx.compose.ui.unit.Dp = 16.dp,
-): Modifier = this
-    .clip(androidx.compose.foundation.shape.RoundedCornerShape(cornerRadius))
-    .background(backgroundColor ?: LocalDesignColorTokens.current.surfaceElevated)
