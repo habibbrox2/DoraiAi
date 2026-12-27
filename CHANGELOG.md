@@ -2,6 +2,7 @@
 
 ### Fixed
 - **Android (FOSS)**: Firebase App Distribution tester features no longer show the English "Enable testing features" sign-in dialog over the home screen on every cold start. The new-build alert check now runs only for already signed-in testers, like the feedback notification already did; regular GitHub-release users are unaffected.
+- **Android updater**: the canonical `update.json` and the release workflow publish the GitHub Release asset URL again instead of the Cloudflare-proxied download URL. Clients up to v2.1.63 accept only the GitHub URL, so the proxied URL made update checks fail with "Unexpected APK download URL" and stranded installed apps without an upgrade path. Newer clients still accept both URL forms.
 
 ### Added
 - A Cloudflare Worker (`download-apk`, served at `https://download-apk.hrhabib.workers.dev`) that proxies GitHub release APK downloads at `/api/download/:version/:assetName`, streaming the upstream asset with the required GitHub request headers.
