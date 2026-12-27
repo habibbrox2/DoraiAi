@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "packageName": "com.dorai.ai",
-  "versionName": "2.1.64",
-  "versionCode": 276,
-  "assetName": "DORAI-AI-v2.1.64-Android.apk",
-  "downloadUrl": "https://github.com/habibbrox2/DoraiAi/releases/download/v2.1.64/DORAI-AI-v2.1.64-Android.apk",
-  "sha256": "0cb6a000fe4a8015a6136dd745acd0ed9ddff5f18474e7ba214702f9080c9c8b",
+  "versionName": "2.1.65",
+  "versionCode": 277,
+  "assetName": "DORAI-AI-v2.1.65-Android.apk",
+  "downloadUrl": "https://github.com/habibbrox2/DoraiAi/releases/download/v2.1.65/DORAI-AI-v2.1.65-Android.apk",
+  "sha256": "52d730209d3e3bb84e1d636679e582dabcd506c6e8ee1f1dfa7016d639e0de0e",
   "signerCertificateSha256": "fe273132177deb4563d74eda967645c261ed41cbdf03bbc19325cf9f2bcc3269"
 }
