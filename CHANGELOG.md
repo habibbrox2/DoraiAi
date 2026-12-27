@@ -1,5 +1,8 @@
 ## Unreleased
 
+### Fixed
+- **Android (FOSS)**: Firebase App Distribution tester features no longer show the English "Enable testing features" sign-in dialog over the home screen on every cold start. The new-build alert check now runs only for already signed-in testers, like the feedback notification already did; regular GitHub-release users are unaffected.
+
 ### Added
 - A Cloudflare Worker (`download-apk`, served at `https://download-apk.hrhabib.workers.dev`) that proxies GitHub release APK downloads at `/api/download/:version/:assetName`, streaming the upstream asset with the required GitHub request headers.
 
