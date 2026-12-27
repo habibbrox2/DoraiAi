@@ -2,6 +2,9 @@ name: Build Debug APK (manual)
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - fix/ui-polish-responsive
 
 jobs:
   build-debug-apk:
