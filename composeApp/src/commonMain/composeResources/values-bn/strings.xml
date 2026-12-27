@@ -561,6 +561,10 @@
     <string name="settings_skills_description">Linux স্যান্ডবক্সে সংরক্ষিত পুনর্ব্যবহারযোগ্য দক্ষতা। বার্তাটি এর স্ল্যাশ কমান্ড দিয়ে শুরু করে চ্যাটে একটি সক্রিয় করুন।</string>
     <string name="settings_skills_add">দক্ষতা যোগ করুন</string>
     <string name="settings_skills_none">এখনো কোনো দক্ষতা ইনস্টল করা হয়নি।</string>
+    <string name="skill_summary_brainstorming">সৃজনশীল বা ফিচার কাজের আগে ব্যবহার করুন</string>
+    <string name="skill_summary_writing_plans">স্পেসিফিকেশন থেকে ধাপে ধাপে পরিকল্পনা তৈরি করুন</string>
+    <string name="skill_summary_academy_guide">উত্তর শেষ করার আগে যাচাই তালিকা</string>
+    <string name="skill_summary_algorithmic_art">p5.js দিয়ে জেনারেটিভ আর্ট তৈরি করুন</string>
     <string name="settings_skills_remove">সরান</string>
     <string name="settings_skills_builtin">অন্তর্নির্মিত</string>
     <string name="settings_skills_needs_sandbox">দক্ষতা Linux স্যান্ডবক্সে চলে। দক্ষতা যোগ করতে প্রথমে এটি ইনস্টল করুন।</string>
@@ -956,7 +960,7 @@
     <string name="account_section_data">ডেটা নিয়ন্ত্রণ</string>
     <string name="account_section_notifications">বিজ্ঞপ্তি</string>
     <string name="account_section_about">Dorai AI সম্পর্কে</string>
-    <string name="account_section_security_notice">ক্রেডেনশিয়ালগুলো ডিভাইসে এনক্রিপ্ট করে সংরক্ষিত থাকে। আপনি স্পষ্টভাবে অন্তর্ভুক্ত করলে তবেই এক্সপোর্ট ফাইলে গোপন তথ্য থাকে।</string>
+    <string name="account_section_security_notice">ক্রেডেনশিয়াল ডিভাইসে এনক্রিপ্ট থাকে। এক্সপোর্টে গোপন তথ্য থাকে কেবল আপনি অন্তর্ভুক্ত করলেই।</string>
     <string name="account_auth_sessions">প্রমাণীকরণ ও সেশন</string>
     <string name="account_delete">অ্যাকাউন্ট মুছুন</string>
     <string name="account_export_data">ডেটা এক্সপোর্ট</string>
@@ -1453,7 +1457,7 @@
     <string name="agent_activity_timeline">অ্যাক্টিভিটি টাইমলাইন</string>
     <string name="agent_activity_timeline_desc">ধাপগুলো রেল হিসেবে দেখানো হবে এজেন্ট কার্যক্রম দৃশ্যে</string>
     <string name="agent_auto_run_readonly">শুধু-পড়ার টুলগুলো নিজে থেকে চালান</string>
-    <string name="agent_auto_run_readonly_desc">read_file ও search অনুমোদন ছাড়াই চলে</string>
+    <string name="agent_auto_run_readonly_desc">ফাইল পড়া ও অনুসন্ধান অনুমতি ছাড়াই চলে</string>
     <string name="agent_local_only_storage">শুধুমাত্র-লোকাল স্টোরেজ</string>
     <string name="agent_local_only_storage_desc">সক্রিয় থাকলে সব চ্যাট ডেটা ও কী শুধু এই ডিভাইসে থাকে</string>
     <string name="tools_group_title">টুল</string>
@@ -1750,7 +1754,7 @@
     <string name="settings_provider_remove_title">প্রোভাইডার অপসারণ করবেন?</string>
     <string name="settings_provider_remove_message">আপনি কি নিশ্চিত যে আপনি এই প্রোভাইডার এবং এর সংরক্ষিত API তথ্য অপসারণ করতে চান?</string>
     <string name="settings_provider_remove_confirm">অপসারণ করুন</string>
-    <string name="settings_fallback_privacy_note">ব্যর্থ চ্যাটগুলো অন্তর্নির্মিত বিনামূল্যে পরিষেবায় পাঠানো হতে পারে এবং এগুলো এই ডিভাইস ত্যাগ করবে।</string>
+    <string name="settings_fallback_privacy_note">ব্যর্থ চ্যাট এই ডিভাইস ছেড়ে বিনামূল্যে পরিষেবায় যেতে পারে।</string>
     <string name="settings_workspace_scopes_title">প্রয়োজনীয় অনুমতিসমূহ</string>
     <string name="settings_workspace_scopes_desc">রিপোজিটরি পরিদর্শন এবং পুল রিকোয়েস্ট তৈরি করতে DORAI AI-এর রিপোজিটরি রিড/রাইট অ্যাক্সেস (repo) এবং মৌলিক ব্যবহারকারী প্রোফাইল (read:user) প্রয়োজন।</string>
     <string name="settings_local_storage_cloud_conflict">শুধুমাত্র স্থানীয় সঞ্চয়স্থান সক্রিয় রয়েছে। সম্পূর্ণ অন-ডিভাইস গোপনীয়তা বজায় রাখতে ক্লাউড ভল্ট সিঙ্ক নিষ্ক্রিয় রাখা হয়েছে।</string>

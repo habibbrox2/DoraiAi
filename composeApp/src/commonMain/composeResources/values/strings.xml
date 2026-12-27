@@ -422,6 +422,10 @@
     <string name="settings_skills_description">Reusable skills stored in the Linux sandbox. Trigger one in chat by starting your message with its slash command.</string>
     <string name="settings_skills_add">Add Skill</string>
     <string name="settings_skills_none">No skills installed yet.</string>
+    <string name="skill_summary_brainstorming">Use this before creative or feature work</string>
+    <string name="skill_summary_writing_plans">Turn a spec into a step-by-step plan</string>
+    <string name="skill_summary_academy_guide">Checklist to run before finishing a reply</string>
+    <string name="skill_summary_algorithmic_art">Create generative art with p5.js</string>
     <string name="settings_skills_remove">Remove</string>
     <string name="settings_skills_builtin">Built-in</string>
     <string name="settings_skills_needs_sandbox">Skills run in the Linux sandbox. Install it first to add skills.</string>
@@ -1250,7 +1254,7 @@
     <string name="account_section_data">Data Controls</string>
     <string name="account_section_notifications">Notifications</string>
     <string name="account_section_about">About Dorai AI</string>
-    <string name="account_section_security_notice">Credentials are encrypted at rest. Export files contain secrets only when you explicitly include them.</string>
+    <string name="account_section_security_notice">Credentials stay encrypted on-device. Exports include secrets only if you opt in.</string>
     <string name="account_auth_sessions">Authentication &amp; Sessions</string>
     <string name="account_delete">Delete Account</string>
     <string name="account_export_data">Export Data</string>
@@ -1506,7 +1510,7 @@
     <string name="agent_activity_timeline">Activity timeline</string>
     <string name="agent_activity_timeline_desc">Show steps as a rail in the Agent activity view</string>
     <string name="agent_auto_run_readonly">Auto-run read-only tools</string>
-    <string name="agent_auto_run_readonly_desc">read_file and search run without asking for approval</string>
+    <string name="agent_auto_run_readonly_desc">File reads and searches run without asking</string>
     <string name="agent_local_only_storage">Local-only storage</string>
     <string name="agent_local_only_storage_desc">When active, all chat data and keys stay strictly on this device</string>
     <string name="tools_group_title">Tools</string>
@@ -1803,7 +1807,7 @@
     <string name="settings_provider_remove_title">Remove Provider?</string>
     <string name="settings_provider_remove_message">Are you sure you want to remove this provider and its saved API credentials?</string>
     <string name="settings_provider_remove_confirm">Remove</string>
-    <string name="settings_fallback_privacy_note">Failed chats may be routed to the built-in free service and will leave this device.</string>
+    <string name="settings_fallback_privacy_note">Failed chats may leave this device for the free service.</string>
     <string name="settings_workspace_scopes_title">Required Permissions</string>
     <string name="settings_workspace_scopes_desc">DORAI AI requires repository read/write access (repo) and basic user profile (read:user) to inspect repositories and open pull requests.</string>
     <string name="settings_local_storage_cloud_conflict">Local-only storage is enabled. Cloud Vault sync is disabled to preserve complete on-device privacy.</string>

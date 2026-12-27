@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
@@ -603,6 +604,7 @@ fun DoraiChatScreenConnected(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(max = 420.dp),
+                    contentPadding = PaddingValues(bottom = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(ChatSpacing.sm),
                 ) {
                     if (uiState.availableServices.isEmpty()) {
@@ -681,7 +683,9 @@ fun DoraiChatScreenConnected(
                                 if (!isFreeEntry) {
                                     Text(
                                         text = serviceEntry.modelId,
-                                        color = colors.muted,
+                                        // Muted lavender on the cyan selected card was
+                                        // unreadable; use onPrimary at 80% there.
+                                        color = if (isSelected) colors.onPrimary.copy(alpha = 0.8f) else colors.muted,
                                         fontSize = 12.sp,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,

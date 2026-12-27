@@ -33,6 +33,24 @@ data class ChatMessageItem(
     val sentAt: Long? = null,
 )
 
+/**
+ * Plain-text form of a chat title/preview for list rows: strips raw Markdown
+ * tokens (headings, bold, inline code, blockquotes, list markers) and
+ * collapses whitespace so previews never leak markup like `##` or `**`.
+ */
+internal fun stripMarkdownForPreview(raw: String): String {
+    val stripped = raw
+        .replace(Regex("(?m)^\\s{0,3}#{1,6}\\s+"), "")
+        .replace(Regex("(?m)^\\s*>\\s?"), "")
+        .replace(Regex("(?m)^\\s*[-*+]\\s+"), "")
+        .replace("**", "")
+        .replace("__", "")
+        .replace("`", "")
+        .replace(Regex("\\s+"), " ")
+        .trim()
+    return stripped
+}
+
 data class ChatConversationSummary(
     val id: String,
     val title: String,

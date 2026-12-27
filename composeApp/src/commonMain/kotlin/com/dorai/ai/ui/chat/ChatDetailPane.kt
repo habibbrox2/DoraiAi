@@ -370,39 +370,9 @@ internal fun ChatDetailPane(
                 }
             }
 
-            // Active mode badge (all width classes; previously hidden on Compact).
-            run {
-                Spacer(modifier = Modifier.width(ChatSpacing.sm))
-                val activeMode = com.dorai.ai.ui.components.v2.DefaultAgentModes.firstOrNull { it.id == selectedModeId }
-                val activeModeIcon = activeMode?.icon ?: Icons.AutoMirrored.Filled.Chat
-                Box(
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .background(colors.surface)
-                        .border(1.dp, colors.line, CircleShape)
-                        .padding(horizontal = 10.dp, vertical = 6.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = activeModeIcon,
-                            contentDescription = null,
-                            tint = colors.primary,
-                            modifier = Modifier.size(14.dp),
-                        )
-                        Spacer(modifier = Modifier.width(ChatSpacing.xs))
-                        Text(
-                            text = activeMode?.let { stringResource(it.nameRes) } ?: selectedModeId.replaceFirstChar { it.uppercase() },
-                            color = colors.muted,
-                            fontSize = ChatTypography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.widthIn(max = 120.dp),
-                        )
-                    }
-                }
-            }
+            // The active-mode picker lives directly above the composer (see the
+            // composer section below); the top bar keeps only the model pill and
+            // icon actions so narrow screens do not truncate them.
 
             Spacer(modifier = Modifier.weight(1f))
 

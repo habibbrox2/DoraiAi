@@ -276,6 +276,7 @@ private fun DoraiBottomNavItem(
                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                 ),
                 maxLines = 1,
+                softWrap = false,
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -401,6 +402,7 @@ private fun DoraiRailNavItem(
                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                 ),
                 maxLines = 1,
+                softWrap = false,
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -515,6 +517,7 @@ private fun DoraiDrawerNavItem(
             ),
             modifier = Modifier.weight(1f),
             maxLines = 1,
+            softWrap = false,
             overflow = TextOverflow.Ellipsis,
         )
 

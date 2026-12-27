@@ -68,6 +68,7 @@ import androidx.compose.ui.unit.sp
 import com.dorai.ai.prefersReducedMotion
 import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.ui.chat.ChatSpacing
+import com.dorai.ai.ui.markdown.withSoftBreakOpportunities
 import com.dorai.ai.ui.rememberCopyToClipboard
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.bot_message_thinking_expand_content_description
@@ -321,7 +322,7 @@ internal fun DoraiReasoningBlock(
                     }
                     SelectionContainer {
                         Text(
-                            text = segment,
+                            text = segment.withSoftBreakOpportunities(),
                             color = colors.muted,
                             fontSize = 11.5.sp,
                             lineHeight = 16.sp,

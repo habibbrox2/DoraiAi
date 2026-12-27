@@ -149,20 +149,15 @@ internal fun SettingsDetailHeader(
             if (actions != null) Row(content = actions)
         }
         if (!description.isNullOrBlank()) {
-            val startIndent = if (onBack != null) {
-                48.dp + 4.dp + 40.dp + DoraiSpacing.MD
-            } else {
-                40.dp + DoraiSpacing.MD
-            }
+            // Full-width description under the title row: indenting it under the
+            // title wasted the left half of narrow screens (320-360dp) and forced
+            // Bangla copy onto extra lines.
             Text(
                 text = description,
                 style = DoraiTypography.bodyMedium,
                 lineHeight = 20.sp,
                 color = colors.muted,
-                modifier = Modifier.padding(
-                    start = startIndent,
-                    top = DoraiSpacing.XS,
-                ),
+                modifier = Modifier.padding(top = DoraiSpacing.XS),
             )
         }
         Spacer(modifier = Modifier.height(DoraiSpacing.SM))

@@ -79,6 +79,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -417,54 +418,73 @@ private fun SettingsCategoryStrip(
         scrollState.animateScrollTo(target.coerceIn(0, scrollState.maxValue))
     }
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .onSizeChanged { viewportWidth = it.width }
-            .horizontalScroll(scrollState)
-            .padding(horizontal = DoraiSpacing.SM, vertical = DoraiSpacing.XS),
-        horizontalArrangement = Arrangement.spacedBy(DoraiSpacing.XS),
-    ) {
-        SettingsCategory.entries.forEach { category ->
-            val selected = category == selectedCategory
-            Row(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(50))
-                    .defaultMinSize(minHeight = 48.dp)
-                    .onGloballyPositioned { coords ->
-                        val start = coords.positionInParent().x.toInt()
-                        chipBounds[category] = start..(start + coords.size.width)
-                    }
-                    .background(if (selected) colors.primary.copy(alpha = 0.14f) else colors.surface)
-                    .border(
-                        width = 1.dp,
-                        color = if (selected) colors.primary.copy(alpha = 0.42f) else colors.line,
-                        shape = RoundedCornerShape(50),
+    Box(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .onSizeChanged { viewportWidth = it.width }
+                .horizontalScroll(scrollState)
+                .padding(horizontal = 16.dp, vertical = DoraiSpacing.XS),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            SettingsCategory.entries.forEach { category ->
+                val selected = category == selectedCategory
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .defaultMinSize(minHeight = 48.dp)
+                        .onGloballyPositioned { coords ->
+                            val start = coords.positionInParent().x.toInt()
+                            chipBounds[category] = start..(start + coords.size.width)
+                        }
+                        .background(if (selected) colors.primary.copy(alpha = 0.14f) else colors.surface)
+                        .border(
+                            width = 1.dp,
+                            color = if (selected) colors.primary.copy(alpha = 0.42f) else colors.line,
+                            shape = RoundedCornerShape(50),
+                        )
+                        .selectable(
+                            selected = selected,
+                            onClick = { onCategorySelected(category) },
+                            role = Role.Tab,
+                        )
+                        .padding(horizontal = 11.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(
+                        imageVector = category.icon,
+                        contentDescription = null,
+                        tint = if (selected) colors.primary else colors.muted,
+                        modifier = Modifier.size(15.dp),
                     )
-                    .selectable(
-                        selected = selected,
-                        onClick = { onCategorySelected(category) },
-                        role = Role.Tab,
+                    Text(
+                        text = stringResource(category.titleRes),
+                        color = if (selected) colors.primary else colors.muted,
+                        fontSize = 12.sp,
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                        maxLines = 1,
+                        softWrap = false,
                     )
-                    .padding(horizontal = 11.dp, vertical = 7.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Icon(
-                    imageVector = category.icon,
-                    contentDescription = null,
-                    tint = if (selected) colors.primary else colors.muted,
-                    modifier = Modifier.size(15.dp),
-                )
-                Text(
-                    text = stringResource(category.titleRes),
-                    color = if (selected) colors.primary else colors.muted,
-                    fontSize = 12.sp,
-                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                    maxLines = 1,
-                )
+                }
             }
         }
+        // Edge fades signal more categories off-screen without hard-clipping a chip
+        // mid-glyph; purely decorative overlays matching the strip background.
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterStart)
+                .fillMaxHeight()
+                .width(24.dp)
+                .background(Brush.horizontalGradient(listOf(colors.background, Color.Transparent))),
+        )
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .fillMaxHeight()
+                .width(24.dp)
+                .background(Brush.horizontalGradient(listOf(Color.Transparent, colors.background))),
+        )
     }
 }
 
