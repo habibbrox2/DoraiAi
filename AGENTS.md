@@ -38,7 +38,7 @@ DORAI AI is a Kotlin Multiplatform (KMP) app built with Compose Multiplatform (C
 
 ## Setup
 
-- **Java:** 21 required. Verify with `java -version`.
+- **Java:**.
 - **Build tools:** Use the Gradle wrapper (`./gradlew` on Unix/macOS, `gradlew.bat` on Windows).
 - **Discover tasks:** `./gradlew tasks --all`
 
