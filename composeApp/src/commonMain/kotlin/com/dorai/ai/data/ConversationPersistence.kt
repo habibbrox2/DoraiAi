@@ -44,13 +44,22 @@ interface ConversationPersistence {
 /** Returns null on platforms without a bundled SQLite (wasm). */
 expect fun createConversationSqlDriver(): SqlDriver?
 
-fun createConversationPersistence(appSettings: AppSettings): ConversationPersistence {
-    val driver = createConversationSqlDriver()
-    return if (driver != null) {
-        SqlConversationPersistence(DoraIDatabase(driver), appSettings)
-    } else {
-        SettingsConversationPersistence(appSettings)
-    }
+/**
+ * Process-wide SQLDelight database holder. The conversation store and the document
+ * index share one [DoraIDatabase] so both see the same schema migration state.
+ * On platforms without SQLite (wasm) the database is null.
+ */
+class AppDatabaseHolder(val database: DoraIDatabase?)
+
+fun createAppDatabaseHolder(): AppDatabaseHolder = AppDatabaseHolder(createConversationSqlDriver()?.let { DoraIDatabase(it) })
+
+fun createConversationPersistence(
+    appSettings: AppSettings,
+    database: DoraIDatabase?,
+): ConversationPersistence = if (database != null) {
+    SqlConversationPersistence(database, appSettings)
+} else {
+    SettingsConversationPersistence(appSettings)
 }
 
 class SqlConversationPersistence(

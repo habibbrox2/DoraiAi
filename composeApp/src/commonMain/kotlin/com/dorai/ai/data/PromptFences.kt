@@ -25,16 +25,22 @@ internal object PromptFences {
     private const val OPEN_PAREN = "<untrusted:"
     private const val CLOSE_MARKER = "</untrusted:"
 
+    private val LABEL_ALLOWED = Regex("[^A-Za-z0-9:._-]")
+
     /**
      * Wraps [content] in an `<untrusted:label>` fence. Angle brackets inside the
      * content are replaced by the visually similar quotation marks so the embedded
-     * text can never contain a matching open/close tag of its own.
+     * text can never contain a matching open/close tag of its own. The label itself
+     * is restricted to a safe allowlist so caller-supplied ids cannot forge tags.
      */
     fun untrusted(label: String, content: String): String = buildString {
-        append(OPEN_PAREN).append(label).append('>').append('\n')
+        val safeLabel = sanitizeLabel(label)
+        append(OPEN_PAREN).append(safeLabel).append('>').append('\n')
         append(escape(content))
-        append('\n').append(CLOSE_MARKER).append(label).append('>')
+        append('\n').append(CLOSE_MARKER).append(safeLabel).append('>')
     }
+
+    private fun sanitizeLabel(label: String): String = label.replace(LABEL_ALLOWED, "_").take(120).ifEmpty { "data" }
 
     private fun escape(content: String): String = content.replace('<', '‹').replace('>', '›')
 }
