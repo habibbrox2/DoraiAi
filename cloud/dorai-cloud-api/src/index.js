@@ -262,8 +262,19 @@ async function handleEmbeddings(request, env, session) {
     return null;
   });
   if (!embedding) return json({ error: "embedding_failed" }, 502);
+  if (!isValidEmbedding(embedding)) {
+    return json({ error: "embedding_invalid_dimension", expected: EMBEDDING_DIMENSIONS }, 502);
+  }
   await recordUsage(env, session, "embedding");
   return json({ embedding, model: EMBEDDING_MODEL, dimensions: EMBEDDING_DIMENSIONS });
+}
+
+function isValidEmbedding(embedding) {
+  return (
+    Array.isArray(embedding) &&
+    embedding.length === EMBEDDING_DIMENSIONS &&
+    embedding.every((value) => typeof value === "number" && Number.isFinite(value))
+  );
 }
 
 async function handleMemoryUpsert(request, env, session) {
@@ -271,6 +282,10 @@ async function handleMemoryUpsert(request, env, session) {
   const key = typeof body?.key === "string" ? body.key.trim() : "";
   if (!key) return json({ error: "key_required" }, 400);
   if (!body?.content_ciphertext || !body?.content_iv) return json({ error: "encrypted_content_required" }, 400);
+  const embedding = Array.isArray(body.embedding) ? body.embedding : null;
+  if (embedding !== null && !isValidEmbedding(embedding)) {
+    return json({ error: "embedding_invalid_dimension", expected: EMBEDDING_DIMENSIONS }, 400);
+  }
 
   const quota = await enforceDailyQuota(env, session, "memory_write", QUOTA.memory_write);
   if (!quota.ok) return json({ error: "quota_exceeded", limit: quota.limit }, 429);
@@ -282,7 +297,7 @@ async function handleMemoryUpsert(request, env, session) {
     category: typeof body.category === "string" ? body.category : "LEARNINGS",
     content_ciphertext: String(body.content_ciphertext),
     content_iv: String(body.content_iv),
-    embedding: Array.isArray(body.embedding) ? body.embedding : null,
+    embedding,
     hit_count: Number.isFinite(body.hit_count) ? body.hit_count : 1,
     source: typeof body.source === "string" ? body.source : null,
     created_at: now,
@@ -301,7 +316,7 @@ async function handleMemoryUpsert(request, env, session) {
 async function handleMemorySearch(request, env, session) {
   const body = await readJson(request);
   const embedding = Array.isArray(body?.embedding) ? body.embedding : null;
-  if (!embedding || embedding.length !== EMBEDDING_DIMENSIONS) {
+  if (!isValidEmbedding(embedding)) {
     return json({ error: "embedding_required" }, 400);
   }
   const limit = clamp(Number(body?.limit) || 5, 1, 20);

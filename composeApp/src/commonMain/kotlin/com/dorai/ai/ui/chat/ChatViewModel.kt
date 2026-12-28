@@ -17,6 +17,7 @@ import com.dorai.ai.data.ServiceEntry
 import com.dorai.ai.data.TaskScheduler
 import com.dorai.ai.data.UiSubmission
 import com.dorai.ai.data.classifyFile
+import com.dorai.ai.documents.DocumentRetentionSweeper
 import com.dorai.ai.filereview.FileReviewActionResult
 import com.dorai.ai.filereview.FileReviewController
 import com.dorai.ai.filereview.NoOpFileReviewController
@@ -79,6 +80,7 @@ class ChatViewModel(
     private val backgroundDispatcher: CoroutineContext = getBackgroundDispatcher(),
     private val localNetworkPermissionController: PermissionController = PermissionController(AppPermission.LOCAL_NETWORK),
     private val fileReviewController: FileReviewController = NoOpFileReviewController(),
+    private val documentRetentionSweeper: DocumentRetentionSweeper? = null,
 ) : ViewModel() {
 
     private val actions = ChatActions(
@@ -156,6 +158,18 @@ class ChatViewModel(
     init {
         // Bridge the UI-selected mode into the runtime agent before any prompt is built.
         dataRepository.setActiveAgentMode(_state.value.selectedAgentModeId)
+        // ADR-003: sweep expired runtime document data at app start; never touches AI memory.
+        documentRetentionSweeper?.let { sweeper ->
+            viewModelScope.launch(backgroundDispatcher) {
+                try {
+                    sweeper.sweep()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    // Retention sweep is best-effort; the next launch retries.
+                }
+            }
+        }
         updateAvailableServices()
         // Restore the configured provider's model list automatically after a cold start.
         // The selected model id is persisted separately; this refresh repopulates the

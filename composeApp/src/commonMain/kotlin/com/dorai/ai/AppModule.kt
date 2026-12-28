@@ -1,5 +1,6 @@
 package com.dorai.ai
 
+import com.dorai.ai.data.AppDatabaseHolder
 import com.dorai.ai.data.AppSettings
 import com.dorai.ai.data.ConversationStorage
 import com.dorai.ai.data.DataRepository
@@ -14,8 +15,12 @@ import com.dorai.ai.data.SmsStore
 import com.dorai.ai.data.TaskScheduler
 import com.dorai.ai.data.TaskStore
 import com.dorai.ai.data.ToolExecutor
+import com.dorai.ai.data.createAppDatabaseHolder
 import com.dorai.ai.data.createConversationPersistence
 import com.dorai.ai.data.runMigrations
+import com.dorai.ai.documents.DocumentRetentionSweeper
+import com.dorai.ai.documents.DocumentStore
+import com.dorai.ai.documents.createDocumentStore
 import com.dorai.ai.email.EmailPoller
 import com.dorai.ai.filereview.FileReviewController
 import com.dorai.ai.filereview.NoOpFileReviewController
@@ -90,9 +95,13 @@ val appModule = module {
     single<Requests> {
         Requests()
     }
+    single { createAppDatabaseHolder() }
     single<ConversationStorage> {
-        ConversationStorage(get(), createConversationPersistence(get()))
+        val database = get<AppDatabaseHolder>().database
+        ConversationStorage(get(), createConversationPersistence(get(), database))
     }
+    single<DocumentStore> { createDocumentStore(get<AppDatabaseHolder>().database) }
+    single<DocumentRetentionSweeper> { DocumentRetentionSweeper(get<DocumentStore>()) }
     single<ToolExecutor> {
         ToolExecutor()
     }
@@ -213,5 +222,13 @@ val appModule = module {
     single<GitHubDeviceFlow> { GitHubDeviceFlow(GitHubAppConfig.clientId) }
     single<WorkspaceApiClient> { WorkspaceApiClient(get(), httpClient()) }
     viewModel { WorkspaceIntegrationViewModel(get(), get(), get(), notificationPermissionController = get(permissionQualifier(AppPermission.POST_NOTIFICATIONS))) }
-    viewModel { ChatViewModel(get<DataRepository>(), get<TaskScheduler>(), localNetworkPermissionController = get(permissionQualifier(AppPermission.LOCAL_NETWORK)), fileReviewController = getOrNull<FileReviewController>() ?: NoOpFileReviewController()) }
+    viewModel {
+        ChatViewModel(
+            dataRepository = get<DataRepository>(),
+            taskScheduler = get<TaskScheduler>(),
+            localNetworkPermissionController = get(permissionQualifier(AppPermission.LOCAL_NETWORK)),
+            fileReviewController = getOrNull<FileReviewController>() ?: NoOpFileReviewController(),
+            documentRetentionSweeper = getOrNull<DocumentRetentionSweeper>(),
+        )
+    }
 }

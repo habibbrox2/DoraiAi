@@ -64,6 +64,21 @@ internal fun parseCloudflareEmbeddingResponse(body: String): List<List<Float>> {
     }
 }
 
+internal fun validateEmbeddingDimensions(
+    vectors: List<List<Float>>,
+    expectedDimensions: Int = CloudflareEmbeddingClient.DIMENSIONS,
+): List<List<Float>> {
+    vectors.forEachIndexed { index, vector ->
+        require(vector.size == expectedDimensions) {
+            "Cloudflare embedding at index $index must be $expectedDimensions-dimensional (got ${vector.size})."
+        }
+        require(vector.all { it.isFinite() }) {
+            "Cloudflare embedding at index $index contains non-finite values."
+        }
+    }
+    return vectors
+}
+
 class CloudflareEmbeddingClient(
     private val httpClient: HttpClient,
 ) {
@@ -107,7 +122,7 @@ class CloudflareEmbeddingClient(
             throw IllegalStateException("Cloudflare Embeddings request failed: $errorDetail")
         }
 
-        parseCloudflareEmbeddingResponse(responseBody)
+        validateEmbeddingDimensions(parseCloudflareEmbeddingResponse(responseBody))
     }
 
     suspend fun generateEmbedding(

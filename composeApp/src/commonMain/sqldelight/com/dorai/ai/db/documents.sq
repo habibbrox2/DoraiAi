@@ -1,0 +1,74 @@
+-- Document Intelligence local index (schema v2 — introduced by 1.sqm).
+-- Chunks cascade-delete explicitly in SqlDocumentStore because the SQLite drivers do
+-- not enable PRAGMA foreign_keys consistently across all platforms.
+
+CREATE TABLE documentEntity (
+    id TEXT NOT NULL PRIMARY KEY,
+    displayName TEXT NOT NULL,
+    mimeType TEXT NOT NULL,
+    sizeBytes INTEGER NOT NULL,
+    sha256 TEXT NOT NULL,
+    status TEXT NOT NULL,
+    pageCount INTEGER,
+    language TEXT,
+    createdAt INTEGER NOT NULL,
+    updatedAt INTEGER NOT NULL,
+    lastAccessedAt INTEGER NOT NULL,
+    error TEXT,
+    revision INTEGER NOT NULL
+);
+
+CREATE TABLE documentChunkEntity (
+    id TEXT NOT NULL PRIMARY KEY,
+    documentId TEXT NOT NULL,
+    chunkIndex INTEGER NOT NULL,
+    chunkText TEXT NOT NULL,
+    pageStart INTEGER,
+    pageEnd INTEGER,
+    charStart INTEGER,
+    charEnd INTEGER,
+    tokenCount INTEGER,
+    embedding TEXT
+);
+
+CREATE INDEX documentChunk_documentId ON documentChunkEntity(documentId);
+
+CREATE UNIQUE INDEX documentChunk_unique ON documentChunkEntity(documentId, chunkIndex);
+
+selectAllDocuments:
+SELECT * FROM documentEntity ORDER BY createdAt, id;
+
+selectDocumentById:
+SELECT * FROM documentEntity WHERE id = :id;
+
+insertDocument:
+INSERT OR REPLACE INTO documentEntity (
+    id, displayName, mimeType, sizeBytes, sha256, status, pageCount, language,
+    createdAt, updatedAt, lastAccessedAt, error, revision
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateDocument:
+UPDATE documentEntity
+SET displayName = ?, mimeType = ?, sizeBytes = ?, sha256 = ?, status = ?, pageCount = ?,
+    language = ?, updatedAt = ?, lastAccessedAt = ?, error = ?, revision = ?
+WHERE id = ?;
+
+updateLastAccessed:
+UPDATE documentEntity SET lastAccessedAt = ? WHERE id = ?;
+
+deleteDocument:
+DELETE FROM documentEntity WHERE id = ?;
+
+selectChunksByDocument:
+SELECT * FROM documentChunkEntity WHERE documentId = :documentId ORDER BY chunkIndex, id;
+
+selectAllChunks:
+SELECT * FROM documentChunkEntity ORDER BY documentId, chunkIndex, id;
+
+deleteChunksForDocument:
+DELETE FROM documentChunkEntity WHERE documentId = :documentId;
+
+insertChunk:
+INSERT OR REPLACE INTO documentChunkEntity (
+    id, documentId, chunkIndex, chunkText, pageStart, pageEnd, charStart, charEnd, tokenCount, embedding
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);

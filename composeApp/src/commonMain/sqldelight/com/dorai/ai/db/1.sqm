@@ -1,0 +1,32 @@
+CREATE TABLE documentEntity (
+    id TEXT NOT NULL PRIMARY KEY,
+    displayName TEXT NOT NULL,
+    mimeType TEXT NOT NULL,
+    sizeBytes INTEGER NOT NULL,
+    sha256 TEXT NOT NULL,
+    status TEXT NOT NULL,
+    pageCount INTEGER,
+    language TEXT,
+    createdAt INTEGER NOT NULL,
+    updatedAt INTEGER NOT NULL,
+    lastAccessedAt INTEGER NOT NULL,
+    error TEXT,
+    revision INTEGER NOT NULL
+);
+
+CREATE TABLE documentChunkEntity (
+    id TEXT NOT NULL PRIMARY KEY,
+    documentId TEXT NOT NULL,
+    chunkIndex INTEGER NOT NULL,
+    chunkText TEXT NOT NULL,
+    pageStart INTEGER,
+    pageEnd INTEGER,
+    charStart INTEGER,
+    charEnd INTEGER,
+    tokenCount INTEGER,
+    embedding TEXT
+);
+
+CREATE INDEX documentChunk_documentId ON documentChunkEntity(documentId);
+
+CREATE UNIQUE INDEX documentChunk_unique ON documentChunkEntity(documentId, chunkIndex);
