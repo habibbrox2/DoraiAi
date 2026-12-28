@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -471,20 +472,29 @@ private fun SettingsCategoryStrip(
         }
         // Edge fades signal more categories off-screen without hard-clipping a chip
         // mid-glyph; purely decorative overlays matching the strip background.
-        Box(
-            modifier = Modifier
-                .align(Alignment.CenterStart)
-                .fillMaxHeight()
-                .width(24.dp)
-                .background(Brush.horizontalGradient(listOf(colors.background, Color.Transparent))),
-        )
-        Box(
-            modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .fillMaxHeight()
-                .width(24.dp)
-                .background(Brush.horizontalGradient(listOf(Color.Transparent, colors.background))),
-        )
+        // The matchParentSize wrapper keeps each overlay out of this Box's sizing:
+        // a fillMaxHeight child here would inflate the strip to the full incoming
+        // height and push the weighted category content out of the Column.
+        // Do not combine align() + matchParentSize() on one element — both are the
+        // same Box parent-data type and do not compose.
+        Box(modifier = Modifier.matchParentSize()) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .requiredWidth(24.dp)
+                    .fillMaxHeight()
+                    .background(Brush.horizontalGradient(listOf(colors.background, Color.Transparent))),
+            )
+        }
+        Box(modifier = Modifier.matchParentSize()) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .requiredWidth(24.dp)
+                    .fillMaxHeight()
+                    .background(Brush.horizontalGradient(listOf(Color.Transparent, colors.background))),
+            )
+        }
     }
 }
 

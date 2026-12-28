@@ -117,6 +117,8 @@ fun DoraiChatScreen(
     /** True while the conversation is being restored from storage at cold start. */
     isRestoringConversation: Boolean = false,
     recentPrompts: List<String> = emptyList(),
+    /** Installed skills, surfaced in the composer's `/` autocomplete. */
+    skills: ImmutableList<com.dorai.ai.skills.SkillManifest> = persistentListOf(),
 ) {
     val widthClass = LocalDoraiWindowWidthClass.current
     val colors = LocalDoraiColors.current
@@ -211,6 +213,7 @@ fun DoraiChatScreen(
                 composerFocusRequester = composerFocusRequester,
                 isRestoringConversation = isRestoringConversation,
                 recentPrompts = recentPrompts,
+                skills = skills,
             )
         }
     } else {
@@ -283,6 +286,7 @@ fun DoraiChatScreen(
                     composerFocusRequester = composerFocusRequester,
                     isRestoringConversation = isRestoringConversation,
                     recentPrompts = recentPrompts,
+                    skills = skills,
                 )
             },
             modifier = modifier,
