@@ -1,5 +1,7 @@
 package com.dorai.ai.data
 
+import com.dorai.ai.documents.DocumentChunk
+import com.dorai.ai.documents.DocumentRecord
 import com.dorai.ai.inference.DownloadError
 import com.dorai.ai.inference.DownloadedModel
 import com.dorai.ai.inference.EngineState
@@ -81,6 +83,8 @@ interface DataRepository {
          * but is not something the user authored or wants to see.
          */
         hiddenFromUi: Boolean = false,
+        /** Local document ids to ground this turn's answer (Document Intelligence). */
+        documentIds: List<String> = emptyList(),
     )
     fun clearHistory()
     fun currentService(): Service
@@ -130,6 +134,17 @@ interface DataRepository {
     suspend fun browseSkillMarketplaces(): Result<List<RegistrySkillEntry>>
     suspend fun installBrowsedSkill(entry: RegistrySkillEntry): Result<SkillManifest>
     suspend fun installGitHubSkill(owner: String, repo: String, ref: String, path: String): Result<SkillManifest>
+
+    // Document Intelligence (local plain-text pipeline)
+    suspend fun listDocuments(): List<DocumentRecord> = emptyList()
+    suspend fun ingestDocument(
+        documentId: String,
+        fileName: String?,
+        mimeType: String?,
+        bytes: ByteArray,
+    ): Result<DocumentRecord> = Result.failure(IllegalStateException("Document intelligence is unavailable."))
+    suspend fun deleteDocument(documentId: String) {}
+    suspend fun getDocumentChunks(documentId: String): List<DocumentChunk> = emptyList()
 
     // Soul (system prompt)
     fun getSoulText(): String

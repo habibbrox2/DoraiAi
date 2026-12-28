@@ -55,6 +55,7 @@ import com.dorai.ai.data.AutoModelSelection
 import com.dorai.ai.data.ExecutionLocation
 import com.dorai.ai.data.Service
 import com.dorai.ai.data.imageExtensions
+import com.dorai.ai.documents.DocumentValidator
 import com.dorai.ai.exitApp
 import com.dorai.ai.getBackgroundDispatcher
 import com.dorai.ai.permissionQualifier
@@ -74,6 +75,7 @@ import com.dorai.ai.voice.VoiceModeState
 import com.dorai.ai.voice.toVoiceSentences
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.chat_active_badge
+import dorai.composeapp.generated.resources.chat_attach_document
 import dorai.composeapp.generated.resources.chat_attach_file
 import dorai.composeapp.generated.resources.chat_attach_photo
 import dorai.composeapp.generated.resources.chat_attach_title
@@ -228,6 +230,13 @@ fun DoraiChatScreenConnected(
         type = FileKitType.File(extensions = imageExtensions.toList()),
     ) { file ->
         if (file != null) uiState.actions.addFile(file)
+    }
+
+    // Document Intelligence picker: plain-text family documents only in this slice.
+    val documentPickerLauncher = rememberFilePickerLauncher(
+        type = FileKitType.File(extensions = DocumentValidator.supportedExtensions.toList()),
+    ) { file ->
+        if (file != null) uiState.actions.addDocument(file)
     }
 
     // Snackbar notifications
@@ -430,6 +439,8 @@ fun DoraiChatScreenConnected(
             },
             files = uiState.files,
             onRemoveFile = { file -> uiState.actions.removeFile(file) },
+            documents = uiState.documents,
+            onRemoveDocument = { id -> uiState.actions.removeDocument(id) },
             onAttachFile = { showAttachSheet = true },
             onAttachImage = {
                 showAttachSheet = false
@@ -949,6 +960,39 @@ fun DoraiChatScreenConnected(
                             fontWeight = FontWeight.SemiBold,
                         )
                     }
+                }
+
+                Spacer(modifier = Modifier.height(ChatSpacing.sm))
+
+                // Document row — adds a plain-text document to the local Document Intelligence
+                // index (ask with citations). Separate from inline chat text attachments.
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(colors.surface2)
+                        .border(1.dp, colors.line, RoundedCornerShape(12.dp))
+                        .handCursor()
+                        .clickable(role = Role.Button, onClickLabel = stringResource(Res.string.chat_attach_document)) {
+                            showAttachSheet = false
+                            documentPickerLauncher.launch()
+                        }
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Icon(
+                        painter = painterResource(Res.drawable.ic_file),
+                        contentDescription = null,
+                        tint = colors.primary,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Text(
+                        text = stringResource(Res.string.chat_attach_document),
+                        color = colors.text,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(ChatSpacing.md))

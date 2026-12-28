@@ -17,6 +17,8 @@ import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -93,6 +95,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dorai.ai.Platform
 import com.dorai.ai.data.SmsDraft
+import com.dorai.ai.documents.DocumentStatus
 import com.dorai.ai.isPlatformMobile
 import com.dorai.ai.network.UiError
 import com.dorai.ai.prefersReducedMotion
@@ -122,8 +125,13 @@ import dorai.composeapp.generated.resources.chat_jump_to_latest
 import dorai.composeapp.generated.resources.chat_retry
 import dorai.composeapp.generated.resources.chat_voice_cancel
 import dorai.composeapp.generated.resources.chat_voice_stop_and_send
+import dorai.composeapp.generated.resources.composer_remove_document
 import dorai.composeapp.generated.resources.composer_stop
 import dorai.composeapp.generated.resources.composer_stop_voice
+import dorai.composeapp.generated.resources.document_status_failed
+import dorai.composeapp.generated.resources.document_status_processing
+import dorai.composeapp.generated.resources.document_status_ready
+import dorai.composeapp.generated.resources.ic_file
 import dorai.composeapp.generated.resources.logo
 import dorai.composeapp.generated.resources.new_chat_content_description
 import dorai.composeapp.generated.resources.waiting_thinking
@@ -133,9 +141,11 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ChatDetailPane(
     messages: List<ChatMessageItem>,
@@ -169,6 +179,8 @@ internal fun ChatDetailPane(
     onSpeak: ((String) -> Unit)? = null,
     files: ImmutableList<PlatformFile> = persistentListOf(),
     onRemoveFile: ((PlatformFile) -> Unit)? = null,
+    documents: ImmutableList<ChatDocumentItem> = persistentListOf(),
+    onRemoveDocument: ((String) -> Unit)? = null,
     onAttachFile: (() -> Unit)? = null,
     onAttachImage: (() -> Unit)? = null,
     onMicClick: (() -> Unit)? = null,
@@ -761,6 +773,23 @@ internal fun ChatDetailPane(
                         modifier = Modifier.padding(bottom = 6.dp),
                     )
 
+                    if (documents.isNotEmpty()) {
+                        FlowRow(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            documents.forEach { document ->
+                                DocumentChip(
+                                    document = document,
+                                    onRemove = onRemoveDocument?.let { remove -> { remove(document.id) } },
+                                )
+                            }
+                        }
+                    }
+
                     DoraiComposer(
                         value = composerInput,
                         onValueChange = { composerInput = it },
@@ -806,6 +835,66 @@ internal fun ChatDetailPane(
             onOpenSettings = onNavigateToSettings,
             onOpenConversation = { id -> onOpenConversation?.invoke(id) },
         )
+    }
+}
+
+@Composable
+private fun DocumentChip(
+    document: ChatDocumentItem,
+    onRemove: (() -> Unit)?,
+) {
+    val colors = LocalDoraiColors.current
+    val statusText = when (document.status) {
+        DocumentStatus.READY -> stringResource(Res.string.document_status_ready)
+        DocumentStatus.FAILED -> stringResource(Res.string.document_status_failed)
+        else -> stringResource(Res.string.document_status_processing)
+    }
+    val statusColor = if (document.status == DocumentStatus.FAILED) colors.err else colors.muted
+    Surface(
+        shape = ChatShapes.statusCard,
+        color = colors.surface2,
+        border = BorderStroke(1.dp, colors.line),
+    ) {
+        Row(
+            modifier = Modifier
+                .heightIn(min = 40.dp)
+                .padding(start = 10.dp, end = if (onRemove == null) 10.dp else 0.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Icon(
+                painter = painterResource(Res.drawable.ic_file),
+                contentDescription = null,
+                tint = colors.primary,
+                modifier = Modifier.size(14.dp),
+            )
+            Column(modifier = Modifier.widthIn(max = 180.dp)) {
+                Text(
+                    text = document.displayName,
+                    color = colors.text,
+                    fontSize = ChatTypography.labelSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = statusText,
+                    color = statusColor,
+                    fontSize = ChatTypography.labelXSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (onRemove != null) {
+                IconButton(onClick = onRemove) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = stringResource(Res.string.composer_remove_document),
+                        tint = colors.muted,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
+            }
+        }
     }
 }
 

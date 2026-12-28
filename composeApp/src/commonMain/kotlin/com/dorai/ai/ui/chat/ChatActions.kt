@@ -11,6 +11,10 @@ data class ChatActions(
     val setIsSpeaking: (Boolean, String) -> Unit,
     val addFile: (PlatformFile) -> Unit,
     val removeFile: (PlatformFile) -> Unit,
+    /** Adds a plain-text-family document to the local Document Intelligence index. */
+    val addDocument: (PlatformFile) -> Unit = {},
+    /** Deletes a document and its derived chunks from the local index. */
+    val removeDocument: (String) -> Unit = {},
     val startNewChat: () -> Unit,
     val regenerate: () -> Unit,
     val cancel: () -> Unit,

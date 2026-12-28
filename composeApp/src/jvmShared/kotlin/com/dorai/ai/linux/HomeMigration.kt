@@ -1,7 +1,6 @@
 package com.dorai.ai.linux
 
 import java.io.File
-import java.nio.file.CopyOption
 import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.StandardCopyOption
@@ -83,14 +82,20 @@ object HomeMigration {
         walk(source, target) { entry, destination ->
             val written = runCatching {
                 destination.parentFile?.mkdirs()
-                val options = mutableListOf<CopyOption>(StandardCopyOption.COPY_ATTRIBUTES)
-                if (entry.isSymlink) options += LinkOption.NOFOLLOW_LINKS
-                Files.copy(entry.file.toPath(), destination.toPath(), *options.toTypedArray())
-                // COPY_ATTRIBUTES carries the mode on a Unix filesystem, but this
-                // is not the place to depend on best-effort: a migrated `~/.ssh`
-                // or private key that lands world-readable is one openssh refuses
-                // to use.
-                if (!entry.isSymlink) copyPermissions(entry.file, destination)
+                if (entry.isSymlink) {
+                    // Recreate the link from its own target. Files.copy(..., NOFOLLOW_LINKS)
+                    // fails on Windows with a privilege error even where createSymbolicLink
+                    // is permitted, and copying the target's content would follow the link.
+                    val linkTarget = Files.readSymbolicLink(entry.file.toPath())
+                    Files.createSymbolicLink(destination.toPath(), linkTarget)
+                } else {
+                    Files.copy(entry.file.toPath(), destination.toPath(), StandardCopyOption.COPY_ATTRIBUTES)
+                    // COPY_ATTRIBUTES carries the mode on a Unix filesystem, but this
+                    // is not the place to depend on best-effort: a migrated `~/.ssh`
+                    // or private key that lands world-readable is one openssh refuses
+                    // to use.
+                    copyPermissions(entry.file, destination)
+                }
             }.isSuccess
             // Directories are scaffolding, not content — leaving them out keeps
             // this count the same one [survey] reported.

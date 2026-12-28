@@ -97,6 +97,9 @@ class GuestFileMapTest {
         Files.createSymbolicLink(File(rootfs, "escape").toPath(), outside.toPath())
 
         assertNull(sharedMap().resolve("/escape/secret"))
+        // A path that does not exist yet must still be rejected while its existing
+        // ancestor is a symlink escaping the root.
+        assertNull(sharedMap().resolve("/escape/missing"))
     }
 
     @Test

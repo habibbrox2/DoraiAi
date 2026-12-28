@@ -10,6 +10,7 @@ import com.dorai.ai.data.ServiceEntry
 import com.dorai.ai.data.SharedJson
 import com.dorai.ai.data.SmsDraft
 import com.dorai.ai.data.UiSubmission
+import com.dorai.ai.documents.DocumentStatus
 import com.dorai.ai.filereview.FileReviewProposal
 import com.dorai.ai.network.UiError
 import com.dorai.ai.network.dtos.gemini.GeminiChatRequestDto
@@ -79,6 +80,14 @@ data class ConversationSummary(
 )
 
 @Immutable
+data class ChatDocumentItem(
+    val id: String,
+    val displayName: String,
+    val status: DocumentStatus,
+    val error: String? = null,
+)
+
+@Immutable
 data class ChatUiState(
     val actions: ChatActions,
     val history: ImmutableList<History> = persistentListOf(),
@@ -91,6 +100,8 @@ data class ChatUiState(
     val isSpeaking: Boolean = false,
     val isSpeakingContentId: String = "",
     val files: ImmutableList<PlatformFile> = persistentListOf(),
+    /** Local Document Intelligence documents attached to this chat (plain-text family). */
+    val documents: ImmutableList<ChatDocumentItem> = persistentListOf(),
     val availableServices: ImmutableList<ServiceEntry> = persistentListOf(),
     /** Models the active service instance can run; the chat picker lists them. */
     val availableModels: ImmutableList<SettingsModel> = persistentListOf(),

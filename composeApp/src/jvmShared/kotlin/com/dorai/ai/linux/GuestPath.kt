@@ -1,6 +1,8 @@
 package com.dorai.ai.linux
 
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.LinkOption
 
 /** Blocks path traversal: the resolved child must stay under [root]. */
 internal fun safeChild(root: File, parts: List<String>): File? {
@@ -8,6 +10,18 @@ internal fun safeChild(root: File, parts: List<String>): File? {
     val rootCanon = root.canonicalPath
     val candidateCanon = candidate.canonicalPath
     if (candidateCanon != rootCanon && !candidateCanon.startsWith(rootCanon + File.separator)) return null
+    // File.canonicalPath does not resolve symlinks/reparse points on Windows. Verify the
+    // real path of the deepest existing ancestor stays under the root's real path too.
+    val rootPath = root.toPath()
+    val rootReal = runCatching { rootPath.toRealPath() }.getOrNull() ?: return candidate
+    var probe = candidate.toPath()
+    while (probe != rootPath && !Files.exists(probe, LinkOption.NOFOLLOW_LINKS)) {
+        probe = probe.parent ?: return null
+    }
+    if (Files.exists(probe, LinkOption.NOFOLLOW_LINKS)) {
+        val real = runCatching { probe.toRealPath() }.getOrNull() ?: return null
+        if (real != rootReal && !real.startsWith(rootReal)) return null
+    }
     return candidate
 }
 

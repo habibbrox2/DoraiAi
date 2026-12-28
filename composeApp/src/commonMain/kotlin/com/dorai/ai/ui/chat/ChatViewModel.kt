@@ -17,7 +17,10 @@ import com.dorai.ai.data.ServiceEntry
 import com.dorai.ai.data.TaskScheduler
 import com.dorai.ai.data.UiSubmission
 import com.dorai.ai.data.classifyFile
+import com.dorai.ai.documents.DocumentRecord
 import com.dorai.ai.documents.DocumentRetentionSweeper
+import com.dorai.ai.documents.DocumentStatus
+import com.dorai.ai.documents.DocumentValidator
 import com.dorai.ai.filereview.FileReviewActionResult
 import com.dorai.ai.filereview.FileReviewController
 import com.dorai.ai.filereview.NoOpFileReviewController
@@ -40,15 +43,18 @@ import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.chat_busy_waiting
 import dorai.composeapp.generated.resources.conversation_untitled
 import dorai.composeapp.generated.resources.error_attachment_too_large
+import dorai.composeapp.generated.resources.error_document_too_large
 import dorai.composeapp.generated.resources.error_local_network_permission
 import dorai.composeapp.generated.resources.error_too_many_attachments
 import dorai.composeapp.generated.resources.error_unknown
+import dorai.composeapp.generated.resources.error_unsupported_document_type
 import dorai.composeapp.generated.resources.error_unsupported_file_type
 import dorai.composeapp.generated.resources.litert_no_model_warning
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.extension
 import io.github.vinceglb.filekit.mimeType
 import io.github.vinceglb.filekit.name
+import io.github.vinceglb.filekit.readBytes
 import io.github.vinceglb.filekit.size
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -73,6 +79,8 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import kotlin.coroutines.CoroutineContext
 import kotlin.time.Duration.Companion.seconds
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 class ChatViewModel(
     private val dataRepository: DataRepository,
@@ -90,6 +98,8 @@ class ChatViewModel(
         setIsSpeaking = ::setIsSpeaking,
         addFile = ::addFile,
         removeFile = ::removeFile,
+        addDocument = ::addDocument,
+        removeDocument = ::removeDocument,
         startNewChat = { startNewChat() },
         regenerate = ::regenerate,
         cancel = ::cancel,
@@ -218,6 +228,13 @@ class ChatViewModel(
         viewModelScope.launch(backgroundDispatcher) {
             runCatching { dataRepository.connectEnabledMcpServers() }
                 .onFailure { println("ChatViewModel: MCP server connect failed (${it.message?.take(120)})") }
+        }
+        viewModelScope.launch(backgroundDispatcher) {
+            runCatching { dataRepository.listDocuments() }
+                .onSuccess { docs ->
+                    _state.update { it.copy(documents = docs.map(::toChatDocument).toImmutableList()) }
+                }
+                .onFailure { println("ChatViewModel: document list load failed (${it.message?.take(120)})") }
         }
         viewModelScope.launch {
             dataRepository.fallbackStatus.collect { status ->
@@ -417,6 +434,9 @@ class ChatViewModel(
         // Atomic check-and-set to prevent concurrent requests (race on double-send)
         val before = _state.value
         val files = before.files
+        val selectedDocumentIds = before.documents
+            .filter { it.status == DocumentStatus.READY }
+            .map { it.id }
         val started = _state.updateAndGet { current ->
             if (current.isLoading) {
                 current
@@ -452,7 +472,13 @@ class ChatViewModel(
                 return@launch
             }
             try {
-                dataRepository.ask(strippedQuestion, files, uiSubmission, activeSkillId)
+                dataRepository.ask(
+                    strippedQuestion,
+                    files,
+                    uiSubmission,
+                    activeSkillId,
+                    documentIds = selectedDocumentIds,
+                )
 
                 // Auto-retry in interactive mode if the response has no valid dorai-ui
                 if (_state.value.isInteractiveMode) {
@@ -615,6 +641,86 @@ class ChatViewModel(
             it.copy(files = it.files.filterNot { f -> f == file }.toImmutableList())
         }
     }
+
+    @OptIn(ExperimentalUuidApi::class)
+    private fun addDocument(file: PlatformFile) {
+        val ext = file.extension.lowercase()
+        if (ext.isEmpty() || ext !in DocumentValidator.supportedExtensions) {
+            _state.update {
+                it.copy(snackbarMessage = Res.string.error_unsupported_document_type)
+            }
+            return
+        }
+        val id = Uuid.random().toString()
+        val displayName = DocumentValidator.sanitizeFileName(file.name)
+        _state.update { current ->
+            current.copy(
+                documents = (current.documents + ChatDocumentItem(id, displayName, DocumentStatus.QUEUED)).toImmutableList(),
+            )
+        }
+        viewModelScope.launch(backgroundDispatcher) {
+            val fileSize = runCatching { file.size() }.getOrDefault(-1L)
+            if (fileSize > DocumentValidator.MAX_DOCUMENT_BYTES) {
+                _state.update { current ->
+                    current.copy(
+                        documents = current.documents.filterNot { it.id == id }.toImmutableList(),
+                        snackbarMessage = Res.string.error_document_too_large,
+                    )
+                }
+                return@launch
+            }
+            val result: Result<DocumentRecord> = try {
+                val bytes = file.readBytes()
+                if (bytes.size.toLong() > DocumentValidator.MAX_DOCUMENT_BYTES) {
+                    Result.failure(IllegalArgumentException("Document too large"))
+                } else {
+                    dataRepository.ingestDocument(id, file.name, file.mimeType()?.toString(), bytes)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+            result.onSuccess { record ->
+                _state.update { current ->
+                    current.copy(
+                        documents = current.documents.map { item ->
+                            if (item.id == id) toChatDocument(record) else item
+                        }.toImmutableList(),
+                        snackbarMessage = null,
+                    )
+                }
+            }.onFailure { error ->
+                _state.update { current ->
+                    current.copy(
+                        documents = current.documents.map { item ->
+                            if (item.id == id) {
+                                item.copy(status = DocumentStatus.FAILED, error = error.message ?: "Document processing failed")
+                            } else {
+                                item
+                            }
+                        }.toImmutableList(),
+                    )
+                }
+            }
+        }
+    }
+
+    private fun removeDocument(documentId: String) {
+        _state.update { current ->
+            current.copy(documents = current.documents.filterNot { it.id == documentId }.toImmutableList())
+        }
+        viewModelScope.launch(backgroundDispatcher) {
+            runCatching { dataRepository.deleteDocument(documentId) }
+        }
+    }
+
+    private fun toChatDocument(record: DocumentRecord): ChatDocumentItem = ChatDocumentItem(
+        id = record.id,
+        displayName = record.displayName,
+        status = record.status,
+        error = record.error,
+    )
 
     private fun clearSnackbar() {
         _state.update {

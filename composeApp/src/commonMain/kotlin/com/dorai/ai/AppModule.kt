@@ -18,6 +18,8 @@ import com.dorai.ai.data.ToolExecutor
 import com.dorai.ai.data.createAppDatabaseHolder
 import com.dorai.ai.data.createConversationPersistence
 import com.dorai.ai.data.runMigrations
+import com.dorai.ai.documents.CloudflareDocumentEmbedder
+import com.dorai.ai.documents.DocumentEmbedder
 import com.dorai.ai.documents.DocumentRetentionSweeper
 import com.dorai.ai.documents.DocumentStore
 import com.dorai.ai.documents.createDocumentStore
@@ -28,6 +30,7 @@ import com.dorai.ai.inference.LocalRuntimeRegistry
 import com.dorai.ai.inference.createLocalInferenceEngine
 import com.dorai.ai.inference.createLocalRuntimeRegistry
 import com.dorai.ai.mcp.McpServerManager
+import com.dorai.ai.network.CloudflareEmbeddingClient
 import com.dorai.ai.network.Requests
 import com.dorai.ai.network.modeldiscovery.ModelDiscoveryRegistry
 import com.dorai.ai.notifications.NotificationReader
@@ -101,6 +104,7 @@ val appModule = module {
         ConversationStorage(get(), createConversationPersistence(get(), database))
     }
     single<DocumentStore> { createDocumentStore(get<AppDatabaseHolder>().database) }
+    single<DocumentEmbedder> { CloudflareDocumentEmbedder(get<AppSettings>(), CloudflareEmbeddingClient(httpClient())) }
     single<DocumentRetentionSweeper> { DocumentRetentionSweeper(get<DocumentStore>()) }
     single<ToolExecutor> {
         ToolExecutor()
@@ -174,6 +178,8 @@ val appModule = module {
             localInferenceEngine = createLocalInferenceEngine(),
             localRuntimeRegistry = get(),
             modelDiscovery = get(),
+            documentStore = get(),
+            documentEmbedder = get(),
         )
     }
     single<DataRepository> { get<RemoteDataRepository>() }
@@ -228,7 +234,7 @@ val appModule = module {
             taskScheduler = get<TaskScheduler>(),
             localNetworkPermissionController = get(permissionQualifier(AppPermission.LOCAL_NETWORK)),
             fileReviewController = getOrNull<FileReviewController>() ?: NoOpFileReviewController(),
-            documentRetentionSweeper = getOrNull<DocumentRetentionSweeper>(),
+            documentRetentionSweeper = get<DocumentRetentionSweeper>(),
         )
     }
 }
