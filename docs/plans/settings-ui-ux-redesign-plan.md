@@ -132,6 +132,16 @@ Branch `fix/settings-cleanup-general` (isolated worktree from `origin/main`; des
 - [x] **Goldens:** 30 compact Settings PNGs re-recorded (16 bn locale + 14 compact strip typography), diffs inspected (no clipping); tablet/home-ogshine goldens unchanged. `spotlessCheck`, `:composeApp:compileKotlinDesktop`, targeted desktop tests (216 tests), and settings Paparazzi verify all BUILD SUCCESSFUL; `git diff --check` clean.
 - [ ] Remaining debt carried forward: hardcoded percent literals in General sliders; TTS state not keyed to external settings changes; `DoraiSlider` vs `AppSlider` duality; dual color-token systems (`LocalDoraiColors` / `LocalDesignColorTokens`); Phase 1 items (dead duplicate shell paths, keyboard/focus pass) and Phase 2/4 state-matrix screenshots; manual device verification still not performed.
 
+## Slice 2 — Appearance & Account cleanup (2026-12-28)
+
+Same branch `fix/settings-cleanup-general`, follow-up commit on top of Slice 1 (PR #342 squash-merged to main; this branch's Slice 1 commit tree is identical to main, so the new PR diff contains only Slice 2).
+
+- [x] **Preset radio semantics:** `ThemeSwatchCard` now uses `selectable(selected, Role.RadioButton)` (was `clickable` + manual `selected` semantics; `contentDescription` label kept); preset grids in `DoraiAppearanceSettings` and `AppearanceSettingsFallback` are wrapped in `selectableGroup()`. `DoraiThemePresetTile` already used `selectable` — unchanged.
+- [x] **Typography tokens:** swatch/tile labels use `DoraiTypography.labelMedium` (was `LocalTextStyle.copy(12.sp/16.sp)` / hardcoded `12.sp`); fallback Appearance title uses `titleSmall` + `heading()`; Account profile title/description and version text use `titleSmall`/`bodyMedium`/`bodySmall`. (Nearest-role tokens, not pixel-equivalent — intentional normalization, goldens re-recorded; also removed 3 pre-existing unused imports in touched files per review.)
+- [x] **Account audit:** `DoraiCloudSection.kt` checked — no hardcoded `sp`, no raw `clickable`, shared components throughout; no changes needed there.
+- [x] **Goldens:** 8 PNGs re-recorded (appearance + account, compact bn/ogshine + tablet), diffs inspected (no clipping); settings Paparazzi verify, targeted desktop tests (124 tests), `spotlessCheck`, and compile all BUILD SUCCESSFUL.
+- [ ] Remaining debt carried forward: hardcoded `sp` in non-slice regions of `DoraiSettingsScreen.kt` (home cards, Tools fallback, Agent policy header rows); account state-matrix screenshots (logged-out/loading/error) still missing; manual device verification still not performed.
+
 ## Acceptance Criteria
 
 - Every discovered Settings surface has a consistent DORAI dark-minimal responsive layout and remains usable in light/system/custom themes.
