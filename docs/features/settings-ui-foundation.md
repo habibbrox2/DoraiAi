@@ -1,6 +1,6 @@
 # Settings UI/UX Foundation
 
-**Last verified:** 2026-12-06
+**Last verified:** 2026-12-28
 
 DOR AI settings screens share one consistent, accessible, reusable foundation so every detail page (General, Agent, Providers, Tools, MCP) fills in content instead of reinventing UI.
 
@@ -67,7 +67,8 @@ A follow-up pass removed duplicated or ambiguous controls:
 
 - Every interactive control is at least 48dp.
 - Section titles use `heading()` semantics exactly once per group.
-- Selected state is exposed on chip rows and category list items.
+- Selected state is exposed on chip rows and category list items. The General language options form a proper radio group, and General sliders expose their localized label and current value to screen readers.
+- The Bengali screenshot fixtures render with the actual Bengali locale (compact, tablet, and 200% font-scale variants), so Bengali clipping regressions are caught by the golden tests.
 - Focus order follows visual order; visible focus uses Material 3 defaults.
 - All user-facing strings live in Compose Resources; Bengali strings are added in lockstep for any new key.
 

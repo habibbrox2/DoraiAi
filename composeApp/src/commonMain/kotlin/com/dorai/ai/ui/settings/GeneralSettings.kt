@@ -4,7 +4,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -12,16 +11,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -31,16 +29,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dorai.ai.data.AppLanguage
 import com.dorai.ai.data.AppSettings
 import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.ui.DoraiTypography
-import com.dorai.ai.ui.components.DoraiSlider
 import com.dorai.ai.ui.components.v2.AppSlider
 import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
@@ -48,7 +42,6 @@ import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.settings_daemon_mode
 import dorai.composeapp.generated.resources.settings_daemon_mode_description
 import dorai.composeapp.generated.resources.settings_general_behavior
-import dorai.composeapp.generated.resources.settings_general_data_storage
 import dorai.composeapp.generated.resources.settings_general_language_region
 import dorai.composeapp.generated.resources.settings_general_privacy_notice
 import dorai.composeapp.generated.resources.settings_general_updates
@@ -57,14 +50,12 @@ import dorai.composeapp.generated.resources.settings_language
 import dorai.composeapp.generated.resources.settings_language_description
 import dorai.composeapp.generated.resources.settings_restore_last_chat
 import dorai.composeapp.generated.resources.settings_restore_last_chat_description
-import dorai.composeapp.generated.resources.settings_tab_data
 import dorai.composeapp.generated.resources.settings_ui_scale
 import dorai.composeapp.generated.resources.settings_voice_mode
 import dorai.composeapp.generated.resources.tts_description
 import dorai.composeapp.generated.resources.tts_speech_speed
 import dorai.composeapp.generated.resources.tts_tip
 import dorai.composeapp.generated.resources.tts_title
-import dorai.composeapp.generated.resources.tts_value_format
 import dorai.composeapp.generated.resources.tts_voice_pitch
 import dorai.composeapp.generated.resources.tts_volume
 import org.jetbrains.compose.resources.stringResource
@@ -197,7 +188,7 @@ internal fun LanguageSwitch(
             modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),
         )
         FlowRow(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -243,13 +234,13 @@ private fun ThemeModeButton(
                 ),
                 SettingsShapes.pill,
             )
-            // Clickable after the fill/border so the ripple and focus state draw on top.
-            .clickable(
+            // Selectable after the fill/border so the ripple and focus state draw on top.
+            .selectable(
+                selected = isSelected,
                 interactionSource = interactionSource,
                 indication = LocalIndication.current,
                 role = Role.RadioButton,
-            ) { onClick() }
-            .semantics { selected = isSelected },
+            ) { onClick() },
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -286,6 +277,7 @@ private fun UiScaleSection(
             valueRange = 0.5f..2.0f,
             steps = steps,
             valueLabel = "${(sliderValue * 100).roundToInt()}%",
+            contentDescription = stringResource(Res.string.settings_ui_scale),
             minRangeLabel = "50%",
             maxRangeLabel = "200%",
         )
@@ -319,6 +311,7 @@ private fun TtsSettingsSection(appLanguage: AppLanguage) {
             onValueChangeFinished = { appSettings.setTtsRate(rate) },
             valueRange = 0.7f..1.3f,
             valueLabel = "${(rate * 100).roundToInt()}%",
+            contentDescription = stringResource(Res.string.tts_speech_speed),
             minRangeLabel = "70%",
             maxRangeLabel = "130%",
             modifier = Modifier.fillMaxWidth(),
@@ -332,6 +325,7 @@ private fun TtsSettingsSection(appLanguage: AppLanguage) {
             onValueChangeFinished = { appSettings.setTtsPitch(pitch) },
             valueRange = 0.8f..1.2f,
             valueLabel = "${(pitch * 100).roundToInt()}%",
+            contentDescription = stringResource(Res.string.tts_voice_pitch),
             minRangeLabel = "80%",
             maxRangeLabel = "120%",
             modifier = Modifier.fillMaxWidth(),
@@ -345,6 +339,7 @@ private fun TtsSettingsSection(appLanguage: AppLanguage) {
             onValueChangeFinished = { appSettings.setTtsVolume(volume) },
             valueRange = 0.0f..1.0f,
             valueLabel = "${(volume * 100).roundToInt()}%",
+            contentDescription = stringResource(Res.string.tts_volume),
             minRangeLabel = "0%",
             maxRangeLabel = "100%",
             modifier = Modifier.fillMaxWidth(),

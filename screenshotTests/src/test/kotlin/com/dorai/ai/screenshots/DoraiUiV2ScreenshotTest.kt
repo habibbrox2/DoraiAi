@@ -47,6 +47,7 @@ import org.jetbrains.compose.resources.setResourceReaderAndroidContext
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import java.util.Locale
 
 /**
  * Paparazzi screenshot test suite for all DORAI AI UI v2 screens and components.
@@ -767,6 +768,7 @@ class DoraiUiV2ScreenshotTest {
         device = DeviceConfig.PIXEL_9A,
         palette = ThemePresets.ogShine,
         fontScale = 1.0f,
+        locale = "bn",
     ) {
         DoraiSettingsScreen(
             activeCategory = SettingsCategory.General,
@@ -782,6 +784,7 @@ class DoraiUiV2ScreenshotTest {
         device = DeviceConfig.PIXEL_9A,
         palette = ThemePresets.ogShine,
         fontScale = 2.0f,
+        locale = "bn",
     ) {
         DoraiSettingsScreen(
             activeCategory = SettingsCategory.General,
@@ -797,6 +800,7 @@ class DoraiUiV2ScreenshotTest {
         device = DeviceConfig.PIXEL_9A,
         palette = ThemePresets.ogShine,
         fontScale = 1.0f,
+        locale = "bn",
     ) {
         DoraiSettingsScreen(
             activeCategory = SettingsCategory.Appearance,
@@ -812,6 +816,7 @@ class DoraiUiV2ScreenshotTest {
         device = DeviceConfig.PIXEL_9A,
         palette = ThemePresets.ogShine,
         fontScale = 2.0f,
+        locale = "bn",
     ) {
         DoraiSettingsScreen(
             activeCategory = SettingsCategory.Appearance,
@@ -827,6 +832,7 @@ class DoraiUiV2ScreenshotTest {
         device = DeviceConfig.PIXEL_9A,
         palette = ThemePresets.ogShine,
         fontScale = 1.0f,
+        locale = "bn",
     ) {
         DoraiSettingsScreen(
             activeCategory = SettingsCategory.Agent,
@@ -842,6 +848,7 @@ class DoraiUiV2ScreenshotTest {
         device = DeviceConfig.PIXEL_9A,
         palette = ThemePresets.ogShine,
         fontScale = 2.0f,
+        locale = "bn",
     ) {
         DoraiSettingsScreen(
             activeCategory = SettingsCategory.Agent,
@@ -857,6 +864,7 @@ class DoraiUiV2ScreenshotTest {
         device = DeviceConfig.PIXEL_9A,
         palette = ThemePresets.ogShine,
         fontScale = 1.0f,
+        locale = "bn",
     ) {
         DoraiSettingsScreen(
             activeCategory = SettingsCategory.Providers,
@@ -872,6 +880,7 @@ class DoraiUiV2ScreenshotTest {
         device = DeviceConfig.PIXEL_9A,
         palette = ThemePresets.ogShine,
         fontScale = 2.0f,
+        locale = "bn",
     ) {
         DoraiSettingsScreen(
             activeCategory = SettingsCategory.Providers,
@@ -887,6 +896,7 @@ class DoraiUiV2ScreenshotTest {
         device = DeviceConfig.PIXEL_9A,
         palette = ThemePresets.ogShine,
         fontScale = 1.0f,
+        locale = "bn",
     ) {
         DoraiSettingsScreen(
             activeCategory = SettingsCategory.Tools,
@@ -902,6 +912,7 @@ class DoraiUiV2ScreenshotTest {
         device = DeviceConfig.PIXEL_9A,
         palette = ThemePresets.ogShine,
         fontScale = 2.0f,
+        locale = "bn",
     ) {
         DoraiSettingsScreen(
             activeCategory = SettingsCategory.Tools,
@@ -917,6 +928,7 @@ class DoraiUiV2ScreenshotTest {
         device = DeviceConfig.PIXEL_9A,
         palette = ThemePresets.ogShine,
         fontScale = 1.0f,
+        locale = "bn",
     ) {
         DoraiSettingsScreen(
             activeCategory = SettingsCategory.Mcp,
@@ -932,6 +944,7 @@ class DoraiUiV2ScreenshotTest {
         device = DeviceConfig.PIXEL_9A,
         palette = ThemePresets.ogShine,
         fontScale = 2.0f,
+        locale = "bn",
     ) {
         DoraiSettingsScreen(
             activeCategory = SettingsCategory.Mcp,
@@ -947,6 +960,7 @@ class DoraiUiV2ScreenshotTest {
         device = DeviceConfig.PIXEL_9A,
         palette = ThemePresets.ogShine,
         fontScale = 1.0f,
+        locale = "bn",
     ) {
         DoraiSettingsScreen(
             activeCategory = SettingsCategory.Account,
@@ -962,6 +976,7 @@ class DoraiUiV2ScreenshotTest {
         device = DeviceConfig.PIXEL_9A,
         palette = ThemePresets.ogShine,
         fontScale = 2.0f,
+        locale = "bn",
     ) {
         DoraiSettingsScreen(
             activeCategory = SettingsCategory.Account,
@@ -977,6 +992,7 @@ class DoraiUiV2ScreenshotTest {
         device = DeviceConfig.PIXEL_9A,
         palette = ThemePresets.ogShine,
         fontScale = 1.0f,
+        locale = "bn",
     ) {
         DoraiSettingsScreen(
             activeCategory = null,
@@ -992,6 +1008,7 @@ class DoraiUiV2ScreenshotTest {
         device = DeviceConfig.PIXEL_9A,
         palette = ThemePresets.ogShine,
         fontScale = 2.0f,
+        locale = "bn",
     ) {
         DoraiSettingsScreen(
             activeCategory = null,
@@ -1010,6 +1027,7 @@ class DoraiUiV2ScreenshotTest {
         palette: ThemePalette = ThemePresets.ogShine,
         waitingApprovalsCount: Int = 2,
         fontScale: Float = 1.0f,
+        locale: String = "en",
         content: @Composable () -> Unit,
     ) {
         val theme = if (palette.isDark) {
@@ -1019,30 +1037,34 @@ class DoraiUiV2ScreenshotTest {
         }
 
         paparazzi.unsafeUpdateConfig(
-            deviceConfig = device.copy(softButtons = false),
+            deviceConfig = device.copy(softButtons = false, locale = locale),
             theme = theme,
         )
 
-        paparazzi.snapshot {
-            WithScreenshotTestKoin {
-                CompositionLocalProvider(LocalInspectionMode provides true) {
-                    DoraiTheme(repository = screenshotThemeRepository(palette)) {
-                        // Optional font-scale override (font-scale stress tests) without touching device density.
-                        val baseDensity = LocalDensity.current
-                        CompositionLocalProvider(LocalDensity provides Density(baseDensity.density, fontScale)) {
-                            if (destination != null) {
-                                DoraiAdaptiveScaffold(
-                                    selectedDestination = destination,
-                                    onDestinationSelected = {},
-                                    waitingApprovalsCount = waitingApprovalsCount,
-                                ) {
-                                    content()
-                                }
-                            } else {
-                                BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                                    val widthClass = calculateDoraiWindowWidthClass(maxWidth)
-                                    CompositionLocalProvider(LocalDoraiWindowWidthClass provides widthClass) {
+        val originalLocale = Locale.getDefault()
+        Locale.setDefault(Locale(locale))
+        try {
+            paparazzi.snapshot {
+                WithScreenshotTestKoin {
+                    CompositionLocalProvider(LocalInspectionMode provides true) {
+                        DoraiTheme(repository = screenshotThemeRepository(palette)) {
+                            // Optional font-scale override (font-scale stress tests) without touching device density.
+                            val baseDensity = LocalDensity.current
+                            CompositionLocalProvider(LocalDensity provides Density(baseDensity.density, fontScale)) {
+                                if (destination != null) {
+                                    DoraiAdaptiveScaffold(
+                                        selectedDestination = destination,
+                                        onDestinationSelected = {},
+                                        waitingApprovalsCount = waitingApprovalsCount,
+                                    ) {
                                         content()
+                                    }
+                                } else {
+                                    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                                        val widthClass = calculateDoraiWindowWidthClass(maxWidth)
+                                        CompositionLocalProvider(LocalDoraiWindowWidthClass provides widthClass) {
+                                            content()
+                                        }
                                     }
                                 }
                             }
@@ -1050,6 +1072,8 @@ class DoraiUiV2ScreenshotTest {
                     }
                 }
             }
+        } finally {
+            Locale.setDefault(originalLocale)
         }
     }
 
