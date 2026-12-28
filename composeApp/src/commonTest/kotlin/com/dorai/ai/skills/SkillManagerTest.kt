@@ -25,9 +25,14 @@ class SkillManagerTest {
 
         mgr.load()
 
-        // The built-in `create-skill` ships in compose resources and is always loaded too;
-        // filter it out so this test asserts only on what landed from the sandbox.
+        // The built-in skills (`create-skill`, `daily-summary`, `task-planner`,
+        // `brainstorming`, `writing-plans`, `summarize-url`) ship in compose resources and
+        // are always loaded too; filter them out so this test asserts only on what
+        // landed from the sandbox.
         val sandboxSkills = mgr.getInstalled().filterNot { it.isBuiltIn }
+        // Built-in skills ship as compose resources and may or may not be
+        // available in the unit-test runtime depending on resource bundling;
+        // don't assert their count here — just assert no sandbox skills leak in.
         assertEquals(1, sandboxSkills.size)
         assertEquals("foo", sandboxSkills[0].id)
         assertEquals("Body of foo.", sandboxSkills[0].body.trim())

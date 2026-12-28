@@ -111,6 +111,7 @@ import dorai.composeapp.generated.resources.snackbar_conversation_deleted
 import dorai.composeapp.generated.resources.snackbar_undo
 import io.github.vinceglb.filekit.dialogs.FileKitType
 import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.launch
 import nl.marc_apps.tts.TextToSpeechInstance
 import nl.marc_apps.tts.errors.TextToSpeechSynthesisInterruptedError
@@ -526,6 +527,7 @@ fun DoraiChatScreenConnected(
             onDynamicUiSubmit = { optionId ->
                 uiState.actions.submitUiCallback(optionId, mapOf("action" to optionId))
             },
+            skills = uiState.installedSkills,
             modifier = Modifier.fillMaxSize(),
         )
 

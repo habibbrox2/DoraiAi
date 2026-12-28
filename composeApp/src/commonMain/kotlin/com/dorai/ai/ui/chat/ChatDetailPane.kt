@@ -203,6 +203,8 @@ internal fun ChatDetailPane(
      */
     composerFocusRequester: FocusRequester? = null,
     recentPrompts: List<String> = emptyList(),
+    /** Installed skills, surfaced in the composer's `/` autocomplete. */
+    skills: ImmutableList<com.dorai.ai.skills.SkillManifest> = persistentListOf(),
 ) {
     val colors = LocalDoraiColors.current
     val widthClass = LocalDoraiWindowWidthClass.current
@@ -782,6 +784,13 @@ internal fun ChatDetailPane(
                         onRemoveFile = onRemoveFile,
                         maxContextTokens = maxContextTokens,
                         focusRequester = composerFocus,
+                        skills = skills,
+                        onSelectSkill = { skill ->
+                            // Replace the composer content with the slash command and let
+                            // the user type args before sending.
+                            composerInput = "/${skill.id} "
+                            runCatching { composerFocus.requestFocus() }
+                        },
                     )
                 }
             }

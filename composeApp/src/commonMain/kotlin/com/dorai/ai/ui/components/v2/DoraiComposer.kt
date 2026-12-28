@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
@@ -61,12 +60,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dorai.ai.data.imageExtensions
 import com.dorai.ai.isPlatformMobile
+import com.dorai.ai.skills.SkillManifest
 import com.dorai.ai.theme.engine.doraiEdgeStyle
 import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.ui.chat.ChatShapes
 import com.dorai.ai.ui.chat.ChatStatusColors
 import com.dorai.ai.ui.chat.ChatTypography
+import com.dorai.ai.ui.chat.composables.SkillAutocomplete
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.composer_attach_content_description
@@ -133,6 +134,10 @@ fun DoraiComposer(
      * composer (prefill open, return from a dismissed modal, refocus after send).
      */
     focusRequester: FocusRequester? = null,
+    /** Installed skills, used to show the `/` autocomplete over the composer. */
+    skills: ImmutableList<SkillManifest> = persistentListOf(),
+    /** Called when the user picks a skill from the autocomplete list. */
+    onSelectSkill: ((SkillManifest) -> Unit)? = null,
 ) {
     val colors = LocalDoraiColors.current
     val boxShape = ChatShapes.composerInput
@@ -148,6 +153,37 @@ fun DoraiComposer(
     }
 
     Column(modifier = modifier.fillMaxWidth()) {
+        var skillQuery by remember { mutableStateOf<String?>(null) }
+        LaunchedEffect(fieldValue.text, fieldValue.selection) {
+            val text = fieldValue.text
+            val cursor = fieldValue.selection.end
+            // Only the leading slash token triggers the dropdown, and only while the cursor sits at the end of that token.
+            if (cursor == text.length && text.isNotEmpty() && text.firstOrNull() == '/') {
+                val tokenEnd = text.indexOfFirst { it.isWhitespace() }
+                val token = if (tokenEnd < 0) text.substring(1) else text.substring(1, tokenEnd)
+                skillQuery = if (token.isEmpty()) "" else token
+            } else {
+                skillQuery = null
+            }
+        }
+
+        val currentQuery = skillQuery
+        if (currentQuery != null && onSelectSkill != null) {
+            SkillAutocomplete(
+                skills = skills,
+                query = currentQuery,
+                onSelect = { skill ->
+                    val replacement = "/${skill.id} "
+                    fieldValue = fieldValue.copy(
+                        text = replacement,
+                        selection = TextRange(replacement.length),
+                    )
+                    onValueChange(replacement)
+                    onSelectSkill(skill)
+                    skillQuery = null
+                },
+            )
+        }
         Column(
             modifier = Modifier
                 .fillMaxWidth()
