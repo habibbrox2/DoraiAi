@@ -62,8 +62,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -300,6 +302,7 @@ fun AppSlider(
     valueLabel: String? = null,
     minRangeLabel: String? = null,
     maxRangeLabel: String? = null,
+    contentDescription: String? = null,
     onValueChangeFinished: (() -> Unit)? = null,
 ) {
     val colors = LocalDoraiColors.current
@@ -342,7 +345,16 @@ fun AppSlider(
             onValueChangeFinished = onValueChangeFinished,
             valueRange = valueRange,
             steps = steps,
-            modifier = Modifier.fillMaxWidth().handCursor(),
+            modifier = Modifier.fillMaxWidth().handCursor().then(
+                if (contentDescription != null) {
+                    Modifier.semantics {
+                        this.contentDescription = contentDescription
+                        if (valueLabel != null) stateDescription = valueLabel
+                    }
+                } else {
+                    Modifier
+                },
+            ),
             colors = SliderDefaults.colors(
                 thumbColor = colors.primary,
                 activeTrackColor = colors.primary,

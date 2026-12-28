@@ -120,6 +120,18 @@
 - [x] Code-quality/security regression review run (read-only security-reviewer subagent + manual check). Finding fixed: removed misleading/non-functional fallback MCP add modal and fake "Connected/Test" fallback card in DoraiSettingsScreen.kt (preview/fallback path only). Real MCP flow remains McpServersSection with existing validation/actions. No real secrets exposed; screenshot fixture uses fake sk-test.
 - [~] CI monitored by polling: latest visible green run 47343587541 (SHA 9359e6925, PR #264). New runs for latest pushed SHAs were not visible during polling; PR/Actions page should be checked for final status.
 
+## Slice 1 — General screen cleanup (2026-12-28, phased cleanup continuation)
+
+Branch `fix/settings-cleanup-general` (isolated worktree from `origin/main`; designated `feat/settings-complete-redesign` no longer exists — its work is in main). No commit/push without user approval.
+
+- [x] **bn Paparazzi locale fix (P1 from audit):** `DoraiUiV2ScreenshotTest.snap()` gained a `locale` parameter (device config locale + default `Locale`, restored in `finally`); all 16 `*_bn_*` tests pass `locale = "bn"`. RED verified (old English goldens failed), 16 bn goldens re-recorded and visually inspected (Bengali renders, no clipping at 200% font scale), then verify GREEN.
+- [x] **Slider semantics:** `AppSlider` gained an optional `contentDescription` (default null, existing call sites unchanged); General sliders (TTS speed/pitch/volume, UI scale) pass their localized labels and announce the value as state description. Unused imports removed from `GeneralSettings.kt` (`DoraiSlider` plus seven pre-existing unused imports flagged in review: `Row`, `RoundedCornerShape`, `LaunchedEffect`, `FontWeight`, `settings_general_data_storage`, `settings_tab_data`, `tts_value_format`); legacy `DoraiSlider` remains in Heartbeat/Services — consolidation deferred to a later slice).
+- [x] **Language radio group:** `LanguageSwitch` uses `selectableGroup()`; `ThemeModeButton` uses `selectable(selected, Role.RadioButton)` instead of `clickable` + a separate `selected` semantics node.
+- [x] **Category strip reliability:** active-chip auto-scroll effect now keys on `viewportWidth` and the chip bounds, so it re-runs when measurement arrives instead of silently giving up after one frame.
+- [x] **Typography tokens in slice scope:** strip label and Build & Environment card now use `DoraiTypography` roles (`labelMedium`/`titleSmall`/`bodySmall`) instead of hardcoded `fontSize = x.sp`; Build card title carries `heading()` semantics like other section groups.
+- [x] **Goldens:** 30 compact Settings PNGs re-recorded (16 bn locale + 14 compact strip typography), diffs inspected (no clipping); tablet/home-ogshine goldens unchanged. `spotlessCheck`, `:composeApp:compileKotlinDesktop`, targeted desktop tests (216 tests), and settings Paparazzi verify all BUILD SUCCESSFUL; `git diff --check` clean.
+- [ ] Remaining debt carried forward: hardcoded percent literals in General sliders; TTS state not keyed to external settings changes; `DoraiSlider` vs `AppSlider` duality; dual color-token systems (`LocalDoraiColors` / `LocalDesignColorTokens`); Phase 1 items (dead duplicate shell paths, keyboard/focus pass) and Phase 2/4 state-matrix screenshots; manual device verification still not performed.
+
 ## Acceptance Criteria
 
 - Every discovered Settings surface has a consistent DORAI dark-minimal responsive layout and remains usable in light/system/custom themes.

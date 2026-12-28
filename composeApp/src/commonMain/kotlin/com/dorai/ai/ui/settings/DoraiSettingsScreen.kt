@@ -406,7 +406,7 @@ private fun SettingsCategoryStrip(
 
     // Keep the active category visible, even when the screen opened directly
     // onto Tools/MCP/Workspace/Account with the strip at its start.
-    LaunchedEffect(selectedCategory) {
+    LaunchedEffect(selectedCategory, viewportWidth, chipBounds[selectedCategory]) {
         withFrameNanos { }
         val bounds = chipBounds[selectedCategory] ?: return@LaunchedEffect
         if (viewportWidth <= 0) return@LaunchedEffect
@@ -462,8 +462,9 @@ private fun SettingsCategoryStrip(
                     Text(
                         text = stringResource(category.titleRes),
                         color = if (selected) colors.primary else colors.muted,
-                        fontSize = 12.sp,
-                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                        style = DoraiTypography.labelMedium.copy(
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                        ),
                         maxLines = 1,
                         softWrap = false,
                     )
@@ -872,9 +873,18 @@ private fun SettingsCategoryContent(
                     SettingsCategory.General -> {
                         if (debugBuildStamp != null) {
                             SettingsSectionCard {
-                                Text(stringResource(Res.string.settings_build_environment), color = colors.text, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                                Text(
+                                    text = stringResource(Res.string.settings_build_environment),
+                                    color = colors.text,
+                                    style = DoraiTypography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                    modifier = Modifier.semantics { heading() },
+                                )
                                 Spacer(modifier = Modifier.height(DoraiSpacing.XS))
-                                Text(debugBuildStamp, color = colors.muted, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
+                                Text(
+                                    text = debugBuildStamp,
+                                    color = colors.muted,
+                                    style = DoraiTypography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                                )
                             }
                         }
                         GeneralContent(uiState = uiState, actions = actions, androidUpdateContent = androidUpdateContent)
