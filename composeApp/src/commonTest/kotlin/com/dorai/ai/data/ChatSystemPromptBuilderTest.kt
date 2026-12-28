@@ -72,6 +72,7 @@ class ChatSystemPromptBuilderTest {
         activeSkill: com.dorai.ai.skills.SkillManifest? = null,
         agentMode: String = "build",
         retrievedMemories: List<SupabaseMatchMemoryResultDto> = emptyList(),
+        documentQaSection: String = "",
     ) = buildChatSystemPrompt(
         variant = variant,
         soul = soul,
@@ -91,6 +92,7 @@ class ChatSystemPromptBuilderTest {
         activeSkill = activeSkill,
         agentMode = agentMode,
         retrievedMemories = retrievedMemories,
+        documentQaSection = documentQaSection,
     )
 
     private fun skill(
@@ -104,6 +106,18 @@ class ChatSystemPromptBuilderTest {
         body = body,
         bundledFilePaths = bundledFilePaths,
     )
+
+    @Test
+    fun `document qa section is appended before context and adds nothing when absent`() {
+        val section = "## Document Q&A\n<untrusted:document:d>\nexcerpt\n</untrusted:document:d>"
+
+        val withDocument = build(SystemPromptVariant.CHAT_REMOTE, documentQaSection = section)
+        val withoutDocument = build(SystemPromptVariant.CHAT_REMOTE)
+
+        assertTrue(section in withDocument)
+        assertFalse(section in withoutDocument)
+        assertTrue(withDocument.indexOf(section) < withDocument.indexOf("## Context"))
+    }
 
     @Test
     fun `Ask mode composes a read-only Ask section and blocks state-changing guidance`() {

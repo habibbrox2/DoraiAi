@@ -266,6 +266,8 @@
     <string name="scroll_to_bottom_content_description">নিচে স্ক্রল করুন</string>
     <string name="conversation_untitled">শিরোনামহীন</string>
     <string name="error_unsupported_file_type">এই ফাইল টাইপ সমর্থিত নয়। আপনি ছবি, টেক্সট ফাইল এবং PDF সংযুক্ত করতে পারেন।</string>
+    <string name="error_unsupported_document_type">অসমর্থিত নথির ধরন।</string>
+    <string name="error_document_too_large">নথিটি খুব বড়।</string>
     <string name="error_too_many_attachments">অ্যাটাচমেন্ট বেশি হয়ে গেছে — একটি বার্তায় সর্বোচ্চ ৫টি দেওয়া যাবে।</string>
     <string name="error_attachment_too_large">অ্যাটাচমেন্ট অনেক বড়। ফাইলের আকার কমিয়ে আবার চেষ্টা করুন।</string>
     <string name="error_file_too_large">ফাইল খুব বড়। টেক্সট ফাইল ১০০ KB-এর কম হতে হবে।</string>
@@ -824,6 +826,7 @@
     <string name="chat_attach_title">সংযুক্ত করুন</string>
     <string name="chat_attach_photo">ছবি</string>
     <string name="chat_attach_file">ফাইল / নথি</string>
+    <string name="chat_attach_document">নথি যোগ করুন</string>
     <string name="chat_privacy_local">ফাইল এই ডিভাইসেই থাকবে।</string>
     <string name="chat_privacy_cloud">ক্লাউড মডেলে ফাইল যাওয়ার আগে আপনাকে জানানো হবে।</string>
     <string name="chat_manage_providers">প্রোভাইডার পরিচালনা করুন</string>
@@ -851,6 +854,10 @@
     <string name="chat_provider_local">লোকাল</string>
     <string name="chat_provider_cloud">ক্লাউড</string>
     <string name="composer_remove_file">ফাইল সরান</string>
+    <string name="composer_remove_document">নথি সরান</string>
+    <string name="document_status_processing">প্রসেস হচ্ছে…</string>
+    <string name="document_status_ready">প্রস্তুত</string>
+    <string name="document_status_failed">ব্যর্থ</string>
     <string name="composer_stop">বন্ধ করুন</string>
     <string name="qp_ask_1_title">আর্কিটেকচার</string>
     <string name="qp_ask_1_prompt">Compose Multiplatform-এ unidirectional data flow ও state hoisting ব্যাখ্যা করুন</string>

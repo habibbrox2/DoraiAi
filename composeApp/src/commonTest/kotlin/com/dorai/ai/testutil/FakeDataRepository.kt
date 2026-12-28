@@ -21,6 +21,9 @@ import com.dorai.ai.data.SmsDraft
 import com.dorai.ai.data.SmsSyncState
 import com.dorai.ai.data.SystemPromptVariant
 import com.dorai.ai.data.ensureSelectedModelPresent
+import com.dorai.ai.documents.DocumentChunk
+import com.dorai.ai.documents.DocumentRecord
+import com.dorai.ai.documents.DocumentStatus
 import com.dorai.ai.inference.DownloadError
 import com.dorai.ai.inference.DownloadedModel
 import com.dorai.ai.inference.EngineState
@@ -279,15 +282,53 @@ class FakeDataRepository : DataRepository {
         instanceModels.getOrPut(instanceId) { MutableStateFlow(emptyList()) }.value = models
     }
 
+    var lastDocumentIds: List<String> = emptyList()
+    var documents: List<DocumentRecord> = emptyList()
+    val deleteDocumentCalls = mutableListOf<String>()
+    var ingestDocumentError: Exception? = null
+
+    override suspend fun listDocuments(): List<DocumentRecord> = documents
+
+    override suspend fun ingestDocument(
+        documentId: String,
+        fileName: String?,
+        mimeType: String?,
+        bytes: ByteArray,
+    ): Result<DocumentRecord> {
+        ingestDocumentError?.let { return Result.failure(it) }
+        val record = DocumentRecord(
+            id = documentId,
+            displayName = fileName ?: "document.txt",
+            mimeType = mimeType ?: "text/plain",
+            sizeBytes = bytes.size.toLong(),
+            sha256 = "a".repeat(64),
+            status = DocumentStatus.READY,
+            createdAt = 1_000L,
+            updatedAt = 1_000L,
+            lastAccessedAt = 1_000L,
+        )
+        documents = documents + record
+        return Result.success(record)
+    }
+
+    override suspend fun deleteDocument(documentId: String) {
+        deleteDocumentCalls += documentId
+        documents = documents.filterNot { it.id == documentId }
+    }
+
+    override suspend fun getDocumentChunks(documentId: String): List<DocumentChunk> = emptyList()
+
     override suspend fun ask(
         question: String?,
         files: List<PlatformFile>,
         uiSubmission: com.dorai.ai.data.UiSubmission?,
         activeSkillId: String?,
         hiddenFromUi: Boolean,
+        documentIds: List<String>,
     ) {
         askCalls.add(question to files)
         lastActiveSkillId = activeSkillId
+        lastDocumentIds = documentIds
         askGate?.await()
         askException?.let { throw it }
         if (question != null) {

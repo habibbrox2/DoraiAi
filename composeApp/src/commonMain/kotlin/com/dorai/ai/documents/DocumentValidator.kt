@@ -24,6 +24,9 @@ object DocumentValidator {
     /** Hard cap for a single document in the first slice (1 MB). */
     const val MAX_DOCUMENT_BYTES = 1_000_000L
 
+    /** Extensions accepted by the first-slice plain-text pipeline. */
+    val supportedExtensions: Set<String> get() = textMimeByExtension.keys
+
     private val textMimeByExtension = mapOf(
         "txt" to "text/plain",
         "text" to "text/plain",

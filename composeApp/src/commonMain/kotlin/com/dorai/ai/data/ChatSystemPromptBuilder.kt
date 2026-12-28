@@ -216,6 +216,8 @@ internal fun buildChatSystemPrompt(
     activeSkill: SkillManifest? = null,
     agentMode: String = "build",
     retrievedMemories: List<SupabaseMatchMemoryResultDto> = emptyList(),
+    /** Pre-rendered untrusted-fenced document Q&A section; empty on non-document turns. */
+    documentQaSection: String = "",
 ): String = buildString {
     // Bangladesh-first policy is deliberately the very first instruction in the prompt.
     append(BANGLADESH_PRIORITY_SECTION)
@@ -302,6 +304,11 @@ internal fun buildChatSystemPrompt(
 
     if (activeSkill != null) {
         appendActiveSkillSection(activeSkill)
+    }
+
+    if (documentQaSection.isNotEmpty()) {
+        if (isNotEmpty()) append("\n\n")
+        append(documentQaSection)
     }
 
     appendContextSection(runtime)

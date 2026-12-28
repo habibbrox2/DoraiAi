@@ -583,6 +583,8 @@
     <string name="interactive_ui_parsing_failed">UI parsing failed, trying again…</string>
     <string name="conversation_untitled">Untitled</string>
     <string name="error_unsupported_file_type">This file type is not supported. You can attach images, text files, and PDFs.</string>
+    <string name="error_unsupported_document_type">Unsupported document type.</string>
+    <string name="error_document_too_large">Document is too large.</string>
     <string name="error_too_many_attachments">Too many attachments — up to 5 per message.</string>
     <string name="error_attachment_too_large">Attachment is too large. Reduce the file size and try again.</string>
     <string name="error_file_too_large">File is too large. Text files must be under 100\u00A0KB.</string>
@@ -1117,6 +1119,7 @@
     <string name="chat_attach_title">Attach</string>
     <string name="chat_attach_photo">Photo / Image</string>
     <string name="chat_attach_file">File / Document</string>
+    <string name="chat_attach_document">Add document</string>
     <string name="chat_privacy_local">Files stay on this device.</string>
     <string name="chat_privacy_cloud">You will be told before a file goes to a cloud model.</string>
     <string name="chat_manage_providers">Manage providers</string>
@@ -1144,6 +1147,10 @@
     <string name="chat_provider_local">Local</string>
     <string name="chat_provider_cloud">Cloud</string>
     <string name="composer_remove_file">Remove file</string>
+    <string name="composer_remove_document">Remove document</string>
+    <string name="document_status_processing">Processing…</string>
+    <string name="document_status_ready">Ready</string>
+    <string name="document_status_failed">Failed</string>
     <string name="composer_stop">Stop</string>
     <string name="qp_ask_1_title">Architecture</string>
     <string name="qp_ask_1_prompt">Explain unidirectional data flow and state hoisting in Compose Multiplatform</string>

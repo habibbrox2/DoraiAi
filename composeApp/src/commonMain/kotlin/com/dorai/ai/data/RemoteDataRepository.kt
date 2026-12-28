@@ -9,6 +9,13 @@ import com.dorai.ai.data.ModelCapabilityPipeline
 import com.dorai.ai.data.providers.buildAnthropicMessages
 import com.dorai.ai.data.providers.buildOpenAIMessages
 import com.dorai.ai.data.providers.toResponsesInput
+import com.dorai.ai.documents.DocumentChunk
+import com.dorai.ai.documents.DocumentEmbedder
+import com.dorai.ai.documents.DocumentPipeline
+import com.dorai.ai.documents.DocumentPromptRenderer
+import com.dorai.ai.documents.DocumentRecord
+import com.dorai.ai.documents.DocumentRetriever
+import com.dorai.ai.documents.DocumentStore
 import com.dorai.ai.email.EmailPoller
 import com.dorai.ai.formatFileSize
 import com.dorai.ai.getAvailableTools
@@ -255,7 +262,15 @@ class RemoteDataRepository(
         supabaseRestClient = SupabaseRestClient(httpClient()),
         embeddingClient = CloudflareEmbeddingClient(httpClient()),
     ),
+    private val documentStore: DocumentStore? = null,
+    private val documentEmbedder: DocumentEmbedder? = null,
 ) : DataRepository {
+
+    private val documentPipeline: DocumentPipeline? =
+        if (documentStore != null && documentEmbedder != null) DocumentPipeline(documentStore, documentEmbedder) else null
+    private val documentRetriever: DocumentRetriever? =
+        if (documentStore != null && documentEmbedder != null) DocumentRetriever(documentStore, documentEmbedder) else null
+    private var pendingActiveDocumentIds: List<String> = emptyList()
 
     private val repositoryScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -1361,6 +1376,7 @@ class RemoteDataRepository(
         uiSubmission: UiSubmission?,
         activeSkillId: String?,
         hiddenFromUi: Boolean,
+        documentIds: List<String>,
     ) {
         // The active skill (if any) is consumed for this single turn only — stored in a
         // field rather than a parameter on getActiveSystemPrompt so the existing internal
@@ -1369,9 +1385,16 @@ class RemoteDataRepository(
         // materialized here.
         val resolvedSkillId = activeSkillId?.takeIf { skillManager.getSkill(it) != null }
         pendingActiveSkillId = resolvedSkillId
+        // Selected document ids are validated once and consumed for this single turn only.
+        pendingActiveDocumentIds = if (documentIds.isEmpty() || documentStore == null) {
+            emptyList()
+        } else {
+            documentIds.filter { id -> documentStore.getDocument(id) != null }
+        }
         try {
             askInternal(question, files, uiSubmission, hiddenFromUi)
         } finally {
+            pendingActiveDocumentIds = emptyList()
             pendingActiveSkillId = null
             // The create-skill flow writes a new /root/skills/<id>/SKILL.md via
             // execute_shell_command; rescan so it shows up in the slash menu and Settings
@@ -2712,6 +2735,23 @@ class RemoteDataRepository(
 
     override suspend fun installGitHubSkill(owner: String, repo: String, ref: String, path: String): Result<SkillManifest> = skillManager.installFromGitHub(owner, repo, ref, path)
 
+    // Document Intelligence (local plain-text pipeline)
+    override suspend fun listDocuments(): List<DocumentRecord> = documentStore?.listDocuments().orEmpty()
+
+    override suspend fun ingestDocument(
+        documentId: String,
+        fileName: String?,
+        mimeType: String?,
+        bytes: ByteArray,
+    ): Result<DocumentRecord> = documentPipeline?.ingest(documentId, fileName, mimeType, bytes)
+        ?: Result.failure(IllegalStateException("Document intelligence is unavailable."))
+
+    override suspend fun deleteDocument(documentId: String) {
+        documentStore?.deleteDocument(documentId)
+    }
+
+    override suspend fun getDocumentChunks(documentId: String): List<DocumentChunk> = documentStore?.getChunks(documentId).orEmpty()
+
     // Soul (system prompt)
     override fun getSoulText(): String = appSettings.getSoulText()
 
@@ -2806,6 +2846,25 @@ class RemoteDataRepository(
 
         val activeSkill = pendingActiveSkillId?.let { skillManager.getSkill(it) }
 
+        val documentQaSection: String = if (
+            variant == SystemPromptVariant.CHAT_REMOTE &&
+            pendingActiveDocumentIds.isNotEmpty() &&
+            !query.isNullOrBlank() &&
+            documentRetriever != null
+        ) {
+            val chunks = withTimeoutOrNull(2500) {
+                documentRetriever.retrieve(
+                    query = query,
+                    documentIds = pendingActiveDocumentIds,
+                    topK = 4,
+                    minSimilarity = 0.0f,
+                ).getOrNull()
+            }.orEmpty()
+            DocumentPromptRenderer.renderDocumentQaSection(chunks)
+        } else {
+            ""
+        }
+
         val retrievedMemories: List<SupabaseMatchMemoryResultDto> = if (
             memoryEnabled &&
             appSettings.isSupabaseVectorMemoryEnabled() &&
@@ -2854,6 +2913,7 @@ class RemoteDataRepository(
             activeSkill = activeSkill,
             agentMode = getActiveAgentMode(),
             retrievedMemories = retrievedMemories,
+            documentQaSection = documentQaSection,
         ).ifEmpty { null }
     }
 
