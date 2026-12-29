@@ -62,11 +62,19 @@ All `/v1/*` routes except `/v1/health` require `Authorization: Bearer <supabase-
 
 ## Local development
 
+Requires Node.js `>=22.19.0` (the locked Miniflare/Wrangler releases require it).
+
 ```sh
-pnpm install
-pnpm exec wrangler dev          # needs .dev.vars with the values above
-pnpm exec wrangler deploy
+npm install
+npm test                        # Vitest + Cloudflare Workers (Miniflare) test suite
+npm exec wrangler dev           # needs .dev.vars with the values above
+npm exec wrangler deploy
 ```
 
+Tests live in `tests/` and run inside the Workers runtime via
+`@cloudflare/vitest-plugin`. Outbound `fetch` calls are mocked per test; unit
+and route tests never hit the network. `npm test` requires no Cloudflare
+credentials.
+
 The package is standalone on purpose: it is not part of the Gradle build and not part
-of the `frontend/` pnpm workspace.
+of the `frontend/` pnpm workspace. It keeps its own `package-lock.json`.
