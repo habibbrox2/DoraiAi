@@ -2,7 +2,6 @@ package com.dorai.ai.ui.components.v2
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -52,6 +51,7 @@ import com.dorai.ai.theme.data.ThemePalette
 import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.theme.ui.localizedDisplayName
+import com.dorai.ai.ui.DoraiTypography
 import com.dorai.ai.ui.adaptive.LocalDoraiWindowWidthClass
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.chat_provider_cloud
@@ -200,8 +200,9 @@ fun DoraiThemePresetTile(
         Text(
             text = palette.localizedDisplayName(),
             color = palette.onSurfaceColor,
-            fontSize = 12.sp,
-            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+            style = DoraiTypography.labelMedium.copy(
+                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+            ),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

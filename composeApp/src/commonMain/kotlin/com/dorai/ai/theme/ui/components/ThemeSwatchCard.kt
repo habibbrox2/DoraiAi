@@ -8,7 +8,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,12 +19,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,17 +32,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.dorai.ai.theme.data.ThemePalette
 import com.dorai.ai.theme.ui.localizedDisplayName
 import com.dorai.ai.ui.DoraiShapes
+import com.dorai.ai.ui.DoraiTypography
 import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
 
@@ -84,7 +81,8 @@ fun ThemeSwatchCard(
                 .clip(shape)
                 .background(palette.backgroundColor)
                 .handCursor()
-                .clickable(
+                .selectable(
+                    selected = selected,
                     interactionSource = interactionSource,
                     indication = LocalIndication.current,
                     role = Role.RadioButton,
@@ -93,7 +91,6 @@ fun ThemeSwatchCard(
                 .border(BorderStroke(ringWidth, ringColor), shape)
                 .semantics {
                     contentDescription = displayName
-                    this.selected = selected
                 },
         ) {
             // Mockup content: title bar + secondary bar, accent dots, accent pill bottom-right.
@@ -156,9 +153,10 @@ fun ThemeSwatchCard(
         }
         Text(
             text = displayName,
-            style = LocalTextStyle.current.copy(fontSize = 12.sp, lineHeight = 16.sp),
+            style = DoraiTypography.labelMedium.copy(
+                fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.SemiBold else androidx.compose.ui.text.font.FontWeight.Medium,
+            ),
             color = if (selected) LocalDesignColorTokens.current.textPrimary else LocalDesignColorTokens.current.textSecondary,
-            fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.SemiBold else androidx.compose.ui.text.font.FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(top = 6.dp, start = 2.dp, end = 2.dp),

@@ -67,7 +67,7 @@ A follow-up pass removed duplicated or ambiguous controls:
 
 - Every interactive control is at least 48dp.
 - Section titles use `heading()` semantics exactly once per group.
-- Selected state is exposed on chip rows and category list items. The General language options form a proper radio group, and General sliders expose their localized label and current value to screen readers.
+- Selected state is exposed on chip rows and category list items. The General language options and the Appearance theme presets form proper radio groups, and General sliders expose their localized label and current value to screen readers.
 - The Bengali screenshot fixtures render with the actual Bengali locale (compact, tablet, and 200% font-scale variants), so Bengali clipping regressions are caught by the golden tests.
 - Focus order follows visual order; visible focus uses Material 3 defaults.
 - All user-facing strings live in Compose Resources; Bengali strings are added in lockstep for any new key.

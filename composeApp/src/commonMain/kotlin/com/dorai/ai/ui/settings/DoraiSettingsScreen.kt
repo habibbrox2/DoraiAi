@@ -27,6 +27,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -88,7 +89,6 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -1064,10 +1064,10 @@ private fun AppearanceSettingsFallback(
 
     SettingsSectionCard {
         Text(
-            stringResource(Res.string.settings_theme_presets, ThemePresets.all.size),
+            text = stringResource(Res.string.settings_theme_presets, ThemePresets.all.size),
             color = colors.text,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Bold,
+            style = DoraiTypography.titleSmall.copy(fontWeight = FontWeight.Bold),
+            modifier = Modifier.semantics { heading() },
         )
         Spacer(modifier = Modifier.height(DoraiSpacing.SM))
 
@@ -1078,7 +1078,10 @@ private fun AppearanceSettingsFallback(
                 maxWidth >= 760.dp -> 4
                 else -> 3
             }
-            Column(verticalArrangement = Arrangement.spacedBy(DoraiSpacing.SM)) {
+            Column(
+                modifier = Modifier.selectableGroup(),
+                verticalArrangement = Arrangement.spacedBy(DoraiSpacing.SM),
+            ) {
                 presets.chunked(cols).forEach { rowPresets ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -1378,7 +1381,7 @@ private fun AccountFlowContent(
                 Text(
                     text = stringResource(Res.string.settings_version, com.dorai.ai.Version.appVersion),
                     color = LocalDoraiColors.current.muted,
-                    fontSize = 12.5.sp,
+                    style = DoraiTypography.bodySmall,
                 )
             }
 
@@ -1420,13 +1423,12 @@ private fun AccountProfileCard(
                 Text(
                     text = stringResource(Res.string.v2_account_local_title),
                     color = colors.text,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
+                    style = DoraiTypography.titleSmall.copy(fontWeight = FontWeight.Bold),
                 )
                 Text(
                     text = stringResource(Res.string.v2_account_offline_desc),
                     color = colors.muted,
-                    fontSize = 13.sp,
+                    style = DoraiTypography.bodyMedium,
                 )
             }
         }
