@@ -56,7 +56,7 @@ Document-derived answers that the user keeps in a conversation remain part of co
 | Chat + retrieved memories not fenced | `ChatSystemPromptBuilder.kt:260-280,343-393` | Add PromptFences for memories. |
 | String tool results lack untrusted notice | `ToolExecutor.kt:89` | Fence string results too. |
 | Legacy `SupabaseVectorStore` writes plaintext memory with anon-key bearer | `SupabaseVectorStore.kt:21-50`, `RemoteDataRepository.kt:254-304` | Consolidate on first-party Worker/Supabase ciphertext path (D2). |
-| Worker KV/blob routes call undefined `scopedKey()`; no size caps | `cloud/dorai-cloud-api/src/index.js:484-539` | Configure per-user keys, size limits, content validation before any document upload. |
+| Worker KV/blob routes lacked `scopedKey()`; now user-prefixed with traversal and 512-byte key validation, but still no value/body size caps | `cloud/dorai-cloud-api/src/index.js`, `cloud/dorai-cloud-api/tests/kv-blob.test.js` | Add value/body size limits and content validation before any document upload. |
 | Worker CORS `*` | `index.js:31-35` | Restrict origins if browser/Wasm uploads are enabled. |
 | No content sniffing / malware scan | `FileClassification.kt:58-63` | Add magic-byte validation + scanner hook. |
 | No account/cloud data deletion | — | Define cloud deletion flow (document + memory) when cloud documents are in scope. |
