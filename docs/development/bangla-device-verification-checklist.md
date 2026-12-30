@@ -1,6 +1,11 @@
 # Bangla / English Language — Device Verification Checklist
 
-**Last verified:** not yet verified on a device (2026-11-13)
+**Last verified:** not yet verified on a device (2026-11-13) — **16 months stale**; pending physical device/emulator with Bengali IME
+
+⚠️ **Verification Gap (2026-12-30):** On-device verification has not been performed in this session environment (Windows, no Android hardware/emulator with Bengali IME). All 1781 locale keys confirmed matching between EN/BN; 37 strings identical to English (technical/format values). Desktop/CI verification complete (124 tests pass, 0 failures). On-device verification requires:
+- Android device/emulator API 26+ with Bengali-capable IME (Gboard/AOSP Indic/Mochi)
+- Build under test recorded at current HEAD
+- Physical testing per checklist items 0–6
 
 This checklist covers the parts of the language pipeline that **cannot** be verified on a
 desktop JVM. Everything in it has to be run on real hardware (or an emulator with a real
