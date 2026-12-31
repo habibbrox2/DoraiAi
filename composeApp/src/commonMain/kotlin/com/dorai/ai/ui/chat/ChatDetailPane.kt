@@ -88,6 +88,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -134,6 +135,9 @@ import dorai.composeapp.generated.resources.document_status_ready
 import dorai.composeapp.generated.resources.ic_file
 import dorai.composeapp.generated.resources.logo
 import dorai.composeapp.generated.resources.new_chat_content_description
+import dorai.composeapp.generated.resources.status_active
+import dorai.composeapp.generated.resources.status_not_set_up
+import dorai.composeapp.generated.resources.status_working
 import dorai.composeapp.generated.resources.waiting_thinking
 import dorai.composeapp.generated.resources.workspace_tab_terminal
 import io.github.vinceglb.filekit.PlatformFile
@@ -217,6 +221,8 @@ internal fun ChatDetailPane(
     recentPrompts: List<String> = emptyList(),
     /** Installed skills, surfaced in the composer's `/` autocomplete. */
     skills: ImmutableList<com.dorai.ai.skills.SkillManifest> = persistentListOf(),
+    /** False when no provider/model is configured; the header dot reads "not set up" instead of "active". */
+    hasConfiguredModel: Boolean = true,
 ) {
     val colors = LocalDoraiColors.current
     val widthClass = LocalDoraiWindowWidthClass.current
@@ -329,6 +335,13 @@ internal fun ChatDetailPane(
                 }
             },
     ) {
+        val modelStatusDescription = stringResource(
+            when {
+                !hasConfiguredModel -> Res.string.status_not_set_up
+                isStreaming -> Res.string.status_working
+                else -> Res.string.status_active
+            },
+        )
         // Chat Top Bar (56dp minimum height matching prototype header.top; it grows with
         // the system font scale instead of clipping the controls).
         Row(
@@ -357,11 +370,25 @@ internal fun ChatDetailPane(
                     .background(colors.surface2)
                     .border(1.dp, colors.line, CircleShape)
                     .clickable(onClickLabel = stringResource(Res.string.chat_choose_model), role = androidx.compose.ui.semantics.Role.Button) { onOpenModelPicker?.invoke() }
+                    .semantics { stateDescription = modelStatusDescription }
                     .minimumInteractiveComponentSize()
                     .padding(horizontal = ChatSpacing.md, vertical = ChatSpacing.sm),
                 contentAlignment = Alignment.Center,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .size(8.dp)
+                            .clip(CircleShape)
+                            .background(
+                                when {
+                                    !hasConfiguredModel -> colors.muted
+                                    isStreaming -> colors.primary
+                                    else -> colors.ok
+                                },
+                            ),
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = currentModelName,
                         color = colors.text,

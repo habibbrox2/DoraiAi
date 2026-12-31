@@ -56,6 +56,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
@@ -397,18 +398,30 @@ fun DoraiToolCard(
         ToolExecutionState.PendingApproval -> colors.warn
     }
 
+    // State-tinted surface: failed/approval rows read at a glance (err/warn wash),
+    // running rows carry a subtle info wash, completed rows stay on the neutral surface.
+    val stateTint = when (model.state) {
+        ToolExecutionState.Running -> colors.info.copy(alpha = 0.06f)
+        ToolExecutionState.Completed -> Color.Transparent
+        ToolExecutionState.Failed -> colors.err.copy(alpha = 0.08f)
+        ToolExecutionState.PendingApproval -> colors.warn.copy(alpha = 0.08f)
+    }
+
     val cardShape = RoundedCornerShape(12.dp)
     val containerModifier = if (grouped) {
         modifier
             .fillMaxWidth()
+            .background(stateTint)
             .padding(horizontal = DoraiSpacing.SM, vertical = 2.dp)
     } else {
+        // Surface first, then the translucent state tint over it, then the state border
+        // on top: doraiSurfaceStyle paints an opaque fill, so a tint applied before it
+        // would be covered completely (review finding).
         modifier
             .fillMaxWidth()
-            .clip(cardShape)
-            .background(colors.surface)
-            .border(1.dp, borderColor, cardShape)
             .doraiSurfaceStyle(shape = cardShape)
+            .background(stateTint, cardShape)
+            .border(1.dp, borderColor, cardShape)
             .padding(DoraiSpacing.SM)
     }
 
