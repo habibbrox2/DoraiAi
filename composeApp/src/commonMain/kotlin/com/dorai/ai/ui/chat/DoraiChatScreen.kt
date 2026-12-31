@@ -121,6 +121,8 @@ fun DoraiChatScreen(
     recentPrompts: List<String> = emptyList(),
     /** Installed skills, surfaced in the composer's `/` autocomplete. */
     skills: ImmutableList<com.dorai.ai.skills.SkillManifest> = persistentListOf(),
+    /** False when no provider/model is configured; the header status reads "not set up". */
+    hasConfiguredModel: Boolean = true,
 ) {
     val widthClass = LocalDoraiWindowWidthClass.current
     val colors = LocalDoraiColors.current
@@ -218,6 +220,7 @@ fun DoraiChatScreen(
                 isRestoringConversation = isRestoringConversation,
                 recentPrompts = recentPrompts,
                 skills = skills,
+                hasConfiguredModel = hasConfiguredModel,
             )
         }
     } else {
@@ -293,6 +296,7 @@ fun DoraiChatScreen(
                     isRestoringConversation = isRestoringConversation,
                     recentPrompts = recentPrompts,
                     skills = skills,
+                    hasConfiguredModel = hasConfiguredModel,
                 )
             },
             modifier = modifier,

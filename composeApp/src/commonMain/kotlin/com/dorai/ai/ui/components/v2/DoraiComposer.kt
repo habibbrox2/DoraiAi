@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -329,7 +328,7 @@ fun DoraiComposer(
                         onClick = { onStopStreaming?.invoke() },
                         modifier = Modifier
                             .size(48.dp)
-                            .clip(CircleShape)
+                            .clip(RoundedCornerShape(14.dp))
                             .background(LocalDesignColorTokens.current.primary),
                     ) {
                         Icon(
@@ -344,7 +343,7 @@ fun DoraiComposer(
                         onClick = onSend,
                         modifier = Modifier
                             .size(48.dp)
-                            .clip(CircleShape)
+                            .clip(RoundedCornerShape(14.dp))
                             .background(colors.primary),
                     ) {
                         Icon(
@@ -361,7 +360,7 @@ fun DoraiComposer(
                     val micModifier = if (isVoiceRecording) {
                         Modifier
                             .size(48.dp)
-                            .clip(CircleShape)
+                            .clip(RoundedCornerShape(14.dp))
                             .background(ChatStatusColors.streamingControl)
                     } else {
                         Modifier.size(48.dp)

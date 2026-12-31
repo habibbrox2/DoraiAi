@@ -23,6 +23,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Snackbar
@@ -354,6 +355,7 @@ fun DoraiChatScreenConnected(
             conversations = conversations,
             currentModelName = currentModelName,
             isModelLocal = isModelLocal,
+            hasConfiguredModel = activeService != null,
             selectedModeId = selectedModeId,
             onModeSelected = { uiState.actions.setAgentMode(it) },
             onSendMessage = { prompt ->
@@ -705,6 +707,14 @@ fun DoraiChatScreenConnected(
                                     )
                                 }
                             }
+                            if (isSelected) {
+                                Icon(
+                                    imageVector = Icons.Default.Check,
+                                    contentDescription = null,
+                                    tint = colors.onPrimary,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
                             // Single "Active" ownership (F2): the provider badge is shown only
                             // when no concrete model row can own it and Auto is off.
                             if (isSelected && !autoSelected &&
@@ -770,6 +780,13 @@ fun DoraiChatScreenConnected(
                                         )
                                     }
                                     if (isAutoActive) {
+                                        Icon(
+                                            imageVector = Icons.Default.Check,
+                                            contentDescription = null,
+                                            tint = colors.ok,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                        Spacer(modifier = Modifier.width(6.dp))
                                         DoraiStatusBadge(
                                             text = stringResource(Res.string.chat_active_badge),
                                             color = colors.ok,
@@ -849,6 +866,13 @@ fun DoraiChatScreenConnected(
                                 }
                                 // Auto owns the single "Active" badge while it is selected (F2).
                                 if (isActiveModel && !autoSelected) {
+                                    Icon(
+                                        imageVector = Icons.Default.Check,
+                                        contentDescription = null,
+                                        tint = colors.primary,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
                                     DoraiStatusBadge(text = stringResource(Res.string.chat_active_badge), color = colors.primary)
                                 }
                             }
