@@ -126,6 +126,8 @@ private class ConsolidatedToolBuilder(
     var diffText: String? = null,
     var exitCode: Int? = null,
     var durationText: String? = null,
+    var startTimeMs: Long? = null,
+    var endTimeMs: Long? = null,
     var state: ToolExecutionState = ToolExecutionState.Running,
     var subAgents: List<SubAgentExecution> = emptyList(),
 ) {
@@ -140,6 +142,8 @@ private class ConsolidatedToolBuilder(
         diffText = diffText,
         toolCallId = toolCallId,
         exitCode = exitCode,
+        startTimeMs = startTimeMs,
+        endTimeMs = endTimeMs,
         subAgents = subAgents,
     )
 }
@@ -229,6 +233,7 @@ fun groupHistoryToChatMessages(
                         builder.commandText = parseToolCommandText(entry.content)
                     }
                 }
+                if (builder.startTimeMs == null) builder.startTimeMs = entry.sentAt
                 val isPending = entry.pendingToolConfirmation || pendingToolConfirmations.any { it.toolCallId == callId }
                 if (isPending) {
                     builder.state = ToolExecutionState.PendingApproval
@@ -242,6 +247,10 @@ fun groupHistoryToChatMessages(
                 val callId = entry.toolCallId ?: entry.id
                 val builder = toolBuilders.getOrPut(callId) { ConsolidatedToolBuilder(callId) }
                 if (!entry.toolName.isNullOrBlank()) builder.toolName = entry.toolName
+                if (entry.sentAt != null) {
+                    if (builder.startTimeMs == null) builder.startTimeMs = entry.sentAt
+                    builder.endTimeMs = entry.sentAt
+                }
 
                 val parsed = parseToolExecutionOutput(entry.content)
                 builder.exitCode = parsed.exitCode

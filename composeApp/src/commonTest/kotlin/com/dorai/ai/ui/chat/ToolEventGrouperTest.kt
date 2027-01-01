@@ -92,6 +92,53 @@ class ToolEventGrouperTest {
     }
 
     @Test
+    fun testToolExecutionTimestampsPropagateToUiModel() {
+        val history = listOf(
+            History(
+                id = "a1",
+                role = History.Role.ASSISTANT,
+                content = "",
+                toolCalls = persistentListOf(
+                    ToolCallInfo(id = "call-1", name = "search", arguments = "{}"),
+                ),
+                sentAt = 1_000L,
+            ),
+            History(
+                id = "e1",
+                role = History.Role.TOOL_EXECUTING,
+                content = "search",
+                toolCallId = "call-1",
+                toolName = "search",
+                sentAt = 1_100L,
+            ),
+            History(
+                id = "r1",
+                role = History.Role.TOOL,
+                content = """{"stdout":"3 matches","exit_code":0,"success":true}""",
+                toolCallId = "call-1",
+                toolName = "search",
+                sentAt = 2_600L,
+            ),
+        )
+
+        val messages = groupHistoryToChatMessages(
+            history = history,
+            pendingToolConfirmations = emptyList(),
+            reasoningByAssistantId = emptyMap(),
+            isSpeaking = false,
+            isSpeakingContentId = null,
+            availableServices = listOf(sampleService),
+        )
+
+        assertEquals(1, messages.size)
+        assertEquals(1, messages[0].toolExecutions.size)
+        val tool = messages[0].toolExecutions[0]
+        assertEquals(1_100L, tool.startTimeMs)
+        assertEquals(2_600L, tool.endTimeMs)
+        assertEquals(1_500L, com.dorai.ai.ui.components.v2.toolDurationMs(tool))
+    }
+
+    @Test
     fun testHiddenFromUiSystemTurnsDoNotRender() {
         val history = listOf(
             History(

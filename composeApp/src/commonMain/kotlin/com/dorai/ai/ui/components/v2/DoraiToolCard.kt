@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -70,11 +71,14 @@ import com.dorai.ai.prefersReducedMotion
 import com.dorai.ai.theme.engine.doraiSurfaceStyle
 import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.LocalDoraiColors
+import com.dorai.ai.ui.chat.ChatShapes
 import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.rememberCopyToClipboard
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.a11y_copy
 import dorai.composeapp.generated.resources.a11y_copy_details
+import dorai.composeapp.generated.resources.chat_agent_activity_tools_many
+import dorai.composeapp.generated.resources.chat_agent_activity_tools_one
 import dorai.composeapp.generated.resources.chat_collapse_all
 import dorai.composeapp.generated.resources.chat_collapse_output
 import dorai.composeapp.generated.resources.chat_command_failed_with_exit
@@ -84,6 +88,10 @@ import dorai.composeapp.generated.resources.chat_expand_output
 import dorai.composeapp.generated.resources.chat_lines_label
 import dorai.composeapp.generated.resources.chat_tool_done
 import dorai.composeapp.generated.resources.chat_tool_input_label
+import dorai.composeapp.generated.resources.chat_tool_running
+import dorai.composeapp.generated.resources.duration_format_hours_minutes
+import dorai.composeapp.generated.resources.duration_format_minutes_seconds
+import dorai.composeapp.generated.resources.duration_format_seconds
 import dorai.composeapp.generated.resources.state_collapsed
 import dorai.composeapp.generated.resources.state_expanded
 import dorai.composeapp.generated.resources.tool_action_ask_fix
@@ -98,9 +106,11 @@ import dorai.composeapp.generated.resources.tool_status_failed
 import dorai.composeapp.generated.resources.tool_status_running
 import dorai.composeapp.generated.resources.tool_status_waiting_approval
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Clock
 
 enum class ToolExecutionState {
     Running,
@@ -337,6 +347,192 @@ internal fun DoraiToolCardCollapseAll(
     }
 }
 
+/** Normalizes Bengali digits so localized duration strings parse identically to ASCII ones. */
+private fun normalizeDurationDigits(text: String): String = buildString(text.length) {
+    for (ch in text) {
+        append(if (ch in '০'..'৯') ('0'.code + (ch - '০')).toChar() else ch)
+    }
+}
+
+/**
+ * Best-effort parse of a human-readable duration ("0.4s", "1m 05s", "১.০s", "২.৫ সে", "250ms")
+ * into milliseconds. Strictly rejects signs, stray words, and malformed decimals; returns null
+ * when no valid positive span is present.
+ */
+internal fun parseToolDurationMs(text: String?): Long? {
+    if (text.isNullOrBlank()) return null
+    val normalized = normalizeDurationDigits(text).trim().lowercase()
+    // Bengali duration resources put the unit in its own token ("%1$s সে", "%1$s মি %2$s সে").
+    val compact = buildString {
+        for (part in normalized.split(Regex("\\s+"))) {
+            append(
+                when (part) {
+                    "সে" -> "s"
+                    "মি" -> "m"
+                    "ঘ" -> "h"
+                    else -> part
+                },
+            )
+        }
+    }
+    if (!Regex("""^(?:\d+(?:\.\d+)?(?:ms|s|m|h)?)+$""").matches(compact)) return null
+    var totalMs = 0L
+    for (result in Regex("""(\d+(?:\.\d+)?)(ms|s|m|h)?""").findAll(compact)) {
+        val amount = result.groupValues[1].toDoubleOrNull() ?: continue
+        val multiplier = when (result.groupValues[2]) {
+            "ms" -> 1.0
+            "m" -> 60_000.0
+            "h" -> 3_600_000.0
+            else -> 1_000.0
+        }
+        totalMs += (amount * multiplier).toLong()
+    }
+    return totalMs.takeIf { it > 0L }
+}
+
+/** Effective duration of a tool from its formatted label or its start/end timestamps. */
+internal fun toolDurationMs(tool: ToolExecutionModel): Long? {
+    parseToolDurationMs(tool.durationText)?.let { return it }
+    val start = tool.startTimeMs ?: return null
+    val end = tool.endTimeMs ?: return null
+    return (end - start).takeIf { it > 0L }
+}
+
+/** Sum of known tool durations, or null when no tool reports a duration. */
+internal fun summarizeToolDurations(tools: List<ToolExecutionModel>): Long? {
+    val durations = tools.mapNotNull(::toolDurationMs)
+    return durations.sum().takeIf { durations.isNotEmpty() }
+}
+
+/** Formats a live or summed tool duration: tenths below a minute, then m/h spans. */
+@Composable
+private fun formatToolGroupDuration(ms: Long): String {
+    val hours = ms / 3_600_000L
+    val minutes = (ms % 3_600_000L) / 60_000L
+    val seconds = (ms % 60_000L) / 1_000L
+    val paddedMinutes = minutes.toString().padStart(2, '0')
+    val paddedSeconds = seconds.toString().padStart(2, '0')
+    return when {
+        hours > 0 -> stringResource(Res.string.duration_format_hours_minutes, hours.toString(), paddedMinutes)
+
+        minutes > 0 -> stringResource(Res.string.duration_format_minutes_seconds, minutes.toString(), paddedSeconds)
+
+        else -> {
+            val tenths = (ms + 50L) / 100L
+            val value = if (tenths < 600L) "${tenths / 10L}.${tenths % 10L}" else (tenths / 10L).toString()
+            stringResource(Res.string.duration_format_seconds, value)
+        }
+    }
+}
+
+/**
+ * Compact tool-group header adapted from affectUI's ToolCallGroup: overlapping category
+ * tiles, a "Used N tools" summary (or "Running…" while a call is in flight), and the
+ * summed duration. Tapping it collapses or expands every card in the group as one unit.
+ */
+@Composable
+internal fun DoraiToolGroupSummary(
+    tools: List<ToolExecutionModel>,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = LocalDoraiColors.current
+    val isRunning = tools.any { it.state == ToolExecutionState.Running }
+    val totalDuration = summarizeToolDurations(tools)
+    val title = if (isRunning) {
+        stringResource(Res.string.chat_tool_running)
+    } else if (tools.size == 1) {
+        stringResource(Res.string.chat_agent_activity_tools_one)
+    } else {
+        stringResource(Res.string.chat_agent_activity_tools_many, tools.size)
+    }
+    val expandedDescription = stringResource(Res.string.state_expanded)
+    val collapsedDescription = stringResource(Res.string.state_collapsed)
+    val shape = ChatShapes.statusCard
+    val groupTint = if (isRunning) colors.info.copy(alpha = 0.06f) else Color.Transparent
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(colors.surface)
+            .background(groupTint, shape)
+            .border(1.dp, if (isRunning) colors.info.copy(alpha = 0.5f) else colors.line, shape)
+            .defaultMinSize(minHeight = 48.dp)
+            .handCursor()
+            .clickable(role = Role.Button) { onToggle() }
+            .semantics { stateDescription = if (expanded) expandedDescription else collapsedDescription }
+            .padding(horizontal = DoraiSpacing.SM, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        // Stacked tool tiles (last 3, overlapping like affectUI's group header).
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            tools.takeLast(3).forEachIndexed { index, tool ->
+                val iconTint = when (tool.state) {
+                    ToolExecutionState.Running -> colors.info
+                    ToolExecutionState.Completed -> colors.ok
+                    ToolExecutionState.Failed -> colors.err
+                    ToolExecutionState.PendingApproval -> colors.warn
+                }
+                Box(
+                    modifier = Modifier
+                        .size(24.dp)
+                        .clip(RoundedCornerShape(7.dp))
+                        .background(colors.surface2)
+                        .border(1.dp, colors.line, RoundedCornerShape(7.dp))
+                        .then(if (index > 0) Modifier.offset(x = (-5).dp) else Modifier),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = getToolCategoryIcon(tool.toolName),
+                        contentDescription = null,
+                        tint = iconTint,
+                        modifier = Modifier.size(13.dp),
+                    )
+                }
+            }
+        }
+        Spacer(modifier = Modifier.width(DoraiSpacing.SM))
+        if (isRunning && !prefersReducedMotion()) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(12.dp),
+                strokeWidth = 1.6.dp,
+                color = colors.info,
+            )
+            Spacer(modifier = Modifier.width(DoraiSpacing.XS))
+        }
+        Row(
+            modifier = Modifier.weight(1f),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = title,
+                color = colors.text,
+                fontSize = 12.5.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (totalDuration != null && totalDuration > 0L) {
+                Spacer(modifier = Modifier.width(DoraiSpacing.XS))
+                Text(
+                    text = "· ${formatToolGroupDuration(totalDuration)}",
+                    color = colors.muted,
+                    fontSize = 11.5.sp,
+                    maxLines = 1,
+                )
+            }
+        }
+        Icon(
+            imageVector = if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+            contentDescription = stringResource(if (expanded) Res.string.chat_collapse_output else Res.string.chat_expand_output),
+            tint = colors.muted,
+            modifier = Modifier.size(18.dp),
+        )
+    }
+}
+
 /**
  * Production-grade Agent Tool Execution Card:
  * - Compact tool header with semantic icon, tool name, arguments preview, and metadata.
@@ -373,6 +569,30 @@ fun DoraiToolCard(
         mutableStateOf(model.state != ToolExecutionState.Completed)
     }
     var isTouched by remember(model.toolCallId) { mutableStateOf(false) }
+
+    // Live stopwatch for in-flight calls that carry a start timestamp (affectUI ToolCallCard).
+    // Initialize from the start timestamp so collapsing and re-expanding the group does not reset it.
+    val reducedMotion = prefersReducedMotion()
+    var elapsedMs by remember(model.toolCallId) {
+        mutableStateOf(
+            model.startTimeMs?.let { (Clock.System.now().toEpochMilliseconds() - it).coerceAtLeast(0L) } ?: 0L,
+        )
+    }
+    LaunchedEffect(model.toolCallId, model.state, model.startTimeMs, reducedMotion) {
+        val startedAt = model.startTimeMs ?: return@LaunchedEffect
+        if (model.state != ToolExecutionState.Running || reducedMotion) return@LaunchedEffect
+        while (isActive) {
+            elapsedMs = (Clock.System.now().toEpochMilliseconds() - startedAt).coerceAtLeast(0L)
+            delay(100)
+        }
+    }
+    val displayedDuration = model.durationText
+        ?: toolDurationMs(model)?.let { formatToolGroupDuration(it) }
+        ?: if (!reducedMotion && model.state == ToolExecutionState.Running && model.startTimeMs != null) {
+            formatToolGroupDuration(elapsedMs)
+        } else {
+            null
+        }
 
     // When an external owner controls the value (e.g. the collapse-all footer), follow it instead of
     // tracking local toggles.
@@ -551,13 +771,12 @@ fun DoraiToolCard(
                 Spacer(modifier = Modifier.width(DoraiSpacing.XS))
             }
 
-            // Duration Metadata
-            if (model.durationText != null) {
+            // Duration Metadata (static result, or live stopwatch while running)
+            if (displayedDuration != null) {
                 Text(
-                    text = model.durationText,
+                    text = displayedDuration,
                     color = colors.muted,
                     fontSize = 10.5.sp,
-                    fontFamily = FontFamily.Monospace,
                     modifier = Modifier
                         .clip(RoundedCornerShape(4.dp))
                         .background(colors.surface2)

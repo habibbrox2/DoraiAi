@@ -1,10 +1,15 @@
 package com.dorai.ai.ui.chat
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -73,6 +78,7 @@ import com.dorai.ai.ui.components.v2.DoraiDynamicUiBlock
 import com.dorai.ai.ui.components.v2.DoraiProviderBadge
 import com.dorai.ai.ui.components.v2.DoraiToolCard
 import com.dorai.ai.ui.components.v2.DoraiToolCardCollapseAll
+import com.dorai.ai.ui.components.v2.DoraiToolGroupSummary
 import com.dorai.ai.ui.components.v2.ToolExecutionState
 import com.dorai.ai.ui.dynamicui.FrozenSubmission
 import com.dorai.ai.ui.markdown.MarkdownContent
@@ -121,6 +127,10 @@ internal fun ChatMessageRow(
     // Tool-card expansion overrides for this message; the collapse-all footer writes here so a
     // group of tool cards can be opened/closed as one unit (prototype `.tfoot`).
     val expandedToolOverrides = remember(message.id) { mutableStateMapOf<String, Boolean>() }
+    // Group-level visibility (affectUI ToolCallGroup): one quiet summary line hides or shows
+    // the entire tool list. Its expanded state and toggles stay in sync with the per-card
+    // overrides and the collapse-all footer so there is a single source of truth.
+    var groupExpanded by remember(message.id) { mutableStateOf(true) }
     LaunchedEffect(isUserCopied) {
         if (isUserCopied) {
             delay(2000)
@@ -294,57 +304,77 @@ internal fun ChatMessageRow(
             // Unified collapsible tool rows container (Meridian prototype `.tools`):
             // single bordered surface with hairline dividers between rows and `.tfoot` at the bottom.
             if (backgroundTools.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(ChatSpacing.sm))
-                val toolsContainerShape = ChatShapes.statusCard
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(toolsContainerShape)
-                        .background(colors.surface)
-                        .border(1.dp, colors.line, toolsContainerShape),
-                ) {
-                    backgroundTools.forEachIndexed { index, tool ->
-                        if (index > 0) {
-                            HorizontalDivider(
-                                color = colors.line.copy(alpha = 0.6f),
-                                thickness = 1.dp,
-                            )
-                        }
-                        val toolExpanded: Boolean =
-                            expandedToolOverrides[tool.toolCallId] ?: (tool.state != ToolExecutionState.Completed)
-                        DoraiToolCard(
-                            model = tool,
-                            grouped = true,
-                            expandedOverride = toolExpanded,
-                            onExpansionChange = { expanded -> expandedToolOverrides[tool.toolCallId] = expanded },
-                            onAllowOnce = onAllowOnce?.let { cb -> { cb(tool.toolCallId) } },
-                            onAllowSession = onAllowSession?.let { cb -> { cb(tool.toolCallId) } },
-                            onDeny = onDeny?.let { cb -> { cb(tool.toolCallId) } },
-                            onRetry = onRetryTool?.let { cb -> { cb(tool.toolCallId) } },
-                            onAskFix = onAskFixTool?.let { cb -> { cb(tool.toolCallId) } },
-                        )
+                // Single source of truth shared by the group summary header and the collapse-all
+                // footer: the group counts as expanded only when every card is expanded.
+                val groupCardsExpanded = backgroundTools.all { tool ->
+                    expandedToolOverrides[tool.toolCallId] ?: (tool.state != ToolExecutionState.Completed)
+                }
+                val setAllCardsExpanded: (Boolean) -> Unit = { target ->
+                    backgroundTools.forEach { tool ->
+                        expandedToolOverrides[tool.toolCallId] = target
                     }
-                    if (backgroundTools.size > 1) {
-                        // [collapse-all convergence] Compute the group's current expanded state once,
-                        // then set ALL tool overrides to the same target on each toggle so the
-                        // group converges uniformly rather than staying mixed after manual per-card toggles.
-                        val footerExpanded = backgroundTools.all { tool ->
-                            expandedToolOverrides[tool.toolCallId] ?: (tool.state != ToolExecutionState.Completed)
-                        }
-                        HorizontalDivider(
-                            color = colors.line.copy(alpha = 0.6f),
-                            thickness = 1.dp,
-                        )
-                        DoraiToolCardCollapseAll(
-                            expanded = footerExpanded,
-                            grouped = true,
-                            onToggleAll = {
-                                val targetExpanded = !footerExpanded
-                                backgroundTools.forEach { tool ->
-                                    expandedToolOverrides[tool.toolCallId] = targetExpanded
+                }
+                Spacer(modifier = Modifier.height(ChatSpacing.sm))
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    DoraiToolGroupSummary(
+                        tools = backgroundTools,
+                        expanded = groupCardsExpanded,
+                        onToggle = {
+                            val target = !groupCardsExpanded
+                            groupExpanded = target
+                            setAllCardsExpanded(target)
+                        },
+                    )
+                    AnimatedVisibility(
+                        visible = groupExpanded,
+                        enter = if (prefersReducedMotion()) fadeIn() else expandVertically(),
+                        exit = if (prefersReducedMotion()) fadeOut() else shrinkVertically(),
+                    ) {
+                        // Unified collapsible tool rows container (Meridian prototype `.tools`):
+                        // single bordered surface with hairline dividers between rows and `.tfoot` at the bottom.
+                        val toolsContainerShape = ChatShapes.statusCard
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(toolsContainerShape)
+                                .background(colors.surface)
+                                .border(1.dp, colors.line, toolsContainerShape),
+                        ) {
+                            backgroundTools.forEachIndexed { index, tool ->
+                                if (index > 0) {
+                                    HorizontalDivider(
+                                        color = colors.line.copy(alpha = 0.6f),
+                                        thickness = 1.dp,
+                                    )
                                 }
-                            },
-                        )
+                                val toolExpanded: Boolean =
+                                    expandedToolOverrides[tool.toolCallId] ?: (tool.state != ToolExecutionState.Completed)
+                                DoraiToolCard(
+                                    model = tool,
+                                    grouped = true,
+                                    expandedOverride = toolExpanded,
+                                    onExpansionChange = { expanded -> expandedToolOverrides[tool.toolCallId] = expanded },
+                                    onAllowOnce = onAllowOnce?.let { cb -> { cb(tool.toolCallId) } },
+                                    onAllowSession = onAllowSession?.let { cb -> { cb(tool.toolCallId) } },
+                                    onDeny = onDeny?.let { cb -> { cb(tool.toolCallId) } },
+                                    onRetry = onRetryTool?.let { cb -> { cb(tool.toolCallId) } },
+                                    onAskFix = onAskFixTool?.let { cb -> { cb(tool.toolCallId) } },
+                                )
+                            }
+                            if (backgroundTools.size > 1) {
+                                // [collapse-all convergence] Shares groupCardsExpanded with the header
+                                // so both controls report and set one consistent group state.
+                                HorizontalDivider(
+                                    color = colors.line.copy(alpha = 0.6f),
+                                    thickness = 1.dp,
+                                )
+                                DoraiToolCardCollapseAll(
+                                    expanded = groupCardsExpanded,
+                                    grouped = true,
+                                    onToggleAll = { setAllCardsExpanded(!groupCardsExpanded) },
+                                )
+                            }
+                        }
                     }
                 }
                 Spacer(modifier = Modifier.height(ChatSpacing.sm))

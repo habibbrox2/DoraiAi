@@ -3,6 +3,7 @@ package com.dorai.ai.ui.components.v2
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class DoraiComponentsTest {
@@ -41,6 +42,60 @@ class DoraiComponentsTest {
             diffText = "- old line\n+ new line",
         )
         assertEquals(ToolExecutionState.PendingApproval, pending.state)
+    }
+
+    @Test
+    fun `tool duration parsing handles ascii bengali and compound spans`() {
+        assertEquals(400L, parseToolDurationMs("0.4s"))
+        assertEquals(1_200L, parseToolDurationMs("1.2s"))
+        assertEquals(250L, parseToolDurationMs("250ms"))
+        assertEquals(65_000L, parseToolDurationMs("1m 05s"))
+        assertEquals(3_720_000L, parseToolDurationMs("1h 2m"))
+        assertEquals(1_000L, parseToolDurationMs("১.০s"))
+        assertEquals(2_500L, parseToolDurationMs("২.৫ সে"))
+        assertEquals(65_000L, parseToolDurationMs("১ মি ০৫ সে"))
+        assertEquals(65_000L, parseToolDurationMs("1m05s"))
+        assertNull(parseToolDurationMs(null))
+        assertNull(parseToolDurationMs("   "))
+        assertNull(parseToolDurationMs("unknown"))
+        assertNull(parseToolDurationMs("0s"))
+        assertNull(parseToolDurationMs("0.0s"))
+        assertNull(parseToolDurationMs("-5s"))
+        assertNull(parseToolDurationMs("+2s"))
+        assertNull(parseToolDurationMs("abc 5"))
+        assertNull(parseToolDurationMs("1.5.5s"))
+        assertNull(parseToolDurationMs("5s extra"))
+    }
+
+    @Test
+    fun `tool group duration sums known values and stays null when none are known`() {
+        val tools = listOf(
+            ToolExecutionModel("read_file", durationText = "0.4s"),
+            ToolExecutionModel("search", durationText = "0.9s"),
+            ToolExecutionModel("edit_file"),
+        )
+        assertEquals(1_300L, summarizeToolDurations(tools))
+        assertNull(summarizeToolDurations(listOf(ToolExecutionModel("read_file"))))
+        assertNull(summarizeToolDurations(emptyList()))
+    }
+
+    @Test
+    fun `tool duration falls back to start and end timestamps`() {
+        val tool = ToolExecutionModel("read_file", startTimeMs = 1_000L, endTimeMs = 2_400L)
+        assertEquals(1_400L, toolDurationMs(tool))
+        assertEquals(1_400L, summarizeToolDurations(listOf(tool)))
+        assertNull(toolDurationMs(ToolExecutionModel("read_file", startTimeMs = 1_000L)))
+        assertEquals(
+            400L,
+            toolDurationMs(
+                ToolExecutionModel(
+                    "read_file",
+                    durationText = "0.4s",
+                    startTimeMs = 1_000L,
+                    endTimeMs = 2_400L,
+                ),
+            ),
+        )
     }
 
     @Test
