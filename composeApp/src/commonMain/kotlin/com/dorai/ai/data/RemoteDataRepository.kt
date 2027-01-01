@@ -728,6 +728,7 @@ class RemoteDataRepository(
                 content = "",
                 toolName = "Initializing ${model.displayName}",
                 isStatusMessage = true,
+                sentAt = Clock.System.now().toEpochMilliseconds(),
             )
             history.update { it + statusEntry }
             try {
@@ -856,6 +857,7 @@ class RemoteDataRepository(
         val callId = "local-${Uuid.random()}"
         val executingId = Uuid.random().toString()
         val displayName = toolExecutor.getToolDisplayName(name)
+        val nowMs = Clock.System.now().toEpochMilliseconds()
         // Append the assistant tool-call row and the executing indicator in a single
         // StateFlow update so the UI doesn't flash twice before the tool even starts.
         history.update {
@@ -867,7 +869,7 @@ class RemoteDataRepository(
                         toolCalls = persistentListOf(
                             ToolCallInfo(id = callId, name = name, arguments = arguments),
                         ),
-                        sentAt = Clock.System.now().toEpochMilliseconds(),
+                        sentAt = nowMs,
                     ),
                 )
                 add(
@@ -876,6 +878,8 @@ class RemoteDataRepository(
                         role = History.Role.TOOL_EXECUTING,
                         content = name,
                         toolName = displayName,
+                        toolCallId = callId,
+                        sentAt = nowMs,
                     ),
                 )
             }
@@ -909,6 +913,7 @@ class RemoteDataRepository(
                                     content = result,
                                     toolCallId = callId,
                                     toolName = name,
+                                    sentAt = Clock.System.now().toEpochMilliseconds(),
                                 ),
                             )
                         }
@@ -960,6 +965,7 @@ class RemoteDataRepository(
                                     content = result,
                                     toolCallId = callId,
                                     toolName = name,
+                                    sentAt = Clock.System.now().toEpochMilliseconds(),
                                 ),
                             )
                         }
@@ -998,6 +1004,7 @@ class RemoteDataRepository(
                             content = result,
                             toolCallId = callId,
                             toolName = name,
+                            sentAt = Clock.System.now().toEpochMilliseconds(),
                         ),
                     )
                 }
@@ -1973,6 +1980,7 @@ class RemoteDataRepository(
                                 content = content,
                                 toolCallId = callId,
                                 toolName = name,
+                                sentAt = Clock.System.now().toEpochMilliseconds(),
                             ),
                         )
                     }
@@ -2083,6 +2091,8 @@ class RemoteDataRepository(
                             role = History.Role.TOOL_EXECUTING,
                             content = name,
                             toolName = toolDisplayName,
+                            toolCallId = toolCall.first,
+                            sentAt = Clock.System.now().toEpochMilliseconds(),
                         ),
                     )
                 }
