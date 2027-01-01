@@ -19,6 +19,10 @@ const EMBEDDING_MODEL = "@cf/baai/bge-small-en-v1.5";
 const EMBEDDING_DIMENSIONS = 384;
 const FIREBASE_PROJECT_ID = "dorai-ai-app";
 
+function supabaseBaseUrl(env) {
+  return String(env.SUPABASE_URL || "").replace(/\/+$/, "");
+}
+
 /** Free-tier guardrails (per user, rolling 24h). */
 const QUOTA = {
   embedding: 2000,
@@ -154,9 +158,9 @@ async function verifyJwt(token, env) {
   const claims = JSON.parse(base64UrlDecode(parts[1]));
   const firebaseProject = env.FIREBASE_PROJECT_ID || FIREBASE_PROJECT_ID;
   const firebaseIssuer = `https://securetoken.google.com/${firebaseProject}`;
-  const supabaseIssuer = `${env.SUPABASE_URL}/auth/v1`;
+  const supabaseIssuer = `${supabaseBaseUrl(env)}/auth/v1`;
   const isFirebase = String(claims.iss || "") === firebaseIssuer;
-  const isSupabase = String(claims.iss || "").startsWith(supabaseIssuer);
+  const isSupabase = String(claims.iss || "") === supabaseIssuer;
   if (!isFirebase && !isSupabase) throw new Error("invalid issuer");
   if (isFirebase && claims.aud !== firebaseProject) throw new Error("invalid audience");
 
@@ -180,12 +184,15 @@ async function verifyJwt(token, env) {
   if (!verified) throw new Error("invalid signature");
 
   const now = Math.floor(Date.now() / 1000);
-  if (typeof claims.exp === "number" && claims.exp < now) throw new Error("token expired");
+  if (typeof claims.exp !== "number" || !Number.isFinite(claims.exp)) throw new Error("token has no expiration");
+  if (claims.exp < now) throw new Error("token expired");
   if (typeof claims.iat === "number" && claims.iat > now + 300) throw new Error("token issued in future");
   if (isFirebase && claims.auth_time && Number(claims.auth_time) > now + 300) throw new Error("invalid auth_time");
   if (!claims.sub) throw new Error("token has no subject");
+  const sub = String(claims.sub);
+  if (/[/\\\u0000-\u001f]/.test(sub)) throw new Error("invalid subject");
   return {
-    sub: String(claims.sub),
+    sub,
     token,
     email: claims.email || null,
     provider: isFirebase ? "firebase" : "supabase",
@@ -201,7 +208,7 @@ async function resolveKey(kid, alg, env, provider) {
     const url =
       provider === "firebase"
         ? "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"
-        : `${env.SUPABASE_URL}/auth/v1/.well-known/jwks.json`;
+        : `${supabaseBaseUrl(env)}/auth/v1/.well-known/jwks.json`;
     const response = await fetch(url, {
       headers: provider === "firebase" ? {} : { apikey: env.SUPABASE_ANON_KEY || "" },
     });
@@ -498,8 +505,8 @@ async function autoragRequest(env, action, body) {
 
 async function handleKvGet(url, env, session) {
   if (!env.KV || typeof env.KV.get !== "function") return json({ error: "kv_not_configured" }, 500);
-  const key = scopedKey(session, url.searchParams.get("key"));
-  if (!key) return json({ error: "key_required" }, 400);
+  const { key, error } = scopedKey(session, url.searchParams.get("key"));
+  if (error) return json({ error }, 400);
   const value = await env.KV.get(key);
   return json({ found: value !== null, key: url.searchParams.get("key"), value });
 }
@@ -507,9 +514,9 @@ async function handleKvGet(url, env, session) {
 async function handleKvPut(request, env, session) {
   if (!env.KV || typeof env.KV.put !== "function") return json({ error: "kv_not_configured" }, 500);
   const body = await readJson(request);
-  const key = scopedKey(session, body?.key);
+  const { key, error } = scopedKey(session, body?.key);
   const value = typeof body?.value === "string" ? body.value : null;
-  if (!key) return json({ error: "key_required" }, 400);
+  if (error) return json({ error }, 400);
   if (value === null) return json({ error: "value_required" }, 400);
   await env.KV.put(key, value);
   return json({ ok: true });
@@ -517,16 +524,16 @@ async function handleKvPut(request, env, session) {
 
 async function handleKvDelete(url, env, session) {
   if (!env.KV || typeof env.KV.delete !== "function") return json({ error: "kv_not_configured" }, 500);
-  const key = scopedKey(session, url.searchParams.get("key"));
-  if (!key) return json({ error: "key_required" }, 400);
+  const { key, error } = scopedKey(session, url.searchParams.get("key"));
+  if (error) return json({ error }, 400);
   await env.KV.delete(key);
   return json({ ok: true });
 }
 
 async function handleBlobGet(url, env, session) {
   if (!env.BUCKET || typeof env.BUCKET.get !== "function") return json({ error: "r2_not_configured" }, 500);
-  const key = scopedKey(session, url.searchParams.get("key"));
-  if (!key) return json({ error: "key_required" }, 400);
+  const { key, error } = scopedKey(session, url.searchParams.get("key"));
+  if (error) return json({ error }, 400);
   const object = await env.BUCKET.get(key);
   if (!object) return json({ found: false });
   const valueBase64 = arrayBufferToBase64(await object.arrayBuffer());
@@ -536,21 +543,47 @@ async function handleBlobGet(url, env, session) {
 async function handleBlobPut(request, env, session) {
   if (!env.BUCKET || typeof env.BUCKET.put !== "function") return json({ error: "r2_not_configured" }, 500);
   const body = await readJson(request);
-  const key = scopedKey(session, body?.key);
+  const { key, error } = scopedKey(session, body?.key);
   const valueBase64 = typeof body?.valueBase64 === "string" ? body.valueBase64 : null;
-  if (!key) return json({ error: "key_required" }, 400);
+  if (error) return json({ error }, 400);
   if (valueBase64 === null) return json({ error: "value_base64_required" }, 400);
-  const bytes = base64ToUint8Array(valueBase64);
+  let bytes;
+  try {
+    bytes = base64ToUint8Array(valueBase64);
+  } catch {
+    return json({ error: "invalid_value_base64" }, 400);
+  }
   await env.BUCKET.put(key, bytes, { httpMetadata: body?.contentType ? { contentType: String(body.contentType) } : undefined });
   return json({ ok: true });
 }
 
 async function handleBlobDelete(url, env, session) {
   if (!env.BUCKET || typeof env.BUCKET.delete !== "function") return json({ error: "r2_not_configured" }, 500);
-  const key = scopedKey(session, url.searchParams.get("key"));
-  if (!key) return json({ error: "key_required" }, 400);
+  const { key, error } = scopedKey(session, url.searchParams.get("key"));
+  if (error) return json({ error }, 400);
   await env.BUCKET.delete(key);
   return json({ ok: true });
+}
+
+/**
+ * Builds a KV/R2 key scoped to the authenticated user. Returns `{ error }`
+ * when the caller-supplied key is missing or could escape the user's prefix.
+ */
+function scopedKey(session, rawKey) {
+  const value = typeof rawKey === "string" ? rawKey.trim() : "";
+  if (!value) return { error: "key_required" };
+  const segments = value.split("/");
+  const unsafe =
+    value.startsWith("/") ||
+    value.includes("\\") ||
+    /[\u0000-\u001f]/.test(value) ||
+    segments.some((segment) => !segment || segment === "." || segment === "..");
+  if (unsafe) return { error: "invalid_key" };
+  const key = `users/${session.sub}/${value}`;
+  // Cloudflare KV limits the full key to 512 bytes; measure the scoped key,
+  // not just the caller-supplied suffix.
+  if (new TextEncoder().encode(key).byteLength > 512) return { error: "invalid_key" };
+  return { key };
 }
 
 function arrayBufferToBase64(buffer) {
@@ -648,9 +681,29 @@ async function handleFirebaseDataConnect(request, env, session) {
   return json({ ok: response.ok, status: response.status, data: payload }, response.ok ? 200 : 502);
 }
 
+function isUnsafePathSegment(segment) {
+  if (!segment || segment === "." || segment === ".." || /[\u0000-\u001f\\]/.test(segment)) {
+    return true;
+  }
+  let decoded;
+  try {
+    decoded = decodeURIComponent(segment);
+  } catch {
+    return true;
+  }
+  return (
+    decoded === "." ||
+    decoded === ".." ||
+    decoded.includes("/") ||
+    decoded.includes("\\") ||
+    /[\u0000-\u001f]/.test(decoded)
+  );
+}
+
 function firebaseUserPath(session, path) {
   const clean = String(path || "").replace(/^\/+/, "").trim();
   if (!clean) return null;
+  if (clean.split("/").some(isUnsafePathSegment)) return null;
   const prefix = `users/${session.sub}`;
   if (clean === prefix || clean.startsWith(prefix + "/")) return clean;
   return null;
@@ -797,7 +850,7 @@ async function handleAiChatAuto(request, env, session) {
   const body = await readJson(request);
   if (!body || typeof body !== "object") return json({ error: "invalid_body" }, 400);
   const requested = String(body.provider || "").toLowerCase();
-  const { provider: _provider, model_nvidia, model_google, ...forwardBody } = body;
+  const { provider: _provider, model_nvidia, model_google, fallback: _fallback, ...forwardBody } = body;
   const hasNvidia = Boolean(env.NVIDIA_API_KEY);
   const hasGoogle = Boolean(env.GOOGLE_AI_API_KEY || env.GEMINI_API_KEY);
   if (!hasNvidia && !hasGoogle) return json({ error: "no_ai_provider_configured" }, 500);
@@ -852,7 +905,7 @@ function pickProvider(requested, env, allowFallback = true) {
 async function handleAiImageAuto(request, env) {
   const body = await readJson(request);
   if (!body || typeof body !== "object") return json({ error: "invalid_body" }, 400);
-  const { provider, prompt, model_nvidia, model_google, ...rest } = body;
+  const { provider, prompt, model_nvidia, model_google, fallback: _fallback, ...rest } = body;
   if (!prompt && !rest.prompt) return json({ error: "missing_prompt" }, 400);
   const available = pickProvider(provider, env, body.fallback !== false && body.fallback !== "false");
   if (available.length === 0) return json({ error: "no_ai_provider_configured" }, 500);
@@ -893,7 +946,7 @@ async function handleAiImageAuto(request, env) {
 async function handleAiSpeechAuto(request, env) {
   const body = await readJson(request);
   if (!body || typeof body !== "object") return json({ error: "invalid_body" }, 400);
-  const { provider, input, text, voice, model_nvidia, model_google, ...rest } = body;
+  const { provider, input, text, voice, model_nvidia, model_google, fallback: _fallback, ...rest } = body;
   const prompt = input || text;
   if (!prompt) return json({ error: "missing_input" }, 400);
   const available = pickProvider(provider, env, body.fallback !== false && body.fallback !== "false");
@@ -933,7 +986,7 @@ async function handleAiSpeechAuto(request, env) {
 async function handleAiTranscribeAuto(request, env) {
   const body = await readJson(request);
   if (!body || typeof body !== "object") return json({ error: "invalid_body" }, 400);
-  const { provider, file, file_name, audioBase64, model_nvidia, model_google, prompt, ...rest } = body;
+  const { provider, file, file_name, audioBase64, model_nvidia, model_google, prompt, fallback: _fallback, ...rest } = body;
   const audio = file || audioBase64;
   if (!audio) return json({ error: "missing_audio" }, 400);
   const available = pickProvider(provider, env, body.fallback !== false && body.fallback !== "false");
@@ -972,14 +1025,26 @@ async function handleAiOmniAuto(request, env) {
   // Omni/video generation is Google-first (Gemini Omni). NVIDIA fallback not available.
   const apiKey = env.GOOGLE_AI_API_KEY || env.GEMINI_API_KEY;
   if (!apiKey) return json({ error: "google_not_configured", detail: "Set GOOGLE_AI_API_KEY for Omni/video generation" }, 500);
-  const model = body.model || env.GOOGLE_OMNI_MODEL || "gemini-omni-1.2-flash";
+  const {
+    provider: _provider,
+    model,
+    model_nvidia: _modelNvidia,
+    model_google: _modelGoogle,
+    fallback: _fallback,
+    interactions,
+    request: wrappedRequest,
+    ...rest
+  } = body;
+  const selectedModel = model || env.GOOGLE_OMNI_MODEL || "gemini-omni-1.2-flash";
   // Pass-through to Gemini generateContent (or Interactions API style body) as provided by caller.
-  const path = body.interactions ? "interactions" : `models/${model}:generateContent`;
-  const upstream = body.interactions ? `https://generativelanguage.googleapis.com/v1beta/interactions` : `https://generativelanguage.googleapis.com/v1beta/${path}`;
+  const path = interactions ? "interactions" : `models/${selectedModel}:generateContent`;
+  const upstream = interactions ? `https://generativelanguage.googleapis.com/v1beta/interactions` : `https://generativelanguage.googleapis.com/v1beta/${path}`;
+  // The Interactions API takes `model` in the body; generateContent takes it in the path.
+  const bareBody = interactions && model ? { ...rest, model } : rest;
   const response = await fetch(upstream, {
     method: "POST",
     headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
-    body: JSON.stringify(body.request || body),
+    body: JSON.stringify(wrappedRequest || bareBody),
   });
   const text = await response.text();
   return new Response(text, { status: response.status, headers: { "content-type": response.headers.get("content-type") || "application/json", "x-dorai-provider": "google", ...CORS_HEADERS } });
@@ -1047,7 +1112,7 @@ async function embed(env, text) {
 
 /** Calls PostgREST with the caller's own token so RLS applies. */
 async function supabase(env, session, path, options = {}) {
-  const response = await fetch(`${env.SUPABASE_URL}${path}`, {
+  const response = await fetch(`${supabaseBaseUrl(env)}${path}`, {
     ...options,
     headers: {
       apikey: env.SUPABASE_ANON_KEY || "",

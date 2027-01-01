@@ -105,6 +105,12 @@ Façade notes proven during the smoke test:
 - Workers AI through the **AI binding** returns `{ shape, data }` where `data` is a wrapped vector (`data[0]`), not a flat array.
 - The `devices`/`vault_records` tables are keyed per user; a session's user id comes only from the verified token.
 
+### Testing and hardening (2026-12-29)
+
+- `cloud/dorai-cloud-api/tests/` contains a Vitest + `@cloudflare/vitest-plugin` (Miniflare/Workers runtime) suite run with `npm test`; CI runs it in the `Cloud API Worker Tests` job for Worker or workflow changes.
+- Coverage includes JWT verification (Firebase RS256, Supabase ES256, issuer/audience/expiry/signature failures, best-effort Firebase role provisioning, JWKS fetch failures), 384-dim finite embedding validation, quotas, memories/vault/settings/devices, KV/R2 round-trips and per-user isolation, D1/Vectorize/Queue/Analytics bindings, Firebase Data Connect/Firestore/RTDB proxies, AutoRAG, NVIDIA/Google/AI-auto proxies and log redaction.
+- Hardening fixes found by the tests: implemented user-prefixed `scopedKey()` with traversal, empty-segment, and 512 UTF-8 byte key validation (plus invalid base64 → 400) for KV/R2; strict Supabase issuer equality with trailing-slash normalization of `SUPABASE_URL`; required finite numeric JWT `exp` and rejection of subjects containing path separators or control characters; Firestore/RTDB path validation rejects traversal, empty, encoded dot segments, and malformed percent-encoding; AI auto-routing (chat/image/speech/transcription/omni) strips routing fields before forwarding upstream.
+
 ## 7. v1 plan
 
 1. **Schema + auth**: user-scoped tables and RLS (this branch), Supabase Auth email provider enabled, `profiles` auto-provisioning on first call.

@@ -4,12 +4,17 @@
   "private": true,
   "type": "module",
   "description": "DORAI AI Cloud API — edge facade in front of Supabase (auth, quotas, embeddings proxy).",
+  "engines": {
+    "node": ">=22.19.0 <27"
+  },
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "typecheck": "tsc --noEmit"
+    "test": "vitest run"
   },
   "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.13.2",
+    "vitest": "^4.1.12",
     "wrangler": "^4.0.0"
   }
 }
