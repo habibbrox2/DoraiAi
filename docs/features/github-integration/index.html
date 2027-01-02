@@ -1,0 +1,1254 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for DORAI AI - Open-Source AI Assistant">
+      
+      
+      
+        <link rel="canonical" href="https://habibbrox2.github.io/DoraiAi/docs/features/github-integration/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Workspace Integration - DORAI AI Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#workspace-integration" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="DORAI AI Documentation" class="md-header__button md-logo" aria-label="DORAI AI Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            DORAI AI Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Workspace Integration
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="deep-purple" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="DORAI AI Documentation" class="md-nav__button md-logo" aria-label="DORAI AI Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    DORAI AI Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Features
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Features
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chat & Conversations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../multi-service/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multi-Service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP Servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tasks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../daemon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Daemon
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../encryption/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Encryption
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../on-device-inference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    On-Device Inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reasoning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reasoning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sandbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linux Sandbox
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dorai-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DORAI Build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notifications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SMS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appearance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appearance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../settings-export-import/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings Export & Import
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../splinterlands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Splinterlands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../desktop-release-smoketest/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Desktop Release Smoke Test
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#github-app-pre-flight-required-manual" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GitHub App pre-flight (required, manual)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Settings
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Settings">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#not-connected" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Not connected
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#connected" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Connected
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fail-closed-guarantees-2026-11-14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fail-closed guarantees (2026-11-14)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#platform-support" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Platform support
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#security-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Security model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#known-limitations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Known limitations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#key-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Key Files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tests
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="workspace-integration">Workspace Integration</h1>
+<p><strong>Last verified:</strong> 2026-12-27 (multi-installation repo listing: repositories are merged across all installations and PR permission checks use the selected repo's owning installation; zero-installation refresh no longer loops; expired tokens retry refresh once, then reset to NotConnected with a reconnect prompt)</p>
+<p>DORAI AI can connect to source repositories through a GitHub App using the <strong>Device Flow</strong> and browse the repositories an installation can see — read-only. The Workspace integration is local-first: authentication, token custody, repository browsing, cloning and git operations all happen on the device. The OAuth authorization-code (web) flow is not used: the app ships no client secret and has no callback that delivers the authorization code, so <code>connect()</code> always starts the Device Flow.</p>
+<blockquote>
+<p><strong>Status: read-only P0 integration.</strong> Clone/sync/status are functional on both Android (guest/proot git) and Desktop (host Git CLI via <code>DesktopWorkspaceController</code>). Write operations (<code>git add</code> / <code>commit</code> / <code>push</code>, pull-request creation) are implemented behind a default-off maintainer opt-in (<code>writeOperationsEnabled</code>), are not reachable from any UI yet. Note: the original "every write requires explicit user approval" design was retired 2026-11-13 — approval is now MCP-only, so the gate is the maintainer opt-in plus the hard tool constraints; the <code>confirmToolExecution</code> flow no longer fires for these tools.</p>
+</blockquote>
+<h2 id="github-app-pre-flight-required-manual">GitHub App pre-flight (required, manual)</h2>
+<p>No client secret exists for this integration — the GitHub App is registered with <strong>Device Flow only</strong>:</p>
+<ul>
+<li>App name: <code>DORAI AI GitHub</code>, owner <code>habibbrox2</code>, no webhook, no callback URL, webhooks disabled.</li>
+<li>Installation scope: any GitHub account or organization; repository permissions <strong><code>Contents: Read-only</code></strong> (plus <code>Pull requests: Read-only</code>), <code>Metadata</code> implicit. The owner can restrict access to selected repositories by installing with "Only select repositories" for least privilege.</li>
+<li><code>client_id</code> is supplied at build time and is never committed. The Gradle build resolves it from <code>-Pdorai.github.clientId=...</code> or the <code>DORAI_GITHUB_CLIENT_ID</code> environment variable (CI fills the variable from the <code>DORAI_GITHUB_CLIENT_ID</code> repository secret) and generates the commonMain constant <code>GitHubBuildConfig.clientId</code>; <code>GitHubAppConfig.clientId</code> reads that constant. <strong>When the build supplies no value the generated constant is <code>null</code></strong>, so the source tree carries no client ID and the integration fails closed (see "Fail-closed guarantees" below). Maintainers should supply the value through the build (a local <code>~/.gradle/gradle.properties</code> entry or the CI secret), never by editing <code>GitHubAppConfig.kt</code> or the generated file.</li>
+</ul>
+<p>Phase 0 registration is a manual owner step and is <strong>not</strong> part of the codebase. Phase 4 (write operations) additionally requires <code>Pull requests: Write</code> on the App registration.</p>
+<h2 id="settings">Settings</h2>
+<p><strong>Settings → Workspace</strong> (dedicated category, icon: code) — visible on all platforms, but the integration itself is supported on <strong>Android and desktop only</strong>. iOS and Web render a "Workspace integration is available on Android and desktop only" notice.</p>
+<p>The screen opens with a <strong>hero card</strong>: the GitHub mark, a headline that states the current state
+(not a second "GitHub" title — the category chip already names it), a status badge
+(Not connected / Waiting for authorization / Connected / Connection failed), the description, and the
+one action that changes the state (<strong>Connect to Workspace</strong> or <strong>Disconnect</strong>). Below it sit the error
+card, the waiting-for-authorization card, the installations and the repository list.</p>
+<p>The screen has two states:</p>
+<h3 id="not-connected">Not connected</h3>
+<ul>
+<li>"Connect to Workspace" button starts the Device Flow: <code>POST https://github.com/login/device/code</code> → while waiting, the screen shows the user code with a copy button, the verification URI with an "Open GitHub" button that launches the browser, and a Cancel button (<code>cancelDeviceFlow()</code>). Errors render as a localized card with a Retry button (<code>retry()</code>); the build-time <code>MissingClientId</code> configuration error carries no Retry, because retrying repeats the same configuration error without any network attempt.</li>
+<li>The app polls <code>POST /login/oauth/access_token</code> with <code>grant_type=device_code</code> and the OAuth <code>device_code</code> (never the user-facing <code>user_code</code>), honoring <code>authorization_pending</code> (keep polling), <code>slow_down</code> (interval + 5s), <code>expired_token</code> (stop and surface error), <code>access_denied</code>, <code>device_flow_disabled</code>, and <code>bad_refresh_token</code>.</li>
+<li>On success the tokens are stored in the platform vault and <code>vault.isConnected()</code> is verified; a persist mismatch surfaces <code>Error("token could not be saved")</code>, never a fake Connected state.</li>
+<li>The consent happens in a browser, so the app is in the background when it completes: a notification ("Workspace connected — return to DORAI AI to browse your repositories") tells the user it worked. Tapping it opens the app on the Workspace settings through the <code>dorai://workspace/done</code> deep link (<code>DeepLinks.WORKSPACE_RETURN_URI</code>).</li>
+</ul>
+<h3 id="connected">Connected</h3>
+<ul>
+<li>Shows the connection status; the connect button is replaced by a <strong>Disconnect</strong> button that clears the vault after a confirmation dialog.</li>
+<li>The account's installations (<code>GET /user/installations</code>) are listed and rendered (account name + type), followed by their repositories (<code>GET /user/installations/{installation_id}/repositories</code>) — read-only list from the <strong>first installation</strong> in v1; a Refresh button re-fetches (falls back to installations when none is loaded).</li>
+<li>The repository list's empty copy follows the connection state: connected-but-empty points at the missing GitHub App installation, not-connected invites the user to connect, and a failed connection points at Retry — an error state never reads as "no repositories found".</li>
+<li><strong>Refresh failures never destroy a valid session.</strong> A missing/expired token (401) triggers one refresh-token retry; if that fails, the vault is cleared and the connection resets to NotConnected with a localized expired-session message and a dedicated <strong>Reconnect to Workspace</strong> CTA so the user can reconnect. Rate limits and transient network failures keep <code>Connected</code> and surface a dismissible banner instead of flipping to <code>Error</code>.</li>
+<li>The authenticated user's <code>login</code> (<code>GET /user</code>) is fetched best-effort on connect and shown as "Signed in as …".</li>
+<li><strong>Disconnect</strong> clears the vault after a confirmation dialog.</li>
+<li>Clone/sync failures render localized messages (git enum names → localized strings), never raw <code>error.toString()</code> leakage.</li>
+<li><strong>Clone</strong> is visible only after a repository is selected. Confirming the dialog clones into <code>projects/&lt;projectName&gt;</code> with <code>--depth=1</code> and stamps <code>lastSync</code> (local date-time formatting); <code>projectName</code> is validated by <code>GitUrlValidator.isValidProjectName</code> (no traversal, no slashes, no leading dot) before any guest call. On failure <code>cloneState</code> becomes <code>Failure</code> and the repository selection is rolled back.</li>
+<li><strong>Refresh status</strong>, <strong>Sync</strong>, commit and push run against the folder actually cloned (<code>projectName</code>), not the repository name: the clone dialog lets the user rename the folder, and using the repository name afterwards silently targeted a different (usually missing) directory.</li>
+<li><strong>Refresh status</strong> and <strong>Sync</strong> buttons run <code>git status</code> and <code>git fetch --prune</code> + <code>git pull --ff-only --quiet</code> for the selected project; failures are recorded as a human-readable <code>lastError</code>.</li>
+</ul>
+<h2 id="fail-closed-guarantees-2026-11-14">Fail-closed guarantees (2026-11-14)</h2>
+<ul>
+<li>No client ID is checked in (<code>GitHubAppConfig.clientId</code> reads the generated <code>WorkspaceBuildConfig.clientId</code>, which is <code>null</code> unless the build supplies one). Until a build-time client ID is supplied, <code>connect()</code> returns <code>MissingClientId</code> before any network I/O and a <code>Connected</code> state cannot be entered.</li>
+<li>Device-token polling submits the OAuth <code>device_code</code> (never the user-facing <code>user_code</code>), so GitHub cannot answer <code>incorrect_device_code</code> forever; the <code>user_code</code> is display-only.</li>
+<li>Vault writes are verified after <code>store()</code> — a throwing or silently no-op vault surfaces <code>Error("token could not be saved")</code>, never a fake <code>Connected</code>.</li>
+<li><code>GitUrlValidator.isValidGitHubUrl</code> is https-only with <code>[A-Za-z0-9._-]</code> path segments (this is what keeps shell metacharacters off the Android <code>/bin/sh</code> clone path, which also quotes the URL).</li>
+<li>The desktop credential broker emits credentials only when git requests host <code>github.com</code>; any other host (repo <code>insteadOf</code> redirects, proxies) gets silence.</li>
+<li>A token that exists in the vault is the source of truth for "refresh can run" — recoverable refresh failures (rate limit, transient network) keep <code>Connected</code> with a dismissible banner; a 401 retries once with the stored refresh token, and if refresh fails the vault is cleared and the connection returns to <code>NotConnected</code> with a reconnect prompt.</li>
+</ul>
+<h2 id="platform-support">Platform support</h2>
+<table>
+<thead>
+<tr>
+<th>Platform</th>
+<th>Token vault</th>
+<th>Git CLI</th>
+<th>Clone/sync</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Android</td>
+<td>EncryptedSharedPreferences (<code>dorai_workspace_vault_v1</code>, dedicated file)</td>
+<td>Guest/proot Debian one-shot executors via <code>WorkspaceEnvironmentManager</code></td>
+<td><strong>Working</strong></td>
+<td>Clone/status/log/fetch/pull executed inside the guest for <code>/root/projects/&lt;project&gt;</code></td>
+</tr>
+<tr>
+<td>Desktop (Windows/macOS/Linux)</td>
+<td>Dedicated AES-256-GCM file under <code>~/.dorai</code> (<code>workspace-vault.aes</code> + owner-only <code>workspace-vault.key</code>)</td>
+<td><code>DesktopGitCommandRunner</code> + <code>GitExecutableLocator</code> + credential broker</td>
+<td><strong>Working</strong></td>
+<td>Clone/status/log/fetch/pull executed on host Git CLI via <code>DesktopWorkspaceController</code></td>
+</tr>
+<tr>
+<td>iOS</td>
+<td>Keychain (<code>com.dorai.ai.github.vault</code>, <code>KeychainSettings</code>)</td>
+<td>none</td>
+<td>Not supported</td>
+<td>Section shows the "not supported" notice</td>
+</tr>
+<tr>
+<td>Web (WasmJs)</td>
+<td>no-op vault</td>
+<td>none</td>
+<td>Not supported</td>
+<td>Section shows the "not supported" notice</td>
+</tr>
+</tbody>
+</table>
+<h2 id="security-model">Security model</h2>
+<ul>
+<li><strong>Tokens never leave the device and never reach tools, logs, crash reports, tool arguments or the agent timeline.</strong> All GitHub API calls send <code>Authorization: Bearer &lt;token&gt;</code> only; the global Ktor request logger (<code>HttpLogSanitizer</code>) redacts the <code>Authorization</code> header before any log output, and the redaction tests pin GitHub token literals (<code>ghp_</code>, <code>ghu_</code>, <code>ghs_</code>, <code>github_pat_</code>).</li>
+<li><strong>Vaults are dedicated files</strong>: Android <code>dorai_workspace_vault_v1</code> (never shares keys with provider prefs), desktop <code>workspace-vault.aes</code>/<code>workspace-vault.key</code> with owner-only permissions.</li>
+<li><strong>Git credential broker</strong>: network git operations use an ephemeral helper (owner-only temp dir, deleted after each command) which answers the username/password challenge from a sidecar token file — the token never appears in argv, env or shell echo. The helper parses git's stdin and emits credentials only when the requested host is exactly <code>github.com</code>; for any other host it exits silently, so repo <code>insteadOf</code>/proxy redirects cannot siphon the token. Both the desktop and Android helper scripts enforce the host check, and each <code>release()</code> deletes only the files created by its own call (concurrent git commands have separate helper/token pairs). Desktop git runs through <code>GitCommandRunner</code>/<code>GitCredentialBroker</code> for clone/fetch/pull/push. The Android guest has no guest-visible helper today (host <code>cacheDir</code> is not mounted into proot), so anonymous reads work for public repositories but <strong>authenticated git operations on Android are not wired</strong> (e.g. push, private-repo clone) — Phase 0 + guest credential plumbing must land first.</li>
+<li><strong>Fail-closed policy</strong>: <code>GitCommandPolicy</code> allows only read-only subcommands and rejects dangerous flags (<code>--force</code>, <code>--hard</code>, <code>--delete</code>, <code>--prune</code>, <code>--mirror</code>, <code>--no-ff</code>, plus destructive/linkable aliases) everywhere, with exact <code>-C</code>-prefix handling and abbreviated-long-option rejection. <code>WorkspaceEnvironmentManager</code> additionally validates project names and relative paths on every git call.</li>
+<li><strong>Write operations are gated twice</strong>: <code>WorkspaceIntegrationState.writeOperationsEnabled</code> defaults to <code>false</code> and is flipped only by an explicit maintainer opt-in; the tool constraints remain (<code>git push</code> accepts only <code>git push origin HEAD</code> with no force/mirror/set-upstream, <code>git commit</code> requires exactly <code>-m &lt;msg&gt;</code> with a 1..200-char single-line message, and <code>git add</code> requires explicit relative paths (never <code>.</code> or <code>:/</code>)). The historical "OTHER/ASK-ALWAYS, scoped to the repository fullName" approval classification was retired 2026-11-13 when approvals became MCP-only — if that changes again, expect GitHub write tools to prompt like any MCP tool. No UI exposes the write actions yet.</li>
+<li><code>HttpLogSanitizer</code> does not change behavior for non-GitHub traffic.</li>
+</ul>
+<h2 id="known-limitations">Known limitations</h2>
+<ul>
+<li>The device-flow screen waits indefinitely while the token is pending — there is no countdown/UX for expiry beyond the terminal <code>expired_token</code> error state.</li>
+<li>iOS and Web platforms have no Git CLI runner implementations (the Workspace integration is disabled on these targets).</li>
+<li><code>Pull requests: Read-only</code> keeps PR creation disabled until <code>writeOperationsEnabled</code> and the App is re-registered with <code>Pull requests: Write</code>.</li>
+<li>Repositories are merged across all connected installations in v1; there is no installation-picker UI yet (repository selection is by full name).</li>
+<li>Foreground refresh only; no background polling in v1 — the device-flow wait is cancelled when the tab leaves composition.</li>
+</ul>
+<h2 id="key-files">Key Files</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>composeApp/build.gradle.kts</code></td>
+<td>Generates <code>GitHubBuildConfig.kt</code> with the build-time client id (Gradle property <code>dorai.github.clientId</code> or <code>DORAI_GITHUB_CLIENT_ID</code> env; <code>null</code> when absent)</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/kotlin/com/dorai/ai/DeepLinks.kt</code></td>
+<td>The <code>dorai://</code> scheme constants (OAuth and source-repo hand-off links) — the source of truth for the manifest filters</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/kotlin/com/dorai/ai/source/GitHubAppConfig.kt</code></td>
+<td>Client id (from the generated constant), API version, app-name constants; no secrets</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/kotlin/com/dorai/ai/source/GitHubDeviceFlow.kt</code></td>
+<td>RFC 8628 Device Flow state machine (request code, poll, refresh)</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/kotlin/com/dorai/ai/source/WorkspaceApiClient.kt</code></td>
+<td>REST wrapper: installations, repositories, user (read-only) + <code>createPullRequest</code> (write-gated)</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/kotlin/com/dorai/ai/source/WorkspaceApiResult.kt</code></td>
+<td>Sealed outcome types (Success / Unauthorized / NotFound / Forbidden / RateLimited / Failed)</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/kotlin/com/dorai/ai/source/GitHubTokenVault.kt</code></td>
+<td><code>expect</code> vault interface + <code>createGitHubTokenVault()</code></td>
+</tr>
+<tr>
+<td><code>composeApp/src/androidMain/kotlin/com/dorai/ai/source/GitHubTokenVault.android.kt</code></td>
+<td>EncryptedSharedPreferences vault (<code>dorai_workspace_vault_v1</code>)</td>
+</tr>
+<tr>
+<td><code>composeApp/src/desktopMain/kotlin/com/dorai/ai/source/GitHubTokenVault.desktop.kt</code></td>
+<td>AES-256-GCM file vault (<code>~/.dorai/workspace-vault.aes</code>)</td>
+</tr>
+<tr>
+<td><code>composeApp/src/iosMain/kotlin/com/dorai/ai/source/GitHubTokenVault.ios.kt</code></td>
+<td>Keychain vault</td>
+</tr>
+<tr>
+<td><code>composeApp/src/wasmJsMain/kotlin/com/dorai/ai/source/GitHubTokenVault.wasmJs.kt</code></td>
+<td>No-op vault</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/kotlin/com/dorai/ai/source/WorkspaceIntegrationViewModel.kt</code></td>
+<td>Connect/cancel/disconnect Device Flow (userCode + verificationUri in VM state), installation + automatic repository loading, select-and-clone, sync, write-gated commit/push/PR</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/kotlin/com/dorai/ai/source/WorkspaceIntegrationState.kt</code></td>
+<td>UI/domain state incl. <code>CloneState</code>, <code>writeOperationsEnabled</code>, <code>userCode</code>/<code>verificationUri</code> (waiting-state display only)</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/kotlin/com/dorai/ai/ui/settings/WorkspaceSection.kt</code></td>
+<td>Settings → Workspace screen (Android/desktop gate, clone/sync UI, confirmation dialog)</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/kotlin/com/dorai/ai/source/GitCommandPolicy.kt</code></td>
+<td>Read-only allowlist + flag deny-list + exact write shapes (gated by <code>writeEnabled</code>)</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/kotlin/com/dorai/ai/source/GitUrlValidator.kt</code></td>
+<td><code>github.com</code> URL validation (https-only, shell-safe segment charset), project-name rules, safe relative paths</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/kotlin/com/dorai/ai/source/GitCredentialBroker.kt</code></td>
+<td>Ephemeral owner-only credential helper; token never in argv/logs</td>
+</tr>
+<tr>
+<td><code>composeApp/src/desktopMain/kotlin/com/dorai/ai/source/GitCommandRunner.desktop.kt</code></td>
+<td>Desktop git runner (ProcessBuilder, policy-checked, broker for network commands)</td>
+</tr>
+<tr>
+<td><code>composeApp/src/desktopMain/kotlin/com/dorai/ai/workspace/DesktopWorkspaceController.kt</code></td>
+<td>Desktop <code>WorkspaceController</code> implementation bridging host Git CLI runner to UI</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/kotlin/com/dorai/ai/workspace/WorkspaceController.kt</code></td>
+<td>Interface: clone/status/log/fetch/pull-ff-only + write methods; <code>NoOpWorkspaceController</code> default</td>
+</tr>
+<tr>
+<td><code>composeApp/src/androidMain/kotlin/com/dorai/ai/workspace/runtime/WorkspaceEnvironmentManager.kt</code></td>
+<td>Guest one-shot proot git executors, path validation</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonTest/kotlin/com/dorai/ai/source/WorkspaceIntegrationViewModelTest.kt</code></td>
+<td>Connect/clone/sync/write-gate tests with fakes</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonTest/kotlin/com/dorai/ai/source/GitCommandPolicyTest.kt</code></td>
+<td>Read-only + gated write policy pins</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonTest/kotlin/com/dorai/ai/tools/GitHubToolPermissionsTest.kt</code></td>
+<td>Tool classification / scope / approval-flow tests</td>
+</tr>
+</tbody>
+</table>
+<h2 id="tests">Tests</h2>
+<p>Run: <code>./gradlew :composeApp:desktopTest</code> (all <code>com.dorai.ai.source.*</code> suites). Screenshot goldens cover the settings shells; see <code>:screenshotTests:verifyPaparazziDebug</code>. Android guest git paths are exercised through the <code>WorkspaceController</code> interface with fakes — no SDK-bound integration test runs them against a live guest in CI yet.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.expand", "search.highlight", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

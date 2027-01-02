@@ -1,0 +1,1230 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for DORAI AI - Open-Source AI Assistant">
+      
+      
+      
+        <link rel="canonical" href="https://habibbrox2.github.io/DoraiAi/docs/plans/settings-ui-ux-redesign-plan/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>DORAI AI Complete Settings UI/UX Redesign Implementation Plan - DORAI AI Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#dorai-ai-complete-settings-uiux-redesign-implementation-plan" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="DORAI AI Documentation" class="md-header__button md-logo" aria-label="DORAI AI Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            DORAI AI Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              DORAI AI Complete Settings UI/UX Redesign Implementation Plan
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="deep-purple" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="DORAI AI Documentation" class="md-nav__button md-logo" aria-label="DORAI AI Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    DORAI AI Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Features
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Features
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/chat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chat & Conversations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/multi-service/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multi-Service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP Servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tasks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/daemon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Daemon
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/encryption/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Encryption
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/on-device-inference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    On-Device Inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/reasoning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reasoning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/sandbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linux Sandbox
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/dorai-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DORAI Build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notifications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/sms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SMS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/appearance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appearance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/settings-export-import/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings Export & Import
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/splinterlands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Splinterlands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../desktop-release-smoketest/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Desktop Release Smoke Test
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#global-constraints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Global Constraints
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#review-focus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Review Focus
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-0-repository-audit-and-checkpoint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 0 — Repository Audit and Checkpoint
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 0 — Repository Audit and Checkpoint">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#inventory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inventory
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#checkpoint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checkpoint
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-1-design-foundation-and-responsive-navigation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 1 — Design Foundation and Responsive Navigation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-2-core-settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 2 — Core Settings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-3-ai-and-communication-settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 3 — AI and Communication Settings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-4-advanced-settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 4 — Advanced Settings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-5-about-updates-storage-and-cleanup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 5 — About, Updates, Storage, and Cleanup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-6-quality-assurance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 6 — Quality Assurance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-7-final-review-and-delivery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 7 ??" Final Review and Delivery
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#slice-1-general-screen-cleanup-2026-12-28-phased-cleanup-continuation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Slice 1 — General screen cleanup (2026-12-28, phased cleanup continuation)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#slice-2-appearance-account-cleanup-2026-12-28" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Slice 2 — Appearance &amp; Account cleanup (2026-12-28)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#acceptance-criteria" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Acceptance Criteria
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="dorai-ai-complete-settings-uiux-redesign-implementation-plan">DORAI AI Complete Settings UI/UX Redesign Implementation Plan</h1>
+<p><strong>Goal:</strong> Deliver a consistent, responsive, accessible Settings experience across the existing Android, Desktop, iOS, and Wasm targets without changing runtime behavior, authentication architecture, or the existing DORAI theme engine.</p>
+<p><strong>Architecture:</strong> Keep <code>DoraiSettingsScreen</code> as the feature entry point and keep state in <code>SettingsViewModel</code>, <code>SettingsActions</code>, <code>AppSettings</code>, <code>DataRepository</code>, and the existing theme repositories. Consolidate shared visual behavior in the existing Settings V2 primitives and add only focused navigation/state helpers where a regression cannot be proven through a composable screenshot. Prototype HTML remains a visual reference, not a second runtime implementation.</p>
+<p><strong>Tech Stack:</strong> Kotlin Multiplatform, Compose Multiplatform, Material 3, Koin, Paparazzi screenshots, Kotlin common/desktop/Android tests, existing <code>DoraiThemeEngine</code> and <code>ThemePresets</code>.</p>
+<p><strong>Spec:</strong> Product request in the task conversation; visual reference: <code>docs/design/settings-prototype/</code>.</p>
+<h2 id="global-constraints">Global Constraints</h2>
+<ul>
+<li>Preserve the existing <code>DoraiThemeEngine</code>, <code>ThemeSettingsRepository</code>, and all 13 <code>ThemePresets</code>.</li>
+<li>Keep shared UI in <code>composeApp/src/commonMain</code>; do not leak platform APIs into common code.</li>
+<li>Preserve authentication, provider credentials, local-only storage, encrypted cloud sync, voice, workspace, MCP, updater, and seven-day runtime retention behavior.</li>
+<li>Use semantic theme tokens; do not hardcode the required navy/cyan/violet palette in individual screens.</li>
+<li>Every interactive control must update real state or be explicitly disabled with an explanation; no decorative fake settings.</li>
+<li>Do not expose secrets in UI, logs, screenshots, or exported diagnostics.</li>
+<li>Preserve Bengali resources, typography, placeholders, and accessibility semantics.</li>
+<li>Do not edit <code>main</code> directly for implementation; work on <code>feat/settings-complete-redesign</code> and integrate through PR.</li>
+</ul>
+<h2 id="review-focus">Review Focus</h2>
+<ul>
+<li>Compact Android back from a category must return to the Settings category landing page before leaving Settings; covered by navigation state tests and manual Android verification.</li>
+<li>Category switching must preserve the selected category, reset the correct scroll position, and never jump to another app destination; covered by responsive/navigation tests and screenshots.</li>
+<li>Theme, sync, provider, permission, and destructive controls must reflect persisted state after recomposition/restart; covered by ViewModel/AppSettings tests and interaction tests.</li>
+<li>Tablet/desktop panes must remain usable at narrow medium widths and with Bengali/large text; covered by compact/tablet Paparazzi variants.</li>
+<li>Loading, empty, error, signed-out, and signed-in states must remain truthful; covered by state fixtures and screenshot variants.</li>
+</ul>
+<h2 id="phase-0-repository-audit-and-checkpoint">Phase 0 — Repository Audit and Checkpoint</h2>
+<h3 id="inventory">Inventory</h3>
+<ul>
+<li>Navigation entry point: <code>composeApp/src/commonMain/kotlin/com/dorai/ai/App.kt</code> and <code>ui/adaptive/DoraiAppShell.kt</code>; Settings is a top-level destination with an in-memory category selection.</li>
+<li>Settings entry/content: <code>ui/settings/DoraiSettingsScreen.kt</code>; responsive helpers: <code>SettingsDetailShell.kt</code>, <code>SettingsDetailPane.kt</code>, <code>SettingsV2Components.kt</code>, <code>SettingsDesignTokens.kt</code>.</li>
+<li>Functional categories: General (<code>GeneralSettings.kt</code>), Appearance/theme (<code>DoraiSettingsScreen.kt</code> plus <code>theme/ui</code>), Agent (<code>AgentSettings.kt</code>), Providers/models (<code>ServicesSettings.kt</code>, <code>ModelSelectionSheet.kt</code>), Tools/Skills (<code>ToolsSettings.kt</code>, <code>SkillsSection.kt</code>), MCP/Integrations (<code>McpSection.kt</code>, <code>IntegrationsSettings.kt</code>, <code>ConnectorLibraryComponents.kt</code>), Workspace/GitHub (<code>WorkspaceSection.kt</code>), Account/Data (<code>DoraiCloudSection.kt</code>, <code>CloudVaultSection.kt</code>, <code>ExportImportSection.kt</code>).</li>
+<li>Nested settings surfaces: confirmation dialogs, modal sheets, model selection, MCP add/auth flows, terminal/sandbox sheets, export/import picker, voice model download controls, Firebase alerts, heartbeat/email/SMS, and updater content.</li>
+<li>State/data: <code>SettingsViewModel</code>, <code>SettingsUiState</code>, <code>SettingsActions</code>, <code>AppSettings</code>, <code>DataRepository</code>/<code>RemoteDataRepository</code>, <code>ThemeViewModel</code>/<code>ThemeSettingsRepository</code>, <code>DoraiCloudClient</code>, <code>DoraiAutoSyncService</code>, <code>SandboxViewModel</code>, and platform permission/controllers.</li>
+<li>Existing QA: common settings unit tests, <code>SettingsA11yTest</code>, responsive/header tests, ViewModel tests, <code>AppNavigationScreenshotTest</code>, and <code>DoraiUiV2ScreenshotTest</code> compact/tablet Bengali and theme fixtures.</li>
+<li>Visual reference: <code>docs/design/settings-prototype/index.html</code>, <code>settings.css</code>, <code>settings.js</code>; its responsive rail, mobile category strip, detail header, cards, metrics, status badges, and modal/toast behavior are the target language.</li>
+</ul>
+<h3 id="checkpoint">Checkpoint</h3>
+<ul>
+<li>[x] Compact category back handling and prototype-style horizontal category strip implemented in <code>DoraiSettingsScreen.kt</code>.</li>
+<li>[x] Commit the checkpoint after formatting and compile verification (<code>7e6d833c9</code>).</li>
+</ul>
+<h2 id="phase-1-design-foundation-and-responsive-navigation">Phase 1 — Design Foundation and Responsive Navigation</h2>
+<p><strong>Files:</strong> <code>SettingsDesignTokens.kt</code>, <code>SettingsV2Components.kt</code>, <code>SettingsRows.kt</code>, <code>SettingsStatusBanner.kt</code>, <code>DoraiSettingsScreen.kt</code>, <code>DoraiAppShell.kt</code>, theme token files only where a missing semantic token is proven.</p>
+<ul>
+<li>[ ] Align shared card, header, rail, chip, badge, toggle, action, loading, empty, error, and confirmation components with the navy/cyan/violet token contract while preserving light/system/custom themes.</li>
+<li>[x] Complete compact category strip and back-stack behavior; Android system back now returns from a category to the Settings landing page before app-level navigation.</li>
+<li>[x] Wire the medium/tablet detail shell's category callback so selecting another category updates the active category instead of silently doing nothing.</li>
+<li>[x] Preserve category detail scroll state across resize/rotation while resetting it when the selected category changes.</li>
+<li>[ ] Ensure medium/tablet detail panes use a stable width, readable max content width, and independent scroll state; remove dead duplicate shell paths only after reference search confirms no callers.</li>
+<li>[ ] Add keyboard/focus/hover semantics for desktop and minimum 48dp targets for every action.</li>
+<li>[ ] Add/extend common tests for category order, back transitions, selected state, and responsive width rules.</li>
+<li>[ ] Run <code>spotlessCheck</code>, <code>:composeApp:compileKotlinDesktop</code>, targeted common/desktop tests, and Paparazzi verification.</li>
+</ul>
+<h2 id="phase-2-core-settings">Phase 2 — Core Settings</h2>
+<p><strong>Files:</strong> <code>DoraiSettingsScreen.kt</code>, <code>GeneralSettings.kt</code>, <code>DoraiCloudSection.kt</code>, <code>ExportImportSection.kt</code>, <code>CloudVaultSection.kt</code>, related resources and screenshot fixtures.</p>
+<ul>
+<li>[~] Audit/polish Settings Home: hero and category cards remain the shared entry point; further prototype-hierarchy polish is still needed.</li>
+<li>[~] Account &amp; Data: existing DoraiCloudSection already covers signed-out sign-in/registration, signed-in profile, sign-out, encrypted sync passphrase, conflict/status, usage, export/import, and destructive clear-chats confirmation. Added account security notice and verified local-only toggle wiring; full state-matrix screenshots and retry/conflict UX polish still needed.</li>
+<li>[x] Appearance: Settings Appearance category now uses <code>DoraiAppearanceSettings</code> (ThemeViewModel) with Match Device, Flat/3D surface style, preset grid, custom theme create/delete, and preserved theme engine/presets.</li>
+<li>[~] General/privacy: added privacy notice card; General still needs closer prototype alignment and dedicated privacy/security row audit.</li>
+<li>[ ] Add logged-out/logged-in/loading/error/large-text screenshots for compact, tablet, and desktop-appropriate fixtures.</li>
+</ul>
+<h2 id="phase-3-ai-and-communication-settings">Phase 3 — AI and Communication Settings</h2>
+<p><strong>Files:</strong> <code>ServicesSettings.kt</code>, <code>ModelSelectionSheet.kt</code>, <code>AgentSettings.kt</code>, <code>VoiceSettings.kt</code>, <code>HeartbeatSection.kt</code>, <code>FirebaseAlertsSection.kt</code>, relevant resources/tests.</p>
+<ul>
+<li>[x] Audit: Providers, Agent, Chat/Memory, Voice, Notifications, Heartbeat, Email, SMS sections are wired to <code>SettingsUiState</code>/<code>SettingsActions</code>; no obvious fake toggles found in core sections.</li>
+<li>[x] Added explicit empty states for Agent Memories and Scheduled Tasks (<code>SettingsEmptyState</code> + EN/BN strings) so enabled sections are actionable/readable when empty.</li>
+<li>[x] Providers/Models: added explicit "Connection &amp; credentials" and "Model &amp; fallback" grouping labels in provider settings (Service/OpenAI-compatible cards) with EN/BN resources; preserved existing status/model/fallback/local-model actions.</li>
+<li>[x] Voice/runtime retention/Bengali controls preserved by existing implementation. Added voice state-matrix screenshots: <code>settings_general_voice_empty_compact_ogshine</code>, <code>settings_general_voice_downloading_compact_ogshine</code>, <code>settings_general_voice_failed_compact_ogshine</code> (recorded + verified).</li>
+<li>[x] Added provider state-matrix screenshots: <code>settings_providers_empty_compact_ogshine</code>, <code>settings_providers_error_compact_ogshine</code> (recorded + verified).</li>
+<li>[x] Validation: <code>spotlessCheck</code>, targeted screenshot record/verify for new provider+voice state tests BUILD SUCCESSFUL.</li>
+</ul>
+<h2 id="phase-4-advanced-settings">Phase 4 — Advanced Settings</h2>
+<p><strong>Files:</strong> <code>ToolsSettings.kt</code>, <code>SkillsSection.kt</code>, <code>McpSection.kt</code>, <code>IntegrationsSettings.kt</code>, <code>ConnectorLibraryComponents.kt</code>, <code>WorkspaceSection.kt</code>, <code>SandboxSettings.kt</code>, <code>TerminalSheet.kt</code>.</p>
+<ul>
+<li>[x] Audit: Tools/Skills/MCP/Workspace use real ViewModel actions. Destructive/permission flows confirmed: Workspace has clone + disconnect confirmations; Sandbox has uninstall confirmation; Export/Import has confirmation dialogs; MCP/Skills/Tools use shared settings states and existing confirmation/action flows.</li>
+<li>[x] Small layout/consistency tightening: <code>WorkspaceSection</code> repository loading uses shared <code>SettingsLoadingState</code>; <code>SkillsSection</code> browse-loading rows use shared <code>SettingsLoadingState</code>.</li>
+<li>[x] <code>ToolsSettings.kt</code>: spacing/grouping polish (DoraiSpacing tokens, title-description spacing, filter/list spacing); affected tool screenshots re-recorded and verified.</li>
+<li>[x] <code>SkillsSection.kt</code>: spacing/grouping polish (DoraiSpacing tokens for section/item gaps; consistent loading state).</li>
+<li>[x] <code>McpSection.kt</code>: spacing/grouping polish (DoraiSpacing tokens for section/list gaps); <code>settings_mcp_tablet_ogshine</code> re-recorded and verified.</li>
+<li>[x] <code>IntegrationsSettings.kt</code> (GitHub/request-integration card): spacing polish with DoraiSpacing tokens.</li>
+<li>[x] <code>SandboxSettings.kt</code>: status/migration/action spacing consistency (DoraiSpacing tokens).</li>
+<li>[x] <code>TerminalSheet.kt</code>: output padding/spacing consistency (DoraiSpacing tokens).</li>
+<li>[~] No large prototype redesign committed; no new dedicated advanced state-matrix screenshots added.</li>
+<li>[x] Validation: <code>:composeApp:compileKotlinDesktop</code> PASS; <code>DoraiUiV2ScreenshotTest.settings_*</code> verified (1 intentional MCP diff recorded+reverified); <code>spotlessCheck</code> required before push.</li>
+</ul>
+<h2 id="phase-5-about-updates-storage-and-cleanup">Phase 5 — About, Updates, Storage, and Cleanup</h2>
+<p><strong>Files:</strong> updater/settings entry points discovered in audit, <code>DoraiSettingsScreen.kt</code>, <code>SettingsViewModel.kt</code>, docs/resources.</p>
+<ul>
+<li>[x] About/version/security notice present in Account; updater content already wired through <code>androidUpdateContent</code>; export/import/destructive confirmations remain intact.</li>
+<li>[x] Removed unused legacy settings content composables (<code>AppearanceSettingsContent</code>, <code>AgentSettingsContent</code>, <code>AccountSettingsContent</code>) after grep confirmed no callers. No further safe deletions identified in this pass.</li>
+<li>[~] Responsive/theme validation covered by existing/targeted settings Paparazzi and desktop tests; no new broad screenshot matrix added.</li>
+<li>[x] Updated <code>CHANGELOG.md</code> with user-facing settings polish notes. Feature docs reviewed; no additional behavior doc change required for this pass.</li>
+<li>[x] Validation: <code>git diff --check</code> clean; spotlessCheck/build/tests/Paparazzi evidence from Phases 2-3 remains green for code; no new Kotlin code changes in Phase 5.</li>
+</ul>
+<h2 id="phase-6-quality-assurance">Phase 6 — Quality Assurance</h2>
+<ul>
+<li>[x] <code>git diff --check</code> clean at validation points. <code>spotlessCheck</code> BUILD SUCCESSFUL before pushes.</li>
+<li>[x] <code>:composeApp:compileKotlinDesktop</code> BUILD SUCCESSFUL. Targeted desktop tests BUILD SUCCESSFUL. Broader <code>:composeApp:desktopTest</code> initially had 2 failures: <code>LocaleCoverageBaselineTest</code> (baseline needed update for 4 new EN/BN keys) fixed by updating <code>scripts/locale-coverage-baseline.json</code>; <code>ProcessManagerTest.backgroundProcessTimesOut</code> passed on isolated rerun (flaky/timing, unrelated to settings changes).</li>
+<li>[x] <code>:androidApp:assembleFossDebug</code> BUILD SUCCESSFUL.</li>
+<li>[x] Targeted Paparazzi settings verification passed after recording intentional settings diffs.</li>
+<li>[x] <code>scripts/verify-agent-scope.ps1</code> passed with allowed paths covering changed settings/docs/screenshot/CHANGELOG areas.</li>
+<li>[~] <code>scripts/validate-changes.ps1 -Profile Feature -WhatIf</code> inspected; full Feature profile not run end-to-end due time/cost, but key commands (locale validation signal, compile/tests/screenshot checks) were run manually.</li>
+<li>[ ] Manual device verification (Android/Desktop) not performed in this environment.</li>
+</ul>
+<h2 id="phase-7-final-review-and-delivery">Phase 7 ??" Final Review and Delivery</h2>
+<ul>
+<li>[x] Phase 2-5 implemented/pushed on <code>feat/settings-complete-redesign</code>; Phase 4 targeted polish pass completed across Tools/Skills/MCP/GitHub/Sandbox/Terminal (small spacing/grouping consistency, no risky redesign).</li>
+<li>[x] Settings categories verified by code audit: General, Appearance, Account, Agent, Providers, Notifications, Tools, MCP, Skills, GitHub, Sandbox, Workspace, Terminal. Compact back returns to categories (<code>PlatformBackHandler</code> when compact + category selected). Category/detail state preserved by existing state hoisting.</li>
+<li>[x] Code-quality/security regression review run (read-only security-reviewer subagent + manual check). Finding fixed: removed misleading/non-functional fallback MCP add modal and fake "Connected/Test" fallback card in DoraiSettingsScreen.kt (preview/fallback path only). Real MCP flow remains McpServersSection with existing validation/actions. No real secrets exposed; screenshot fixture uses fake sk-test.</li>
+<li>[~] CI monitored by polling: latest visible green run 47343587541 (SHA 9359e6925, PR #264). New runs for latest pushed SHAs were not visible during polling; PR/Actions page should be checked for final status.</li>
+</ul>
+<h2 id="slice-1-general-screen-cleanup-2026-12-28-phased-cleanup-continuation">Slice 1 — General screen cleanup (2026-12-28, phased cleanup continuation)</h2>
+<p>Branch <code>fix/settings-cleanup-general</code> (isolated worktree from <code>origin/main</code>; designated <code>feat/settings-complete-redesign</code> no longer exists — its work is in main). No commit/push without user approval.</p>
+<ul>
+<li>[x] <strong>bn Paparazzi locale fix (P1 from audit):</strong> <code>DoraiUiV2ScreenshotTest.snap()</code> gained a <code>locale</code> parameter (device config locale + default <code>Locale</code>, restored in <code>finally</code>); all 16 <code>*_bn_*</code> tests pass <code>locale = "bn"</code>. RED verified (old English goldens failed), 16 bn goldens re-recorded and visually inspected (Bengali renders, no clipping at 200% font scale), then verify GREEN.</li>
+<li>[x] <strong>Slider semantics:</strong> <code>AppSlider</code> gained an optional <code>contentDescription</code> (default null, existing call sites unchanged); General sliders (TTS speed/pitch/volume, UI scale) pass their localized labels and announce the value as state description. Unused imports removed from <code>GeneralSettings.kt</code> (<code>DoraiSlider</code> plus seven pre-existing unused imports flagged in review: <code>Row</code>, <code>RoundedCornerShape</code>, <code>LaunchedEffect</code>, <code>FontWeight</code>, <code>settings_general_data_storage</code>, <code>settings_tab_data</code>, <code>tts_value_format</code>); legacy <code>DoraiSlider</code> remains in Heartbeat/Services — consolidation deferred to a later slice).</li>
+<li>[x] <strong>Language radio group:</strong> <code>LanguageSwitch</code> uses <code>selectableGroup()</code>; <code>ThemeModeButton</code> uses <code>selectable(selected, Role.RadioButton)</code> instead of <code>clickable</code> + a separate <code>selected</code> semantics node.</li>
+<li>[x] <strong>Category strip reliability:</strong> active-chip auto-scroll effect now keys on <code>viewportWidth</code> and the chip bounds, so it re-runs when measurement arrives instead of silently giving up after one frame.</li>
+<li>[x] <strong>Typography tokens in slice scope:</strong> strip label and Build &amp; Environment card now use <code>DoraiTypography</code> roles (<code>labelMedium</code>/<code>titleSmall</code>/<code>bodySmall</code>) instead of hardcoded <code>fontSize = x.sp</code>; Build card title carries <code>heading()</code> semantics like other section groups.</li>
+<li>[x] <strong>Goldens:</strong> 30 compact Settings PNGs re-recorded (16 bn locale + 14 compact strip typography), diffs inspected (no clipping); tablet/home-ogshine goldens unchanged. <code>spotlessCheck</code>, <code>:composeApp:compileKotlinDesktop</code>, targeted desktop tests (216 tests), and settings Paparazzi verify all BUILD SUCCESSFUL; <code>git diff --check</code> clean.</li>
+<li>[ ] Remaining debt carried forward: hardcoded percent literals in General sliders; TTS state not keyed to external settings changes; <code>DoraiSlider</code> vs <code>AppSlider</code> duality; dual color-token systems (<code>LocalDoraiColors</code> / <code>LocalDesignColorTokens</code>); Phase 1 items (dead duplicate shell paths, keyboard/focus pass) and Phase 2/4 state-matrix screenshots; manual device verification still not performed.</li>
+</ul>
+<h2 id="slice-2-appearance-account-cleanup-2026-12-28">Slice 2 — Appearance &amp; Account cleanup (2026-12-28)</h2>
+<p>Same branch <code>fix/settings-cleanup-general</code>, follow-up commit on top of Slice 1 (PR #342 squash-merged to main; this branch's Slice 1 commit tree is identical to main, so the new PR diff contains only Slice 2).</p>
+<ul>
+<li>[x] <strong>Preset radio semantics:</strong> <code>ThemeSwatchCard</code> now uses <code>selectable(selected, Role.RadioButton)</code> (was <code>clickable</code> + manual <code>selected</code> semantics; <code>contentDescription</code> label kept); preset grids in <code>DoraiAppearanceSettings</code> and <code>AppearanceSettingsFallback</code> are wrapped in <code>selectableGroup()</code>. <code>DoraiThemePresetTile</code> already used <code>selectable</code> — unchanged.</li>
+<li>[x] <strong>Typography tokens:</strong> swatch/tile labels use <code>DoraiTypography.labelMedium</code> (was <code>LocalTextStyle.copy(12.sp/16.sp)</code> / hardcoded <code>12.sp</code>); fallback Appearance title uses <code>titleSmall</code> + <code>heading()</code>; Account profile title/description and version text use <code>titleSmall</code>/<code>bodyMedium</code>/<code>bodySmall</code>. (Nearest-role tokens, not pixel-equivalent — intentional normalization, goldens re-recorded; also removed 3 pre-existing unused imports in touched files per review.)</li>
+<li>[x] <strong>Account audit:</strong> <code>DoraiCloudSection.kt</code> checked — no hardcoded <code>sp</code>, no raw <code>clickable</code>, shared components throughout; no changes needed there.</li>
+<li>[x] <strong>Goldens:</strong> 8 PNGs re-recorded (appearance + account, compact bn/ogshine + tablet), diffs inspected (no clipping); settings Paparazzi verify, targeted desktop tests (124 tests), <code>spotlessCheck</code>, and compile all BUILD SUCCESSFUL.</li>
+<li>[ ] Remaining debt carried forward: hardcoded <code>sp</code> in non-slice regions of <code>DoraiSettingsScreen.kt</code> (home cards, Tools fallback, Agent policy header rows); account state-matrix screenshots (logged-out/loading/error) still missing; manual device verification still not performed.</li>
+</ul>
+<h2 id="acceptance-criteria">Acceptance Criteria</h2>
+<ul>
+<li>Every discovered Settings surface has a consistent DORAI dark-minimal responsive layout and remains usable in light/system/custom themes.</li>
+<li>Compact back returns to Settings categories first; category strip and desktop/tablet navigation never lose state or jump unexpectedly.</li>
+<li>Every visible interactive control is wired to real state or clearly disabled with an accurate explanation.</li>
+<li>Account, local-only, encrypted sync, provider credentials, voice, workspace, MCP, updater, export/import, and destructive flows preserve existing behavior.</li>
+<li>Accessibility semantics, touch targets, keyboard/focus behavior, Bengali rendering, and screenshot regressions are verified.</li>
+<li>The plan and feature documentation reflect the implementation actually shipped.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.expand", "search.highlight", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

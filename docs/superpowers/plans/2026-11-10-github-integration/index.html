@@ -1,0 +1,2160 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for DORAI AI - Open-Source AI Assistant">
+      
+      
+      
+        <link rel="canonical" href="https://habibbrox2.github.io/DoraiAi/docs/superpowers/plans/2026-11-10-github-integration/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>GitHub Integration Implementation Plan - DORAI AI Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#github-integration-implementation-plan" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="DORAI AI Documentation" class="md-header__button md-logo" aria-label="DORAI AI Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            DORAI AI Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              GitHub Integration Implementation Plan
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="deep-purple" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="DORAI AI Documentation" class="md-nav__button md-logo" aria-label="DORAI AI Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    DORAI AI Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Features
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Features
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../features/chat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chat & Conversations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../features/multi-service/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multi-Service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../features/tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../features/mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP Servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../features/tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tasks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../features/daemon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Daemon
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../features/encryption/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Encryption
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../features/on-device-inference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    On-Device Inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../features/reasoning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reasoning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../features/sandbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linux Sandbox
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../features/dorai-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DORAI Build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../features/notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notifications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../features/sms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SMS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../features/appearance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appearance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../features/settings-export-import/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings Export & Import
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../features/splinterlands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Splinterlands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../desktop-release-smoketest/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Desktop Release Smoke Test
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#global-constraints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Global Constraints
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#review-focus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Review Focus
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#file-structure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        File Structure
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="File Structure">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#new-commonmain-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        New commonMain files
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#new-platform-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        New platform files
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#existing-files-to-modify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Existing files to modify
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-0-pre-flight-github-app-registration-owner-only-not-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 0 — Pre-flight: GitHub App Registration (owner only, not code)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-1-auth-core-device-flow-token-vault-log-safety" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 1 — Auth Core: Device Flow + Token Vault + Log Safety
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 1 — Auth Core: Device Flow + Token Vault + Log Safety">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#task-1-githubmodelskt-dtos-and-githubappconfigkt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 1: GitHubModels.kt DTOs and GitHubAppConfig.kt
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-2-githubtokenvault-expectactual" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 2: GitHubTokenVault expect/actual
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-3-githubdeviceflowkt-device-flow-state-machine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 3: GitHubDeviceFlow.kt Device Flow state machine
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-4-githubapiclientkt-rest-wrapper-with-pagination-and-rate-limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 4: GitHubApiClient.kt — REST wrapper with pagination and rate limits
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-5-redact-github-tokens-in-logs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 5: Redact GitHub tokens in logs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-6-harden-processmanager-against-shell-bypass" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 6: Harden ProcessManager against shell bypass
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-2-read-only-repository-discovery-settings-ui" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 2 — Read-only Repository Discovery + Settings UI
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 2 — Read-only Repository Discovery + Settings UI">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#task-7-gitcommandpolicykt-shared-allowlist-and-dangerous-flag-rejection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 7: GitCommandPolicy.kt — shared allowlist and dangerous-flag rejection
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-8-giturlvalidatorkt-hostrepoproject-name-safety" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 8: GitUrlValidator.kt — host/repo/project name safety
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-9-githubintegrationstatekt-and-githubintegrationviewmodelkt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 9: GitHubIntegrationState.kt and GitHubIntegrationViewModel.kt
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-10-compose-settings-section-for-github" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 10: Compose Settings section for GitHub
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-11-manual-smoke-test-connect-against-real-github-app" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 11: Manual smoke test — connect against real GitHub App
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-3-native-git-cli-layer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 3 — Native Git CLI Layer
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 3 — Native Git CLI Layer">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#task-12-android-guest-git-read-commands-and-git-clone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 12: Android guest Git read commands and git clone
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-13-desktop-git-cli-layer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 13: Desktop Git CLI layer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-14-git-credential-broker-token-never-reaches-the-agent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 14: Git credential broker — token never reaches the agent
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-15-github-section-repository-clone-and-sync-ui" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 15: GitHub section — repository clone and sync UI
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-4-write-operations-behind-explicit-approval-future-implementation-off-by-default" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 4 — Write Operations Behind Explicit Approval (future implementation, off by default)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 4 — Write Operations Behind Explicit Approval (future implementation, off by default)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#task-16-write-tool-classification-and-approval-reuse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 16: Write-tool classification and approval reuse
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-17-git-add-git-commit-git-push-with-approval-gate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 17: git add, git commit, git push with approval gate
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-18-pull-request-creation-via-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 18: Pull request creation via API
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-5-polling-release-readiness-docs-qa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 5 — Polling, Release Readiness, Docs, QA
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 5 — Polling, Release Readiness, Docs, QA">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#task-19-foreground-only-refresh-with-etag" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 19: Foreground-only refresh with ETag
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-20-documentation-and-release-notes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 20: Documentation and release notes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-21-end-to-end-qa-checklist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 21: End-to-end QA checklist
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#self-review" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Self-Review
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Self-Review">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#spec-coverage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Spec coverage
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-scan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step scan
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#type-consistency" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Type consistency
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#review-focus-from-spec" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Review Focus (from spec)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#proportion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Proportion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="github-integration-implementation-plan">GitHub Integration Implementation Plan</h1>
+<blockquote>
+<p><strong>For agentic workers:</strong> REQUIRED SUB-SKILL: use <code>superpowers:subagent-driven-development</code> (recommended) or <code>superpowers:executing-plans</code>. Execute one task at a time, keep the checkbox list in this file updated, and do not start Phase 4 (write operations) until Phases 1–3 are merged and verified.</p>
+</blockquote>
+<p><strong>Goal:</strong> DORAI AI-কে <code>habibbrox2/DORAI AI GitHub</code> GitHub App দিয়ে GitHub-এর সাথে local-first integration দেওয়া যাবে — Windows + Android-এ login, selected-repository read-only browsing, native Git CLI দিয়ে clone/status/log/fetch, এবং ভবিষ্যতে explicit approval-gated write operations।</p>
+<p><strong>Architecture:</strong> বিদ্যমান KMP architecture (<code>commonMain</code> + platform source sets) এর ওপর <code>com.dorai.ai.github</code> package বসানো হবে। OpenAI-compatible <code>Requests</code>-এর মতো একটি generic Ktor client-এর ওপর GitHub-specific DTOs, pagination, rate-limit, ETag এবং Device Flow state machine থাকবে। Tokens <code>ToolExecutor</code>/agent tools-এ কখনোই যায় না; platform vault (Android <code>EncryptedSharedPreferences</code>, desktop hardened encrypted file/DPAPI-compatible boundary) token রাখে। Git operation যা হয় native <code>git</code> দিয়ে — Android-এ proot Debian guest-এর existing Workspace runtime, Windows/desktop-এ <code>ProcessBuilder</code> + strict <code>git</code> subcommand allowlist।</p>
+<p><strong>Tech Stack:</strong> Kotlin Multiplatform 2.4.21, Compose Multiplatform 1.12.2, Ktor 3.6.0, kotlinx-serialization 1.11.0, Koin 4.2.2, SQLDelight 2.4.1 (v1-এ কোনো new table দরকার নেই), existing <code>EncryptedSharedPreferences</code> (Android), existing <code>EncryptedFileSettings</code> (desktop), existing proot Workspace (<code>WorkspaceEnvironmentManager.kt</code>), existing Compose Settings UI.</p>
+<p><strong>Spec:</strong> N/A — this plan is derived from the 2026-11-10 read-only audit delivered in-session. No committed GitHub feature spec exists yet. Treat the confirmed product decisions in "Global Constraints" as binding.</p>
+<h2 id="global-constraints">Global Constraints</h2>
+<ul>
+<li>Product: DORAI AI</li>
+<li>GitHub App name: <code>DORAI AI GitHub</code></li>
+<li>GitHub App owner: <code>habibbrox2</code></li>
+<li>Installation scope: any GitHub account or organization</li>
+<li>Authentication: GitHub App <strong>Device Flow</strong>, GitHub App <strong>user authorization</strong></li>
+<li>Deployment: local-first</li>
+<li>Sandbox hosts: <strong>Windows + Android</strong></li>
+<li>Git operations: <strong>native Git CLI</strong> where supported</li>
+<li>GitHub API: GitHub App user authorization</li>
+<li>Custom domain: not available and must not be required</li>
+<li>Webhooks: disabled for initial version</li>
+<li>Cloud backend: not required</li>
+<li>Cloud source-code execution: not permitted</li>
+<li>Default repository permission: <strong>read-only</strong></li>
+<li>Write operations: explicit approval required in a future implementation phase</li>
+<li>No new dependencies without explicit maintainer approval; prefer existing Ktor/serialization/Koin/Settings APIs.</li>
+<li>Never place a GitHub token in tool arguments, tool results, logs, crash reports, <code>settings.aes</code>, guest-visible <code>/root/projects</code>, or the agent's PTY transcript.</li>
+<li>Keep unrelated working-tree changes untouched. Commits are phase-sized.</li>
+<li>No GitHub App registration is part of implementation; the owner must complete the pre-flight checklist first.</li>
+</ul>
+<h2 id="review-focus">Review Focus</h2>
+<ul>
+<li>Token appears in <code>git</code> argv, shell echo, process env dump, <code>ProcessManager.log</code>, <code>ShellCommandTool</code> output, or the agent timeline → pin with <code>GitCredentialBrokerTest</code>, <code>ProcessManagerAllowlistTest</code>, <code>HttpLogSanitizerGithubTest</code>.</li>
+<li><code>ProcessManager.startBackground("cmd /c ...")</code> bypasses the GitHub/Git allowlist → pin with <code>ProcessManagerAllowlistTest.backgroundCommandGoesThroughGitAllowlist</code>.</li>
+<li>User/device flow polling ignores <code>slow_down</code> and <code>expired_token</code>, creating an infinite authorization loop → pin with <code>GitHubDeviceFlowTest.slowDownAddsFiveSecondsAndExpiryStopsPolling</code>.</li>
+<li>Repository clone is attempted for arbitrary hosts or paths (<code>https://evil.com/...</code>, symlink escape from project root) → pin with <code>GitUrlValidatorTest</code>, <code>GitProjectPathValidatorTest</code>.</li>
+<li>Destructive Git flags (<code>reset --hard</code>, <code>clean -fdx</code>, <code>push --force</code>) become reachable through normal tools → pin with <code>GitCommandPolicyTest.rejectsDangerousSubcommandsAndFlags</code>.</li>
+</ul>
+<hr />
+<h2 id="file-structure">File Structure</h2>
+<h3 id="new-commonmain-files">New commonMain files</h3>
+<ul>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/github/GitHubModels.kt</code> — DTOs for User, Installation, Repository, DeviceCode, TokenResponse, PullRequest.</li>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/github/GitHubAppConfig.kt</code> — <code>clientId</code>, API version, app-name constants; no secrets.</li>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/github/GitHubDeviceFlow.kt</code> — RFC 8628 Device Flow state machine.</li>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/github/GitHubTokenVault.kt</code> — expect interface: <code>readAccessToken()</code>, <code>readRefreshToken()</code>, <code>store(accessToken, refreshToken, expiresAt, login, installationIds)</code>, <code>clear()</code>, <code>isConnected()</code>.</li>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/github/GitHubApiClient.kt</code> — GitHub REST wrapper: <code>getAuthenticatedUser</code>, <code>listInstallations</code>, <code>listInstallationRepositories</code>, <code>getRepository</code>, optional <code>createPullRequest</code> behind write flag; ETag caching, Link-header pagination, rate-limit backoff.</li>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/github/GitHubApiResult.kt</code> — sealed result types: <code>Success</code>, <code>Unauthorized</code>, <code>Forbidden</code>, <code>RateLimited</code>, <code>NotFound</code>, <code>Failure</code>.</li>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/github/GitCredentialBroker.kt</code> — creates the host/guest credential material and returns only opaque broker state; never prints or returns the token to callers.</li>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/github/GitUrlValidator.kt</code> — validates <code>https://github.com/{owner}/{repo}(.git)?</code>, project name rules, path containment.</li>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/github/GitCommandPolicy.kt</code> — allowlist of git subcommands and flag rejection.</li>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/github/GitHubIntegrationState.kt</code> — immutable UI/domain state: connection status, selected installation, selected repo, last sync.</li>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/github/GitHubIntegrationViewModel.kt</code> — Koin ViewModel for Settings section.</li>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/ui/settings/GitHubSection.kt</code> — Compose settings section.</li>
+</ul>
+<h3 id="new-platform-files">New platform files</h3>
+<ul>
+<li><code>composeApp/src/androidMain/kotlin/com/dorai/ai/github/GitHubTokenVault.android.kt</code> — <code>EncryptedSharedPreferences</code> file <code>dorai_github_vault_v1</code>, key alias separated from provider API-key prefs.</li>
+<li><code>composeApp/src/desktopMain/kotlin/com/dorai/ai/github/GitHubTokenVault.desktop.kt</code> — initially <code>EncryptedFileSettings</code> variant hardened for this secret (<code>Cipher AES/GCM/NoPadding</code>, <code>restrictToOwner</code>, atomic replace, backup on decrypt failure), marked as the DPAPI boundary to upgrade before release.</li>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/github/GitCommandRunner.kt</code> — expect interface for running git.</li>
+<li><code>composeApp/src/androidMain/kotlin/com/dorai/ai/github/GitCommandRunner.android.kt</code> — delegates to Workspace proot fresh one-shot executor for <code>/root/projects/&lt;project&gt;</code>.</li>
+<li><code>composeApp/src/desktopMain/kotlin/com/dorai/ai/github/GitCommandRunner.desktop.kt</code> — locates <code>git</code> (registry/<code>Program Files/Git</code> + PATH fallback), runs in app-private <code>~/.dorai/projects/&lt;project&gt;</code>, under <code>ProcessBuilder</code> with <code>GitCommandPolicy</code>.</li>
+<li><code>composeApp/src/wasmJsMain/kotlin/com/dorai/ai/github/GitHubTokenVault.wasmJs.kt</code> — no-op/offline unsupported actual.</li>
+<li><code>composeApp/src/wasmJsMain/kotlin/com/dorai/ai/github/GitCommandRunner.wasmJs.kt</code> — no-op actual, UI reports unsupported.</li>
+<li><code>composeApp/src/iosMain/kotlin/com/dorai/ai/github/GitHubTokenVault.ios.kt</code> and <code>GitCommandRunner.ios.kt</code> — Apple Keychain + no-op/native best-effort; GitHub phase is Windows+Android first.</li>
+</ul>
+<h3 id="existing-files-to-modify">Existing files to modify</h3>
+<ul>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/AppModule.kt</code> — register <code>GitHubTokenVault</code>, <code>GitHubApiClient</code>, <code>GitHubIntegrationViewModel</code>, <code>GitCommandPolicy</code> binding.</li>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/Platform.kt</code> — add <code>expect fun createGitHubTokenVault()</code> if direct <code>expect</code> binding is preferred; otherwise keep inside <code>appModule</code> with platform factories.</li>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/network/HttpLogSanitizer.kt</code> — add GitHub token literals (<code>ghp_</code>, <code>ghu_</code>, <code>ghs_</code>, <code>github_pat_</code>) and <code>Authorization: bearer ghs_</code> masking.</li>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/data/ToolPermissionManager.kt</code> — classify <code>github_commit</code>, <code>github_push</code>, <code>github_create_pull_request</code> as OTHER / ASK_ALWAYS by default.</li>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/data/RemoteDataRepository.kt</code> — reuse <code>toolPermissionManager.shouldAskForPermission(...)</code> for the three write tools; do not add bypass paths.</li>
+<li><code>composeApp/src/androidMain/kotlin/com/dorai/ai/workspace/runtime/WorkspaceEnvironmentManager.kt</code> — add <code>gitLog</code>, <code>gitClone</code>, <code>gitFetch</code>, <code>gitPullFfOnly</code> methods for the guest projects root.</li>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/workspace/WorkspaceController.kt</code> — extend interface with read-only GitHub-facing methods; <code>NoOpWorkspaceController</code> returns unsupported.</li>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/ui/settings/DoraiSettingsScreen.kt</code> — add <code>SettingsCategory.GitHub</code>.</li>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/ui/settings/SettingsNavigation.kt</code>, <code>SettingsDetailPane.kt</code>, <code>SettingsUiState.kt</code>, <code>SettingsScreen.kt</code> — route the new category.</li>
+<li><code>composeApp/src/commonMain/composeResources/values/strings.xml</code> and <code>values-bn/strings.xml</code> — English and Bengali strings for the GitHub section.</li>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/ui/adaptive/DoraiDestination.kt</code> or existing Settings shell — only if the section cannot fit within Settings. Prefer fitting within Settings.</li>
+</ul>
+<h3 id="tests">Tests</h3>
+<ul>
+<li><code>composeApp/src/commonTest/kotlin/com/dorai/ai/github/GitHubDeviceFlowTest.kt</code></li>
+<li><code>composeApp/src/commonTest/kotlin/com/dorai/ai/github/GitHubApiClientTest.kt</code></li>
+<li><code>composeApp/src/commonTest/kotlin/com/dorai/ai/github/GitHubTokenVaultTest.kt</code> (with fake in-memory vault)</li>
+<li><code>composeApp/src/commonTest/kotlin/com/dorai/ai/github/GitCommandPolicyTest.kt</code></li>
+<li><code>composeApp/src/commonTest/kotlin/com/dorai/ai/github/GitUrlValidatorTest.kt</code></li>
+<li><code>composeApp/src/commonTest/kotlin/com/dorai/ai/github/GitCredentialBrokerTest.kt</code></li>
+<li><code>composeApp/src/commonTest/kotlin/com/dorai/ai/github/GitHubIntegrationViewModelTest.kt</code></li>
+<li><code>composeApp/src/desktopTest/kotlin/com/dorai/ai/github/ProcessManagerAllowlistTest.kt</code></li>
+<li><code>composeApp/src/commonTest/kotlin/com/dorai/ai/network/HttpLogSanitizerGithubTest.kt</code></li>
+</ul>
+<hr />
+<h2 id="phase-0-pre-flight-github-app-registration-owner-only-not-code">Phase 0 — Pre-flight: GitHub App Registration (owner only, not code)</h2>
+<p>This phase is manual and must happen before any device-flow code can be tested against the real app. Do <strong>not</strong> register it inside this implementation plan; the owner does it at GitHub Settings.</p>
+<ul>
+<li>[ ] <strong>Step 1: Create GitHub App</strong></li>
+<li>App name: <code>DORAI AI GitHub</code></li>
+<li>Owner: <code>habibbrox2</code></li>
+<li>Homepage URL: a valid public URL for the app or a placeholder docs page; no custom domain is required for Device Flow.</li>
+<li>Callback/webhook: <strong>none</strong></li>
+<li>Webhooks: disabled</li>
+<li>Device Flow: enabled</li>
+<li>Installation scope: Any GitHub account or organization</li>
+<li>Repository permissions: <code>Contents: Read-only</code>, <code>Pull requests: Read-only</code>, <code>Metadata: Read-only</code> (implicit). No write permission in v1.</li>
+<li>User permissions: none</li>
+<li>Public installation: enabled if you want users outside your org to install; otherwise restrict to selected organizations.</li>
+<li>Generate <strong>no client secret</strong> for Device Flow; treat <code>client_id</code> as a public identifier.</li>
+<li>[ ] <strong>Step 2: Record <code>client_id</code> locally</strong></li>
+<li>Do not commit it as a task in this plan. Implementation should read it from a local <code>gradle.properties</code> property such as <code>dorai.githubAppClientId</code> or a build-time constant supplied by the maintainer. If the repository already has a public updater <code>client_id</code>, reuse only if it is the same GitHub App; otherwise keep separate.</li>
+<li>[ ] <strong>Step 3: Verify selected-only installation</strong></li>
+<li>In a test org, install the app with "Only select repositories" and confirm the app sees only the chosen repos via <code>GET /user/installations/{installation_id}/repositories</code>.</li>
+<li>[ ] <strong>Step 4: Document the registration result</strong></li>
+<li>Keep the app permissions and installation mode in the feature doc / release notes, not in source comments.</li>
+</ul>
+<p><strong>Gate for Phase 1:</strong> <code>client_id</code> available to the build, read-only permissions confirmed on a private test repository.</p>
+<hr />
+<h2 id="phase-1-auth-core-device-flow-token-vault-log-safety">Phase 1 — Auth Core: Device Flow + Token Vault + Log Safety</h2>
+<h3 id="task-1-githubmodelskt-dtos-and-githubappconfigkt">Task 1: <code>GitHubModels.kt</code> DTOs and <code>GitHubAppConfig.kt</code></h3>
+<p><strong>Files:</strong>
+- Create: <code>composeApp/src/commonMain/kotlin/com/dorai/ai/github/GitHubModels.kt</code>
+- Create: <code>composeApp/src/commonMain/kotlin/com/dorai/ai/github/GitHubAppConfig.kt</code>
+- Test: none (plain DTOs)</p>
+<p><strong>Interfaces:</strong>
+- Consumes: existing <code>Version.appVersion</code> for User-Agent.
+- Produces:
+  - <code>data class DeviceCodeResponse(deviceCode: String, userCode: String, verificationUri: String, expiresIn: Long, interval: Long)</code>
+  - <code>data class GitHubTokenResponse(accessToken: String, expiresIn: Long?, refreshToken: String?, refreshTokenExpiresIn: Long?, tokenType: String, scope: String?)</code>
+  - <code>data class GitHubUser(login: String, id: Long, name: String?, avatarUrl: String?)</code>
+  - <code>data class GitHubInstallation(id: Long, account: GitHubInstallationAccount, repositorySelection: String?, permissions: Map&lt;String, String&gt;?)</code>
+  - <code>data class GitHubInstallationAccount(login: String, id: Long, type: String)</code>
+  - <code>data class GitHubRepository(id: Long, name: String, fullName: String, owner: GitHubRepositoryOwner, private: Boolean, defaultBranch: String, htmlUrl: String)</code>
+  - <code>data class GitHubRepositoryOwner(login: String, id: Long, type: String)</code>
+  - <code>data class GitHubRepoPermissions(contents: String, pullRequests: String)</code></p>
+<ul>
+<li>[ ] <strong>Step 1: Write <code>GitHubModels.kt</code></strong></li>
+<li>Use <code>@Serializable</code>, <code>@SerialName("device_code")</code> etc., matching GitHub REST field names.</li>
+<li>Keep <code>id</code> as <code>Long</code> and token strings opaque (<code>String</code>, no custom type).</li>
+<li>[ ] <strong>Step 2: Write <code>GitHubAppConfig.kt</code></strong></li>
+<li><code>object GitHubAppConfig { const val USER_AGENT_PRODUCT = "DORAI-AI"; const val API_VERSION = "2026-03-10"; val clientId: String? = null /* injected at build time */ }</code></li>
+<li>Do not hard-code a real <code>client_id</code> in this file.</li>
+<li>[ ] <strong>Step 3: Compile-check only</strong></li>
+<li>Run: <code>./gradlew :composeApp:compileKotlinDesktop</code></li>
+<li>Expected: build succeeds. If this reveals unrelated pre-existing errors, stop and report them; do not fix unrelated code in this task.</li>
+</ul>
+<h3 id="task-2-githubtokenvault-expectactual">Task 2: <code>GitHubTokenVault</code> expect/actual</h3>
+<p><strong>Files:</strong>
+- Create: <code>composeApp/src/commonMain/kotlin/com/dorai/ai/github/GitHubTokenVault.kt</code>
+- Create: <code>composeApp/src/androidMain/kotlin/com/dorai/ai/github/GitHubTokenVault.android.kt</code>
+- Create: <code>composeApp/src/desktopMain/kotlin/com/dorai/ai/github/GitHubTokenVault.desktop.kt</code>
+- Create: <code>composeApp/src/iosMain/kotlin/com/dorai/ai/github/GitHubTokenVault.ios.kt</code>
+- Create: <code>composeApp/src/wasmJsMain/kotlin/com/dorai/ai/github/GitHubTokenVault.wasmJs.kt</code>
+- Test: <code>composeApp/src/commonTest/kotlin/com/dorai/ai/github/GitHubTokenVaultTest.kt</code></p>
+<p><strong>Interfaces:</strong>
+- Consumes: <code>android.content.SharedPreferences</code> (Android), <code>EncryptedFileSettings</code> (desktop), Keychain (iOS), no-op (Wasm).
+- Produces:
+  <div class="highlight"><pre><span></span><code><span class="kd">interface</span><span class="w"> </span><span class="nc">GitHubTokenVault</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">fun</span><span class="w"> </span><span class="nf">readAccessToken</span><span class="p">():</span><span class="w"> </span><span class="kt">String?</span>
+<span class="w">    </span><span class="kd">fun</span><span class="w"> </span><span class="nf">readRefreshToken</span><span class="p">():</span><span class="w"> </span><span class="kt">String?</span>
+<span class="w">    </span><span class="kd">fun</span><span class="w"> </span><span class="nf">readLogin</span><span class="p">():</span><span class="w"> </span><span class="kt">String?</span>
+<span class="w">    </span><span class="kd">fun</span><span class="w"> </span><span class="nf">store</span><span class="p">(</span>
+<span class="w">        </span><span class="n">accessToken</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">,</span>
+<span class="w">        </span><span class="n">refreshToken</span><span class="p">:</span><span class="w"> </span><span class="kt">String?</span><span class="p">,</span>
+<span class="w">        </span><span class="n">expiresAtEpochMs</span><span class="p">:</span><span class="w"> </span><span class="kt">Long?</span><span class="p">,</span>
+<span class="w">        </span><span class="n">refreshExpiresAtEpochMs</span><span class="p">:</span><span class="w"> </span><span class="kt">Long?</span><span class="p">,</span>
+<span class="w">        </span><span class="n">login</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">,</span>
+<span class="w">        </span><span class="n">installationIds</span><span class="p">:</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="kt">Long</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="w">    </span><span class="p">)</span>
+<span class="w">    </span><span class="kd">fun</span><span class="w"> </span><span class="nf">clear</span><span class="p">()</span>
+<span class="w">    </span><span class="kd">fun</span><span class="w"> </span><span class="nf">isConnected</span><span class="p">():</span><span class="w"> </span><span class="kt">Boolean</span>
+<span class="p">}</span>
+</code></pre></div>
+- On Android use <code>EncryptedSharedPreferences.create(..., "dorai_github_vault_v1")</code> with the existing <code>MasterKey.AES256_GCM</code> pattern from <code>Platform.android.kt:201-212</code>.
+- On desktop use an <code>EncryptedFileSettings</code> subclass/<code>EncryptedFileSettings</code> instance with <code>settings.aes</code> file name <code>github-vault.aes</code> and <code>github-vault.key</code>; only this class may call <code>readAccessToken()</code>.</p>
+<ul>
+<li>[ ] <strong>Step 1: Write the failing test with an in-memory <code>FakeGitHubTokenVault</code></strong>
+  <div class="highlight"><pre><span></span><code><span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">`stored vault round trips tokens and login`</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">vault</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">InMemoryGitHubTokenVault</span><span class="p">()</span>
+<span class="w">    </span><span class="n">vault</span><span class="p">.</span><span class="na">store</span><span class="p">(</span><span class="s">"access"</span><span class="p">,</span><span class="w"> </span><span class="s">"refresh"</span><span class="p">,</span><span class="w"> </span><span class="m">1</span><span class="n">_000L</span><span class="p">,</span><span class="w"> </span><span class="m">2</span><span class="n">_000L</span><span class="p">,</span><span class="w"> </span><span class="s">"octocat"</span><span class="p">,</span><span class="w"> </span><span class="n">listOf</span><span class="p">(</span><span class="m">1L</span><span class="p">))</span>
+<span class="w">    </span><span class="n">assertEquals</span><span class="p">(</span><span class="s">"access"</span><span class="p">,</span><span class="w"> </span><span class="n">vault</span><span class="p">.</span><span class="na">readAccessToken</span><span class="p">())</span>
+<span class="w">    </span><span class="n">assertEquals</span><span class="p">(</span><span class="s">"refresh"</span><span class="p">,</span><span class="w"> </span><span class="n">vault</span><span class="p">.</span><span class="na">readRefreshToken</span><span class="p">())</span>
+<span class="w">    </span><span class="n">assertEquals</span><span class="p">(</span><span class="s">"octocat"</span><span class="p">,</span><span class="w"> </span><span class="n">vault</span><span class="p">.</span><span class="na">readLogin</span><span class="p">())</span>
+<span class="w">    </span><span class="n">assertTrue</span><span class="p">(</span><span class="n">vault</span><span class="p">.</span><span class="na">isConnected</span><span class="p">())</span>
+<span class="p">}</span>
+
+<span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">`clear removes all token state`</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">vault</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">InMemoryGitHubTokenVault</span><span class="p">()</span>
+<span class="w">    </span><span class="n">vault</span><span class="p">.</span><span class="na">store</span><span class="p">(</span><span class="s">"access"</span><span class="p">,</span><span class="w"> </span><span class="s">"refresh"</span><span class="p">,</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="s">"octocat"</span><span class="p">,</span><span class="w"> </span><span class="n">emptyList</span><span class="p">())</span>
+<span class="w">    </span><span class="n">vault</span><span class="p">.</span><span class="na">clear</span><span class="p">()</span>
+<span class="w">    </span><span class="n">assertNull</span><span class="p">(</span><span class="n">vault</span><span class="p">.</span><span class="na">readAccessToken</span><span class="p">())</span>
+<span class="w">    </span><span class="n">assertNull</span><span class="p">(</span><span class="n">vault</span><span class="p">.</span><span class="na">readRefreshToken</span><span class="p">())</span>
+<span class="w">    </span><span class="n">assertFalse</span><span class="p">(</span><span class="n">vault</span><span class="p">.</span><span class="na">isConnected</span><span class="p">())</span>
+<span class="p">}</span>
+</code></pre></div></li>
+<li>[ ] <strong>Step 2: Run test to verify it fails</strong></li>
+<li>Run: <code>./gradlew :composeApp:desktopTest --tests "com.dorai.ai.github.GitHubTokenVaultTest"</code></li>
+<li>Expected: FAIL (<code>GitHubTokenVault</code> unresolved).</li>
+<li>[ ] <strong>Step 3: Implement <code>GitHubTokenVault</code> expect + in-memory test fake</strong></li>
+<li>Keep the real platform implementations minimal; <code>isConnected()</code> is true only if <code>accessToken != null &amp;&amp; login != null</code>.</li>
+<li>[ ] <strong>Step 4: Implement Android <code>GitHubTokenVault.android.kt</code></strong></li>
+<li>Keys: <code>access_token</code>, <code>refresh_token</code>, <code>access_expires_at</code>, <code>refresh_expires_at</code>, <code>login</code>, <code>installation_ids</code> (JSON array).</li>
+<li>On decrypt failure, delete only <code>dorai_github_vault_v1</code>, not the provider <code>kai_secure_prefs</code> file.</li>
+<li>[ ] <strong>Step 5: Implement desktop <code>GitHubTokenVault.desktop.kt</code></strong></li>
+<li>File: <code>~/.dorai/github-vault.aes</code>; key file <code>~/.dorai/github-vault.key</code>.</li>
+<li>Reuse the <code>EncryptedFileSettings</code> atomic write pattern.</li>
+<li>Add <code>restrictToOwner()</code> calls on both files.</li>
+<li>Mark one comment: <code>// DPAPI migration required before production release — do not ship without OS-bound key.</code></li>
+<li>[ ] <strong>Step 6: Implement iOS and Wasm no-op/Keychain actuals</strong></li>
+<li>iOS: <code>KeychainSettings</code> is not present in the dependency graph; implement with a minimal Security framework-backed <code>expect/actual</code> if approved, otherwise mark <code>unsupported = true</code> and return false everywhere. Do not add a new dependency without approval.</li>
+<li>Wasm: return null/false everywhere; GitHub UI must show "Android and Windows only".</li>
+<li>[ ] <strong>Step 7: Run test</strong></li>
+<li>Run: <code>./gradlew :composeApp:desktopTest --tests "com.dorai.ai.github.GitHubTokenVaultTest"</code></li>
+<li>Expected: PASS.</li>
+</ul>
+<h3 id="task-3-githubdeviceflowkt-device-flow-state-machine">Task 3: <code>GitHubDeviceFlow.kt</code> Device Flow state machine</h3>
+<p><strong>Files:</strong>
+- Create: <code>composeApp/src/commonMain/kotlin/com/dorai/ai/github/GitHubDeviceFlow.kt</code>
+- Test: <code>composeApp/src/commonTest/kotlin/com/dorai/ai/github/GitHubDeviceFlowTest.kt</code></p>
+<p><strong>Interfaces:</strong>
+- Consumes: <code>GitHubModels.DeviceCodeResponse</code>, <code>GitHubTokenResponse</code>, Ktor <code>httpClient</code>, <code>GitHubAppConfig.clientId</code>.
+- Produces:
+  <div class="highlight"><pre><span></span><code><span class="kd">sealed</span><span class="w"> </span><span class="kd">interface</span><span class="w"> </span><span class="nc">GitHubDeviceFlowState</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">data</span><span class="w"> </span><span class="kd">object</span><span class="w"> </span><span class="nc">Idle</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">GitHubDeviceFlowState</span>
+<span class="w">    </span><span class="kd">data</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nc">AwaitingUser</span><span class="p">(</span><span class="kd">val</span><span class="w"> </span><span class="nv">userCode</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">,</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">verificationUri</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">,</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">expiresIn</span><span class="p">:</span><span class="w"> </span><span class="kt">Long</span><span class="p">,</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">interval</span><span class="p">:</span><span class="w"> </span><span class="kt">Long</span><span class="p">)</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">GitHubDeviceFlowState</span>
+<span class="w">    </span><span class="kd">data</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nc">Polling</span><span class="p">(</span><span class="kd">val</span><span class="w"> </span><span class="nv">userCode</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">,</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">interval</span><span class="p">:</span><span class="w"> </span><span class="kt">Long</span><span class="p">)</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">GitHubDeviceFlowState</span>
+<span class="w">    </span><span class="kd">data</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nc">Success</span><span class="p">(</span><span class="kd">val</span><span class="w"> </span><span class="nv">login</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">)</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">GitHubDeviceFlowState</span>
+<span class="w">    </span><span class="kd">data</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nc">Error</span><span class="p">(</span><span class="kd">val</span><span class="w"> </span><span class="nv">error</span><span class="p">:</span><span class="w"> </span><span class="n">GitHubDeviceFlowError</span><span class="p">)</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">GitHubDeviceFlowState</span>
+<span class="p">}</span>
+
+<span class="kd">sealed</span><span class="w"> </span><span class="kd">interface</span><span class="w"> </span><span class="nc">GitHubDeviceFlowError</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">data</span><span class="w"> </span><span class="kd">object</span><span class="w"> </span><span class="nc">AuthorizationPending</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">GitHubDeviceFlowError</span>
+<span class="w">    </span><span class="kd">data</span><span class="w"> </span><span class="kd">object</span><span class="w"> </span><span class="nc">SlowDown</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">GitHubDeviceFlowError</span>
+<span class="w">    </span><span class="kd">data</span><span class="w"> </span><span class="kd">object</span><span class="w"> </span><span class="nc">ExpiredToken</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">GitHubDeviceFlowError</span>
+<span class="w">    </span><span class="kd">data</span><span class="w"> </span><span class="kd">object</span><span class="w"> </span><span class="nc">AccessDenied</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">GitHubDeviceFlowError</span>
+<span class="w">    </span><span class="kd">data</span><span class="w"> </span><span class="kd">object</span><span class="w"> </span><span class="nc">DeviceFlowDisabled</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">GitHubDeviceFlowError</span>
+<span class="w">    </span><span class="kd">data</span><span class="w"> </span><span class="kd">object</span><span class="w"> </span><span class="nc">BadRefreshToken</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">GitHubDeviceFlowError</span>
+<span class="w">    </span><span class="kd">data</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nc">Network</span><span class="p">(</span><span class="kd">val</span><span class="w"> </span><span class="nv">message</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">)</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">GitHubDeviceFlowError</span>
+<span class="w">    </span><span class="kd">data</span><span class="w"> </span><span class="kd">object</span><span class="w"> </span><span class="nc">MissingClientId</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">GitHubDeviceFlowError</span>
+<span class="p">}</span>
+
+<span class="kd">class</span><span class="w"> </span><span class="nc">GitHubDeviceFlow</span><span class="p">(</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">clientId</span><span class="p">:</span><span class="w"> </span><span class="kt">String?</span><span class="p">,</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">httpClient</span><span class="p">:</span><span class="w"> </span><span class="n">HttpClient</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">httpClient</span><span class="p">(),</span>
+<span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">suspend</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">requestDeviceCode</span><span class="p">():</span><span class="w"> </span><span class="n">Result</span><span class="o">&lt;</span><span class="n">GitHubDeviceFlowState</span><span class="p">.</span><span class="na">AwaitingUser</span><span class="o">&gt;</span>
+<span class="w">    </span><span class="kd">suspend</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">pollForToken</span><span class="p">(</span><span class="n">deviceCode</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">,</span><span class="w"> </span><span class="n">intervalSeconds</span><span class="p">:</span><span class="w"> </span><span class="kt">Long</span><span class="p">,</span><span class="w"> </span><span class="n">expiresAtEpochMs</span><span class="p">:</span><span class="w"> </span><span class="kt">Long</span><span class="p">):</span><span class="w"> </span><span class="n">GitHubDeviceFlowState</span>
+<span class="w">    </span><span class="kd">suspend</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">refreshToken</span><span class="p">(</span><span class="n">refreshToken</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">):</span><span class="w"> </span><span class="n">Result</span><span class="o">&lt;</span><span class="n">GitHubTokenResponse</span><span class="o">&gt;</span>
+<span class="p">}</span>
+</code></pre></div>
+- For GitHub App Device Flow, <code>scope</code> parameter is ignored by GitHub; send an empty body to <code>POST /login/device/code</code> and no <code>client_secret</code>.
+- Poll using <code>interval</code> + 5s on <code>slow_down</code>; stop and return <code>ExpiredToken</code> after <code>expires_in</code> seconds.
+- On success, call <code>GET /user</code> to resolve <code>login</code> for the vault.</p>
+<ul>
+<li>[ ] <strong>Step 1: Write failing tests with <code>MockEngine</code></strong>
+  <div class="highlight"><pre><span></span><code><span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">`requestDeviceCode returns awaiting user when device flow succeeds`</span><span class="p">()</span>
+<span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">`pollForToken maps authorization_pending to polling without failing`</span><span class="p">()</span>
+<span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">`pollForToken increases interval by five seconds on slow_down`</span><span class="p">()</span>
+<span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">`pollForToken returns expired token after expires_in elapses`</span><span class="p">()</span>
+<span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">`pollForToken returns access denied when user cancels`</span><span class="p">()</span>
+<span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">`pollForToken throws device_flow_disabled when app setting missing`</span><span class="p">()</span>
+<span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">`refreshToken posts grant_type=refresh_token and returns rotated tokens`</span><span class="p">()</span>
+<span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">`refreshToken maps bad_refresh_token to reauth required`</span><span class="p">()</span>
+</code></pre></div></li>
+<li>[ ] <strong>Step 2: Run test to verify it fails</strong></li>
+<li>Run: <code>./gradlew :composeApp:desktopTest --tests "com.dorai.ai.github.GitHubDeviceFlowTest"</code></li>
+<li>Expected: FAIL (<code>GitHubDeviceFlow</code> unresolved).</li>
+<li>[ ] <strong>Step 3: Implement requestDeviceCode</strong></li>
+<li><code>POST https://github.com/login/device/code</code>, body <code>client_id=&lt;id&gt;</code>, <code>Accept: application/json</code>.</li>
+<li>Reject <code>clientId == null</code> with <code>MissingClientId</code> before making the request.</li>
+<li>[ ] <strong>Step 4: Implement pollForToken</strong></li>
+<li><code>POST https://github.com/login/oauth/access_token</code>, <code>grant_type=urn:ietf:params:oauth:grant-type:device_code</code>, <code>client_id</code>, <code>device_code</code>.</li>
+<li>Handle <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code>, <code>access_denied</code>, <code>device_flow_disabled</code>.</li>
+<li>[ ] <strong>Step 5: Implement refreshToken</strong></li>
+<li><code>POST https://github.com/login/oauth/access_token</code>, <code>grant_type=refresh_token</code>, <code>client_id</code>, <code>refresh_token</code>.</li>
+<li>No <code>client_secret</code> for Device Flow apps.</li>
+<li>[ ] <strong>Step 6: Run test</strong></li>
+<li>Run: <code>./gradlew :composeApp:desktopTest --tests "com.dorai.ai.github.GitHubDeviceFlowTest"</code></li>
+<li>Expected: PASS.</li>
+</ul>
+<h3 id="task-4-githubapiclientkt-rest-wrapper-with-pagination-and-rate-limits">Task 4: <code>GitHubApiClient.kt</code> — REST wrapper with pagination and rate limits</h3>
+<p><strong>Files:</strong>
+- Create: <code>composeApp/src/commonMain/kotlin/com/dorai/ai/github/GitHubApiClient.kt</code>
+- Create: <code>composeApp/src/commonMain/kotlin/com/dorai/ai/github/GitHubApiResult.kt</code>
+- Test: <code>composeApp/src/commonTest/kotlin/com/dorai/ai/github/GitHubApiClientTest.kt</code></p>
+<p><strong>Interfaces:</strong>
+- Consumes: <code>GitHubTokenVault</code>, <code>GitHubModels</code>, Ktor <code>httpClient</code>.
+- Produces:
+  <div class="highlight"><pre><span></span><code><span class="kd">class</span><span class="w"> </span><span class="nc">GitHubApiClient</span><span class="p">(</span><span class="kd">private</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">vault</span><span class="p">:</span><span class="w"> </span><span class="n">GitHubTokenVault</span><span class="p">,</span><span class="w"> </span><span class="kd">private</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">httpClient</span><span class="p">:</span><span class="w"> </span><span class="n">HttpClient</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">httpClient</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">suspend</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">getAuthenticatedUser</span><span class="p">():</span><span class="w"> </span><span class="n">GitHubApiResult</span><span class="o">&lt;</span><span class="n">GitHubUser</span><span class="o">&gt;</span>
+<span class="w">    </span><span class="kd">suspend</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">listInstallations</span><span class="p">():</span><span class="w"> </span><span class="n">GitHubApiResult</span><span class="o">&lt;</span><span class="n">List</span><span class="o">&lt;</span><span class="n">GitHubInstallation</span><span class="o">&gt;&gt;</span>
+<span class="w">    </span><span class="kd">suspend</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">listInstallationRepositories</span><span class="p">(</span><span class="n">installationId</span><span class="p">:</span><span class="w"> </span><span class="kt">Long</span><span class="p">):</span><span class="w"> </span><span class="n">GitHubApiResult</span><span class="o">&lt;</span><span class="n">List</span><span class="o">&lt;</span><span class="n">GitHubRepository</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="c1">// uses GET /user/installations/{installation_id}/repositories</span>
+<span class="w">    </span><span class="kd">suspend</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">getRepository</span><span class="p">(</span><span class="n">owner</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">,</span><span class="w"> </span><span class="n">repo</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">):</span><span class="w"> </span><span class="n">GitHubApiResult</span><span class="o">&lt;</span><span class="n">GitHubRepository</span><span class="o">&gt;</span>
+<span class="p">}</span>
+</code></pre></div>
+- Every request sends <code>Authorization: Bearer &lt;accessToken&gt;</code>, <code>Accept: application/vnd.github+json</code>, <code>X-GitHub-Api-Version: 2026-03-10</code>, <code>User-Agent: DORAI-AI/&lt;version&gt;</code>.
+- Follow <code>Link</code> header pagination (<code>rel="next"</code>) up to 10 pages.
+- On <code>403</code> with <code>X-RateLimit-Remaining: 0</code>, return <code>RateLimited(resetEpochMs)</code>.
+- On any <code>401</code>, clear the vault and return <code>Unauthorized</code>.</p>
+<ul>
+<li>[ ] <strong>Step 1: Write failing tests with <code>MockEngine</code></strong>
+  <div class="highlight"><pre><span></span><code><span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">`listInstallations parses installation accounts and repositories_selection`</span><span class="p">()</span>
+<span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">`listInstallationRepositories follows Link next header across two pages`</span><span class="p">()</span>
+<span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="err">`401 </span><span class="nf">response</span><span class="w"> </span><span class="n">clears</span><span class="w"> </span><span class="n">token</span><span class="w"> </span><span class="n">vault</span><span class="w"> </span><span class="n">and</span><span class="w"> </span><span class="n">returns</span><span class="w"> </span><span class="n">Unauthorized</span><span class="err">`</span><span class="p">()</span>
+<span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="err">`403 </span><span class="nf">with</span><span class="w"> </span><span class="n">X</span><span class="o">-</span><span class="n">RateLimit</span><span class="o">-</span><span class="n">Remaining</span><span class="w"> </span><span class="n">zero</span><span class="w"> </span><span class="n">returns</span><span class="w"> </span><span class="n">RateLimited</span><span class="w"> </span><span class="n">with</span><span class="w"> </span><span class="n">reset</span><span class="w"> </span><span class="n">time</span><span class="err">`</span><span class="p">()</span>
+<span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="err">`404 </span><span class="nf">returns</span><span class="w"> </span><span class="n">NotFound</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">missing</span><span class="w"> </span><span class="n">repository</span><span class="err">`</span><span class="p">()</span>
+</code></pre></div></li>
+<li>[ ] <strong>Step 2: Run test to verify it fails</strong></li>
+<li>Run: <code>./gradlew :composeApp:desktopTest --tests "com.dorai.ai.github.GitHubApiClientTest"</code></li>
+<li>Expected: FAIL.</li>
+<li>[ ] <strong>Step 3: Implement result type and base request</strong></li>
+<li>Parse GitHub error body <code>{"message":"...","documentation_url":"..."}</code> for user-facing errors, but never surface the raw token.</li>
+<li>[ ] <strong>Step 4: Implement pagination helper</strong></li>
+<li>Extract <code>Link: &lt;https://api.github.com/...?page=2&gt;; rel="next"</code> and follow it.</li>
+<li>[ ] <strong>Step 5: Implement rate-limit and 401 handling</strong></li>
+<li>On 401, call <code>vault.clear()</code>.</li>
+<li>On 429 or 403 + <code>Retry-After</code>/<code>X-RateLimit-Reset</code>, return <code>RateLimited</code>.</li>
+<li>[ ] <strong>Step 6: Run test</strong></li>
+<li>Run: <code>./gradlew :composeApp:desktopTest --tests "com.dorai.ai.github.GitHubApiClientTest"</code></li>
+<li>Expected: PASS.</li>
+</ul>
+<h3 id="task-5-redact-github-tokens-in-logs">Task 5: Redact GitHub tokens in logs</h3>
+<p><strong>Files:</strong>
+- Modify: <code>composeApp/src/commonMain/kotlin/com/dorai/ai/network/HttpLogSanitizer.kt:14-38</code>
+- Test: <code>composeApp/src/commonTest/kotlin/com/dorai/ai/network/HttpLogSanitizerGithubTest.kt</code></p>
+<p><strong>Interfaces:</strong>
+- Consumes: existing <code>HttpLogSanitizer.sanitize</code>.
+- Produces: same API, stronger redaction.</p>
+<ul>
+<li>[ ] <strong>Step 1: Write failing test</strong>
+  <div class="highlight"><pre><span></span><code><span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">`sanitizer masks github installation tokens`</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">line</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Authorization: Bearer ghs_abcdefghijklmnop1234567890"</span>
+<span class="w">    </span><span class="n">assertEquals</span><span class="p">(</span><span class="s">"Authorization: Bearer [REDACTED]"</span><span class="p">,</span><span class="w"> </span><span class="n">HttpLogSanitizer</span><span class="p">.</span><span class="na">sanitize</span><span class="p">(</span><span class="n">line</span><span class="p">))</span>
+<span class="p">}</span>
+<span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">`sanitizer masks github user-to-server tokens`</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">line</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Authorization: Bearer ghu_abcdefghijklmnop1234567890"</span>
+<span class="w">    </span><span class="n">assertEquals</span><span class="p">(</span><span class="s">"Authorization: Bearer [REDACTED]"</span><span class="p">,</span><span class="w"> </span><span class="n">HttpLogSanitizer</span><span class="p">.</span><span class="na">sanitize</span><span class="p">(</span><span class="n">line</span><span class="p">))</span>
+<span class="p">}</span>
+</code></pre></div></li>
+<li>[ ] <strong>Step 2: Run test to verify it fails</strong></li>
+<li>Run: <code>./gradlew :composeApp:desktopTest --tests "com.dorai.ai.network.HttpLogSanitizerGithubTest"</code></li>
+<li>Expected: FAIL.</li>
+<li>[ ] <strong>Step 3: Extend <code>HttpLogSanitizer</code></strong></li>
+<li>Add <code>ghs_</code>, <code>ghu_</code>, <code>ghp_</code>, <code>github_pat_</code> to the inline token regex.</li>
+<li>[ ] <strong>Step 4: Run test</strong></li>
+<li>Run: <code>./gradlew :composeApp:desktopTest --tests "com.dorai.ai.network.HttpLogSanitizerGithubTest"</code></li>
+<li>Expected: PASS.</li>
+</ul>
+<h3 id="task-6-harden-processmanager-against-shell-bypass">Task 6: Harden <code>ProcessManager</code> against shell bypass</h3>
+<p><strong>Files:</strong>
+- Modify: <code>composeApp/src/desktopMain/kotlin/com/dorai/ai/tools/ProcessManager.kt:36-41</code>
+- Modify: <code>composeApp/src/jvmShared/kotlin/com/dorai/ai/tools/ProcessManagerTool.kt</code> (only if the public comment/documentation needs updating)
+- Test: <code>composeApp/src/desktopTest/kotlin/com/dorai/ai/github/ProcessManagerAllowlistTest.kt</code></p>
+<p><strong>Interfaces:</strong>
+- Consumes: existing <code>ALLOWED_EXECUTABLES</code>, <code>hasDangerousFlags</code>, <code>containsShellMetacharacters</code> from <code>ShellCommandTool</code> — these must be made <code>internal</code> rather than <code>private</code> by this task, or duplicated into a shared <code>GitCommandPolicy</code> object (preferred: new <code>GitCommandPolicy</code> in Task 7, used by both).
+- Produces: <code>ProcessManager.startBackground</code> rejects commands not matching the Git/shell allowlist.</p>
+<ul>
+<li>[ ] <strong>Step 1: Write failing test</strong>
+  <div class="highlight"><pre><span></span><code><span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">`background git push is rejected`</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">pm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ProcessManager</span><span class="p">()</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pm</span><span class="p">.</span><span class="na">startBackground</span><span class="p">(</span><span class="s">"git push origin main"</span><span class="p">,</span><span class="w"> </span><span class="m">5</span><span class="p">,</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="n">emptyMap</span><span class="p">())</span>
+<span class="w">    </span><span class="n">assertEquals</span><span class="p">(</span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="o">[</span><span class="s">"success"</span><span class="o">]</span><span class="p">)</span>
+<span class="w">    </span><span class="n">assertTrue</span><span class="p">(</span><span class="n">result</span><span class="o">[</span><span class="s">"error"</span><span class="o">]</span><span class="p">.</span><span class="na">toString</span><span class="p">().</span><span class="na">contains</span><span class="p">(</span><span class="s">"not allowed"</span><span class="p">,</span><span class="w"> </span><span class="n">ignoreCase</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">))</span>
+<span class="p">}</span>
+
+<span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">`background git status is allowed`</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">pm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ProcessManager</span><span class="p">()</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pm</span><span class="p">.</span><span class="na">startBackground</span><span class="p">(</span><span class="s">"git status --short"</span><span class="p">,</span><span class="w"> </span><span class="m">5</span><span class="p">,</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="n">emptyMap</span><span class="p">())</span>
+<span class="w">    </span><span class="n">assertEquals</span><span class="p">(</span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="o">[</span><span class="s">"success"</span><span class="o">]</span><span class="p">)</span>
+<span class="p">}</span>
+</code></pre></div></li>
+<li>[ ] <strong>Step 2: Run test to verify it fails</strong></li>
+<li>Run: <code>./gradlew :composeApp:desktopTest --tests "com.dorai.ai.github.ProcessManagerAllowlistTest"</code></li>
+<li>Expected: FAIL (<code>git push</code> accepted).</li>
+<li>[ ] <strong>Step 3: Implement allowlist check</strong></li>
+<li>In <code>ProcessManager.startBackground</code>, split <code>command</code> by shell whitespace (no pipe/chain support), reject if <code>parts[0]</code> is not in the Git/shell allowlist, reject dangerous flags/metacharacters, and return <code>mapOf("success" to false, "error" to "...")</code> before <code>ProcessBuilder</code>.</li>
+<li>[ ] <strong>Step 4: Run test</strong></li>
+<li>Run: <code>./gradlew :composeApp:desktopTest --tests "com.dorai.ai.github.ProcessManagerAllowlistTest"</code></li>
+<li>Expected: PASS.</li>
+</ul>
+<hr />
+<h2 id="phase-2-read-only-repository-discovery-settings-ui">Phase 2 — Read-only Repository Discovery + Settings UI</h2>
+<h3 id="task-7-gitcommandpolicykt-shared-allowlist-and-dangerous-flag-rejection">Task 7: <code>GitCommandPolicy.kt</code> — shared allowlist and dangerous-flag rejection</h3>
+<p><strong>Files:</strong>
+- Create: <code>composeApp/src/commonMain/kotlin/com/dorai/ai/github/GitCommandPolicy.kt</code>
+- Test: <code>composeApp/src/commonTest/kotlin/com/dorai/ai/github/GitCommandPolicyTest.kt</code></p>
+<p><strong>Interfaces:</strong>
+- Produces:
+  <div class="highlight"><pre><span></span><code><span class="kd">object</span><span class="w"> </span><span class="nc">GitCommandPolicy</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">allowedGitSubcommands</span><span class="p">:</span><span class="w"> </span><span class="n">Set</span><span class="o">&lt;</span><span class="kt">String</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setOf</span><span class="p">(</span>
+<span class="w">        </span><span class="s">"status"</span><span class="p">,</span><span class="w"> </span><span class="s">"log"</span><span class="p">,</span><span class="w"> </span><span class="s">"diff"</span><span class="p">,</span><span class="w"> </span><span class="s">"branch"</span><span class="p">,</span><span class="w"> </span><span class="s">"remote"</span><span class="p">,</span><span class="w"> </span><span class="s">"fetch"</span><span class="p">,</span><span class="w"> </span><span class="s">"clone"</span><span class="p">,</span><span class="w"> </span><span class="s">"pull"</span><span class="p">,</span><span class="w"> </span><span class="s">"rev-parse"</span><span class="p">,</span><span class="w"> </span><span class="s">"ls-remote"</span><span class="p">,</span>
+<span class="w">    </span><span class="p">)</span>
+<span class="w">    </span><span class="c1">// Write subcommands (commit, push, add, restore) are intentionally absent in Phases 1–3.</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">rejectedFlags</span><span class="p">:</span><span class="w"> </span><span class="n">Set</span><span class="o">&lt;</span><span class="kt">String</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setOf</span><span class="p">(</span><span class="s">"--force"</span><span class="p">,</span><span class="w"> </span><span class="s">"--hard"</span><span class="p">,</span><span class="w"> </span><span class="s">"--delete"</span><span class="p">,</span><span class="w"> </span><span class="s">"--prune"</span><span class="p">,</span><span class="w"> </span><span class="s">"--mirror"</span><span class="p">,</span><span class="w"> </span><span class="s">"--no-ff"</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">fun</span><span class="w"> </span><span class="nf">isAllowedGitArgs</span><span class="p">(</span><span class="n">args</span><span class="p">:</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="kt">String</span><span class="o">&gt;</span><span class="p">):</span><span class="w"> </span><span class="kt">Boolean</span>
+<span class="w">    </span><span class="kd">fun</span><span class="w"> </span><span class="nf">quoteArg</span><span class="p">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">):</span><span class="w"> </span><span class="kt">String</span>
+<span class="p">}</span>
+</code></pre></div>
+- <code>git pull --ff-only</code> only; <code>git pull</code> with any other flag rejected.
+- <code>git clone</code> only with <code>--depth=1</code> and single URL argument; no <code>--recursive</code>, <code>--bare</code>, <code>--mirror</code>.</p>
+<ul>
+<li>[ ] <strong>Step 1: Write failing test</strong>
+  <div class="highlight"><pre><span></span><code><span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">`allows git status porcelain`</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">assertTrue</span><span class="p">(</span><span class="n">GitCommandPolicy</span><span class="p">.</span><span class="na">isAllowedGitArgs</span><span class="p">(</span><span class="n">listOf</span><span class="p">(</span><span class="s">"status"</span><span class="p">,</span><span class="w"> </span><span class="s">"--porcelain=v1"</span><span class="p">)))</span>
+<span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">`rejects git reset hard`</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">assertFalse</span><span class="p">(</span><span class="n">GitCommandPolicy</span><span class="p">.</span><span class="na">isAllowedGitArgs</span><span class="p">(</span><span class="n">listOf</span><span class="p">(</span><span class="s">"reset"</span><span class="p">,</span><span class="w"> </span><span class="s">"--hard"</span><span class="p">)))</span>
+<span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">`rejects git push`</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">assertFalse</span><span class="p">(</span><span class="n">GitCommandPolicy</span><span class="p">.</span><span class="na">isAllowedGitArgs</span><span class="p">(</span><span class="n">listOf</span><span class="p">(</span><span class="s">"push"</span><span class="p">)))</span>
+<span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">`rejects git clone mirror`</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">assertFalse</span><span class="p">(</span><span class="n">GitCommandPolicy</span><span class="p">.</span><span class="na">isAllowedGitArgs</span><span class="p">(</span><span class="n">listOf</span><span class="p">(</span><span class="s">"clone"</span><span class="p">,</span><span class="w"> </span><span class="s">"--mirror"</span><span class="p">,</span><span class="w"> </span><span class="s">"https://github.com/a/b"</span><span class="p">)))</span>
+</code></pre></div></li>
+<li>[ ] <strong>Step 2: Run test to verify it fails</strong></li>
+<li>Run: <code>./gradlew :composeApp:desktopTest --tests "com.dorai.ai.github.GitCommandPolicyTest"</code></li>
+<li>Expected: FAIL.</li>
+<li>[ ] <strong>Step 3: Implement policy</strong></li>
+<li>Compare basename/subcommand only; treat <code>git -C &lt;dir&gt; &lt;subcommand&gt;</code> by finding the subcommand token after <code>-C &lt;path&gt;</code>.</li>
+<li>[ ] <strong>Step 4: Run test</strong></li>
+<li>Run: <code>./gradlew :composeApp:desktopTest --tests "com.dorai.ai.github.GitCommandPolicyTest"</code></li>
+<li>Expected: PASS.</li>
+</ul>
+<h3 id="task-8-giturlvalidatorkt-hostrepoproject-name-safety">Task 8: <code>GitUrlValidator.kt</code> — host/repo/project name safety</h3>
+<p><strong>Files:</strong>
+- Create: <code>composeApp/src/commonMain/kotlin/com/dorai/ai/github/GitUrlValidator.kt</code>
+- Test: <code>composeApp/src/commonTest/kotlin/com/dorai/ai/github/GitUrlValidatorTest.kt</code></p>
+<p><strong>Interfaces:</strong>
+- Produces:
+  <div class="highlight"><pre><span></span><code><span class="kd">object</span><span class="w"> </span><span class="nc">GitUrlValidator</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">fun</span><span class="w"> </span><span class="nf">isValidGithubRepoUrl</span><span class="p">(</span><span class="n">url</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">):</span><span class="w"> </span><span class="kt">Boolean</span>
+<span class="w">    </span><span class="kd">fun</span><span class="w"> </span><span class="nf">ownerRepoFromUrl</span><span class="p">(</span><span class="n">url</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">):</span><span class="w"> </span><span class="n">Pair</span><span class="o">&lt;</span><span class="kt">String</span><span class="p">,</span><span class="w"> </span><span class="kt">String</span><span class="o">&gt;?</span>
+<span class="w">    </span><span class="kd">fun</span><span class="w"> </span><span class="nf">isValidProjectName</span><span class="p">(</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">):</span><span class="w"> </span><span class="kt">Boolean</span>
+<span class="p">}</span>
+</code></pre></div>
+- Allowed hosts: <code>github.com</code> only. Owner/repo charset: <code>[A-Za-z0-9_.-]{1,100}</code>. Project name: <code>[A-Za-z0-9][A-Za-z0-9_.-]{0,63}</code>, no <code>..</code>, no <code>/</code>, no NUL.
+- Reject URLs with userinfo, query, fragment, port, or non-https scheme.</p>
+<ul>
+<li>[ ] <strong>Step 1: Write failing test</strong>
+  <div class="highlight"><pre><span></span><code><span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">`accepts https github com owner repo`</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">assertTrue</span><span class="p">(</span><span class="n">GitUrlValidator</span><span class="p">.</span><span class="na">isValidGithubRepoUrl</span><span class="p">(</span><span class="s">"https://github.com/dorai-ai/dorai.git"</span><span class="p">))</span>
+<span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">`rejects non-github hosts`</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">assertFalse</span><span class="p">(</span><span class="n">GitUrlValidator</span><span class="p">.</span><span class="na">isValidGithubRepoUrl</span><span class="p">(</span><span class="s">"https://evil.com/dorai-ai/dorai.git"</span><span class="p">))</span>
+<span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">`rejects url with userinfo`</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">assertFalse</span><span class="p">(</span><span class="n">GitUrlValidator</span><span class="p">.</span><span class="na">isValidGithubRepoUrl</span><span class="p">(</span><span class="s">"https://user:pass@github.com/dorai-ai/dorai.git"</span><span class="p">))</span>
+<span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">`rejects project name with traversal`</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">assertFalse</span><span class="p">(</span><span class="n">GitUrlValidator</span><span class="p">.</span><span class="na">isValidProjectName</span><span class="p">(</span><span class="s">"../escape"</span><span class="p">))</span>
+</code></pre></div></li>
+<li>[ ] <strong>Step 2: Run test to verify it fails</strong></li>
+<li>[ ] <strong>Step 3: Implement validators</strong></li>
+<li>[ ] <strong>Step 4: Run test</strong></li>
+<li>Expected: PASS.</li>
+</ul>
+<h3 id="task-9-githubintegrationstatekt-and-githubintegrationviewmodelkt">Task 9: <code>GitHubIntegrationState.kt</code> and <code>GitHubIntegrationViewModel.kt</code></h3>
+<p><strong>Files:</strong>
+- Create: <code>composeApp/src/commonMain/kotlin/com/dorai/ai/github/GitHubIntegrationState.kt</code>
+- Create: <code>composeApp/src/commonMain/kotlin/com/dorai/ai/github/GitHubIntegrationViewModel.kt</code>
+- Modify: <code>composeApp/src/commonMain/kotlin/com/dorai/ai/AppModule.kt</code> (register ViewModel)
+- Test: <code>composeApp/src/commonTest/kotlin/com/dorai/ai/github/GitHubIntegrationViewModelTest.kt</code></p>
+<p><strong>Interfaces:</strong>
+- <code>GitHubIntegrationState</code>:
+  <div class="highlight"><pre><span></span><code><span class="kd">data</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nc">GitHubIntegrationState</span><span class="p">(</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">connectionStatus</span><span class="p">:</span><span class="w"> </span><span class="n">GitHubConnectionStatus</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GitHubConnectionStatus</span><span class="p">.</span><span class="na">NotConnected</span><span class="p">,</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">user</span><span class="p">:</span><span class="w"> </span><span class="n">GitHubUser?</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">installations</span><span class="p">:</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">GitHubInstallation</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">emptyList</span><span class="p">(),</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">repositories</span><span class="p">:</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">GitHubRepository</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">emptyList</span><span class="p">(),</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">selectedFullName</span><span class="p">:</span><span class="w"> </span><span class="kt">String?</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">isLoading</span><span class="p">:</span><span class="w"> </span><span class="kt">Boolean</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">error</span><span class="p">:</span><span class="w"> </span><span class="n">GitHubDeviceFlowError?</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">writeOperationsEnabled</span><span class="p">:</span><span class="w"> </span><span class="kt">Boolean</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kd">enum</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nc">GitHubConnectionStatus</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Unsupported</span><span class="p">,</span><span class="w"> </span><span class="n">NotConnected</span><span class="p">,</span><span class="w"> </span><span class="n">WaitingForDevice</span><span class="p">,</span><span class="w"> </span><span class="n">Connected</span><span class="p">,</span><span class="w"> </span><span class="n">Refreshing</span><span class="p">,</span><span class="w"> </span><span class="n">Error</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+- <code>GitHubIntegrationViewModel</code> actions: <code>connect()</code>, <code>poll()</code>, <code>disconnect()</code>, <code>refreshInstallations()</code>, <code>selectRepository(fullName)</code>, <code>refreshRepositories()</code>, <code>retry()</code>.</p>
+<ul>
+<li>[ ] <strong>Step 1: Write failing test with fake vault + fake API client</strong>
+  <div class="highlight"><pre><span></span><code><span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">`connect sets WaitingForDevice when device code succeeds`</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">runTest</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">vm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">buildVm</span><span class="p">();</span><span class="w"> </span><span class="n">vm</span><span class="p">.</span><span class="na">connect</span><span class="p">();</span><span class="w"> </span><span class="n">assertEquals</span><span class="p">(</span><span class="n">WaitingForDevice</span><span class="p">,</span><span class="w"> </span><span class="n">vm</span><span class="p">.</span><span class="na">state</span><span class="p">.</span><span class="na">value</span><span class="p">.</span><span class="na">connectionStatus</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+<span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">`disconnect clears vault and repositories`</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">}</span>
+<span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">`refreshRepositories keeps selected installation across reloads`</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div></li>
+<li>[ ] <strong>Step 2: Run test to verify it fails</strong></li>
+<li>[ ] <strong>Step 3: Implement state + ViewModel</strong></li>
+<li><code>connect()</code> calls <code>GitHubDeviceFlow.requestDeviceCode()</code>; on success starts polling coroutine.</li>
+<li><code>disconnect()</code> calls <code>vault.clear()</code> and resets state.</li>
+<li>[ ] <strong>Step 4: Run test</strong></li>
+<li>Run: <code>./gradlew :composeApp:desktopTest --tests "com.dorai.ai.github.GitHubIntegrationViewModelTest"</code></li>
+<li>Expected: PASS.</li>
+</ul>
+<h3 id="task-10-compose-settings-section-for-github">Task 10: Compose Settings section for GitHub</h3>
+<p><strong>Files:</strong>
+- Create: <code>composeApp/src/commonMain/kotlin/com/dorai/ai/ui/settings/GitHubSection.kt</code>
+- Modify: <code>composeApp/src/commonMain/kotlin/com/dorai/ai/ui/settings/DoraiSettingsScreen.kt:121-134</code>
+- Modify: <code>composeApp/src/commonMain/kotlin/com/dorai/ai/ui/settings/SettingsNavigation.kt</code>
+- Modify: <code>composeApp/src/commonMain/kotlin/com/dorai/ai/ui/settings/SettingsDetailPane.kt</code>
+- Modify: <code>composeApp/src/commonMain/kotlin/com/dorai/ai/ui/settings/SettingsScreen.kt</code>
+- Modify: <code>composeApp/src/commonMain/kotlin/com/dorai/ai/ui/settings/SettingsUiState.kt</code>
+- Modify: <code>composeApp/src/commonMain/composeResources/values/strings.xml</code>
+- Modify: <code>composeApp/src/commonMain/composeResources/values-bn/strings.xml</code></p>
+<p><strong>Interfaces:</strong>
+- <code>GitHubSection(uiState: GitHubIntegrationState, actions: GitHubIntegrationViewModel)</code>.
+- New <code>SettingsCategory.GitHub("github", Res.string.settings_cat_github, Icons.Default.Code)</code>.
+- Android and Desktop only; Web/iOS show "Not supported" text.</p>
+<ul>
+<li>[ ] <strong>Step 1: Add strings</strong></li>
+<li>English: <code>settings_cat_github</code>, <code>settings_github_title</code>, <code>settings_github_connect</code>, <code>settings_github_disconnect</code>, <code>settings_github_code</code>, <code>settings_github_verification_url</code>, <code>settings_github_installations</code>, <code>settings_github_repos</code>, <code>settings_github_read_only</code>.</li>
+<li>Bengali: same keys with Bengali text.</li>
+<li>[ ] <strong>Step 2: Add category routing</strong></li>
+<li>In <code>DoraiSettingsScreen.kt</code>, add <code>SettingsCategory.GitHub(...)</code> after <code>Mcp</code>/<code>Integrations</code>.</li>
+<li>Add routing in <code>SettingsNavigation.kt</code>, <code>SettingsDetailPane.kt</code>, <code>SettingsScreen.kt</code>.</li>
+<li>[ ] <strong>Step 3: Implement <code>GitHubSection</code></strong></li>
+<li>Not connected: "Connect DORAI AI GitHub" button.</li>
+<li>Waiting: show user code, verification URI, copy button, "I entered the code" refresh button, cancel.</li>
+<li>Connected: show avatar/login, installations list, repositories list (name, private badge, select repository), "Disconnect" button.</li>
+<li>Always show a read-only badge: <code>Contents read-only</code>.</li>
+<li>[ ] <strong>Step 4: Screenshot test hook (if applicable)</strong></li>
+<li>Add a small Compose UI test for the not-connected and connected states, or extend existing settings screen test.</li>
+<li>Run: <code>./gradlew :composeApp:desktopTest --tests "com.dorai.ai.ui.settings.*"</code></li>
+<li>Expected: PASS.</li>
+</ul>
+<h3 id="task-11-manual-smoke-test-connect-against-real-github-app">Task 11: Manual smoke test — connect against real GitHub App</h3>
+<ul>
+<li>[ ] <strong>Step 1: Start desktop app</strong></li>
+<li>Run: <code>./gradlew :composeApp:run</code> (if available) or <code>./gradlew :androidApp:assembleFossDebug</code> for Android.</li>
+<li>Expected: app launches.</li>
+<li>[ ] <strong>Step 2: Connect</strong></li>
+<li>Settings → GitHub → Connect; enter code at <code>https://github.com/login/device</code>; select "Only select repositories" with one private repo.</li>
+<li>[ ] <strong>Step 3: Verify</strong></li>
+<li>User login appears; repositories list shows exactly the selected repo; <code>GET /user/installations/{installation_id}/repositories</code> did not return any unselected repo.</li>
+<li>[ ] <strong>Step 4: Disconnect and reconnect</strong></li>
+<li>Disconnect clears vault; reconnect succeeds and preserves the same login.</li>
+</ul>
+<p><strong>Gate for Phase 3:</strong> GitHub App connectivity works for personal and organization installations with selected repos only.</p>
+<hr />
+<h2 id="phase-3-native-git-cli-layer">Phase 3 — Native Git CLI Layer</h2>
+<h3 id="task-12-android-guest-git-read-commands-and-git-clone">Task 12: Android guest Git read commands and <code>git clone</code></h3>
+<p><strong>Files:</strong>
+- Modify: <code>composeApp/src/commonMain/kotlin/com/dorai/ai/workspace/WorkspaceController.kt</code>
+- Modify: <code>composeApp/src/androidMain/kotlin/com/dorai/ai/workspace/runtime/WorkspaceEnvironmentManager.kt</code>
+- Modify: <code>composeApp/src/commonMain/kotlin/com/dorai/ai/workspace/WorkspaceState.kt</code> (add read-only <code>WorkspaceGitLogEntry</code>)
+- Test: <code>composeApp/src/commonTest/kotlin/com/dorai/ai/workspace/WorkspaceGitLogParserTest.kt</code></p>
+<p><strong>Interfaces:</strong>
+- Add to <code>WorkspaceController</code>:
+  <div class="highlight"><pre><span></span><code><span class="kd">suspend</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">gitClone</span><span class="p">(</span><span class="n">project</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">,</span><span class="w"> </span><span class="n">url</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">):</span><span class="w"> </span><span class="n">WorkspaceGitResult</span>
+<span class="kd">suspend</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">gitLog</span><span class="p">(</span><span class="n">project</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">,</span><span class="w"> </span><span class="n">maxCount</span><span class="p">:</span><span class="w"> </span><span class="kt">Int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">20</span><span class="p">):</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">WorkspaceGitLogEntry</span><span class="o">&gt;</span>
+<span class="kd">suspend</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">gitFetch</span><span class="p">(</span><span class="n">project</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">):</span><span class="w"> </span><span class="n">WorkspaceGitResult</span>
+<span class="kd">suspend</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">gitPullFfOnly</span><span class="p">(</span><span class="n">project</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">):</span><span class="w"> </span><span class="n">WorkspaceGitResult</span>
+</code></pre></div>
+- <code>WorkspaceGitLogEntry(hash: String, subject: String, authorName: String, dateIso: String)</code>.
+- Clone target: <code>/root/projects/&lt;project&gt;</code> only; project name validated by <code>GitUrlValidator.isValidProjectName</code>.
+- Before clone, check the destination does not already exist and refuse to overwrite.
+- Clone command: <code>git clone --depth=1 --quiet &lt;url&gt; .</code> inside the project directory.
+- Use one-shot <code>sandboxManager.createProotExecutor().execute</code>, never the persistent shell, so no state survives.
+- No clone command may include <code>--recursive</code>, <code>--mirror</code>, or user-supplied flags.</p>
+<ul>
+<li>[ ] <strong>Step 1: Write parser test</strong>
+  <div class="highlight"><pre><span></span><code><span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">`parses git log oneline output`</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">raw</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"abc123 first subject\ndef456 second subject\n"</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">entries</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">parseGitLogOneline</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+<span class="w">    </span><span class="n">assertEquals</span><span class="p">(</span><span class="n">listOf</span><span class="p">(</span><span class="s">"abc123"</span><span class="p">,</span><span class="w"> </span><span class="s">"def456"</span><span class="p">),</span><span class="w"> </span><span class="n">entries</span><span class="p">.</span><span class="na">map</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nb">it</span><span class="p">.</span><span class="na">hash</span><span class="w"> </span><span class="p">})</span>
+<span class="p">}</span>
+</code></pre></div></li>
+<li>[ ] <strong>Step 2: Run test to verify it fails</strong></li>
+<li>[ ] <strong>Step 3: Implement <code>parseGitLogOneline</code> in <code>WorkspaceGitStatusParser.kt</code></strong></li>
+<li>[ ] <strong>Step 4: Implement <code>gitClone</code></strong></li>
+<li>Create project dir, run executor, map failure to <code>WorkspaceGitError</code>.</li>
+<li>[ ] <strong>Step 5: Implement <code>gitLog</code>, <code>gitFetch</code>, <code>gitPullFfOnly</code></strong></li>
+<li>[ ] <strong>Step 6: Extend <code>NoOpWorkspaceController</code> with unsupported defaults</strong></li>
+<li>[ ] <strong>Step 7: Run tests</strong></li>
+<li>Run: <code>./gradlew :composeApp:desktopTest --tests "com.dorai.ai.workspace.*"</code></li>
+<li>Expected: PASS.</li>
+</ul>
+<h3 id="task-13-desktop-git-cli-layer">Task 13: Desktop Git CLI layer</h3>
+<p><strong>Files:</strong>
+- Create: <code>composeApp/src/desktopMain/kotlin/com/dorai/ai/github/GitExecutableLocator.kt</code>
+- Create: <code>composeApp/src/desktopMain/kotlin/com/dorai/ai/github/GitCommandRunner.desktop.kt</code>
+- Create: <code>composeApp/src/commonMain/kotlin/com/dorai/ai/github/GitCommandRunner.kt</code>
+- Test: <code>composeApp/src/desktopTest/kotlin/com/dorai/ai/github/GitExecutableLocatorTest.kt</code>
+- Test: <code>composeApp/src/desktopTest/kotlin/com/dorai/ai/github/GitCommandRunnerTest.kt</code></p>
+<p><strong>Interfaces:</strong>
+- <code>GitCommandRunner</code>:
+  <div class="highlight"><pre><span></span><code><span class="kd">interface</span><span class="w"> </span><span class="nc">GitCommandRunner</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">suspend</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">project</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">,</span><span class="w"> </span><span class="n">args</span><span class="p">:</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="kt">String</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="n">timeoutSeconds</span><span class="p">:</span><span class="w"> </span><span class="kt">Long</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">60</span><span class="p">):</span><span class="w"> </span><span class="n">GitCommandResult</span>
+<span class="w">    </span><span class="kd">suspend</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">isGitAvailable</span><span class="p">():</span><span class="w"> </span><span class="kt">Boolean</span>
+<span class="p">}</span>
+<span class="kd">data</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nc">GitCommandResult</span><span class="p">(</span><span class="kd">val</span><span class="w"> </span><span class="nv">success</span><span class="p">:</span><span class="w"> </span><span class="kt">Boolean</span><span class="p">,</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">stdout</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">,</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">stderr</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">,</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">exitCode</span><span class="p">:</span><span class="w"> </span><span class="kt">Int</span><span class="p">,</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">timedOut</span><span class="p">:</span><span class="w"> </span><span class="kt">Boolean</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">)</span>
+</code></pre></div>
+- Desktop locator: check <code>git.exe</code> / <code>git</code> on PATH; on Windows also <code>Program Files\Git\cmd\git.exe</code> and <code>Program Files (x86)\Git\cmd\git.exe</code>; verify <code>--version</code> major ≥ 2.30.
+- Android locator: <code>command -v git</code> inside proot guest; Debian guest rootfs already includes git.
+- Projects root: <code>~/.dorai/projects/&lt;project&gt;</code> on desktop.</p>
+<ul>
+<li>[ ] <strong>Step 1: Write failing locator test with injected filesystem</strong>
+  <div class="highlight"><pre><span></span><code><span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">`finds git on path`</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">assertNotNull</span><span class="p">(</span><span class="n">locateOnPath</span><span class="p">(</span><span class="s">"C:/Program Files/Git/cmd/git.exe"</span><span class="p">,</span><span class="w"> </span><span class="n">isWindows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">))</span><span class="w"> </span><span class="p">}</span>
+<span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">`rejects git without version output`</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div></li>
+<li>[ ] <strong>Step 2: Implement <code>GitExecutableLocator</code></strong></li>
+<li>Cache result per process; expose <code>versionOf(path)</code>.</li>
+<li>[ ] <strong>Step 3: Implement <code>GitCommandRunner.desktop.kt</code></strong></li>
+<li><code>ProcessBuilder(listOf(gitPath) + args)</code>, <code>directory = ~/.dorai/projects/&lt;project&gt;</code>, environment only <code>HOME</code>, <code>PATH</code>, <code>SystemRoot</code> on Windows, <code>LANG</code>.</li>
+<li>Never put tokens in args or env; use <code>GitCredentialBroker</code>.</li>
+<li><code>timeoutSeconds</code> enforced with <code>waitFor</code>.</li>
+<li>[ ] <strong>Step 4: Write failing runner test with fake git script</strong></li>
+<li>Use a temporary <code>fake-git</code> executable that echoes args; assert runner passes through validated args and rejects unsafe flags before spawning.</li>
+<li>[ ] <strong>Step 5: Run tests</strong></li>
+<li>Run: <code>./gradlew :composeApp:desktopTest --tests "com.dorai.ai.github.*"</code></li>
+<li>Expected: PASS.</li>
+</ul>
+<h3 id="task-14-git-credential-broker-token-never-reaches-the-agent">Task 14: Git credential broker — token never reaches the agent</h3>
+<p><strong>Files:</strong>
+- Create: <code>composeApp/src/commonMain/kotlin/com/dorai/ai/github/GitCredentialBroker.kt</code>
+- Create: <code>composeApp/src/androidMain/kotlin/com/dorai/ai/github/GitCredentialBroker.android.kt</code> (via <code>expect/actual</code>)
+- Create: <code>composeApp/src/desktopMain/kotlin/com/dorai/ai/github/GitCredentialBroker.desktop.kt</code>
+- Test: <code>composeApp/src/commonTest/kotlin/com/dorai/ai/github/GitCredentialBrokerTest.kt</code></p>
+<p><strong>Interfaces:</strong>
+- <code>GitCredentialBroker.credentialArgs(command: List&lt;String&gt;): List&lt;String&gt;</code> — returns <code>git -c credential.helper='!dorai-git-helper' ...</code> style args or env, never the token literal.
+- Broker creates a random one-time helper script/file under app-private tmp with mode <code>0600</code>/<code>0600</code>-equivalent, then deletes it on completion.
+- Git asks helper for <code>username=x-access-token</code> / <code>password=&lt;token&gt;</code> (GitHub App user token).
+- Helper output must be written directly to Git's stdin, not captured in logs.</p>
+<ul>
+<li>[ ] <strong>Step 1: Write failing test</strong>
+  <div class="highlight"><pre><span></span><code><span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">`credential args never contain token`</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">args</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">broker</span><span class="p">.</span><span class="na">credentialGitConfigArgs</span><span class="p">(</span><span class="n">listOf</span><span class="p">(</span><span class="s">"clone"</span><span class="p">,</span><span class="w"> </span><span class="s">"https://github.com/a/b"</span><span class="p">))</span>
+<span class="w">    </span><span class="n">assertFalse</span><span class="p">(</span><span class="n">args</span><span class="p">.</span><span class="na">joinToString</span><span class="p">().</span><span class="na">contains</span><span class="p">(</span><span class="s">"ghs_"</span><span class="p">))</span>
+<span class="w">    </span><span class="n">assertTrue</span><span class="p">(</span><span class="n">args</span><span class="p">.</span><span class="na">any</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nb">it</span><span class="p">.</span><span class="na">contains</span><span class="p">(</span><span class="s">"credential"</span><span class="p">)</span><span class="w"> </span><span class="p">})</span>
+<span class="p">}</span>
+<span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">`ephemeral helper file is deleted after run`</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div></li>
+<li>[ ] <strong>Step 2: Run test to verify it fails</strong></li>
+<li>[ ] <strong>Step 3: Implement broker with <code>SecureTempDir</code></strong></li>
+<li>Android: helper lives in <code>context.cacheDir/git-askpass-&lt;random&gt;</code>; chmod 0600; delete in <code>finally</code>.</li>
+<li>Desktop: same under <code>getAppFilesDirectory()/git-askpass-&lt;random&gt;</code>; Windows ACL owner-only.</li>
+<li>[ ] <strong>Step 4: Wire runner to use broker only for network Git commands</strong></li>
+<li><code>clone</code>, <code>fetch</code>, <code>pull</code> — local commands (<code>status</code>, <code>log</code>, <code>diff</code>) run without credential helper.</li>
+<li>[ ] <strong>Step 5: Run test</strong></li>
+<li>Run: <code>./gradlew :composeApp:desktopTest --tests "com.dorai.ai.github.GitCredentialBrokerTest"</code></li>
+<li>Expected: PASS.</li>
+</ul>
+<h3 id="task-15-github-section-repository-clone-and-sync-ui">Task 15: GitHub section — repository clone and sync UI</h3>
+<p><strong>Files:</strong>
+- Modify: <code>composeApp/src/commonMain/kotlin/com/dorai/ai/github/GitHubIntegrationViewModel.kt</code>
+- Modify: <code>composeApp/src/commonMain/kotlin/com/dorai/ai/ui/settings/GitHubSection.kt</code>
+- Modify: <code>composeApp/src/commonMain/kotlin/com/dorai/ai/workspace/WorkspaceController.kt</code> (new clone methods)</p>
+<p><strong>Interfaces:</strong>
+- New state fields: <code>selectedRepository: GitHubRepository?</code>, <code>cloneState: CloneState</code>, <code>lastSync: Instant?</code>, <code>lastError: String?</code>.
+- Actions: <code>selectAndClone(repository, projectName)</code>, <code>refreshGitStatus()</code>, <code>sync()</code>.
+- Clone button only visible after repository selection; confirmation dialog shows full name and target folder.</p>
+<ul>
+<li>[ ] <strong>Step 1: Add failing ViewModel test</strong>
+  <div class="highlight"><pre><span></span><code><span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">`clone creates project and marks it in state`</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">}</span>
+<span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">`clone failure rolls back partial state`</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div></li>
+<li>[ ] <strong>Step 2: Implement select-and-clone flow</strong></li>
+<li>Validate <code>projectName</code> with <code>GitUrlValidator</code>.</li>
+<li>Call <code>workspaceController.gitClone</code>.</li>
+<li>On success, refresh <code>gitStatus</code>.</li>
+<li>[ ] <strong>Step 3: Add UI states</strong></li>
+<li>Repository list shows "Clone" button; cloned repos show branch and last sync time.</li>
+<li>[ ] <strong>Step 4: Run test</strong></li>
+<li>Run: <code>./gradlew :composeApp:desktopTest --tests "com.dorai.ai.github.GitHubIntegrationViewModelTest"</code></li>
+<li>Expected: PASS.</li>
+</ul>
+<p><strong>Gate for Phase 4:</strong> Clone and read-only Git operations work on Android and Windows with no write permission granted on the GitHub App.</p>
+<hr />
+<h2 id="phase-4-write-operations-behind-explicit-approval-future-implementation-off-by-default">Phase 4 — Write Operations Behind Explicit Approval (future implementation, off by default)</h2>
+<blockquote>
+<p><strong>Do not implement Phase 4 in the first production release.</strong> It is specified here because the audit required "full integration" scope. Gate every Phase 4 task behind <code>writeOperationsEnabled: Boolean = false</code> and a separate maintainer sign-off.</p>
+</blockquote>
+<h3 id="task-16-write-tool-classification-and-approval-reuse">Task 16: Write-tool classification and approval reuse</h3>
+<p><strong>Files:</strong>
+- Modify: <code>composeApp/src/commonMain/kotlin/com/dorai/ai/data/ToolPermissionManager.kt:31-110</code>
+- Modify: <code>composeApp/src/commonMain/kotlin/com/dorai/ai/data/RemoteDataRepository.kt</code> (write tool execution paths, ~lines 740 and 1680)
+- Test: <code>composeApp/src/commonTest/kotlin/com/dorai/ai/tools/GitHubToolPermissionsTest.kt</code></p>
+<p><strong>Interfaces:</strong>
+- <code>github_commit</code>, <code>github_push</code>, <code>github_create_pull_request</code> → <code>ToolRiskLevel.OTHER</code>, <code>ASK_ALWAYS</code> default.
+- Scope for <code>github_push</code>: <code>fullName</code> of the repository.</p>
+<ul>
+<li>[ ] <strong>Step 1: Write failing test</strong>
+  <div class="highlight"><pre><span></span><code><span class="nd">@Test</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">`github push requires confirmation`</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">assertTrue</span><span class="p">(</span><span class="n">ToolPermissionManager</span><span class="p">(</span><span class="n">AppSettings</span><span class="p">(</span><span class="n">MapSettings</span><span class="p">())).</span><span class="na">shouldAskForPermission</span><span class="p">(</span><span class="s">"github_push"</span><span class="p">,</span><span class="w"> </span><span class="n">mapOf</span><span class="p">(</span><span class="s">"repo"</span><span class="w"> </span><span class="n">to</span><span class="w"> </span><span class="s">"a/b"</span><span class="p">)))</span>
+<span class="p">}</span>
+</code></pre></div></li>
+<li>[ ] <strong>Step 2: Implement classification</strong></li>
+<li>[ ] <strong>Step 3: Wire <code>RemoteDataRepository</code> to existing <code>confirmToolExecution</code> flow</strong></li>
+<li>No new approval UI; reuse <code>pendingToolConfirmations</code>.</li>
+</ul>
+<h3 id="task-17-git-add-git-commit-git-push-with-approval-gate">Task 17: <code>git add</code>, <code>git commit</code>, <code>git push</code> with approval gate</h3>
+<p><strong>Files:</strong>
+- Modify: <code>GitCommandPolicy.kt</code> — add write subcommands behind feature flag.
+- Modify: <code>GitCommandRunner.kt</code> / platform actuals — support <code>add</code>, <code>commit</code>, <code>push</code> only when flag enabled.
+- Modify: <code>WorkspaceController.kt</code> — add <code>gitCommit(project, files, message)</code>, <code>gitPush(project)</code>.</p>
+<p><strong>Interfaces:</strong>
+- All three refuse to run unless <code>GitHubIntegrationState.writeOperationsEnabled == true</code>.
+- <code>git push</code> always uses <code>git push origin HEAD</code> with no force flags.
+- <code>git commit</code> requires at least one staged file and a non-empty message ≤ 200 chars.</p>
+<ul>
+<li>[ ] <strong>Step 1: Write failing test for explicit flag</strong></li>
+<li>[ ] <strong>Step 2: Implement commit/push only behind <code>writeOperationsEnabled</code></strong></li>
+</ul>
+<h3 id="task-18-pull-request-creation-via-api">Task 18: Pull request creation via API</h3>
+<p><strong>Files:</strong>
+- Modify: <code>GitHubApiClient.kt</code> — add <code>createPullRequest</code> behind write flag.
+- Modify: <code>GitHubIntegrationViewModel.kt</code> — expose <code>createPullRequest()</code> action.</p>
+<p><strong>Interfaces:</strong>
+- <code>POST /repos/{owner}/{repo}/pulls</code> with <code>title</code>, <code>head</code>, <code>base</code>, <code>body</code>.
+- Requires <code>Pull requests: Write</code> installation permission; if absent, show "Grant write permission in GitHub App settings" and do nothing.</p>
+<hr />
+<h2 id="phase-5-polling-release-readiness-docs-qa">Phase 5 — Polling, Release Readiness, Docs, QA</h2>
+<h3 id="task-19-foreground-only-refresh-with-etag">Task 19: Foreground-only refresh with ETag</h3>
+<p><strong>Files:</strong>
+- Modify: <code>GitHubApiClient.kt</code> and <code>GitHubIntegrationViewModel.kt</code>
+- Test: <code>GitHubApiClientTest.kt</code> — add ETag 304 handling test.</p>
+<ul>
+<li>[ ] <strong>Step 1: Add ETag cache</strong></li>
+<li>In-memory <code>etagCache: MutableMap&lt;String, String&gt;</code> keyed by path; send <code>If-None-Match</code>; on 304 return cached body with <code>notModified = true</code>.</li>
+<li>[ ] <strong>Step 2: Poll only on manual refresh and screen resume</strong></li>
+<li>No timer-based polling in background. No WorkManager GitHub poll job in v1.</li>
+</ul>
+<h3 id="task-20-documentation-and-release-notes">Task 20: Documentation and release notes</h3>
+<ul>
+<li>[ ] <strong>Step 1: Create/update feature doc</strong></li>
+<li>Path: <code>docs/features/github-integration.md</code> — behavior spec, GitHub App registration instructions, read-only default, write-approval gate, device flow screenshots/screens, known limits.</li>
+<li>[ ] <strong>Step 2: Update changelog</strong></li>
+<li><code>CHANGELOG.md</code> — add user-facing entry under unreleased.</li>
+<li>[ ] <strong>Step 3: Update knowledge bundle if GitHub App adds a public model endpoints list</strong></li>
+<li>No new model catalog entries; no <code>FreeTierModels</code> / <code>ModelCatalog</code> changes needed.</li>
+</ul>
+<h3 id="task-21-end-to-end-qa-checklist">Task 21: End-to-end QA checklist</h3>
+<ul>
+<li>[ ] Personal account installation with selected repos</li>
+<li>[ ] Organization installation with selected repos</li>
+<li>[ ] Private repository clone and <code>git log</code> on Android</li>
+<li>[ ] Windows clone and <code>git status</code> with portable Git</li>
+<li>[ ] Token refresh after 8h expiry (simulate by shortening <code>expires_in</code> in test build only)</li>
+<li>[ ] Disconnect clears vault and repo list</li>
+<li>[ ] Token never appears in logs, tool output, or agent timeline</li>
+<li>[ ] Device flow slow_down/expired handling</li>
+<li>[ ] Unsupported platform (iOS/Wasm) shows clear message</li>
+</ul>
+<hr />
+<h2 id="self-review">Self-Review</h2>
+<h3 id="spec-coverage">Spec coverage</h3>
+<ul>
+<li>GitHub App Device Flow: Task 3, Task 9, Task 11.</li>
+<li>GitHub App user authorization: Task 3.</li>
+<li>User authorization, not installation JWT: Task 4 list of endpoints <code>/user</code>, <code>/user/installations</code>, <code>/user/installations/{installation_id}/repositories</code>.</li>
+<li>Installation scope any account/org: Phase 0 + Task 4.</li>
+<li>Local-first, Windows+Android: Tasks 2, 4, 12, 13.</li>
+<li>Native Git CLI: Tasks 12–15.</li>
+<li>Read-only default: Phase 0 permissions; Phase 3 Git policy; Phase 2 UI badge.</li>
+<li>Write approval-gated: Phase 4 flag.</li>
+<li>Webhook disabled/no custom domain/no cloud: Phase 0 + no webhook receiver code in any task.</li>
+<li>Credential safety: Tasks 2, 5, 6, 14.</li>
+</ul>
+<h3 id="step-scan">Step scan</h3>
+<p>Each step is one action. Tasks include exact file paths, exact test commands, and explicit failure output. No task contains unspecified "add appropriate validation" steps.</p>
+<h3 id="type-consistency">Type consistency</h3>
+<ul>
+<li><code>GitHubTokenVault</code> used consistently across <code>GitHubApiClient</code>, <code>GitHubIntegrationViewModel</code>, platform actuals.</li>
+<li><code>WorkspaceController</code> extended with same method names used by ViewModel.</li>
+<li><code>GitHubConnectionStatus</code> used in state and UI.</li>
+<li>Write flag named <code>writeOperationsEnabled</code> everywhere.</li>
+</ul>
+<h3 id="review-focus-from-spec">Review Focus (from spec)</h3>
+<ul>
+<li>Token in logs/output/args → Tasks 5, 6, 14.</li>
+<li>ProcessManager bypass → Task 6.</li>
+<li>Device flow infinite polling → Task 3.</li>
+<li>Evil clone host/path → Task 8 and Task 12.</li>
+<li>Dangerous Git flags → Task 7.</li>
+</ul>
+<h3 id="proportion">Proportion</h3>
+<p>This plan is long because the feature is a multi-subsystem integration. Each phase produces an independently testable, releasable slice: Phase 1 auth, Phase 2 read-only UI, Phase 3 native Git clone, Phase 4 optional writes, Phase 5 release hardening.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.sections", "navigation.expand", "search.highlight", "content.tabs.link"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

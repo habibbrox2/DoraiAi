@@ -1,0 +1,1340 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for DORAI AI - Open-Source AI Assistant">
+      
+      
+      
+        <link rel="canonical" href="https://habibbrox2.github.io/DoraiAi/docs/development/bengali-language-and-rendering-policy/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>বাংলা ভাষা, Unicode ও Chat Rendering নীতিমালা - DORAI AI Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#unicode-chat-rendering" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="DORAI AI Documentation" class="md-header__button md-logo" aria-label="DORAI AI Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            DORAI AI Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              বাংলা ভাষা, Unicode ও Chat Rendering নীতিমালা
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="deep-purple" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="DORAI AI Documentation" class="md-nav__button md-logo" aria-label="DORAI AI Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    DORAI AI Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Features
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Features
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/chat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chat & Conversations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/multi-service/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multi-Service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP Servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tasks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/daemon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Daemon
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/encryption/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Encryption
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/on-device-inference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    On-Device Inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/reasoning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reasoning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/sandbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linux Sandbox
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/dorai-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DORAI Build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notifications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/sms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SMS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/appearance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appearance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/settings-export-import/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings Export & Import
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/splinterlands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Splinterlands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../desktop-release-smoketest/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Desktop Release Smoke Test
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. নীতিমালার অগ্রাধিকার ও ভাষা নির্বাচন
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. বাংলা লেখার মান ও ভাষাশৈলী
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-localization-coverage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Localization coverage — সম্পূর্ণ অ্যাপ
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-compose-resources-translation-integrity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Compose Resources ও translation integrity
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-unicode-utf-8-data-integrity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Unicode ও UTF-8 data integrity
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-bengali-input-ime-composition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Bengali input ও IME composition
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-chat-response-generation-language-policy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Chat response generation ও language policy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-chat-markdown-rich-response-renderer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Chat Markdown ও rich response renderer
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8. Chat Markdown ও rich response renderer">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#81-parsing-source-preservation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.1 Parsing ও source preservation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#82-streaming-partial-content" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.2 Streaming ও partial content
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#83-typography-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.3 Typography ও layout
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#84-interaction-accessibility" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.4 Interaction ও accessibility
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-terminal-process-output-files-network-boundary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Terminal, process output, files ও network boundary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-documentation-prompts-agent-instruction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Documentation, prompts ও agent instruction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-testing-requirements-regression-matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. Testing requirements ও regression matrix
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-agent-" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. Agent-এর বাধ্যতামূলক কাজের পদ্ধতি
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#13-definition-of-done" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13. Definition of Done
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#14-implementation-reference" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        14. সংশ্লিষ্ট implementation reference
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="unicode-chat-rendering">বাংলা ভাষা, Unicode ও Chat Rendering নীতিমালা</h1>
+<ul>
+<li><strong>প্রকল্প:</strong> Dorai AI</li>
+<li><strong>প্রযোজ্যতা:</strong> সম্পূর্ণ অ্যাপ, সব প্ল্যাটফর্ম, AI/Agent prompt, chat response, UI, tool output, documentation এবং development workflow</li>
+<li><strong>অবস্থা:</strong> বাধ্যতামূলক প্রকল্প নীতিমালা</li>
+<li><strong>ক্যানোনিক্যাল ভাষা কোড:</strong> <code>bn</code> (বর্তমান <code>AppLanguage</code> ও Compose Resources বিন্যাসের সঙ্গে সামঞ্জস্যপূর্ণ)</li>
+</ul>
+<p>এই নথি Dorai AI-তে বাংলা ভাষার সঠিক ব্যবহার, সংরক্ষণ, প্রদর্শন, ইনপুট, AI response generation এবং rendering-এর authoritative specification। সব Coding Agent, AI Agent, contributor ও reviewer-কে প্রাসঙ্গিক পরিবর্তনের আগে এই নথি পড়তে এবং অনুসরণ করতে হবে।</p>
+<blockquote>
+<p><strong>মূলনীতি:</strong> বাংলা কেবল অনূদিত UI নয়; এটি end-to-end product capability। বাংলা অক্ষর, কার-ফলা, যুক্তাক্ষর, মাত্রা, বিরামচিহ্ন, emoji, user input এবং AI-generated response কোনো স্তরেই বিকৃত, হারানো, বিচ্ছিন্ন বা ভুলভাবে render হওয়া চলবে না।</p>
+</blockquote>
+<h2 id="1">1. নীতিমালার অগ্রাধিকার ও ভাষা নির্বাচন</h2>
+<ol>
+<li>এই নথি বাংলা ভাষা, Unicode, localization, input এবং rendering বিষয়ে <code>AGENTS.md</code>-এর সাধারণ নির্দেশনার পরিপূরক এবং ওই বিষয়গুলোতে বিস্তারিত authoritative source।</li>
+<li>Repository-wide safety, security, architecture ও Git policy সবসময় বহাল থাকবে। এই নথি কোনো নিরাপত্তা বা data-preservation নিয়ম শিথিল করে না।</li>
+<li>অ্যাপের নির্বাচিত language preference UI chrome, navigation, settings, labels, dialogs, notifications, accessibility labels এবং app-authored status text-এর ভাষা নির্ধারণ করবে।</li>
+<li>Assistant-এর conversational response language নির্ধারণে বর্তমান product behavior ও system prompt অনুসরণ করতে হবে: ব্যবহারকারীর স্পষ্ট ভাষা-পছন্দ/অনুরোধ সর্বোচ্চ অগ্রাধিকার পাবে; তা না থাকলে conversation-এর প্রধান ভাষা অনুসরণ করবে। Bengali mode সক্রিয় থাকলে সাধারণ assistant response বাংলায় হবে, যদি ব্যবহারকারী স্পষ্টভাবে অন্য ভাষা না চান।</li>
+<li>UI locale এবং conversation content language আলাদা concern। একটি পরিবর্তন করলে অন্যটি অনিচ্ছাকৃতভাবে বদলানো যাবে না।</li>
+<li>User-provided text, quoted content, source code, logs, filenames, URLs, API identifiers, model names, brand names এবং protocol values অনুবাদ বা transliterate করা যাবে না—যদি না ব্যবহারকারী স্পষ্টভাবে অনুবাদ চান।</li>
+<li>বাংলা থেকে ইংরেজি বা ইংরেজি থেকে বাংলা ভাষায় fallback নীরবে করা যাবে না। অনুবাদ অনুপস্থিত হলে resource parity check-এ তা ধরা পড়তে হবে।</li>
+</ol>
+<h2 id="2">2. বাংলা লেখার মান ও ভাষাশৈলী</h2>
+<ul>
+<li>প্রাকৃতিক, প্রমিত, পাঠযোগ্য ও প্রসঙ্গ-উপযোগী বাংলা ব্যবহার করতে হবে। যান্ত্রিক শব্দে-শব্দে অনুবাদ, অস্বাভাবিক বাক্যগঠন এবং অপ্রয়োজনীয় ইংরেজি মিশ্রণ এড়িয়ে চলতে হবে।</li>
+<li>সাধারণ UI ও ব্যাখ্যায় বাংলা শব্দ অগ্রাধিকার পাবে; প্রচলিত technical term-এর নির্ভুল বাংলা না থাকলে canonical English term রাখা যাবে এবং প্রয়োজনে প্রথম ব্যবহারে বাংলা ব্যাখ্যা দিতে হবে।</li>
+<li>একই feature, action, status ও concept-এর জন্য পুরো অ্যাপে একই পরিভাষা ব্যবহার করতে হবে। নতুন পরিভাষা যোগের আগে বিদ্যমান resource ও glossary খুঁজতে হবে।</li>
+<li>অপ্রয়োজনীয় বাংলা transliteration নয়। উদাহরণ: <code>সেটিংস</code>-এর মতো প্রচলিত UI শব্দ গ্রহণযোগ্য; কিন্তু <code>কনফিগারেশন</code>-এর বদলে সহজ ও স্বাভাবিক বাংলা থাকলে সেটি অগ্রাধিকার পাবে।</li>
+<li>বাংলা punctuation, spacing এবং quotation style ধারাবাহিক রাখতে হবে। দাঁড়ি (<code>।</code>), কমা ও অন্যান্য বিরামচিহ্ন প্রসঙ্গ অনুযায়ী ব্যবহার করতে হবে; punctuation-এর আগে অপ্রয়োজনীয় space দেওয়া যাবে না।</li>
+<li>বাংলা বাক্যের মধ্যে code, command, path, key, identifier, URL, version এবং literal value অপরিবর্তিত রাখতে হবে।</li>
+<li>সংখ্যার ক্ষেত্রে context ও বিদ্যমান product convention অনুসরণ করতে হবে। prose-এ বাংলা সংখ্যা ব্যবহার করলে একই screen/feature-এ ধারাবাহিকতা রাখতে হবে; code, logs, timestamps, IDs, versions, financial/API values ও machine-readable output-এর digit format পরিবর্তন করা যাবে না।</li>
+<li>User-এর tone, formality এবং প্রয়োজন অনুযায়ী সম্বোধন বজায় রাখতে হবে; অকারণে অতিরিক্ত ঘনিষ্ঠতা, অসম্মানজনক সম্বোধন বা অপ্রয়োজনীয় দীর্ঘ ভূমিকা নয়।</li>
+</ul>
+<h2 id="3-localization-coverage">3. Localization coverage — সম্পূর্ণ অ্যাপ</h2>
+<p>বাংলা localization কেবল Settings বা প্রধান navigation-এ সীমাবদ্ধ নয়। অন্তত নিচের সব surface audit করতে হবে:</p>
+<ul>
+<li>App launch, onboarding, navigation, tabs, menus, toolbar, title ও subtitle।</li>
+<li>Settings, preferences, language selection, theme, privacy, permissions ও account flows।</li>
+<li>Chat composer, placeholder, send/stop/retry controls, attachment picker, message actions এবং empty states।</li>
+<li>Assistant response, streaming response, Markdown, code blocks, citations, links, tables, lists, math ও rich content blocks।</li>
+<li>Agent activity timeline, reasoning/status summaries, task planning, tool call labels, tool results, approvals, confirmation cards এবং failure/retry states।</li>
+<li>File browser, editor, diff/review, terminal, shell output, search, downloads, uploads এবং workspace operations।</li>
+<li>Provider/model selection, API configuration, connection state, usage/limits, billing-related labels ও errors।</li>
+<li>Notifications, snackbars, dialogs, sheets, tooltips, validation messages, accessibility descriptions ও keyboard hints।</li>
+<li>Desktop menus/window chrome, Android-specific UI, iOS-specific UI এবং Web/Wasm surface—যে target-এ feature সক্রিয়।</li>
+<li>Agent-generated documents বা user-facing content তৈরি/preview করার সব flow।</li>
+</ul>
+<p>নতুন user-facing string যোগ করলে একই change-set-এ সব supported locale resource update করতে হবে। বাংলা mode-এ কোনো English-only label, hardcoded message বা fallback surface দেখা গেলে সেটি localization defect হিসেবে বিবেচিত হবে—যদি না সেটি ইচ্ছাকৃত technical identifier হয়।</p>
+<h2 id="4-compose-resources-translation-integrity">4. Compose Resources ও translation integrity</h2>
+<ol>
+<li>Shared UI string-এর জন্য বর্তমান canonical Compose Resources location ব্যবহার করতে হবে: <code>composeApp/src/commonMain/composeResources/</code>। Android platform-specific resource এবং shared Compose Resources গুলিয়ে ফেলা যাবে না।</li>
+<li>বিদ্যমান default locale এবং Bengali locale directory/file convention অনুসরণ করতে হবে; নতুন locale code বা directory layout নিজে থেকে উদ্ভাবন করা যাবে না।</li>
+<li>UI-তে hardcoded user-facing string যোগ করা যাবে না, যদি surrounding feature resource-based হয়। Generated resource output হাতে edit করা যাবে না।</li>
+<li>Resource key-এর নাম অর্থবহ, স্থিতিশীল এবং context-aware হতে হবে। Key rename/remove করার আগে সব usage ও locale file search করতে হবে।</li>
+<li>সব supported locale-এ key parity বজায় রাখতে হবে। Missing, extra, duplicate key, malformed XML এবং placeholder mismatch CI/local validation-এ fail করতে হবে।</li>
+<li><code>%1$s</code>, <code>%1$d</code>, named placeholder, ICU/plural argument বা অন্য formatting token-এর সংখ্যা, type, order এবং semantic meaning locale-গুলোর মধ্যে একই রাখতে হবে। বাংলা বাক্যের grammar অনুযায়ী placeholder-এর অবস্থান বদলানো যায়, কিন্তু token হারানো বা type বদলানো যাবে না।</li>
+<li>Singular/plural, zero/one/other এবং quantity-sensitive message-এর ক্ষেত্রে Compose Resources-এর সমর্থিত plural mechanism ব্যবহার করতে হবে; string concatenation দিয়ে বাক্য জোড়া লাগিয়ে grammar ভাঙা যাবে না।</li>
+<li>Bengali translation review-এ শুধু key উপস্থিতি নয়, grammar, context, truncation, placeholder rendering এবং বাস্তব screen-এ পাঠযোগ্যতাও যাচাই করতে হবে।</li>
+<li>নতুন feature-এর resource coverage test বা বিদ্যমান localization validation script update করতে হবে, যাতে ভবিষ্যতে parity regression ধরা পড়ে।</li>
+<li><strong>Canonical form:</strong> resource file-এর প্রতিটি string NFC form-এ লেখা হবে। বাংলা য় (U+09DF) আর য+nukta (U+09AF U+09BC) canonically সমতুল্য, কিন্তু Bengali nukta composition Unicode-তে বাদ, তাই NFC-এ canonical spelling হলো decomposed রূপ। একই resource file-এ দুই spelling মিশিয়ে রাখা যাবে না — এটি LocaleParityTest-এর পাশাপাশি BengaliCanonicalFormTest দ্বারা CI-তে fail করে।</li>
+<li><strong>Stale locale backlog:</strong> default (English) resource-এর key set বহিরের ৫৩টি locale এখনো পুরো নয়; runtime-এ missing key-এর জন্য English fallback কাজ করে, তাই এটি build failure নয়। তবে কোনো locale ইতিমধ্যে যে key পেয়েছে সেটা হারালে সেটি regression — LocaleCoverageBaselineTest (baseline: scripts/locale-coverage-baseline.json) তা fail করে। অনুবাদের কাজের তালিকা scripts/locale-coverage.ps1 দিয়ে বের করা যায়।</li>
+</ol>
+<h2 id="5-unicode-utf-8-data-integrity">5. Unicode ও UTF-8 data integrity</h2>
+<ul>
+<li>Source, resource, JSON, Markdown, prompt, test fixture, database payload, IPC/message payload এবং generated user-facing text UTF-8-compatible হতে হবে। Repository-এর <code>.editorconfig</code> ও <code>.gitattributes</code>-এর encoding/line-ending convention মানতে হবে।</li>
+<li>বাংলা text-কে ANSI, Windows-1252, locale-dependent legacy encoding বা lossy conversion-এ রূপান্তর করা নিষিদ্ধ।</li>
+<li>Read/write API, subprocess, terminal, file import/export, network boundary এবং tool protocol-এ encoding explicit করতে হবে; platform default encoding-এর ওপর নির্ভর করা যাবে না।</li>
+<li><code>�</code>, <code>???</code>, mojibake (যেমন <code>à¦...</code>), missing glyph box, অপ্রত্যাশিত replacement character বা ভাঙা UTF-8 দেখা গেলে সেটি data-integrity bug; শুধু font/style issue ধরে নেওয়া যাবে না।</li>
+<li>বাংলা text-এর code point sequence অকারণে normalize, strip, reorder বা sanitize করা যাবে না। বিশেষ করে <code>NFKC</code>-এর মতো compatibility normalization user content-এর ওপর প্রয়োগ করা যাবে না। NFC normalization প্রয়োজন হলে scope, equivalence এবং round-trip behavior test করে তবেই প্রয়োগ করতে হবে।</li>
+<li>Combining mark, vowel sign, virama/hasanta (<code>্</code>), nukta, ZWJ/ZWNJ, variation selector এবং emoji modifier-কে সাধারণ punctuation বা removable control character ধরে বাদ দেওয়া যাবে না।</li>
+<li>Text length, cursor movement, truncation, deletion ও selection-এর ক্ষেত্রে UTF-16 code unit, Unicode code point এবং grapheme cluster-এর পার্থক্য বুঝে কাজ করতে হবে। ব্যবহারকারীর দৃশ্যমান অক্ষর/cluster মাঝখান থেকে কাটা যাবে না।</li>
+<li>Supplementary-plane code point ও emoji-সহ সম্পূর্ণ Unicode range সঠিকভাবে preserve করতে হবে; এক <code>Char</code> মানেই এক Unicode character—এমন অনুমান করা যাবে না।</li>
+<li>Log sanitization বা security filtering-এর সময় বাংলা text-এর বৈধ code point মুছে ফেলা যাবে না। Sanitization অবশ্যই field/context-specific হতে হবে।</li>
+</ul>
+<h2 id="6-bengali-input-ime-composition">6. Bengali input ও IME composition</h2>
+<p>Android, Desktop, iOS এবং Web—প্রতিটি সক্রিয় input target-এ সংশ্লিষ্ট platform-এর native IME composition lifecycle সম্মান করতে হবে।</p>
+<ul>
+<li>Composing/pre-edit text এবং committed text আলাদা state হিসেবে বিবেচনা করতে হবে। IME composition চলাকালে intermediate text-কে shell, model, database বা remote tool-এ committed input হিসেবে পাঠানো যাবে না।</li>
+<li>IME composition replace/update/commit/cancel করতে পারবে; application intermediate composition text duplicate করবে না বা আগেভাগে consume করবে না।</li>
+<li>Composition commit হওয়ার পর committed text ঠিক একবার পাঠাতে হবে। Stale composing range/state পরবর্তী input-এ থেকে যাওয়া চলবে না।</li>
+<li>Cursor, selection, backspace, delete, paste, autocorrect, suggestion এবং keyboard navigation বাংলা যুক্তাক্ষর/কার/ফলা ও emoji cluster ভাঙবে না।</li>
+<li>Android <code>InputConnection</code>/<code>TextInput</code>-এর composing contract এবং অন্য platform-এর native text-input API-র lifecycle অক্ষুণ্ণ রাখতে হবে। Platform-specific workaround করলে regression test আবশ্যক।</li>
+<li>Terminal input-এ Bengali/Indic composition-এর intermediate text echo বা shell execution ঘটানো যাবে না। Committed Unicode text যথাযথ code point/UTF-8 byte sequence-এ পৌঁছাতে হবে।</li>
+<li>Copy/paste এবং selection-এর round trip-এ মূল text অপরিবর্তিত থাকতে হবে।</li>
+</ul>
+<h2 id="7-chat-response-generation-language-policy">7. Chat response generation ও language policy</h2>
+<ul>
+<li>Chat system prompt, model-specific instruction, fallback prompt, retry prompt, tool-result summarizer এবং agent subtask prompt-এ language behavior সামঞ্জস্যপূর্ণ রাখতে হবে। একটি prompt বাংলা চাইলে অন্য prompt যেন অনিচ্ছাকৃতভাবে English-only output বাধ্য না করে।</li>
+<li>Bengali mode সক্রিয় থাকলে assistant-এর সাধারণ ব্যাখ্যা, progress update, clarification, error explanation, summary এবং final answer বাংলায় হবে—যদি ব্যবহারকারী স্পষ্টভাবে অন্য ভাষা না চান।</li>
+<li>User ইংরেজিতে code, log বা technical identifier পাঠালেও Bengali response mode থাকলে ব্যাখ্যা বাংলায় হবে; code/identifier অপরিবর্তিত থাকবে।</li>
+<li>Assistant-এর উত্তর অপ্রয়োজনীয়ভাবে বাংলা-ইংরেজি মিশ্রিত হবে না। প্রচলিত technical term, API name, product name এবং code token প্রয়োজনমতো ইংরেজিতে রাখা যাবে।</li>
+<li>Tool output-এ structured machine data এবং localized user-facing explanation আলাদা রাখতে হবে। <code>error</code>, <code>status</code>, <code>message</code>, <code>messageBengali</code>-এর মতো field থাকলে কোনটি authoritative machine value এবং কোনটি display text—তা স্পষ্ট করতে হবে; একই তথ্য দুইবার দেখানো যাবে না।</li>
+<li>Tool failure, permission denial, empty result, timeout, confirmation, retry এবং success path—সবগুলোর বাংলা display message দিতে হবে। শুধু success path অনুবাদ করে error path English রাখা যাবে না।</li>
+<li>Agent-generated plan, activity label, tool description ও completion summary user-facing হলে নির্বাচিত language policy মানতে হবে। Internal protocol, schema, command এবং tool identifier অনুবাদ করা যাবে না।</li>
+<li>JSON-only, XML-only, <code>dorai-ui</code> বা অন্য structured-output mode থাকলে format contract অক্ষুণ্ণ রেখে string value-গুলো উপযুক্ত ভাষায় দিতে হবে। JSON key, enum, schema field, component type বা machine-readable constant অনুবাদ করা যাবে না।</li>
+<li>Model response language mismatch হলে UI layer-এ অন্ধভাবে character substitution/translation দিয়ে ঠিক করার চেষ্টা করা যাবে না। Prompt construction, conversation context, model routing বা response validation-এর সঠিক স্তরে defect সমাধান করতে হবে।</li>
+</ul>
+<h2 id="8-chat-markdown-rich-response-renderer">8. Chat Markdown ও rich response renderer</h2>
+<p>Chat renderer-এর কাজ হলো model/user content-এর অর্থ ও text অক্ষুণ্ণ রেখে সঠিক visual structure দেখানো। Bengali rendering-এর জন্য আলাদা fragile parser বা destructive preprocessing তৈরি করা যাবে না।</p>
+<h3 id="81-parsing-source-preservation">8.1 Parsing ও source preservation</h3>
+<ul>
+<li>Markdown parser, Dorai UI block parser এবং streaming parser-এর input/output-এ মূল Unicode text অক্ষুণ্ণ রাখতে হবে।</li>
+<li>Markdown syntax শনাক্ত করতে parser/structured representation ব্যবহার করতে হবে; বাংলা অক্ষর, punctuation বা whitespace-কে regex দিয়ে নির্বিচারে rewrite করা যাবে না।</li>
+<li>Headings, paragraphs, emphasis, inline code, fenced code, links, lists, nested lists, blockquotes, tables, horizontal rules, math এবং app-specific rich UI block সঠিকভাবে parse/render করতে হবে।</li>
+<li>Inline code ও fenced code block-এর content verbatim রাখতে হবে; syntax highlighting যেন source text, Bengali comment, string literal বা copy result বদলে না দেয়।</li>
+<li>Link label বাংলায় হতে পারে; URL ও destination হুবহু preserve করতে হবে। Unsafe URL scheme block করতে হবে, কিন্তু বৈধ বাংলা URL/path display ভাঙা যাবে না।</li>
+<li>User/assistant message-এর original raw content copy/export/history-তে সংরক্ষণ করতে হবে। Rendered text থেকে source reconstruct করার চেষ্টা করে data loss ঘটানো যাবে না।</li>
+</ul>
+<h3 id="82-streaming-partial-content">8.2 Streaming ও partial content</h3>
+<ul>
+<li>Token-by-token streaming চলাকালে UTF-8 decoding, surrogate pair এবং grapheme boundary ভাঙা যাবে না। Network chunk boundary-তে আসা অসম্পূর্ণ byte/code unit পরের chunk না আসা পর্যন্ত নিরাপদে buffer করতে হবে।</li>
+<li>Streaming Markdown parser অসম্পূর্ণ fence, link, emphasis বা table syntax-কে সাময়িক plain text হিসেবে দেখালেও পরবর্তী chunk-এ স্থিতিশীলভাবে reparse করতে পারতে হবে; content duplicate বা drop করা যাবে না।</li>
+<li>Composing/streaming update-এ অকারণে পুরো message-এর state reset করে scroll jump, cursor jump বা selection loss ঘটানো যাবে না।</li>
+<li>Final response এবং streaming-এর পর final rendered document একই source-এর জন্য একই semantic content দেখাবে।</li>
+</ul>
+<h3 id="83-typography-layout">8.3 Typography ও layout</h3>
+<ul>
+<li>Bengali glyph-এর উপযুক্ত shaping, conjunct formation, vowel sign placement, mark positioning এবং line metrics সমর্থন করে এমন font/fallback stack ব্যবহার করতে হবে। বিদ্যমান <code>DoraiFonts</code>/<code>DoraiTypography</code> design system অনুসরণ করতে হবে।</li>
+<li>Font selection-এ platform fallback-এর বাস্তবতা যাচাই করতে হবে। Noto Sans Bengali বা platform-এর উপযুক্ত Bengali-capable fallback ব্যবহার করা যেতে পারে; কোনো নির্দিষ্ট font file/dependency যোগের আগে licensing, bundle size, platform support ও approval যাচাই করতে হবে।</li>
+<li>Bengali glyph-এর ascender/descender ও combining mark clip হওয়া চলবে না। Line height, baseline, paragraph spacing, button height, chip height এবং vertical alignment বাংলা text দিয়ে যাচাই করতে হবে।</li>
+<li>Text wrapping শব্দ/cluster-এর মাঝখানে ভাঙা যাবে না। Narrow screen, large font scale, long unbroken token, mixed Bengali/Latin, URL এবং code block-এর জন্য intentional overflow/wrapping behavior থাকতে হবে।</li>
+<li>RTL layout প্রয়োজন ধরে নেওয়া যাবে না; বাংলা সাধারণত left-to-right script। তবে mixed-direction content, URL, code, punctuation ও bidi control থাকলে Unicode Bidirectional Algorithm-এর আচরণ পরীক্ষা করতে হবে।</li>
+<li>Ellipsis/truncation হলে grapheme-safe boundary ব্যবহার করতে হবে এবং গুরুত্বপূর্ণ action/error text অদৃশ্য করা যাবে না।</li>
+<li>Light/Dark theme, high contrast, font scaling ও accessibility mode-এ glyph contrast এবং readability যাচাই করতে হবে।</li>
+</ul>
+<h3 id="84-interaction-accessibility">8.4 Interaction ও accessibility</h3>
+<ul>
+<li>Selection, copy, share, text search, find-in-message, accessibility text extraction এবং screen reader output-এ বাংলা text অক্ষুণ্ণ থাকতে হবে।</li>
+<li>Screen reader label ও semantics localization অনুসরণ করবে; শুধু visual text বাংলা করে content description English রাখা যাবে না।</li>
+<li>Interactive Markdown/rich blocks keyboard ও accessibility navigation-এ ব্যবহারযোগ্য হতে হবে।</li>
+<li>Code block copy করলে formatting policy অনুযায়ী code-এর আসল content কপি হবে; UI label বা syntax highlight markup কপি হবে না।</li>
+</ul>
+<h2 id="9-terminal-process-output-files-network-boundary">9. Terminal, process output, files ও network boundary</h2>
+<ul>
+<li>Shell/guest/container process-এ locale ও encoding explicit করতে হবে। Linux guest-এ UTF-8 locale available কিনা যাচাই করে <code>LANG</code>/<code>LC_ALL</code>-এর উপযুক্ত মান নির্ধারণ করতে হবে; locale অনুপস্থিত হলে সেটি নীরবে সফল ধরে নেওয়া যাবে না।</li>
+<li>Android Proot, Desktop process, subprocess stdout/stderr, file reader/writer এবং terminal emulator-এ UTF-8 decoding/encoding explicit হতে হবে।</li>
+<li>Terminal cell width নির্ধারণে Bengali grapheme, combining mark ও East Asian width assumptions সতর্কভাবে সামলাতে হবে; code point count-কে display column ধরে নেওয়া যাবে না।</li>
+<li>File import/export, Markdown preview, diff, search index, clipboard এবং archive path-এ Bengali filename/content round-trip test করতে হবে।</li>
+<li>HTTP/API/JSON/WebSocket/IPC payload UTF-8 ও protocol contract অনুযায়ী decode/encode করতে হবে। Double-encoding বা lossy fallback নিষিদ্ধ।</li>
+<li>Logs/debug output-এ বাংলা text inspectable থাকতে হবে, কিন্তু secrets/credentials log করা যাবে না।</li>
+</ul>
+<h2 id="10-documentation-prompts-agent-instruction">10. Documentation, prompts ও agent instruction</h2>
+<ul>
+<li>User-facing documentation এবং in-app help selected locale policy অনুসরণ করবে। Developer documentation-এর ভাষা repository convention অনুযায়ী হতে পারে, তবে বাংলা ভাষা support-এর নিয়ম এই নথির সঙ্গে সামঞ্জস্যপূর্ণ হবে।</li>
+<li>Agent prompt-এ Bengali mode, language precedence, technical identifier preservation, Unicode integrity এবং renderer constraints স্পষ্ট করতে হবে। Prompt পরিবর্তন করলে সব relevant prompt builder, model-specific prompt ও tool prompt পরীক্ষা করতে হবে।</li>
+<li>Agent-কে বাংলা text সম্পাদনার সময় PowerShell/shell encoding, heredoc, patch tool এবং editor encoding সতর্কভাবে ব্যবহার করতে হবে। UTF-8 explicit না হলে non-ASCII content write করার আগে tool behavior যাচাই করতে হবে।</li>
+<li>কোনো Agent বাংলা string-কে ইংরেজি placeholder দিয়ে সাময়িক বদলে রেখে কাজ শেষ বলতে পারবে না।</li>
+<li>Agent output-এ malformed Bengali দেখা গেলে সেটিকে cosmetic typo হিসেবে উপেক্ষা করা যাবে না; source, transport, storage, prompt এবং rendering boundary ধরে root cause খুঁজতে হবে।</li>
+</ul>
+<h2 id="11-testing-requirements-regression-matrix">11. Testing requirements ও regression matrix</h2>
+<p>বাংলা-সম্পর্কিত পরিবর্তনে সংশ্লিষ্ট স্তরের test যোগ/আপডেট করতে হবে। অন্তত নিচের representative corpus বিবেচনা করতে হবে:</p>
+<ul>
+<li>সাধারণ বাংলা: <code>আমি বাংলায় লিখছি।</code></li>
+<li>কার/মাত্রা: <code>কী, কি, নীড়, শ্রেণি, প্রয়োজনীয়</code></li>
+<li>যুক্তাক্ষর/ফলা: <code>ক্ষ, জ্ঞ, ত্র, শ্র, ক্র, প্র, গ্র, স্ত্র, র্য</code></li>
+<li>হসন্ত/যৌগিক রূপ: <code>বাংলাদেশ, স্বাধীনতা, রাষ্ট্র, কার্যক্রম</code></li>
+<li>যতিচিহ্ন ও mixed text: <code>বাংলা (Bangla) — API v2.1: /path/to/file</code></li>
+<li>Emoji ও supplementary code point: <code>বাংলা 😀 👩‍💻 ❤️</code></li>
+<li>ZWJ/ZWNJ/variation selector এবং combining sequence যেখানে প্রাসঙ্গিক।</li>
+<li>Long paragraph, nested Markdown, Bengali table, inline/fenced code, Bengali link label এবং streamed partial Markdown।</li>
+<li>Paste, composition update/commit/cancel, cursor movement, backspace, selection, copy এবং terminal forwarding।</li>
+</ul>
+<p>প্রাসঙ্গিক validation:</p>
+<ol>
+<li>Locale resource XML parse, duplicate-key detection, key parity, placeholder/plural parity।</li>
+<li>Bengali UI text smoke test—সব প্রধান screen, dialog, menu, tool confirmation, error ও empty state।</li>
+<li>Chat renderer unit/UI/screenshot test—Markdown block ও plain text উভয় ক্ষেত্রে Bengali glyph shaping, wrapping, clipping, selection এবং copy।</li>
+<li>Streaming chunk-boundary test—UTF-8 byte, surrogate pair ও Markdown delimiter ভিন্ন chunk-এ এলে output অক্ষুণ্ণ থাকা।</li>
+<li>IME regression test—composition replacement/commit/cancel, Bengali conjunct/diacritic এবং emoji।</li>
+<li>Terminal/process UTF-8 round-trip test—বাংলা input থেকে guest/process output পর্যন্ত।</li>
+<li>Android/Desktop/iOS/Web-এর প্রাসঙ্গিক target-এ compile/test; target অনুপলব্ধ হলে স্পষ্টভাবে উল্লেখ করতে হবে।</li>
+<li>UI typography পরিবর্তনে Paparazzi/screenshot regression verification আবশ্যক; baseline update কেবল review করা intentional visual change-এর জন্য।</li>
+<li><code>git diff --check</code>, formatting/static analysis এবং repository validation script চালাতে হবে।</li>
+</ol>
+<p>Test কেবল English string বা ASCII fixture দিয়ে pass করিয়ে বাংলা support দাবি করা যাবে না। Screenshot baseline update করে unexplained regression আড়াল করা নিষিদ্ধ।</p>
+<h2 id="12-agent-">12. Agent-এর বাধ্যতামূলক কাজের পদ্ধতি</h2>
+<p>বাংলা, localization, prompt, chat renderer, typography, input, terminal, file encoding বা Unicode-সংশ্লিষ্ট task পেলে Agent-কে:</p>
+<ol>
+<li><code>AGENTS.md</code> এবং এই সম্পূর্ণ policy পড়তে হবে।</li>
+<li>বিদ্যমান localization guide, relevant prompt builder, renderer, typography, platform input এবং test fixture inspect করতে হবে।</li>
+<li>কাজের আগে <code>git status --short --branch</code> দেখে user/other-agent পরিবর্তন শনাক্ত ও সংরক্ষণ করতে হবে।</li>
+<li>কোন layer-এ defect তা চিহ্নিত করতে হবে—prompt, resource, parser, font/shaping, input/IME, serialization, process encoding নাকি storage।</li>
+<li>Minimal targeted fix করতে হবে; বাংলা text-এর ওপর broad regex replacement বা unverified normalization করা যাবে না।</li>
+<li>Regression test যোগ করতে হবে এবং বাংলা corpus দিয়ে যাচাই করতে হবে।</li>
+<li>Source diff-এ malformed character, unexpected English fallback এবং unrelated file change পরীক্ষা করতে হবে।</li>
+<li>Test result সত্যভাবে জানাতে হবে; skipped/unavailable test-কে passed বলা যাবে না।</li>
+<li>অন্য Agent বা user-এর uncommitted পরিবর্তন থাকলে সেগুলো stage/commit/overwrite করা যাবে না।</li>
+<li>Encoding corruption, unexplained text loss, conflicting agent edit বা destructive operation-এর ঝুঁকি দেখা দিলে থেমে user approval নিতে হবে।</li>
+</ol>
+<h2 id="13-definition-of-done">13. Definition of Done</h2>
+<p>বাংলা-সংশ্লিষ্ট কোনো কাজ complete বলা যাবে কেবল যখন:</p>
+<ul>
+<li>নির্বাচিত ভাষা অনুযায়ী সংশ্লিষ্ট UI ও user-facing surface সঠিক ভাষায় আছে;</li>
+<li>Assistant response language policy মানে এবং অপ্রয়োজনীয় language mixing নেই;</li>
+<li>বাংলা glyph, যুক্তাক্ষর, কার-ফলা, emoji ও mixed-script content সঠিকভাবে render হয়;</li>
+<li>Input, IME composition, selection, copy/paste ও terminal round trip অক্ষুণ্ণ;</li>
+<li>Markdown/rich renderer plain, streaming ও final response-এ content drop/duplicate/corrupt করে না;</li>
+<li>Locale key/placeholder/plural parity বজায় আছে;</li>
+<li>সংশ্লিষ্ট automated tests ও screenshot checks সফল, অথবা অসম্পূর্ণ validation স্পষ্টভাবে নথিবদ্ধ;</li>
+<li>diff-এ unrelated user/agent changes নেই এবং repository safety policy মানা হয়েছে।</li>
+</ul>
+<h2 id="14-implementation-reference">14. সংশ্লিষ্ট implementation reference</h2>
+<p>Implementation পরিবর্তনের আগে বর্তমান source inspect করতে হবে; নিচের path-গুলো orientation, exhaustive contract নয়:</p>
+<ul>
+<li><code>composeApp/src/commonMain/composeResources/</code> — shared localized resources</li>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/data/AppSettings.kt</code> — app language preference</li>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/data/ChatSystemPromptBuilder.kt</code> — chat/system prompt construction</li>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/data/RemoteDataRepository.kt</code> — remote/agent prompt and response integration</li>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/ui/markdown/</code> — Markdown/rich response parsing and rendering</li>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/ui/chat/</code> — chat UI and message rendering</li>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/theme/tokens/DoraiTypography.kt</code> — typography and font family policy</li>
+<li><code>composeApp/src/androidMain/kotlin/com/dorai/ai/workspace/TerminalInputView.kt</code> — Android terminal IME/input integration</li>
+<li><code>.agents/skills/compose-resources/SKILL.md</code> — Compose resource workflow</li>
+<li><code>.claude/agents/resources-localization-specialist.md</code> — localization specialist agent guidance</li>
+</ul>
+<p>এই path-গুলোর implementation বদলাতে পারে। কাজের আগে <code>git grep</code>/IDE search দিয়ে বর্তমান authoritative implementation খুঁজতে হবে।</p>
+<hr />
+<p><strong>নীতি-পরিবর্তন:</strong> এই নথির নিয়ম পরিবর্তন করতে হলে সংশ্লিষ্ট Agent workflow, prompt, renderer ও test coverage একসঙ্গে পর্যালোচনা করতে হবে। শুধু documentation edit করে বাস্তব implementation বা validation gap উপেক্ষা করা যাবে না।</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.expand", "search.highlight", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

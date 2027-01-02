@@ -1,0 +1,1123 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for DORAI AI - Open-Source AI Assistant">
+      
+      
+      
+        <link rel="canonical" href="https://habibbrox2.github.io/DoraiAi/docs/audit/ai-provider-remediation-implementation/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>AI Provider Audit — Remediation Implementation Log (2026-11-09) - DORAI AI Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#ai-provider-audit-remediation-implementation-log-2026-11-09" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="DORAI AI Documentation" class="md-header__button md-logo" aria-label="DORAI AI Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            DORAI AI Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              AI Provider Audit — Remediation Implementation Log (2026-11-09)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="deep-purple" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="DORAI AI Documentation" class="md-nav__button md-logo" aria-label="DORAI AI Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    DORAI AI Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Features
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Features
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/chat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chat & Conversations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/multi-service/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multi-Service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP Servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tasks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/daemon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Daemon
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/encryption/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Encryption
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/on-device-inference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    On-Device Inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/reasoning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reasoning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/sandbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linux Sandbox
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/dorai-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DORAI Build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notifications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/sms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SMS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/appearance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appearance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/settings-export-import/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings Export & Import
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/splinterlands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Splinterlands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../desktop-release-smoketest/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Desktop Release Smoke Test
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#phase-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#finding-by-finding-all-38" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Finding-by-finding (all 38)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Finding-by-finding (all 38)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#medium" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Medium
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#low" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Low
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#deadlegacy-items-retired" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dead/legacy items retired
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#not-touched-explicitly-open" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Not touched / explicitly open
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#git-state-at-end-of-this-phase" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Git state at end of this phase
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="ai-provider-audit-remediation-implementation-log-2026-11-09">AI Provider Audit — Remediation Implementation Log (2026-11-09)</h1>
+<p>Companion to the audit (<a href="../ai-provider-audit-2026-11-09/">ai-provider-audit-2026-11-09.md</a>) and to <a href="../ai-provider-validation-report/">ai-provider-validation-report.md</a> (build/test evidence). Per-finding status. Statuses: <strong>FIXED</strong> (implemented + verified by build/tests), <strong>PARTIALLY_FIXED</strong>, <strong>VERIFIED_NOT_REPRODUCIBLE</strong>, <strong>NOT_APPLICABLE</strong>, <strong>BLOCKED</strong>, <strong>UNVERIFIED</strong>.</p>
+<h2 id="phase-summary">Phase summary</h2>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Scope</th>
+<th>Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Baseline: repo root, branch, tree, toolchain</td>
+<td>Verified <code>G:/Web/DoraiAi-migration-worktree</code>, branch <code>main</code> at <code>decf31dd</code> (v2.1.23 / code 235); untracked <code>docs/audit/</code> only</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Research official guidance</td>
+<td>OWASP SSRF cheat sheet, GitHub secure-use reference; Ktor 3.6 and <code>keytool</code> behavior verified against artifacts (see <a href="../ai-provider-remediation-research/">ai-provider-remediation-research.md</a>)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Security fixes</td>
+<td>SSRF deny-list + DNS pinning on Android/Desktop, redacted Ktor debug logging, verify-then-clear legacy migration, release-workflow hardening, loud debug-signing warning</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Provider integrity</td>
+<td><code>ExecutionLocation</code> model; Local/Cloud badge fixed end-to-end; ModelCatalog duplicate/dead-key fixes; free fallback always Cloud</td>
+</tr>
+<tr>
+<td>4</td>
+<td>UI / a11y / i18n / localization</td>
+<td>Status colors, TalkBack fixes, provider icons, mock screen removed, strings EN+BN, resources</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Regression tests</td>
+<td>9 new/extended test classes (see validation report)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Docs &amp; bundles</td>
+<td>OKF free-tier + log sync, <code>.grok</code> fiction removal, feature docs, CHANGELOG (unreleased), this log</td>
+</tr>
+</tbody>
+</table>
+<h2 id="finding-by-finding-all-38">Finding-by-finding (all 38)</h2>
+<h3 id="medium">Medium</h3>
+<ol>
+<li><strong>Local/Cloud badge broken</strong> → <strong>FIXED.</strong> New <code>ExecutionLocation</code> (<code>LOCAL</code>/<code>CLOUD</code>/<code>USER_CONFIGURED</code>) on <code>Service</code>; LiteRT=LOCAL, all hosted providers=CLOUD, OpenAI-Compatible decided by base URL (loopback/private/<code>.local</code> → LOCAL; blank → documented Ollama default; garbage → CLOUD — Ktor's lenient <code>Url()</code> silently returns <code>localhost</code>, caught and fixed with a regression test). Resolved via <code>Service.resolveExecutionLocation</code> into <code>ServiceEntry.executionLocation</code> at repository load (<code>RemoteDataRepository</code>, one-time per <code>getServiceEntries()</code>); propagated to chat pill (top bar/home), home privacy card, top-bar pill, composer privacy copy, and assistant who-row. <code>ToolEventGrouper</code> forwards the active service's location onto every assistant <code>ChatMessageItem.isModelLocal</code>, <strong>forcing Cloud when the answer came from the keyless fallback</strong> (<code>fallbackServiceName != null</code>). Covered by <code>ToolEventGrouperTest</code> (locality + icon propagation) and <code>ProviderLocalityTest</code>.</li>
+<li><strong>Mock Providers screen in production binary</strong> (<code>DoraiSettingsScreen</code>) → <strong>FIXED.</strong> <code>ProvidersSettingsContent</code>, <code>ProviderRowV2</code>, <code>ProviderAuthModalSheet</code> deleted; static fallback branch now renders the real <code>ServicesContent(uiState = SettingsUiState(), actions = SettingsActions.NoOp)</code> (empty, localized empty-state). Screenshot test <code>settings_providers_compact_ogshine</code> re-records the honest empty surface; no fake rows, no fake key fragments in the binary.</li>
+<li><strong>Free-tier bundle stale</strong> → <strong>PARTIALLY_FIXED.</strong> No live refresh was performed (no silent bumps; <code>/update-free-tier-models</code> is an environment-side command unavailable in-repo — marked UNVERIFIED for live pricing). Bundle was synchronized with runtime: <code>openrouter.md</code> 15→17 ids (<code>openrouter/auto</code>, <code>auto</code>), <code>log.md</code> entry documents the manual alignment; <code>stale_after</code> deliberately left at 2026-08-25 because nothing was re-verified live.</li>
+<li><strong>Bundle falsely claims verification</strong> (<code>verified: process:desktopTest-FreeTierModels</code>) → <strong>FIXED.</strong> Created <code>FreeTierModelsTest</code> (17-id pin, service-scoping, Ollama normalization). The stamp now refers to a real suite; it was re-dated honestly in <code>openrouter.md</code> with a note that live pricing is still unverified.</li>
+<li><strong>ModelCatalog duplicate <code>auto</code></strong> → <strong>FIXED.</strong> Removed the bare <code>"auto" to CuratedModelInfo("OpenRouter Auto")</code> duplicate (128k/2025-01 entry wins). <code>baseEntries</code> is now <code>List&lt;Pair&lt;String, CuratedModelInfo&gt;&gt;</code> so duplicates are detectable; new <code>internal val duplicateKeys</code> surfaces them; <code>ModelCatalogTest.catalog has no duplicate ids</code> asserts empty.</li>
+<li><strong><code>openrouter/auto</code> unreachable key</strong> → <strong>FIXED.</strong> <code>lookup()</code> now prefers the full lowercase id before falling back to <code>substringAfterLast('/')</code>; <code>openrouter/auto</code> and <code>kilo-auto/free</code> resolve via their own entries. <code>ModelCatalogTest</code> covers both.</li>
+<li><strong>Legacy plaintext settings never cleared</strong> → <strong>FIXED.</strong> <code>migrateFromLegacyIfNeeded</code> rewritten to verify-then-clear: per-key copy incl. previously-missed secrets (<code>encryption_key</code>, <code>email_accounts</code>, <code>splinterlands_account</code>, flat + per-account posting keys discovered by parsing account JSON), then per-key removal from the plaintext store after the encrypted destination is verified to hold every migrated value (destination wins on conflict), once-only via <code>KEY_MIGRATION_COMPLETE</code>; never a wholesale <code>clear()</code>. <code>SettingsLegacyMigrationTest</code> (5 tests) covers copy, verify, per-key removal, idempotence, account discovery, and null-legacy; the <code>ModelCatalogTest</code> sits at <code>commonTest</code>.</li>
+<li><strong><code>play-store.yml</code> arbitrary ref</strong> → <strong>FIXED (implementation), UNVERIFIED at runtime.</strong> Strict <code>^vX.Y.Z$</code> validation + tag-exists check + <code>merge-base --is-ancestor origin/main</code> before build; secrets via <code>env:</code> (never inline); <code>set -euo pipefail</code>; Play service-account key validated as JSON after decode; <code>if: always()</code> cleanup of <code>/tmp/keystore.jks</code> and <code>fastlane/play-store-key.json</code>. Note: <code>keytool -storepass</code> argv limitation documented as accepted (masked + ephemeral runner + immediate deletion). Actual workflow execution on a real runner was <strong>not</strong> performed — behavior is code-reviewed, not CI-verified.</li>
+<li><strong><code>FetchUrlTool</code> DNS-resolution SSRF hole</strong> → <strong>FIXED (defense-in-depth).</strong> New <code>NetworkAddressGuard</code> deny-list (loopback, RFC1918, link-local, ULA, multicast, unspecified, CGNAT, benchmarking, reserved, 192.0.0.0/24, metadata hostnames, IPv4-mapped IPv6, NAT64 incl. local-use <code>64:ff9b:1::/48</code>) used for literal hosts <em>and</em> resolved IPs (Android/Desktop via <code>resolveHostAddresses</code>, per-redirect-hop in the existing manual redirect loop); credentialed URLs (<code>user:pass@</code>) rejected; <code>metadata.google.internal</code> / <code>metadata.amazonaws.com</code> / <code>metadata.goog</code> denied; unknown forms fail closed. iOS/Web (no DNS API) skip the resolved-IP check — documented limitation; literal checks apply there. DNS-rebinding TOCTOU residual documented in KDoc. Tests: <code>SsrfAddressGuardTest</code> (8 ranges incl. NAT64/mapped-v4), <code>FetchUrlHostTest</code> (metadata hosts, <code>isIpLiteralHost</code>), <code>DnsResolvedHostGuardTest</code> (desktop: <code>localhost</code> resolves to blocked addresses), all in <code>desktopTest</code>.</li>
+<li><strong>Free-tier bundle vs runtime mismatch</strong> (17 vs 15) → <strong>FIXED.</strong> Runtime was already 17 ids; the bundle now lists all 17; <code>log.md</code> records the alignment; <code>FreeTierModelsTest</code> pins the count.</li>
+<li><strong><code>Service.Free.chatUrl</code> (kai9000) dead config</strong> → <strong>VERIFIED_NOT_REPRODUCIBLE.</strong> <code>Requests.kt</code> resolves the Free service's endpoint with <code>service.chatUrl</code> for chat-completions calls (<code>resolveUrl(service, credentials, service.chatUrl)</code>), and tests/comments reference the proxy. Not dead; nothing removed.</li>
+</ol>
+<h3 id="low">Low</h3>
+<ol>
+<li><strong>Debug Ktor logs full bodies</strong> → <strong>FIXED.</strong> New <code>HttpLogSanitizer</code> redacts <code>authorization</code>, <code>proxy-authorization</code>, <code>x-goog-api-key</code>, <code>x-api-key</code>, <code>api-key</code>/<code>apikey</code>, <code>cookie</code>, <code>set-cookie</code> header values and standalone <code>bearer</code>/<code>key &lt;token&gt;</code> fragments to <code>[REDACTED]</code>; <code>DebugKtorLogger</code> prints through it. <code>HttpLogSanitizerTest</code> (4 tests) covers headers, provider key header variants, inline tokens, pass-through. <code>LogLevel.BODY</code> retained intentionally (debug usefulness); release builds never install the logger.</li>
+<li><strong>Local release builds silently debug-signed</strong> → <strong>FIXED (notice).</strong> <code>androidApp/build.gradle.kts</code> now emits a loud <code>logger.warn</code> when the release build falls back to debug signing (KEYSTORE_* unset and <code>ENFORCE_RELEASE_SIGNING != "true"</code>) so a non-production fallback can never pass silently. Behavior itself unchanged (non-release CI tasks must not be blocked by missing signing secrets) — documented in CHANGELOG.</li>
+<li><strong><code>keytool</code> password on argv</strong> → <strong>PARTIALLY_FIXED (accepted limitation, documented + mitigated).</strong> <code>keytool</code> cannot read the storepass from an env var or stdin; mitigated by GitHub masking, immediate deletion after the single validation use (<code>release.yml</code>), and documentation. Recorded as an accepted limitation in <code>release-procedure.md</code>; not eliminated.</li>
+<li><strong>Release keystore left in workspace</strong> → <strong>FIXED.</strong> <code>release.yml</code> deletes <code>$KEYSTORE_PATH</code> immediately after preflight <code>keytool -list</code> validation, and as a safety net (<code>if: always()</code>) after the <code>apk</code> and <code>android-standard</code> jobs.</li>
+<li><strong><code>release-procedure.md</code> stale</strong> → <strong>PARTIALLY_FIXED.</strong> The document was rewritten to match the current workflow (preflight + auto-merge metadata bump; tag created by the <code>release</code> job after builds pass; Play Store lane and <code>DORAI_PLAY_STORE_ENABLED</code> guidance; credential-hygiene section). The <code>bump</code>/tag order now reads correctly against the actual <code>release.yml</code>. Not end-to-end verified by executing a release (must not be performed outside a real release).</li>
+<li><strong>Status badge colors indistinguishable</strong> → <strong>FIXED.</strong> <code>Connected</code>/<code>Active</code>/<code>Ready</code> positive states now use <code>MaterialTheme.colorScheme.primary</code> (dark/light aware) instead of <code>textSecondary</code>/<code>SecondaryText</code>; remains label + semantics first. Golden re-record covers the rendered screens.</li>
+<li><strong>TalkBack violations on provider surfaces</strong> → <strong>FIXED.</strong><ul>
+<li><code>FreeProviderSuggestionsPanel</code> retry <code>IconButton</code>: <code>contentDescription = action_retry</code>.</li>
+<li><code>ServiceSelector</code> trigger chevron: <code>contentDescription = null</code> (decorative); the model name text remains the accessible name; popup close button uses <code>Res.string.action_close</code>; title and search field use <code>Res.string.service_selector_*</code>; pill chevron in <code>DoraiChatScreen</code> null CD + <code>clickable(onClickLabel = chat_choose_model)</code>; model pill rows match.</li>
+<li><code>ServiceSelector</code> also had a literal <code>U+FFFD</code> in a label — byte-fixed to <code>"· "</code>; repo-wide scan for U+FFFD now finds zero occurrences.</li>
+<li>Expand/collapse header in <code>ConfiguredServiceCard</code>: <code>Role.Button</code> + <code>stateDescription</code> (<code>state_expanded</code>/<code>state_collapsed</code>) alongside the existing <code>liveRegion</code>.</li>
+<li><code>ProviderRowItem</code> clickables announce as buttons (<code>role = Role.Button</code>).</li>
+<li><code>DoraiProviderBadge</code>: non-iconOnly no longer double-announces (icon CD=null; adjacent text carries meaning); iconOnly keeps its CD.</li>
+<li>Configured service cards show the <strong>provider identity icon</strong> (20dp, decorative CD=null).</li>
+</ul>
+</li>
+<li><strong>Dozens of hardcoded English strings in provider surfaces</strong> → <strong>FIXED for the scoped provider surfaces.</strong> New string keys (EN + BN) for: selector title/search/close/retry, services overview counts (singular/plural), group headers (hosted/on-device/custom), empty state, connecting/attention/all-connected labels, per-status labels (unchecked/checking/connected/invalid key/quota/rate-limited/connection/network/error), setup-requirement lines (incl. <code>%1$s</code> for key source), expand/collapse state, home <code>Running</code>/<code>Stopped</code>, <code>app_updated_recently</code>, sponsor past/show-all/collapse, expanded/collapsed. Substitution points: <code>ServiceSelector</code>, <code>FreeProviderSuggestionsPanel</code>, <code>ServicesSettings</code> (overview, groups, counts, statuses, sponsor block, empty state, per-card status labels, <code>setupRequirement</code>), <code>DoraiHomeScreen</code>, <code>App.kt</code>/<code>HomeChatSummary</code> (placeholder now localized), <code>ChatMessageItem</code> path. App-wide sweep of other hardcoded strings was out of scope.</li>
+<li><strong>U+FFFD literal in <code>ServiceSelector.kt</code></strong> → <strong>FIXED.</strong> Byte-level replacement to <code>"· "</code>; repo-wide scan confirms none remain.</li>
+<li><strong>Free fallback toggle unreachable</strong> (<code>showFallbackToggle = false</code> at the only call site) → <strong>FIXED (dead code removed).</strong> Parameter, gated branch, and now-unused <code>Switch</code> import/<code>settings_free_fallback</code> code reference removed; the setting/repository/action remain live and tested (<code>SettingsViewModelTest</code>) should the product re-expose the toggle. The localized <code>settings_free_fallback</code> key itself remains in locale files (out-of-scope bulk removal).</li>
+<li><strong>FreeMode FAST/EXPERT dead</strong> → <strong>PARTIALLY_FIXED (documented).</strong> <code>AppSettings.getFreeMode()</code> is actually read at <code>RemoteDataRepository</code> for the Free service's <code>modelId</code> (request parameter), so removal would be a behavior change; the enum/icons/persistence are kept, there is no UI surface (by product design), and FAST remains the default. Not removed; documented.</li>
+<li><strong><code>Service.fromId</code> silent Free substitution</strong> → <strong>PARTIALLY_FIXED.</strong> <code>fromIdOrNull</code> added; the configured-services restore paths (<code>getServiceEntries</code>, <code>getConfiguredServiceInstances</code>, <code>getOrderedFallbackEntries</code>) now <strong>log-once and skip</strong> corrupt ids instead of silently routing via <code>Free</code>. Remaining ~12 call sites operate on ids that already passed the filter (verified) or in non-routing paths; full migration not performed to avoid unrelated behavior changes.</li>
+<li><strong>Configured cards show no provider icon / who-row always generic logo</strong> → <strong>FIXED.</strong> Configured service cards show <code>entry.service.icon</code>; assistant who-row prefers <code>ChatMessageItem.serviceIcon</code> (wired from <code>availableServices</code>) over the app logo.</li>
+<li><strong>Docs mismatch (README, update.json, encryption.md)</strong> → <strong>PARTIALLY_FIXED.</strong> <code>encryption.md</code> corrected to <code>~/.dorai</code> with the <code>~/.kai</code> one-time copy note and verify-then-clear language. <code>README.md</code> ("first DORAI AI release is not published yet") and root <code>update.json</code> (pins v2.1.22 / code 234, catalog at 2.1.23/235) are inconsistent with the tag list (v2.1.18–v2.1.22) and the CHANGELOG release entries — <strong>not</strong> edited; that is release-announcement copy and release tooling state the product owner must reconcile when the 2.1.23 release workflow runs.</li>
+<li><strong>No numeric quotas documented for OpenRouter/Ollama Cloud</strong> → <strong>UNVERIFIED (documented limitation).</strong> Requires live quota probes and product approval; not performed; remains a known gap for the free-tier playbook.</li>
+<li><strong>Kilo/OpenCode free models missing from ModelCatalog</strong> → <strong>FIXED.</strong> Added identity-only <code>CuratedModelInfo</code> entries (<code>kilo-auto/free</code> plus the nine OpenCode Zen free ids) — no invented context/date; they resolve to their own entries and no longer fall through to the 100k default or misattribute Elo to "OpenRouter Auto (Free)". <code>ModelCatalogTest.keyless fallback targets resolve to identity entries</code> asserts this.</li>
+<li><strong><code>multi-service.md</code> "32 providers"</strong> → <strong>FIXED.</strong> Corrected to <strong>31</strong> user-visible providers with an explicit bookkeeping note (34 = 1 Free + 33 <code>Service.all</code> rest − 2 hidden keyless targets; LiteRT hidden when local inference is unavailable), cross-checked against <code>SettingsViewModel.computeAvailableServices()</code>. Base-URL SSRF trust model documented.</li>
+<li><strong>1min.AI adapter cap not enforced</strong> → <strong>UNVERIFIED.</strong> No code found enforcing the 200 msg/100k char cap; nothing changed. The documented cap in <code>docs/features/multi-service.md</code> is aspiration/documentation unless the implementation is added deliberately.</li>
+<li><strong>Arena bundle "514 attested" not reproducible</strong> → <strong>UNVERIFIED.</strong> Documentation-only artifact; not reconstructed; <code>ModelCatalog</code> arena mapping untouched. The new duplicate-key guard prevents the adjacent class of silent catalog corruption.
+11/31. <strong>No secrets in release pipeline</strong> → <strong>VERIFIED, no action needed.</strong> Signing via env vars only; no <code>set -x</code>, no echoing of secrets; <code>update.json</code> carries digests/versions only; <code>fastlane/play-store-key.json</code> remains gitignored.</li>
+<li><strong>Storage hygiene correct</strong> → <strong>VERIFIED, no action needed.</strong> Android EncryptedSharedPreferences (Keystore MasterKey), iOS Keychain (<code>service="com.dorai.ai"</code>), Desktop AES-256-GCM file with owner-only perms, Web localStorage (documented). No tracked keystores/keys.</li>
+<li><strong>No committed provider test keys</strong> → <strong>VERIFIED, no action needed.</strong> Integration tests read keys from env only.</li>
+<li><strong>MCP validator stronger than provider validation</strong> → <strong>PARTIALLY_FIXED.</strong> <code>fetch_url</code> now: credentialed-URL refusal, metadata-host and resolved-IP deny-lists, per-hop redirect re-validation, fail-closed on DNS failure where DNS exists, literal checks everywhere, NAT64/mapped-v4 normalization. Residual differences vs MCP: iOS/Web cannot resolve DNS (skip resolved check), TOCTOU, and the intentional cleartext allowance for local OpenAI-Compatible gateways.</li>
+<li><strong>iOS release lane missing</strong> (empty <code>TEAM_ID</code>, <code>APP_VERSION=2.1.18</code>) → <strong>BLOCKED (requires Apple account + product decision).</strong> Out of scope for this remediation; nothing leaks; deploy is simply impossible. Note: this working tree's <code>Config.xcconfig</code> shows a Gradle-synchronized <code>APP_VERSION=2.1.23</code> modification — <strong>not</strong> committed, reported as-is; <code>TEAM_ID</code> remains empty.</li>
+<li><strong><code>.grok/skills</code> fictitious paths in OKF bundles</strong> → <strong>FIXED.</strong> All three index files now describe <code>/update-free-tier-models</code> / <code>/update-model-catalog</code> / <code>/update-popular-mcp-servers</code> as environment-side commands, not repo-local scripts;</li>
+</ol>
+<p>free-tier <code>log.md</code> records the fiction removal and the manual 17-id alignment.
+37. <strong>Kilo/OpenCode intentionally hidden from picker</strong> → <strong>VERIFIED, no action.</strong> Confirmed <code>SettingsViewModel.computeAvailableServices()</code> filters them; <code>Auto</code> picker entry is the keyless free fallback. Documented in <code>multi-service.md</code>.
+38. <strong><code>ic_service_*</code> drawables resolve; signup URLs non-null</strong> → <strong>VERIFIED, no action.</strong></p>
+<h2 id="deadlegacy-items-retired">Dead/legacy items retired</h2>
+<ul>
+<li>Mock "AI Providers" static screen + its provider row/auth-sheet composables (finding 2).</li>
+<li>Duplicate <code>"auto"</code> catalog key (finding 5).</li>
+<li>Unreachable <code>showFallbackToggle</code> path and its localized-key <strong>code</strong> reference (finding 21).</li>
+<li>App-wide sweep found no other U+FFFD literals.</li>
+</ul>
+<h2 id="not-touched-explicitly-open">Not touched / explicitly open</h2>
+<ul>
+<li><strong>README vs tag reality</strong> (finding 25) and root <code>update.json</code> pin — release tooling/copy owners.</li>
+<li><strong>Stale free-tier <code>stale_after</code></strong> — needs live refresh via the environment-side skill.</li>
+<li><strong>1min.AI cap enforcement</strong> (finding 29), <strong>Arena count</strong> (finding 30), <strong>numeric quotas</strong> (finding 26) — need product/design decisions or live evidence.</li>
+<li><strong>FreeMode removal</strong> — kept, documented.</li>
+<li><strong>iOS lane</strong> — blocked on Apple signing + product decision (finding 35).</li>
+</ul>
+<h2 id="git-state-at-end-of-this-phase">Git state at end of this phase</h2>
+<p>Working tree only. No commits, no pushes, no tags, no releases, no branch changes. All artifacts are untracked/modified in-place; the pre-existing modified <code>iosApp/Configuration/Config.xcconfig</code> (Gradle-synchronized version bump) was <strong>not</strong> authored by this remediation and was left as found.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.expand", "search.highlight", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://habibbrox2.github.io/DoraiAi/sitemap.xml
+Sitemap: https://habibbrox2.github.io/DoraiAi/docs/sitemap.xml

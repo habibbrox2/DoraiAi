@@ -1,0 +1,1239 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for DORAI AI - Open-Source AI Assistant">
+      
+      
+      
+        <link rel="canonical" href="https://habibbrox2.github.io/DoraiAi/docs/architecture/cloud-android-testing/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>DORAI AI Cloud Android Testing Architecture - DORAI AI Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#dorai-ai-cloud-android-testing-architecture" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="DORAI AI Documentation" class="md-header__button md-logo" aria-label="DORAI AI Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            DORAI AI Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              DORAI AI Cloud Android Testing Architecture
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="deep-purple" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="DORAI AI Documentation" class="md-nav__button md-logo" aria-label="DORAI AI Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    DORAI AI Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Features
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Features
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/chat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chat & Conversations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/multi-service/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multi-Service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP Servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tasks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/daemon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Daemon
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/encryption/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Encryption
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/on-device-inference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    On-Device Inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/reasoning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reasoning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/sandbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linux Sandbox
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/dorai-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DORAI Build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notifications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/sms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SMS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/appearance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appearance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/settings-export-import/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings Export & Import
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/splinterlands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Splinterlands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../desktop-release-smoketest/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Desktop Release Smoke Test
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#decision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decision
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-android-device-streaming" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why Android Device Streaming
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#prerequisites" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prerequisites
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Prerequisites">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#android-studio-path" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Android Studio path
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#android-cli-path" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Android CLI path
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#manual-session-workflow-android-cli" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Manual session workflow (Android CLI)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Manual session workflow (Android CLI)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#windows-daemon-troubleshooting-observed-2026-11-27" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Windows daemon troubleshooting (observed 2026-11-27)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#manual-session-workflow-android-studio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Manual session workflow (Android Studio)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dorai-ai-manual-qa-checklist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DORAI AI manual QA checklist
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="DORAI AI manual QA checklist">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#account-and-cloud-auth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Account and cloud auth
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cloud-vault-and-firebase-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cloud vault and Firebase services
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#visual-and-accessibility-pass" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Visual and accessibility pass
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#evidence-and-report-format" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Evidence and report format
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#boundary-with-release-automation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Boundary with release automation
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="dorai-ai-cloud-android-testing-architecture">DORAI AI Cloud Android Testing Architecture</h1>
+<p><strong>Last verified:</strong> 2026-11-27</p>
+<h2 id="decision">Decision</h2>
+<p>Use <strong>Android Device Streaming, powered by Firebase</strong>, as the primary long-term platform for manual APK validation on real Android hardware in Google Cloud.</p>
+<p>Do <strong>not</strong> make the legacy Firebase Test Lab test-matrix workflow the foundation of DORAI AI's day-to-day QA architecture. Test Lab can remain an optional tool for scripted compatibility sweeps, but it is not required for releasing, and no automated release or GitHub Actions testing gate is mandated by this architecture.</p>
+<p>The operator performs these steps manually:</p>
+<ol>
+<li>Build the APK locally.</li>
+<li>Choose a remote physical device.</li>
+<li>Install and exercise the app interactively.</li>
+<li>Capture screenshots, logs, and a short report.</li>
+<li>Return and erase the device.</li>
+</ol>
+<h2 id="why-android-device-streaming">Why Android Device Streaming</h2>
+<p>Android Device Streaming provides real physical devices hosted in Google data centers and Android Partner Device Labs. The local workstation connects through ADB over SSL, so the same <code>adb</code>, install, capture, and interaction tools work without running an emulator on the office PC.</p>
+<p>Official capabilities relevant to DORAI AI:</p>
+<ul>
+<li>Real Pixel and partner-lab devices are available on demand.</li>
+<li>The app can be deployed from Android Studio or from the command line and then driven interactively.</li>
+<li>Device rotation, unfolding, screenshots, logs, and ADB commands work during a session.</li>
+<li>Google wipes and factory-resets the device when the session is returned, which is important because DORAI AI tests can contain chats, credentials, and cloud tokens.</li>
+<li>Sessions are billed by device minutes; unused time is returned when the device is returned properly.</li>
+</ul>
+<p>Source: <a href="https://developer.android.com/studio/run/android-device-streaming">Android Device Streaming, powered by Firebase</a>.</p>
+<h2 id="prerequisites">Prerequisites</h2>
+<h3 id="android-studio-path">Android Studio path</h3>
+<ul>
+<li>A recent stable Android Studio. The oldest supported version at the time of writing is <strong>Android Studio Panda 2</strong>; older versions cannot access current Cloud services.</li>
+<li>Sign-in to Android Studio with a Google account that has <strong>Editor</strong> or <strong>Owner</strong> access to the Firebase/Google Cloud project, or both <code>Firebase Test Lab Direct Access Admin</code> and <code>Service Usage Consumer</code> IAM roles.</li>
+<li>A Firebase project with device streaming enabled. Use <code>dorai-ai-app</code> when the test needs the real DORAI AI Firebase Auth, App Check, Crashlytics, and Performance configuration. A separate project may be used for pure UI checks, but it must not be presented as production auth verification.</li>
+<li>Billing/quota available for device minutes. Spark-plan trial minutes may be available; usage beyond the no-cost allowance can incur charges.</li>
+</ul>
+<h3 id="android-cli-path">Android CLI path</h3>
+<p>The Android CLI is useful when the operator prefers the terminal:</p>
+<div class="highlight"><pre><span></span><code><span class="n">android</span> <span class="n">auth</span> <span class="n">login</span>
+<span class="n">android</span> <span class="n">device</span> <span class="n">remote</span> <span class="n">projects</span>
+<span class="n">android</span> <span class="n">device</span> <span class="n">remote</span> <span class="n">models</span>
+</code></pre></div>
+<p><code>android auth login</code> is interactive and must be completed by the operator. No token, service account, or login credential belongs in the repository.</p>
+<p>To avoid passing a project on every command, set a default in the local <code>~/.androidrc</code>; this file stays outside version control:</p>
+<div class="highlight"><pre><span></span><code>device remote --project &lt;your-qa-project-id&gt;
+</code></pre></div>
+<p>Environment note (2026-11-27): the Android CLI is installed here, <code>android auth login</code> completed successfully, <code>dorai-ai-app</code> is listed as streamable, and Pixel 9a is available as <code>tegu/35</code>. The <code>devicestreaming.googleapis.com</code> API had to be enabled for <code>dorai-ai-app</code> before reservations worked. Use the real project when the check includes Firebase Auth, App Check, or provider configuration.</p>
+<p>Source: <a href="https://developer.android.com/tools/agents/android-cli/commands/device_remote">Android CLI <code>device remote</code></a>.</p>
+<h2 id="manual-session-workflow-android-cli">Manual session workflow (Android CLI)</h2>
+<div class="highlight"><pre><span></span><code><span class="c"># 1. List eligible projects and available real device models.</span>
+<span class="n">android</span> <span class="n">device</span> <span class="n">remote</span> <span class="n">projects</span>
+<span class="n">android</span> <span class="n">device</span> <span class="n">remote</span> <span class="n">models</span>
+
+<span class="c"># 2. Reserve and connect a device. Example model id comes from `models`.</span>
+<span class="n">android</span> <span class="n">device</span> <span class="n">remote</span> <span class="n">create</span> <span class="p">&lt;</span><span class="n">codename</span><span class="p">&gt;/&lt;</span><span class="n">api</span><span class="p">&gt;</span> <span class="p">-</span><span class="n">-project</span><span class="p">=&lt;</span><span class="n">your-qa-project-id</span><span class="p">&gt;</span>
+
+<span class="c"># 3. Build and install the APK locally.</span>
+<span class="p">.\</span><span class="n">gradlew</span><span class="p">.</span><span class="n">bat</span> <span class="p">:</span><span class="n">androidApp</span><span class="p">:</span><span class="n">assembleFossDebug</span>
+
+<span class="n">adb</span> <span class="n">install</span> <span class="n">-r</span> <span class="n">androidApp</span><span class="p">\</span><span class="n">build</span><span class="p">\</span><span class="n">outputs</span><span class="p">\</span><span class="n">apk</span><span class="p">\</span><span class="n">foss</span><span class="p">\</span><span class="n">debug</span><span class="p">\</span><span class="n">androidApp-foss-debug</span><span class="p">.</span><span class="n">apk</span>
+
+<span class="c"># 4. Exercise the app and collect evidence.</span>
+<span class="n">adb</span> <span class="n">shell</span> <span class="n">am</span> <span class="nb">start </span><span class="n">-n</span> <span class="n">com</span><span class="p">.</span><span class="n">dorai</span><span class="p">.</span><span class="n">ai</span><span class="p">/</span><span class="n">com</span><span class="p">.</span><span class="n">dorai</span><span class="p">.</span><span class="n">ai</span><span class="p">.</span><span class="n">MainActivity</span>
+<span class="n">android</span> <span class="n">screen</span> <span class="n">capture</span> <span class="n">-o</span> <span class="p">&lt;</span><span class="n">report-folder</span><span class="p">&gt;\</span><span class="n">01-launch</span><span class="p">.</span><span class="n">png</span>
+<span class="n">adb</span> <span class="n">logcat</span> <span class="n">-d</span> <span class="p">&gt;</span> <span class="p">&lt;</span><span class="n">report-folder</span><span class="p">&gt;\</span><span class="n">logcat</span><span class="p">.</span><span class="n">txt</span>
+
+<span class="c"># 5. Extend the reservation if the manual pass needs more time.</span>
+<span class="n">android</span> <span class="n">device</span> <span class="n">remote</span> <span class="n">extend</span> <span class="p">&lt;</span><span class="n">reservation-id</span><span class="p">&gt;</span>
+
+<span class="c"># 6. Always release the device. This returns unused minutes and wipes user data.</span>
+<span class="n">android</span> <span class="n">device</span> <span class="n">remote</span> <span class="n">disconnect</span> <span class="p">&lt;</span><span class="n">reservation-id</span><span class="p">&gt;</span>
+<span class="n">android</span> <span class="n">device</span> <span class="n">remote</span> <span class="n">remove</span> <span class="p">&lt;</span><span class="n">reservation-id</span><span class="p">&gt;</span>
+</code></pre></div>
+<p>If <code>create</code> is called with <code>--connect=false</code>, connect explicitly with:</p>
+<div class="highlight"><pre><span></span><code><span class="n">android</span> <span class="n">device</span> <span class="n">remote</span> <span class="n">connect</span> <span class="p">&lt;</span><span class="n">reservation-id</span><span class="p">&gt;</span>
+</code></pre></div>
+<h3 id="windows-daemon-troubleshooting-observed-2026-11-27">Windows daemon troubleshooting (observed 2026-11-27)</h3>
+<p>In this environment, <code>create</code>/<code>connect</code> reported <code>Failed to start connection process</code> because the CLI's detached Java launcher exited immediately, even though the reservation was ACTIVE. The hidden <code>daemon-connect</code> command works when started as a detached PowerShell process:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">$exe</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-Command</span> <span class="n">android</span><span class="p">).</span><span class="n">Source</span>
+<span class="nv">$out</span> <span class="p">=</span> <span class="s2">"&lt;report-folder&gt;\remote-daemon.out.log"</span>
+<span class="nv">$err</span> <span class="p">=</span> <span class="s2">"&lt;report-folder&gt;\remote-daemon.err.log"</span>
+<span class="nb">Start-Process</span> <span class="n">-FilePath</span> <span class="nv">$exe</span> <span class="p">`</span>
+  <span class="n">-ArgumentList</span> <span class="p">@(</span><span class="s1">'device'</span><span class="p">,</span><span class="s1">'remote'</span><span class="p">,</span><span class="s1">'daemon-connect'</span><span class="p">,</span><span class="s1">'&lt;reservation-id&gt;'</span><span class="p">,</span><span class="s1">'--project=dorai-ai-app'</span><span class="p">)</span> <span class="p">`</span>
+  <span class="n">-WindowStyle</span> <span class="n">Hidden</span> <span class="n">-RedirectStandardOutput</span> <span class="nv">$out</span> <span class="n">-RedirectStandardError</span> <span class="nv">$err</span> <span class="n">-PassThru</span>
+</code></pre></div>
+<p>The log should report <code>Device connected on port &lt;port&gt;</code>. The device appears in ADB as <code>localhost:&lt;port&gt;</code> (not <code>127.0.0.1:&lt;port&gt;</code>), so use that exact serial for <code>adb -s</code> commands. Keep the detached daemon alive for the session; if it exits, the remote device disconnects.</p>
+<p>Reservations are short and quota-limited. During the 2026-11-27 pass, a reservation ended while the UI pass was still running; the daemon then logged <code>Device disconnected</code>, the ADB serial disappeared, and a follow-up reservation failed with <code>RESOURCE_EXHAUSTED: Insufficient device quota remaining</code>. Build and install the APK before reserving, prepare the exact checklist, and extend early if the pass needs more time.</p>
+<h2 id="manual-session-workflow-android-studio">Manual session workflow (Android Studio)</h2>
+<ol>
+<li>Open <strong>View &gt; Tool Windows &gt; Device Manager</strong> and select the Firebase tab.</li>
+<li>Sign in and select the QA Firebase project.</li>
+<li>Choose <strong>Start</strong> next to a default device, or use <strong>+ &gt; Select Remote Device</strong> to add models from the full catalog or partner device labs.</li>
+<li>Deploy <code>com.dorai.ai</code> from the run configuration, then use the <strong>Running Devices</strong> window to interact with the real phone.</li>
+<li>Use <strong>Extend Reservation</strong> when more time is needed.</li>
+<li>Use <strong>Return and Erase Device</strong> when finished. Do not leave a reservation idle.</li>
+</ol>
+<h2 id="dorai-ai-manual-qa-checklist">DORAI AI manual QA checklist</h2>
+<p>Use the <code>foss</code> debug build for local feature work. Use the <code>playStore</code> debug build when checking Play Integrity/App Check behavior or a release-like provider configuration.</p>
+<p>For a debug APK, Firebase App Check uses the debug provider. Its one-time debug token is printed in Logcat and must be registered with <code>firebase appcheck:debugtokens:create ... --project dorai-ai-app --app &lt;android-app-id&gt;</code> before Firebase calls are fully attested. Never commit the token; revoke it with <code>firebase appcheck:debugtokens:delete</code> when debugging is finished. A 2026-11-27 emulator run initially showed <code>App attestation failed</code>, then succeeded after registering the emitted token.</p>
+<h3 id="account-and-cloud-auth">Account and cloud auth</h3>
+<ol>
+<li>Cold start the app and open <strong>Settings &gt; Account</strong>.</li>
+<li>Confirm the Dorai Cloud card shows the signed-out state and three full-width, labelled sign-in actions.</li>
+<li>Open the email sheet; confirm email/password fields, password visibility toggle, localized labels, and disabled submit until input is valid.</li>
+<li>Sign in with an existing Firebase email/password user.</li>
+<li>Confirm the status chip changes to connected and usage data loads.</li>
+<li>Trigger a cloud call with a stale token to verify the 401 forced-refresh/retry path provisions and uses the <code>role=authenticated</code> claim.</li>
+<li>Sign out and confirm the card returns to signed-out state with cleared password state.</li>
+<li>If social providers are configured, repeat Google, Facebook, and GitHub sign-in through the Firebase redirect handler and <code>dorai://cloud/auth</code> return link.</li>
+</ol>
+<h3 id="cloud-vault-and-firebase-services">Cloud vault and Firebase services</h3>
+<ol>
+<li>Open <strong>Settings &gt; General &gt; Cloud Vault</strong> and confirm the passphrase visibility labels are localized.</li>
+<li>Confirm backup/restore actions expose errors without leaking raw tokens or passphrases.</li>
+<li>Open the Firebase alerts section and confirm the test-alert action uses a localized label and has a full touch target.</li>
+<li>Review logcat for auth, token refresh, App Check, and Crashlytics/Performance initialization errors.</li>
+</ol>
+<h3 id="visual-and-accessibility-pass">Visual and accessibility pass</h3>
+<ul>
+<li>Capture portrait and, on foldable/tablet models, wide layouts.</li>
+<li>Verify contrast in light and dark themes.</li>
+<li>Verify 48dp touch targets and no clipped labels.</li>
+<li>Verify Bengali strings are rendered correctly and no hardcoded English remains in the touched settings surfaces.</li>
+<li>Rotate the device and confirm state survives the configuration change.</li>
+</ul>
+<h2 id="evidence-and-report-format">Evidence and report format</h2>
+<p>Store manual reports outside the app release pipeline. Suggested layout:</p>
+<div class="highlight"><pre><span></span><code>qa/&lt;date&gt;-android-device-streaming/
+  build.txt                 # Gradle task, flavor, commit/worktree state
+  device.txt                # model, API level, reservation id (no credentials)
+  screenshots/
+  logcat.txt
+  findings.md
+</code></pre></div>
+<p><code>findings.md</code> should contain:</p>
+<ul>
+<li>Build flavor and APK hash.</li>
+<li>Device model and API level.</li>
+<li>Steps executed.</li>
+<li>PASS/FAIL per checklist item.</li>
+<li>Screenshot/log references for each failure.</li>
+<li>Severity and proposed fix owner.</li>
+</ul>
+<p>Never paste Firebase service-account JSON, ID tokens, refresh tokens, Supabase keys, or user passwords into a report or repository file.</p>
+<h2 id="boundary-with-release-automation">Boundary with release automation</h2>
+<p>This architecture is intentionally manual:</p>
+<ul>
+<li>No GitHub Actions job is required to upload the APK.</li>
+<li>No automatic release is triggered by a successful device session.</li>
+<li>The operator decides when a device session is needed and whether findings block a release.</li>
+<li>CI can continue to run deterministic formatting, unit, and screenshot checks; those checks do not replace this manual real-device pass.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.expand", "search.highlight", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,1539 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for DORAI AI - Open-Source AI Assistant">
+      
+      
+      
+        <link rel="canonical" href="https://habibbrox2.github.io/DoraiAi/docs/design/wiring-audit/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>DORAI AI — UI v2 Wiring Audit & Reachability Trace - DORAI AI Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#dorai-ai-ui-v2-wiring-audit-reachability-trace" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="DORAI AI Documentation" class="md-header__button md-logo" aria-label="DORAI AI Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            DORAI AI Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              DORAI AI — UI v2 Wiring Audit &amp; Reachability Trace
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="deep-purple" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="DORAI AI Documentation" class="md-nav__button md-logo" aria-label="DORAI AI Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    DORAI AI Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Features
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Features
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/chat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chat & Conversations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/multi-service/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multi-Service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP Servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tasks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/daemon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Daemon
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/encryption/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Encryption
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/on-device-inference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    On-Device Inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/reasoning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reasoning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/sandbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linux Sandbox
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/dorai-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DORAI Build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notifications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/sms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SMS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/appearance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appearance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/settings-export-import/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings Export & Import
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/splinterlands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Splinterlands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../desktop-release-smoketest/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Desktop Release Smoke Test
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#a1-which-code-is-being-built-and-installed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A1. Which Code is Being Built and Installed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a2-feature-flags-and-switches" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A2. Feature Flags and Switches
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a3-reachability-trace-core-audit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A3. Reachability Trace (Core Audit)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a4-orphan-detection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A4. Orphan Detection
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a5-other-known-ways-this-fails-verification-matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A5. Other Known Ways This Fails (Verification Matrix)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a6-conclusion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A6. Conclusion
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="A6. Conclusion">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#confirmed-causes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Confirmed Causes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ruled-out" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ruled Out
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#could-not-verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Could Not Verify
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#b-completed-ui-v2-rewiring-resolution-verification-phases-b-c-d-e" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        B. Completed UI v2 Rewiring &amp; Resolution Verification (Phases B, C, D, E)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="B. Completed UI v2 Rewiring &amp; Resolution Verification (Phases B, C, D, E)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#b1-updated-post-fix-reachability-trace" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        B1. Updated Post-Fix Reachability Trace
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#b2-orphan-elimination-proof" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        B2. Orphan Elimination Proof
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#b3-safe-area-insets-verification" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        B3. Safe Area Insets Verification
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#b4-verification-gates-matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        B4. Verification Gates Matrix
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="dorai-ai-ui-v2-wiring-audit-reachability-trace">DORAI AI — UI v2 Wiring Audit &amp; Reachability Trace</h1>
+<p><strong>Document:</strong> <code>docs/design/wiring-audit.md</code><br />
+<strong>Phase:</strong> Phase A — Tracer (Read-Only Baseline)<br />
+<strong>Date:</strong> 2026-11-08<br />
+<strong>Repository Branch:</strong> <code>fix/ui-v2-wiring</code> (tracking <code>origin/main</code> at commit <code>22a87e2920d87b5ddb88a673a73d256a4e43acb1</code>)</p>
+<hr />
+<h2 id="a1-which-code-is-being-built-and-installed">A1. Which Code is Being Built and Installed</h2>
+<ul>
+<li><strong>Git Status:</strong></li>
+<li>Branch: <code>fix/ui-v2-wiring</code> based directly on <code>origin/main</code> (<code>22a87e29</code>).</li>
+<li>Pre-existing user modification preserved: <code>iosApp/Configuration/Config.xcconfig</code> (<code>APP_VERSION=2.1.17</code>).</li>
+<li><strong>Merge Status in <code>main</code>:</strong></li>
+<li>Pull Request #48 (<code>b5d53e26 ui-v2: implement UI v2 layout, adaptive scaffold, screens, and Paparazzi screenshots</code>) was merged into <code>main</code>.</li>
+<li><strong>Application Identifiers &amp; Version Configuration:</strong></li>
+<li>Application ID: <code>com.dorai.ai</code> (verified in <code>androidApp/build.gradle.kts</code> and <code>androidApp/src/main/AndroidManifest.xml</code>).</li>
+<li><code>versionName</code>: <code>2.1.17</code> (<code>gradle/libs.versions.toml</code>).</li>
+<li><code>versionCode</code>: <code>229</code> (<code>gradle/libs.versions.toml</code>).</li>
+<li>Flavors: <code>foss</code> (default: <code>isDefault = true</code>) and <code>playStore</code>.</li>
+<li><strong>Target Device / Emulator Status:</strong></li>
+<li>Tested host <code>adb devices</code>: No active emulator or physical USB device currently connected on this host (<code>adb devices</code> output: empty).</li>
+<li>Note: GitHub Release <code>v2.1.16</code> was tagged <em>before</em> PR #48 was merged. If an APK was downloaded from GitHub Releases or built from an earlier tag, it does not contain the v2 code. If built from <code>main</code>, the runtime issues below explain why the old UI was still displayed.</li>
+</ul>
+<hr />
+<h2 id="a2-feature-flags-and-switches">A2. Feature Flags and Switches</h2>
+<ul>
+<li><strong>Flag Name:</strong> <code>KEY_UI_V2 = "ui_v2_enabled"</code></li>
+<li><strong>Implementation:</strong> <code>composeApp/src/commonMain/kotlin/com/dorai/ai/data/AppSettings.kt</code>
+  <div class="highlight"><pre><span></span><code><span class="kd">private</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">_uiV2Flow</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MutableStateFlow</span><span class="p">(</span><span class="n">settings</span><span class="p">.</span><span class="na">getBoolean</span><span class="p">(</span><span class="n">KEY_UI_V2</span><span class="p">,</span><span class="w"> </span><span class="kc">true</span><span class="p">))</span>
+<span class="kd">val</span><span class="w"> </span><span class="nv">uiV2Flow</span><span class="p">:</span><span class="w"> </span><span class="n">StateFlow</span><span class="o">&lt;</span><span class="kt">Boolean</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">_uiV2Flow</span>
+<span class="kd">fun</span><span class="w"> </span><span class="nf">isUiV2Enabled</span><span class="p">():</span><span class="w"> </span><span class="kt">Boolean</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">_uiV2Flow</span><span class="p">.</span><span class="na">value</span>
+<span class="kd">fun</span><span class="w"> </span><span class="nf">setUiV2Enabled</span><span class="p">(</span><span class="n">enabled</span><span class="p">:</span><span class="w"> </span><span class="kt">Boolean</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">settings</span><span class="p">.</span><span class="na">putBoolean</span><span class="p">(</span><span class="n">KEY_UI_V2</span><span class="p">,</span><span class="w"> </span><span class="n">enabled</span><span class="p">)</span>
+<span class="w">    </span><span class="n">_uiV2Flow</span><span class="p">.</span><span class="na">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">enabled</span>
+<span class="p">}</span>
+</code></pre></div></li>
+<li><strong>Defaults:</strong></li>
+<li><code>settings.getBoolean(KEY_UI_V2, true)</code> returns <code>true</code> for a clean install.</li>
+<li>If a device had a pre-existing SharedPreferences file where <code>ui_v2_enabled</code> was saved or defaulted to <code>false</code>, it evaluates to <code>false</code> and falls back to the legacy <code>NavHost</code>.</li>
+<li>There is currently <strong>no UI toggle</strong> in the app allowing users to inspect or re-enable <code>ui_v2_enabled</code>.</li>
+<li><strong>App Entry Root Switch:</strong></li>
+<li>In <code>composeApp/src/commonMain/kotlin/com/dorai/ai/App.kt</code> line 204:
+    <div class="highlight"><pre><span></span><code><span class="kd">val</span><span class="w"> </span><span class="nv">isUiV2</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">appSettings</span><span class="p">.</span><span class="na">uiV2Flow</span><span class="p">.</span><span class="na">collectAsStateWithLifecycle</span><span class="p">()</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">isUiV2</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">DoraiAppShell</span><span class="p">(...)</span>
+<span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">NavHost</span><span class="p">(</span><span class="n">navController</span><span class="p">,</span><span class="w"> </span><span class="n">startDestination</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Home</span><span class="p">,</span><span class="w"> </span><span class="p">...)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></li>
+</ul>
+<hr />
+<h2 id="a3-reachability-trace-core-audit">A3. Reachability Trace (Core Audit)</h2>
+<p>The following table details the <strong>actual composable rendered at runtime</strong> on the <code>isUiV2 == true</code> path in <code>App.kt</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Screen group</th>
+<th>Composable really rendered</th>
+<th>File</th>
+<th>v2?</th>
+<th>Evidence (call chain / grep)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Home / Dashboard</strong></td>
+<td><code>DoraiHomeScreen</code></td>
+<td><code>ui/home/DoraiHomeScreen.kt</code></td>
+<td><strong>YES</strong></td>
+<td><code>App.kt:228</code> renders <code>DoraiHomeScreen(state = homeState, ...)</code></td>
+</tr>
+<tr>
+<td><strong>Chat: empty</strong></td>
+<td><code>ChatScreen</code> (Legacy)</td>
+<td><code>ui/chat/ChatScreen.kt</code></td>
+<td><strong>NO</strong></td>
+<td><code>App.kt:246</code> calls legacy <code>ChatScreen(viewModel, ...)</code>; <code>DoraiChatScreen</code> is <strong>NEVER</strong> called!</td>
+</tr>
+<tr>
+<td><strong>Chat: conversation</strong></td>
+<td><code>ChatScreen</code> (Legacy)</td>
+<td><code>ui/chat/ChatScreen.kt</code></td>
+<td><strong>NO</strong></td>
+<td><code>App.kt:246</code> routes to legacy <code>ChatScreen</code>.</td>
+</tr>
+<tr>
+<td><strong>Chat: dynamic UI response</strong></td>
+<td>Legacy <code>ChatScreen</code> rendering</td>
+<td><code>ui/chat/ChatScreen.kt</code></td>
+<td><strong>NO</strong></td>
+<td><code>DoraiDynamicUiBlock</code> is in <code>DoraiChatScreen.kt:294</code> which is uncalled.</td>
+</tr>
+<tr>
+<td><strong>Chat: composer + modes</strong></td>
+<td>Legacy <code>ChatScreen</code> composer</td>
+<td><code>ui/chat/ChatScreen.kt</code></td>
+<td><strong>NO</strong></td>
+<td><code>DoraiComposer</code> &amp; <code>DoraiModeSelector</code> in <code>DoraiChatScreen</code> are uncalled.</td>
+</tr>
+<tr>
+<td><strong>Settings: General</strong></td>
+<td><code>GeneralSettingsContent</code> (Placeholder)</td>
+<td><code>ui/settings/DoraiSettingsScreen.kt</code></td>
+<td><strong>PARTIAL</strong></td>
+<td>Rendered inside <code>DoraiSettingsScreen:281</code>, but contains only static hardcoded text; missing app update controls.</td>
+</tr>
+<tr>
+<td><strong>Settings: Appearance</strong></td>
+<td><code>AppearanceSettingsContent</code></td>
+<td><code>ui/settings/DoraiSettingsScreen.kt</code></td>
+<td><strong>YES</strong></td>
+<td><code>DoraiSettingsScreen:288</code> renders Match Device &amp; 13 preset grid (no surface-style toggle).</td>
+</tr>
+<tr>
+<td><strong>Settings: Agent</strong></td>
+<td><code>AgentSettingsContent</code> (Mock)</td>
+<td><code>ui/settings/DoraiSettingsScreen.kt</code></td>
+<td><strong>NO</strong></td>
+<td><code>DoraiSettingsScreen:371</code> has local <code>remember { mutableStateOf }</code> disconnected from <code>AppSettings</code> or <code>AgentSettings</code>.</td>
+</tr>
+<tr>
+<td><strong>Settings: AI Providers</strong></td>
+<td><code>ProvidersSettingsContent</code> (Mock)</td>
+<td><code>ui/settings/DoraiSettingsScreen.kt</code></td>
+<td><strong>NO</strong></td>
+<td><code>DoraiSettingsScreen:410</code> renders static hardcoded rows ("Free FAST", "Ollama Local"); real <code>ServicesSettings</code> is not wired!</td>
+</tr>
+<tr>
+<td><strong>Settings: Tools / Skills</strong></td>
+<td><code>ToolsSettingsContent</code> (Mock)</td>
+<td><code>ui/settings/DoraiSettingsScreen.kt</code></td>
+<td><strong>NO</strong></td>
+<td><code>DoraiSettingsScreen:445</code> renders static hardcoded cards ("edit_file", "run_shell"); real tools/skills unreached.</td>
+</tr>
+<tr>
+<td><strong>Settings: Integrations / MCP</strong></td>
+<td><code>McpSettingsContent</code> (Mock)</td>
+<td><code>ui/settings/DoraiSettingsScreen.kt</code></td>
+<td><strong>NO</strong></td>
+<td><code>DoraiSettingsScreen:472</code> dummy text field with empty <code>onClick = {}</code>; real MCP repository unreached.</td>
+</tr>
+<tr>
+<td><strong>Settings: Linux Sandbox</strong></td>
+<td><code>SandboxSettingsContent</code> (Mock)</td>
+<td><code>ui/settings/DoraiSettingsScreen.kt</code></td>
+<td><strong>NO</strong></td>
+<td><code>DoraiSettingsScreen:514</code> static mock text ("Debian 12", "1.2 GB / 4.0 GB used"); real sandbox status unreached.</td>
+</tr>
+<tr>
+<td><strong>Settings: Account &amp; Data</strong></td>
+<td><code>AccountSettingsContent</code> (Mock)</td>
+<td><code>ui/settings/DoraiSettingsScreen.kt</code></td>
+<td><strong>NO</strong></td>
+<td><code>DoraiSettingsScreen:533</code> dummy delete modal with empty <code>onClick = {}</code>; real data export/account unreached.</td>
+</tr>
+<tr>
+<td><strong>Workspace: setup</strong></td>
+<td><code>WorkspaceSetupView</code> (Mock)</td>
+<td><code>ui/workspace/DoraiWorkspaceScreen.kt</code></td>
+<td><strong>NO</strong></td>
+<td><code>App.kt:273</code> hardcodes <code>isSetupCompleted = true</code>, bypassing setup entirely; callbacks <code>onStartSandbox = {}</code> are empty.</td>
+</tr>
+<tr>
+<td><strong>Workspace: project list / ready</strong></td>
+<td><code>WorkspaceProjectsView</code> (Mock)</td>
+<td><code>ui/workspace/DoraiWorkspaceScreen.kt</code></td>
+<td><strong>NO</strong></td>
+<td><code>App.kt:262</code> hardcodes a mock project with Windows path <code>"g:/Web/DoraiAi-migration-worktree"</code>.</td>
+</tr>
+<tr>
+<td><strong>Workspace: active project tabs</strong></td>
+<td><code>ActiveProjectView</code> (Mock)</td>
+<td><code>ui/workspace/DoraiWorkspaceScreen.kt</code></td>
+<td><strong>NO</strong></td>
+<td>Rendered with static dummy diff blocks and fake shell blocks; real <code>WorkspaceViewModel</code>, code editor &amp; terminal unreached.</td>
+</tr>
+<tr>
+<td><strong>Agent states: timeline / approvals</strong></td>
+<td><code>DoraiAgentTimeline</code> / <code>DoraiToolCard</code></td>
+<td><code>ui/components/v2/</code></td>
+<td><strong>NO</strong></td>
+<td>Defined in <code>DoraiComponentsPreview.kt</code> &amp; <code>DoraiChatScreen.kt</code>, but never reached from production runtime.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="a4-orphan-detection">A4. Orphan Detection</h2>
+<p>The following composables were implemented in PR #48, tested in <code>screenshotTests</code>, but have <strong>0 production references</strong> in the application call tree:</p>
+<ol>
+<li><strong><code>DoraiChatScreen</code></strong> (<code>composeApp/src/commonMain/kotlin/com/dorai/ai/ui/chat/DoraiChatScreen.kt</code>):</li>
+<li>Grep for <code>DoraiChatScreen</code>: referenced only in <code>DoraiChatScreenTest.kt</code> and <code>DoraiUiV2ScreenshotTest.kt</code>.</li>
+<li><strong>Production references: 0</strong>.</li>
+<li><strong><code>DoraiAgentTimeline</code></strong> (<code>composeApp/src/commonMain/kotlin/com/dorai/ai/ui/components/v2/DoraiAgentTimeline.kt</code>):</li>
+<li><strong>Production references: 0</strong>.</li>
+<li><strong><code>DoraiApprovalActions</code></strong> (<code>composeApp/src/commonMain/kotlin/com/dorai/ai/ui/components/v2/DoraiApprovalActions.kt</code>):</li>
+<li><strong>Production references: 0</strong>.</li>
+<li><strong><code>DoraiComposer</code></strong> (<code>composeApp/src/commonMain/kotlin/com/dorai/ai/ui/components/v2/DoraiComposer.kt</code>):</li>
+<li>Only referenced in orphan <code>DoraiChatScreen</code> and previews.</li>
+<li><strong><code>DoraiModeSelector</code></strong> (<code>composeApp/src/commonMain/kotlin/com/dorai/ai/ui/components/v2/DoraiModeSelector.kt</code>):</li>
+<li>Only referenced in orphan <code>DoraiChatScreen</code> and previews.</li>
+<li><strong><code>DoraiDynamicUiBlock</code></strong> (<code>composeApp/src/commonMain/kotlin/com/dorai/ai/ui/components/v2/DoraiDynamicUiBlock.kt</code>):</li>
+<li>Only referenced in orphan <code>DoraiChatScreen</code> and previews.</li>
+<li><strong><code>DoraiDiffBlock</code></strong> (<code>composeApp/src/commonMain/kotlin/com/dorai/ai/ui/components/v2/DoraiDiffBlock.kt</code>):</li>
+<li>Only referenced in mock <code>DoraiWorkspaceScreen</code> and previews.</li>
+</ol>
+<hr />
+<h2 id="a5-other-known-ways-this-fails-verification-matrix">A5. Other Known Ways This Fails (Verification Matrix)</h2>
+<ol>
+<li><strong>New scaffold exists but <code>App()</code> renders old one?</strong></li>
+<li><em>NO.</em> <code>App.kt</code> renders <code>DoraiAppShell</code> when <code>isUiV2 == true</code>.</li>
+<li><strong>New screen body exists but old route still registered?</strong></li>
+<li><em>YES.</em> In <code>App.kt:246</code>, <code>chatContent</code> explicitly constructs legacy <code>ChatScreen</code>, completely ignoring <code>DoraiChatScreen</code>.</li>
+<li><strong>Platform source set overrides the shared screen?</strong></li>
+<li><em>NO.</em> <code>androidMain</code> delegates directly to common <code>App()</code>.</li>
+<li><strong>Settings / Workspace opens through separate dialog / NavHost?</strong></li>
+<li><em>YES.</em> When user is inside legacy <code>ChatScreen</code>, tapping top bar actions or links triggers legacy navigation callbacks or dialogs that bypass <code>DoraiAppShell</code>.</li>
+<li><strong>Width logic only switches at ≥ 600dp?</strong></li>
+<li><em>NO.</em> <code>DoraiAppShell</code> properly provides compact bottom bar at phone widths (&lt;600dp).</li>
+<li><strong>Two token systems?</strong></li>
+<li><em>YES.</em> <code>DoraiTheme</code> / <code>LocalDoraiColors</code> was added alongside <code>ThemeState</code> / <code>LocalDesignColorTokens</code> without full unification.</li>
+<li><strong>Koin or ScreenFactory still building old screen?</strong></li>
+<li><em>NO.</em> Screens are constructed directly in <code>App.kt</code>.</li>
+<li><strong>Saved state forces old screen?</strong></li>
+<li><em>YES.</em> If <code>ui_v2_enabled</code> was persisted as <code>false</code> in a prior run, it defaults to the legacy <code>NavHost</code>.</li>
+<li><strong>Old and new screens share a name in different packages?</strong></li>
+<li><em>NO.</em> Names are distinct (<code>ChatScreen</code> vs <code>DoraiChatScreen</code>, <code>SettingsScreen</code> vs <code>DoraiSettingsScreen</code>).</li>
+<li><strong>Build on phone was made before migration commits?</strong><ul>
+<li><em>YES.</em> A downloaded GitHub Release APK (e.g. <code>v2.1.16</code>) predated PR #48, and even with PR #48 merged, <code>DoraiChatScreen</code> was not wired in <code>App.kt</code>.</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h2 id="a6-conclusion">A6. Conclusion</h2>
+<h3 id="confirmed-causes">Confirmed Causes</h3>
+<ol>
+<li><strong>Unwired Chat (<code>DoraiChatScreen</code> Orphan):</strong> <code>App.kt</code> line 246 passed legacy <code>ChatScreen</code> into <code>DoraiAppShell.chatContent</code>. <code>DoraiChatScreen</code> had 0 callers in production.</li>
+<li><strong>Mock Settings Data &amp; Dead Navigation:</strong> <code>DoraiSettingsScreen</code> was wired with an empty <code>onCategoryChanged = {}</code> lambda and hardcoded <code>SettingsCategory.General</code>. Its 7 non-appearance tabs were static placeholder mocks not connected to real repositories/ViewModels.</li>
+<li><strong>Mock Workspace Data:</strong> <code>DoraiWorkspaceScreen</code> was wired with hardcoded static project data (<code>"g:/Web/DoraiAi-migration-worktree"</code>) and empty lambdas, disconnected from real workspace sessions.</li>
+<li><strong>Fallback Branch Persistence Risk:</strong> If <code>AppSettings</code> had <code>KEY_UI_V2</code> persisted as <code>false</code>, the entire v2 shell was bypassed for legacy <code>NavHost</code>.</li>
+</ol>
+<h3 id="ruled-out">Ruled Out</h3>
+<ul>
+<li>Missing v2 Composables: All v2 screens, components, and design tokens exist and pass screenshot tests in isolation.</li>
+<li>Missing Manifest/Android permissions or Edge-to-Edge window handling.</li>
+</ul>
+<h3 id="could-not-verify">Could Not Verify</h3>
+<ul>
+<li>On-device visual output via ADB: No physical device or running emulator is connected to the build machine's ADB host. Verification must rely on Robolectric/Paparazzi screenshot tests and verified call-chain analysis.</li>
+</ul>
+<hr />
+<h2 id="b-completed-ui-v2-rewiring-resolution-verification-phases-b-c-d-e">B. Completed UI v2 Rewiring &amp; Resolution Verification (Phases B, C, D, E)</h2>
+<h3 id="b1-updated-post-fix-reachability-trace">B1. Updated Post-Fix Reachability Trace</h3>
+<table>
+<thead>
+<tr>
+<th>Screen group</th>
+<th>Composable really rendered</th>
+<th>File</th>
+<th>v2?</th>
+<th>Production Call Chain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>App Root Scaffold</strong></td>
+<td><code>DoraiAppShell</code></td>
+<td><code>ui/adaptive/DoraiAppShell.kt</code></td>
+<td><strong>YES</strong></td>
+<td><code>App.kt</code> -&gt; <code>DoraiTheme</code> -&gt; <code>DoraiAppShell</code> with <code>statusBarsPadding()</code> safe area insets</td>
+</tr>
+<tr>
+<td><strong>Home / Dashboard</strong></td>
+<td><code>DoraiHomeScreen</code></td>
+<td><code>ui/home/DoraiHomeScreen.kt</code></td>
+<td><strong>YES</strong></td>
+<td><code>App.kt</code> -&gt; <code>DoraiAppShell.homeContent</code> -&gt; <code>DoraiHomeScreen</code> (live model + approvals count)</td>
+</tr>
+<tr>
+<td><strong>Chat: empty</strong></td>
+<td><code>DoraiChatScreen</code></td>
+<td><code>ui/chat/DoraiChatScreen.kt</code></td>
+<td><strong>YES</strong></td>
+<td><code>App.kt</code> -&gt; <code>DoraiChatScreenConnected</code> -&gt; <code>DoraiChatScreen</code> -&gt; <code>ChatEmptyState</code></td>
+</tr>
+<tr>
+<td><strong>Chat: conversation</strong></td>
+<td><code>DoraiChatScreen</code></td>
+<td><code>ui/chat/DoraiChatScreen.kt</code></td>
+<td><strong>YES</strong></td>
+<td><code>App.kt</code> -&gt; <code>DoraiChatScreenConnected</code> -&gt; <code>DoraiChatScreen</code> -&gt; <code>ChatMessageRow</code></td>
+</tr>
+<tr>
+<td><strong>Chat: dynamic UI response</strong></td>
+<td><code>DoraiDynamicUiBlock</code></td>
+<td><code>ui/components/v2/DoraiDynamicUiBlock.kt</code></td>
+<td><strong>YES</strong></td>
+<td><code>DoraiChatScreen</code> -&gt; <code>ChatMessageRow</code> -&gt; <code>DoraiDynamicUiBlock</code></td>
+</tr>
+<tr>
+<td><strong>Chat: composer + modes</strong></td>
+<td><code>DoraiComposer</code> &amp; <code>DoraiModeSelector</code></td>
+<td><code>ui/components/v2/</code></td>
+<td><strong>YES</strong></td>
+<td><code>DoraiChatScreen</code> -&gt; <code>ChatDetailPane</code> -&gt; <code>DoraiComposer</code> + <code>DoraiModeSelector</code></td>
+</tr>
+<tr>
+<td><strong>Settings: General</strong></td>
+<td><code>GeneralContent</code> + Build Stamp</td>
+<td><code>ui/settings/GeneralSettings.kt</code></td>
+<td><strong>YES</strong></td>
+<td><code>App.kt</code> -&gt; <code>DoraiSettingsScreenConnected</code> -&gt; <code>DoraiSettingsScreen</code> -&gt; <code>GeneralContent</code> + FOSS Update Card + Build Stamp</td>
+</tr>
+<tr>
+<td><strong>Settings: Appearance</strong></td>
+<td><code>AppearanceSettingsContent</code></td>
+<td><code>ui/settings/DoraiSettingsScreen.kt</code></td>
+<td><strong>YES</strong></td>
+<td><code>DoraiSettingsScreen</code> -&gt; <code>AppearanceSettingsContent</code> (Match Device + 13 ThemePresets)</td>
+</tr>
+<tr>
+<td><strong>Settings: Agent</strong></td>
+<td><code>AgentContent</code></td>
+<td><code>ui/settings/AgentSettings.kt</code></td>
+<td><strong>YES</strong></td>
+<td><code>DoraiSettingsScreen</code> -&gt; <code>AgentContent</code> (Approval policy, Timeline, Memory, Automation tasks, Heartbeat)</td>
+</tr>
+<tr>
+<td><strong>Settings: AI Providers</strong></td>
+<td><code>ServicesContent</code></td>
+<td><code>ui/settings/ServicesSettings.kt</code></td>
+<td><strong>YES</strong></td>
+<td><code>DoraiSettingsScreen</code> -&gt; <code>ServicesContent</code> (Configured AI providers, API keys, test connection)</td>
+</tr>
+<tr>
+<td><strong>Settings: Tools / Skills</strong></td>
+<td><code>PluginsSection</code> &amp; <code>SkillsSection</code></td>
+<td><code>ui/settings/ToolsSettings.kt</code></td>
+<td><strong>YES</strong></td>
+<td><code>DoraiSettingsScreen</code> -&gt; <code>PluginsSection</code> + <code>SkillsSection</code> (with GitHub skill installer)</td>
+</tr>
+<tr>
+<td><strong>Settings: Integrations / MCP</strong></td>
+<td><code>McpServersSection</code></td>
+<td><code>ui/settings/McpSection.kt</code></td>
+<td><strong>YES</strong></td>
+<td><code>DoraiSettingsScreen</code> -&gt; <code>McpServersSection</code> (GitHub Copilot MCP, popular servers, custom MCP URL)</td>
+</tr>
+<tr>
+<td><strong>Settings: Linux Sandbox</strong></td>
+<td><code>SandboxSettingsCard</code></td>
+<td><code>ui/settings/SandboxSettings.kt</code></td>
+<td><strong>YES</strong></td>
+<td><code>DoraiSettingsScreen</code> -&gt; <code>SandboxSettingsCard</code> (Debian 12 distro selector, setup, start, reset, packages)</td>
+</tr>
+<tr>
+<td><strong>Settings: Account &amp; Data</strong></td>
+<td><code>DataControlContent</code></td>
+<td><code>ui/settings/SettingsDetailPane.kt</code></td>
+<td><strong>YES</strong></td>
+<td><code>DoraiSettingsScreen</code> -&gt; <code>DataControlContent</code> + <code>AccountPlanContent</code> (Clear chats, export/import data)</td>
+</tr>
+<tr>
+<td><strong>Workspace: setup</strong></td>
+<td><code>WorkspaceSetupView</code></td>
+<td><code>ui/workspace/DoraiWorkspaceScreen.kt</code></td>
+<td><strong>YES</strong></td>
+<td><code>App.kt</code> -&gt; <code>DoraiWorkspaceScreenConnected</code> -&gt; <code>DoraiWorkspaceScreen</code> (checks <code>uiState.build.isReady</code>)</td>
+</tr>
+<tr>
+<td><strong>Workspace: project list</strong></td>
+<td><code>WorkspaceProjectsView</code></td>
+<td><code>ui/workspace/DoraiWorkspaceScreen.kt</code></td>
+<td><strong>YES</strong></td>
+<td><code>DoraiWorkspaceScreenConnected</code> -&gt; <code>DoraiWorkspaceScreen</code> -&gt; <code>WorkspaceProjectsView</code> (real projects from <code>/root/projects</code>)</td>
+</tr>
+<tr>
+<td><strong>Workspace: active project tabs</strong></td>
+<td><code>ActiveProjectView</code></td>
+<td><code>ui/workspace/DoraiWorkspaceScreen.kt</code></td>
+<td><strong>YES</strong></td>
+<td><code>DoraiWorkspaceScreenConnected</code> -&gt; <code>ActiveProjectView</code> (live <code>WorkspaceTerminalContent</code>, editor, git diffs)</td>
+</tr>
+<tr>
+<td><strong>Agent states: timeline / cards</strong></td>
+<td><code>DoraiToolCard</code></td>
+<td><code>ui/components/v2/DoraiToolCard.kt</code></td>
+<td><strong>YES</strong></td>
+<td><code>DoraiChatScreen</code> -&gt; <code>ChatMessageRow</code> -&gt; <code>DoraiToolCard</code> (Running, Completed, Failed, PendingApproval with allow/deny actions)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="b2-orphan-elimination-proof">B2. Orphan Elimination Proof</h3>
+<p>All 7 previously orphaned composables are now fully reached from production runtime:
+1. <code>DoraiChatScreen</code>: Invoked by <code>DoraiChatScreenConnected</code> in <code>App.kt</code> line 256. (Production callers: 1).
+2. <code>DoraiComposer</code>: Invoked in <code>DoraiChatScreen.kt</code> line 521. (Production callers: 1).
+3. <code>DoraiModeSelector</code>: Invoked in <code>DoraiChatScreen.kt</code> line 515. (Production callers: 1).
+4. <code>DoraiDynamicUiBlock</code>: Invoked in <code>DoraiChatScreen.kt</code> line 617. (Production callers: 1).
+5. <code>DoraiToolCard</code>: Invoked in <code>DoraiChatScreen.kt</code> line 604 and <code>DoraiWorkspaceScreen.kt</code> lines 473 &amp; 482. (Production callers: 3).
+6. <code>DoraiDiffBlock</code>: Invoked in <code>DoraiWorkspaceScreen.kt</code> line 573. (Production callers: 1).
+7. <code>DoraiSettingsScreen</code>: Invoked by <code>DoraiSettingsScreenConnected</code> in <code>App.kt</code> line 269. (Production callers: 1).</p>
+<h3 id="b3-safe-area-insets-verification">B3. Safe Area Insets Verification</h3>
+<ul>
+<li>Top padding: <code>DoraiAdaptiveScaffold</code> has <code>statusBarsPadding()</code> applied across Compact, Medium/Expanded, and Large width classes.</li>
+<li>Bottom padding: <code>DoraiBottomNavBar</code> has <code>WindowInsets.navigationBars</code> padding.</li>
+<li>Visual regressions verified: Paparazzi screenshot test suite passes 100% (<code>BUILD SUCCESSFUL</code>).</li>
+</ul>
+<h3 id="b4-verification-gates-matrix">B4. Verification Gates Matrix</h3>
+<table>
+<thead>
+<tr>
+<th>Verification Check</th>
+<th>Command</th>
+<th>Result</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kotlin Desktop Compilation</td>
+<td><code>gradlew.bat compileKotlinDesktop</code></td>
+<td><strong>PASS</strong></td>
+<td>0 errors</td>
+</tr>
+<tr>
+<td>Reachability Test Suite</td>
+<td><code>gradlew.bat :composeApp:desktopTest --tests "com.dorai.ai.ui.adaptive.DoraiUiV2ReachabilityTest"</code></td>
+<td><strong>PASS</strong></td>
+<td>Shell state, 8 settings categories, backstack</td>
+</tr>
+<tr>
+<td>Paparazzi Screenshot Golden Recording</td>
+<td><code>gradlew.bat :screenshotTests:recordPaparazziDebug --tests "com.dorai.ai.screenshots.DoraiUiV2ScreenshotTest"</code></td>
+<td><strong>PASS</strong></td>
+<td>Status bar padding goldens updated</td>
+</tr>
+<tr>
+<td>Paparazzi Screenshot Verification</td>
+<td><code>gradlew.bat :screenshotTests:verifyPaparazziDebug</code></td>
+<td><strong>PASS</strong></td>
+<td>100% pixel matching across themes and form factors</td>
+</tr>
+<tr>
+<td>Spotless Formatting Gate</td>
+<td><code>gradlew.bat spotlessCheck</code></td>
+<td><strong>PASS</strong></td>
+<td>ktlint &amp; formatting rules satisfied</td>
+</tr>
+<tr>
+<td>Android FOSS Build Gate</td>
+<td><code>gradlew.bat :androidApp:assembleFossDebug</code></td>
+<td><strong>PASS</strong></td>
+<td>Output APK generated cleanly</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.expand", "search.highlight", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

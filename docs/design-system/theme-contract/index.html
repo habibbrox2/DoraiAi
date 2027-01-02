@@ -1,0 +1,1590 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for DORAI AI - Open-Source AI Assistant">
+      
+      
+      
+        <link rel="canonical" href="https://habibbrox2.github.io/DoraiAi/docs/design-system/theme-contract/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>DORAI AI Theme Contract - DORAI AI Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#dorai-ai-theme-contract" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="DORAI AI Documentation" class="md-header__button md-logo" aria-label="DORAI AI Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            DORAI AI Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              DORAI AI Theme Contract
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="deep-purple" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="DORAI AI Documentation" class="md-nav__button md-logo" aria-label="DORAI AI Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    DORAI AI Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Features
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Features
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/chat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chat & Conversations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/multi-service/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multi-Service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP Servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tasks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/daemon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Daemon
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/encryption/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Encryption
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/on-device-inference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    On-Device Inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/reasoning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reasoning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/sandbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linux Sandbox
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/dorai-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DORAI Build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notifications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/sms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SMS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/appearance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appearance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/settings-export-import/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings Export & Import
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/splinterlands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Splinterlands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../desktop-release-smoketest/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Desktop Release Smoke Test
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#canonical-hexacore-brand-identity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Canonical Hexacore Brand Identity
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Canonical Hexacore Brand Identity">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#brand-gradient" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Brand Gradient
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#obsidian-dark-workspace-surface-tiers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Obsidian Dark Workspace Surface Tiers
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#selection-and-status-token-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Selection and status token rules
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-13-built-in-presets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The 13 Built-in Presets
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The 13 Built-in Presets">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#special-presets-note" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Special Presets Note
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#live-runtime-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Live Runtime Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#semantic-status-selection-tokens-d1-d2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Semantic Status &amp; Selection Tokens (D1 / D2)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Semantic Status &amp; Selection Tokens (D1 / D2)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#d1-selected-state-rule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D1 — Selected-state rule
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#d2-formalized-semantic-status-palette" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D2 — Formalized semantic status palette
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#canonical-component-primitives" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Canonical component primitives
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#wcag-21-aa-accessibility-contrast-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        WCAG 2.1 AA Accessibility &amp; Contrast Rules
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="WCAG 2.1 AA Accessibility &amp; Contrast Rules">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-contrast-ratios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Contrast Ratios
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-match-device-luminance-guard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Match Device Luminance Guard
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-contrast-calculation-specifications" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Contrast Calculation Specifications
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-oled-black-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. OLED Black Rules
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verification-matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verification Matrix
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="dorai-ai-theme-contract">DORAI AI Theme Contract</h1>
+<p>This document is the source-of-truth contract for DORAI AI's 2027 live theme engine across Compose Multiplatform (Android, iOS, Desktop JVM, and Web/Wasm).</p>
+<h2 id="canonical-hexacore-brand-identity">Canonical Hexacore Brand Identity</h2>
+<p>The core visual identity of DORAI AI is established by four canonical hexacore colors and an authoritative brand gradient:</p>
+<table>
+<thead>
+<tr>
+<th>Color Name</th>
+<th>Hex Code</th>
+<th>Purpose &amp; Semantic Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Obsidian Base</strong></td>
+<td><code>#050A1C</code></td>
+<td>Canvas/page background for standard dark workspace</td>
+</tr>
+<tr>
+<td><strong>Brand Cyan</strong></td>
+<td><code>#25E2F5</code></td>
+<td>Primary brand accent, glow highlight, and active focus state</td>
+</tr>
+<tr>
+<td><strong>Brand Blue</strong></td>
+<td><code>#377CFF</code></td>
+<td>Mid-spectrum gradient anchor and secondary interactive tone</td>
+</tr>
+<tr>
+<td><strong>Brand Violet</strong></td>
+<td><code>#6F5BFF</code></td>
+<td>Deep agent gradient terminal and cognitive highlights</td>
+</tr>
+</tbody>
+</table>
+<h3 id="brand-gradient">Brand Gradient</h3>
+<p>The canonical D-mark and brand artwork employ a linear multi-stop gradient:</p>
+<p>$$\text{Gradient: } #25E2F5 \ (0\%) \longrightarrow #377CFF \ (48\%) \longrightarrow #6F5BFF \ (100\%)$$</p>
+<h3 id="obsidian-dark-workspace-surface-tiers">Obsidian Dark Workspace Surface Tiers</h3>
+<p>In addition to the core brand colors, the default obsidian workspace (<code>Dark</code> preset and <code>DesignTokens</code>) uses a structured elevation hierarchy:</p>
+<table>
+<thead>
+<tr>
+<th>Surface Tier</th>
+<th>Token</th>
+<th>Hex Code</th>
+<th>Visual Hierarchy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Canvas Background</td>
+<td><code>DesignTokens.Background</code></td>
+<td><code>#050A1C</code></td>
+<td>App canvas and root background</td>
+</tr>
+<tr>
+<td>OLED Background</td>
+<td><code>DesignTokens.BackgroundOled</code></td>
+<td><code>#000000</code></td>
+<td>True zero-black base for OLED/AMOLED panels</td>
+</tr>
+<tr>
+<td>Terminal Background</td>
+<td><code>DesignTokens.TerminalBackground</code></td>
+<td><code>#070D20</code></td>
+<td>Monospace code/terminal wells</td>
+</tr>
+<tr>
+<td>Base Surface</td>
+<td><code>DesignTokens.SurfaceDark</code></td>
+<td><code>#08132B</code></td>
+<td>Standard cards, panels, sidebars</td>
+</tr>
+<tr>
+<td>Elevated Surface</td>
+<td><code>DesignTokens.SurfaceElevated</code></td>
+<td><code>#0D1C38</code></td>
+<td>Floating cards, modal sheets, popovers</td>
+</tr>
+<tr>
+<td>Raised Surface</td>
+<td><code>DesignTokens.SurfaceRaised</code></td>
+<td><code>#13284A</code></td>
+<td>Interactive pills, inputs, focus wells</td>
+</tr>
+<tr>
+<td>Primary Accent</td>
+<td><code>DesignTokens.PrimaryCyan</code></td>
+<td><code>#25CDE2</code></td>
+<td>Interactive actions, active selection</td>
+</tr>
+<tr>
+<td>Agent Accent</td>
+<td><code>DesignTokens.AgentViolet</code></td>
+<td><code>#8B78FF</code></td>
+<td>Agent activity, streaming indicators</td>
+</tr>
+</tbody>
+</table>
+<h3 id="selection-and-status-token-rules">Selection and status token rules</h3>
+<p>Selection state has exactly one meaning across all presets: <strong>user-selected = <code>primary</code> + <code>onPrimary</code></strong> from <code>DoraiSemanticColors</code>. Selected pills, chips, segmented controls and radio rows must read those two tokens as a pair (foreground comes from <code>onPrimary</code>, never hardcoded white) so contrast stays valid when the accent changes per preset. Magenta/pink is <strong>not</strong> a selection color and is off-contract.</p>
+<p>Status colors are reserved for system state, not user choice:</p>
+<table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Meaning</th>
+<th>Dark</th>
+<th>Light</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ok</code></td>
+<td>success / connected / ready</td>
+<td><code>#34D399</code></td>
+<td><code>#0B7A52</code></td>
+</tr>
+<tr>
+<td><code>warn</code></td>
+<td>caution / fallback routing</td>
+<td><code>#FBBF24</code></td>
+<td><code>#8F5A00</code></td>
+</tr>
+<tr>
+<td><code>err</code></td>
+<td>failure / connection failed</td>
+<td><code>#FB7185</code></td>
+<td><code>#C0262D</code></td>
+</tr>
+<tr>
+<td><code>info</code></td>
+<td>informational / neutral status</td>
+<td><code>#22D3EE</code></td>
+<td><code>#1D5FBF</code></td>
+</tr>
+</tbody>
+</table>
+<p>These are defined once in <code>DoraiSemanticColors</code> (<code>theme/tokens/DoraiColors.kt</code>) and validated against every preset by <code>PresetContrastTest</code>. Do not introduce a separate color for "Active" — use the selection rule above.</p>
+<hr />
+<h2 id="the-13-built-in-presets">The 13 Built-in Presets</h2>
+<p>The 2027 theme engine ships thirteen built-in presets in <code>ThemePresets.kt</code>. Each preset defines complete surface, background, primary/accent, text, and outline tiers:</p>
+<table>
+<thead>
+<tr>
+<th>Preset ID</th>
+<th>Display Name</th>
+<th>Luminance Class</th>
+<th>Background</th>
+<th>Surface</th>
+<th>Surface Elevated</th>
+<th>Surface Raised</th>
+<th>Primary Accent</th>
+<th>Secondary Accent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dark</code></td>
+<td>Dark (Obsidian Default)</td>
+<td>Dark</td>
+<td><code>#050A1C</code></td>
+<td><code>#08132B</code></td>
+<td><code>#0D1C38</code></td>
+<td><code>#13284A</code></td>
+<td><code>#25CDE2</code></td>
+<td><code>#8B78FF</code></td>
+</tr>
+<tr>
+<td><code>light</code></td>
+<td>Light</td>
+<td>Light</td>
+<td><code>#FFFFFF</code></td>
+<td><code>#FFFFFF</code></td>
+<td><code>#EBF1F7</code></td>
+<td><code>#E2E8F0</code></td>
+<td><code>#245FD8</code></td>
+<td><code>#377CFF</code></td>
+</tr>
+<tr>
+<td><code>og_shine</code></td>
+<td>OG Shine</td>
+<td>Dark</td>
+<td><code>#14082B</code></td>
+<td><code>#1E1038</code></td>
+<td><code>#29184A</code></td>
+<td><code>#35205E</code></td>
+<td><code>#25E2F5</code></td>
+<td><code>#FFC24B</code></td>
+</tr>
+<tr>
+<td><code>peach</code></td>
+<td>Peach</td>
+<td>Light</td>
+<td><code>#FFF4EC</code></td>
+<td><code>#FFFFFF</code></td>
+<td><code>#FFE8D6</code></td>
+<td><code>#FFD8BF</code></td>
+<td><code>#D9531E</code></td>
+<td><code>#B45309</code></td>
+</tr>
+<tr>
+<td><code>midnight</code></td>
+<td>Midnight</td>
+<td>Dark</td>
+<td><code>#06152E</code></td>
+<td><code>#0E2A4D</code></td>
+<td><code>#173A5E</code></td>
+<td><code>#1F4A73</code></td>
+<td><code>#25E2F5</code></td>
+<td><code>#377CFF</code></td>
+</tr>
+<tr>
+<td><code>lilac</code></td>
+<td>Lilac</td>
+<td>Light</td>
+<td><code>#FAF7FF</code></td>
+<td><code>#F3F0FF</code></td>
+<td><code>#EDE9FE</code></td>
+<td><code>#E0D9FA</code></td>
+<td><code>#6B46C1</code></td>
+<td><code>#8B5CF6</code></td>
+</tr>
+<tr>
+<td><code>dusk</code></td>
+<td>Dusk</td>
+<td>Dark</td>
+<td><code>#0F0A19</code></td>
+<td><code>#1E1625</code></td>
+<td><code>#241A33</code></td>
+<td><code>#2D2138</code></td>
+<td><code>#F59E0B</code></td>
+<td><code>#A855F7</code></td>
+</tr>
+<tr>
+<td><code>seafoam</code></td>
+<td>Seafoam</td>
+<td>Light</td>
+<td><code>#F0FDF4</code></td>
+<td><code>#ECFDF5</code></td>
+<td><code>#D1FAE5</code></td>
+<td><code>#A9F0D1</code></td>
+<td><code>#047857</code></td>
+<td><code>#10B981</code></td>
+</tr>
+<tr>
+<td><code>graphite</code></td>
+<td>Graphite</td>
+<td>Dark</td>
+<td><code>#0F0F0F</code></td>
+<td><code>#1A1A1A</code></td>
+<td><code>#252525</code></td>
+<td><code>#2E2E2E</code></td>
+<td><code>#94A3B8</code></td>
+<td><code>#64748B</code></td>
+</tr>
+<tr>
+<td><code>daybreak</code></td>
+<td>Daybreak</td>
+<td>Light</td>
+<td><code>#F8FAFF</code></td>
+<td><code>#F1F5FF</code></td>
+<td><code>#E0E7FF</code></td>
+<td><code>#C7D2FE</code></td>
+<td><code>#2563EB</code></td>
+<td><code>#3B82F6</code></td>
+</tr>
+<tr>
+<td><code>sherbet</code></td>
+<td>Sherbet</td>
+<td>Light</td>
+<td><code>#FFF7FB</code></td>
+<td><code>#FEF2F8</code></td>
+<td><code>#FCE7F3</code></td>
+<td><code>#FBCFE8</code></td>
+<td><code>#D91C78</code></td>
+<td><code>#F472B6</code></td>
+</tr>
+<tr>
+<td><code>paper</code></td>
+<td>Paper</td>
+<td>Light</td>
+<td><code>#FAF7F2</code></td>
+<td><code>#F5F3F0</code></td>
+<td><code>#E7E5E4</code></td>
+<td><code>#D6D3D1</code></td>
+<td><code>#92400E</code></td>
+<td><code>#D97757</code></td>
+</tr>
+<tr>
+<td><code>carbon</code></td>
+<td>Carbon (OLED Black)</td>
+<td>Dark</td>
+<td><code>#000000</code></td>
+<td><code>#0A0A0A</code></td>
+<td><code>#111111</code></td>
+<td><code>#1A1A1A</code></td>
+<td><code>#60A5FA</code></td>
+<td><code>#3B82F6</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="special-presets-note">Special Presets Note</h3>
+<ul>
+<li><strong>Carbon (<code>carbon</code>)</strong>: True black base surfaces (<code>#000000</code>) designed for OLED/AMOLED efficiency, with raised tiers (<code>#0A0A0A</code>, <code>#111111</code>, <code>#1A1A1A</code>) preserving UI hierarchy and clear borders.</li>
+<li><strong>Midnight (<code>midnight</code>)</strong>: Deep navy brand palette (<code>#06152E</code> background, <code>#0E2A4D</code> surface) with canonical cyan <code>#25E2F5</code> primary and blue <code>#377CFF</code> accent. Midnight is distinct from Carbon/OLED.</li>
+</ul>
+<hr />
+<h2 id="live-runtime-architecture">Live Runtime Architecture</h2>
+<p>Theme state is managed reactively and multiplatform-wide without restarting the application:</p>
+<ol>
+<li><strong>Root Composition</strong>: <code>DoraiTheme</code> (<code>DoraiThemeEngine.kt</code>) wraps the UI hierarchy, injecting the resolved <code>ColorScheme</code> into <code>MaterialTheme</code>.</li>
+<li><strong>State Storage</strong>: <code>ThemeSettingsRepository</code> persists preferences in <code>multiplatform-settings</code>:</li>
+<li><code>selected_theme_id</code> — ID of the chosen built-in preset.</li>
+<li><code>is_system_theme</code> — Match Device toggle (follows OS appearance).</li>
+<li>Stored ids that are no longer built-in presets fall back to the OG Shine default.</li>
+<li><strong>Legacy Migration</strong>: Older <code>theme_mode</code> (<code>System</code>, <code>Light</code>, <code>Dark</code>) settings migrate seamlessly to <code>selected_theme_id</code> + <code>is_system_theme</code> on initial startup, while keeping tandem writes for Android system bar management.</li>
+<li><strong>Composition Locals</strong>:</li>
+<li><code>LocalDoraiThemeState</code> — Global state object (<code>ThemeState</code>).</li>
+<li><code>LocalDoraiPalette</code> — The active rendered <code>ThemePalette</code>.</li>
+<li><code>LocalDoraiThemeStyle</code> — Surface treatment, pinned to <code>Flat</code> (no user-facing style selector).</li>
+<li><code>LocalDesignColorTokens</code> — Scheme-aware semantic tokens (<code>from(ColorScheme)</code>).</li>
+<li><code>LocalDesignTokens</code> — Static Aurora constants for backward compatibility.</li>
+</ol>
+<h2 id="semantic-status-selection-tokens-d1-d2">Semantic Status &amp; Selection Tokens (D1 / D2)</h2>
+<p>The design system defines one selected-state rule and one semantic status palette. These tokens live in
+<code>DesignTokens.kt</code> (static tokens) and <code>DesignColorTokens</code> / <code>DoraiSemanticColors</code> (theme-aware tokens),
+and are consumed through <code>LocalDesignColorTokens</code> in Compose surfaces.</p>
+<h3 id="d1-selected-state-rule">D1 — Selected-state rule</h3>
+<ul>
+<li><strong>Cyan (<code>#25CDE2</code>) is the single user-selection color</strong> — active pills, selected model cards, selected
+  chips, toggles and sliders (exposed as <code>DesignTokens.SelectedChip</code> and <code>DesignColorTokens.primary</code>).</li>
+<li><strong>Green (<code>#10B981</code>) is reserved for success / connected state</strong> (<code>DesignTokens.SuccessChip</code>).</li>
+<li><strong>Magenta (<code>#D81B60</code>) is no longer a general-purpose selected-state color.</strong> <code>DesignTokens.PrimaryMagenta</code>
+  remains only as a legacy constant for references that have not yet migrated; do not use it for new UI.</li>
+<li>Exactly one "Active" badge is rendered per single-select surface; success and selection never share a
+  color for the same value.</li>
+</ul>
+<h3 id="d2-formalized-semantic-status-palette">D2 — Formalized semantic status palette</h3>
+<table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Hex (dark default)</th>
+<th>Role</th>
+<th>Validated contrast on <code>#050A1C</code> / <code>#0D1933</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>danger</code> / <code>error</code></td>
+<td><code>#FB7185</code></td>
+<td>Errors, destructive actions, invalid input</td>
+<td>≥ 6.4:1 / ≥ 6.4:1</td>
+</tr>
+<tr>
+<td><code>success</code></td>
+<td><code>#10B981</code> (<code>SuccessChip</code>), <code>#34D399</code> (<code>Success</code>)</td>
+<td>Success, connected, completed</td>
+<td>≥ 6.8:1 / ≥ 9.0:1</td>
+</tr>
+<tr>
+<td><code>warning</code></td>
+<td><code>#FBBF24</code></td>
+<td>Warnings, fallback routing, cautions</td>
+<td>≥ 10.4:1 / ≥ 10.4:1</td>
+</tr>
+<tr>
+<td><code>info</code></td>
+<td><code>#22D3EE</code></td>
+<td>Informational hints</td>
+<td>≥ 9.6:1 / ≥ 9.6:1</td>
+</tr>
+</tbody>
+</table>
+<p>The theme-aware variants are resolved by <code>DoraiSemanticColors.from(palette)</code> for custom presets, falling
+back to the dark/light tokens above. <code>PresetContrastTest</code> asserts that every semantic token clears WCAG AA
+normal-text contrast (≥ 4.5:1) against both the base background and the surface card, and that the D1
+selected/success colors remain distinct.</p>
+<h3 id="canonical-component-primitives">Canonical component primitives</h3>
+<p>The v2 primitives in <code>ui/components/v2/DoraiDesignSystemComponents.kt</code> are the single source of truth for
+shared roles:</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Canonical primitive</th>
+<th>Legacy / ad hoc alternatives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Buttons</td>
+<td><code>ActionButton</code> (<code>PRIMARY</code>, <code>SECONDARY</code>, <code>DESTRUCTIVE</code>, <code>OUTLINED</code>)</td>
+<td>Raw Material <code>Button</code>/<code>TextButton</code> in screens</td>
+</tr>
+<tr>
+<td>Status labels</td>
+<td><code>StatusChip</code>, <code>DoraiStatusBadge</code></td>
+<td><code>DoraiBadge</code> (removed — migrate any revive to <code>StatusChip</code>)</td>
+</tr>
+<tr>
+<td>Selectable chips</td>
+<td><code>DoraiChip</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Switches / sliders</td>
+<td><code>AppSwitch</code>, <code>AppSlider</code></td>
+<td>Raw <code>Switch</code>/<code>Slider</code> outside <code>AppSwitch</code>/<code>AppSlider</code></td>
+</tr>
+<tr>
+<td>Segmented selection</td>
+<td><code>SegmentedPillSelector</code></td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>Do not add new raw <code>Button</code>, <code>DoraiBadge</code>, or one-off badge shapes; extend the v2 primitive instead so
+shape, touch target (≥ 48dp), cursor and token usage stay consistent across features.</p>
+<hr />
+<h2 id="wcag-21-aa-accessibility-contrast-rules">WCAG 2.1 AA Accessibility &amp; Contrast Rules</h2>
+<p>The theme engine strictly satisfies WCAG 2.1 Level AA contrast guidelines across all 13 presets and custom user themes:</p>
+<h3 id="1-contrast-ratios">1. Contrast Ratios</h3>
+<ul>
+<li><strong>Normal Text (&lt; 18pt or &lt; 14pt bold)</strong>: Minimum contrast ratio of <strong>4.5:1</strong> against the underlying background or surface.</li>
+<li>Dark presets pair <code>#050A1C</code> / <code>#08132B</code> / <code>#000000</code> with high-luminance text (<code>#F1F8FF</code>, <code>#E6F4FF</code>, <code>#E5E5E5</code>), yielding contrast ratios &gt; <strong>12:1</strong>.</li>
+<li>Light presets pair <code>#FFFFFF</code> / <code>#FFF4EC</code> with deep foreground text (<code>#000000</code>, <code>#1E1B4B</code>, <code>#3B2B23</code>), yielding contrast ratios &gt; <strong>13:1</strong>.</li>
+<li><strong>Large Text (≥ 18pt or ≥ 14pt bold)</strong>: Minimum contrast ratio of <strong>3.0:1</strong>.</li>
+<li><strong>UI Components &amp; Graphical Objects</strong>: Minimum contrast ratio of <strong>3.0:1</strong> for borders, focus indicators, icons, and button states against adjacent backgrounds.</li>
+</ul>
+<h3 id="2-match-device-luminance-guard">2. Match Device Luminance Guard</h3>
+<p>In <code>ThemeState.resolve(systemInDark)</code>:</p>
+<ul>
+<li>When <strong>Match Device</strong> is active (<code>isSystemTheme = true</code>), the base surface pair (<code>Dark</code> or <code>Light</code>) tracks the OS appearance.</li>
+<li>The user's selected accent is preserved <strong>only if</strong> the selected palette shares the same luminance class as the OS base:
+  $$\text{selected.isDark} == \text{base.isDark}$$</li>
+<li>If a user selects a light preset (e.g. <code>peach</code>) but the device is in dark mode, applying a dark accent on an obsidian canvas risks a contrast failure. The engine automatically enforces the base pair's validated primary/accent tokens in cross-luminance scenarios, preventing contrast degradation.</li>
+</ul>
+<h3 id="3-contrast-calculation-specifications">3. Contrast Calculation Specifications</h3>
+<p>The engine implements exact relative luminance ($L$) and contrast ratio calculations in <code>ThemeModels.kt</code>:</p>
+<p>$$L = 0.2126 \cdot R_{\text{linear}} + 0.7152 \cdot G_{\text{linear}} + 0.0722 \cdot B_{\text{linear}}$$</p>
+<p>$$\text{Contrast Ratio} = \frac{L_{\text{lighter}} + 0.05}{L_{\text{darker}} + 0.05}$$</p>
+<h3 id="4-oled-black-rules">4. OLED Black Rules</h3>
+<ul>
+<li>Carbon (<code>carbon</code>) maintains <code>#000000</code> for base canvas and lowest surface containers.</li>
+<li>Foreground text and high-contrast accents (<code>#60A5FA</code>, <code>#3B82F6</code>) provide contrast ratios well exceeding <strong>7:1</strong> (WCAG AAA level), avoiding eye strain.</li>
+<li>Outlines and container borders remain visible with dedicated <code>outline</code> (<code>#3B82F6</code>) and <code>outlineVariant</code> (<code>#1E3A8A</code>) values.</li>
+</ul>
+<hr />
+<h2 id="verification-matrix">Verification Matrix</h2>
+<ul>
+<li><strong>Unit Tests</strong>:</li>
+<li><code>ThemeEngineTest.kt</code>: Verifies all 13 preset IDs, hex parsing, fallback behavior, Match Device accent resolution, and JSON round-trips.</li>
+<li><code>ThemeColorSchemeTest.kt</code>: Verifies canonical hexacore colors, <code>DesignTokens</code> integrity, and <code>DesignColorTokens</code> derivation.</li>
+<li><code>PresetContrastTest.kt</code>: WCAG 2.1 AA contrast ratio verification across all 13 presets (normal text ≥ 4.5:1, non-text UI ≥ 3.0:1, body text ≥ 4.5:1).</li>
+<li><strong>Contrast Verification</strong>: Verified via <code>relativeLuminance()</code> and <code>contrastRatio()</code> unit validations.</li>
+<li><strong>Platform Verification</strong>: Desktop JVM, Android, iOS, and Web (Wasm) render identically without restart.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.expand", "search.highlight", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

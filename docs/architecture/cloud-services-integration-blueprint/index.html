@@ -1,0 +1,1352 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for DORAI AI - Open-Source AI Assistant">
+      
+      
+      
+        <link rel="canonical" href="https://habibbrox2.github.io/DoraiAi/docs/architecture/cloud-services-integration-blueprint/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>DORAI AI — Cloud Services Free-Tier Integration Blueprint - DORAI AI Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#dorai-ai-cloud-services-free-tier-integration-blueprint" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="DORAI AI Documentation" class="md-header__button md-logo" aria-label="DORAI AI Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            DORAI AI Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              DORAI AI — Cloud Services Free-Tier Integration Blueprint
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="deep-purple" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="DORAI AI Documentation" class="md-nav__button md-logo" aria-label="DORAI AI Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    DORAI AI Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Features
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Features
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/chat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chat & Conversations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/multi-service/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multi-Service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP Servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tasks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/daemon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Daemon
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/encryption/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Encryption
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/on-device-inference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    On-Device Inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/reasoning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reasoning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/sandbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linux Sandbox
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/dorai-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DORAI Build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notifications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/sms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SMS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/appearance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appearance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/settings-export-import/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings Export & Import
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/splinterlands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Splinterlands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../desktop-release-smoketest/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Desktop Release Smoke Test
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-executive-summary-codebase-audit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Executive Summary &amp; Codebase Audit
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-free-tier-capabilities-quota-analysis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Free Tier Capabilities &amp; Quota Analysis
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-architecture-blueprint-separation-of-concerns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Architecture Blueprint &amp; Separation of Concerns
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-detailed-component-mapping" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Detailed Component Mapping
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Detailed Component Mapping">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-supabase-data-authentication-realtime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A. Supabase (Data, Authentication &amp; Realtime)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="A. Supabase (Data, Authentication &amp; Realtime)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-optional-authentication-zero-barrier-guest-mode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Optional Authentication &amp; Zero-Barrier Guest Mode
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-bi-directional-database-sync-realtime-engine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Bi-Directional Database Sync &amp; Realtime Engine
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#b-cloudflare-ai-optimization-edge-security-storage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        B. Cloudflare (AI Optimization, Edge Security &amp; Storage)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#c-firebase-mobile-notifications-health-playstore-flavor-only" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        C. Firebase (Mobile Notifications &amp; Health — playStore Flavor Only)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-phased-implementation-roadmap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Phased Implementation Roadmap
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Phased Implementation Roadmap">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#phase-1-cloudflare-ai-gateway-r2-storage-zero-breaking-changes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 1: Cloudflare AI Gateway &amp; R2 Storage (Zero Breaking Changes)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-2-supabase-kmp-integration-supabase-kt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 2: Supabase KMP Integration (supabase-kt)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-3-firebase-mobile-integration-playstore-only" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 3: Firebase Mobile Integration (playStore only)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-4-long-term-semantic-memory-cloudflare-vectorize" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 4: Long-Term Semantic Memory (Cloudflare Vectorize)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-safety-guardrails-quota-protection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Safety Guardrails &amp; Quota Protection
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="dorai-ai-cloud-services-free-tier-integration-blueprint">DORAI AI — Cloud Services Free-Tier Integration Blueprint</h1>
+<p><strong>Platforms:</strong> Firebase (Spark Free), Supabase (Free Tier), Cloudflare (Free Plan)<br />
+<strong>Target Repository:</strong> <code>habibbrox2/DoraiAi</code><br />
+<strong>Architecture:</strong> Kotlin Multiplatform (Android, Desktop JVM, iOS, Web Wasm) + Compose Multiplatform<br />
+<strong>Date:</strong> 2026-11-14  </p>
+<hr />
+<h2 id="1-executive-summary-codebase-audit">1. Executive Summary &amp; Codebase Audit</h2>
+<p>DORAI AI is architected as a local-first AI assistant. A comprehensive read-only audit of the repository reveals the following structural characteristics and limitations:</p>
+<ol>
+<li><strong>Local-First SQLite &amp; Settings</strong>:</li>
+<li>Conversations and messages are persisted on-device in SQLite using SQLDelight (<code>conversation.sq</code>).</li>
+<li>App configuration, memory entries, service tokens, and task schedules reside in <code>AppSettings.kt</code> (backed by MultiplatformSettings and platform vaults).</li>
+<li><strong>Current limitation</strong>: No multi-device sync exists. Device loss, app uninstall, or switching between Android phone and Desktop requires manual JSON export/import.</li>
+<li><strong>KMP Cross-Platform Boundaries</strong>:</li>
+<li>Core application logic, agent orchestration, and Compose UI reside in <code>composeApp/src/commonMain/</code>.</li>
+<li>Any shared library added to <code>commonMain</code> must support Android, iOS, Desktop JVM, and Web (Wasm).</li>
+<li><strong>Android Distribution Flavors (<code>foss</code> vs <code>playStore</code>)</strong>:</li>
+<li><code>androidApp</code> maintains two distinct flavors:<ul>
+<li><code>foss</code> (default): Pure open-source, strictly free of proprietary Google Play Services / Firebase SDKs.</li>
+<li><code>playStore</code>: Google Play Store compliant, can include Google Play Review, ML Kit, and Firebase.</li>
+</ul>
+</li>
+<li><strong>Daemon &amp; Background Service Limitations</strong>:</li>
+<li>On Android, background heartbeats and scheduled tasks rely on an Android Foreground Service (<code>dataSync</code> FGS) with a 60-second polling loop.</li>
+<li>Under Android 15 battery restrictions and aggressive OEM task killers, foreground services can be terminated, stalling background tasks.</li>
+</ol>
+<hr />
+<h2 id="2-free-tier-capabilities-quota-analysis">2. Free Tier Capabilities &amp; Quota Analysis</h2>
+<table>
+<thead>
+<tr>
+<th>Provider</th>
+<th>Service / Tool</th>
+<th>Free Tier Quotas &amp; Features</th>
+<th>Key Strengths for DORAI AI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Supabase</strong></td>
+<td><strong>Supabase Auth</strong></td>
+<td>• 50,000 Monthly Active Users (MAU)<br>• Email/Password, Magic Link, Google/GitHub OAuth</td>
+<td>Multiplatform user accounts and JWT token generation.</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>PostgreSQL DB</strong></td>
+<td>• 500 MB database storage<br>• Row Level Security (RLS) built-in</td>
+<td>Relational schema directly matching SQLDelight; strict data isolation.</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Realtime</strong></td>
+<td>• 200 concurrent connections<br>• 2,000,000 messages / month</td>
+<td>Real-time WebSockets for instant cross-device chat sync.</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Kotlin Multiplatform SDK</strong></td>
+<td>• Official <code>supabase-kt</code> library</td>
+<td>Runs seamlessly across Android, iOS, Desktop, and Web.</td>
+</tr>
+<tr>
+<td><strong>Cloudflare</strong></td>
+<td><strong>AI Gateway</strong></td>
+<td>• 100% Free with unlimited requests<br>• Multi-provider fallback &amp; response caching</td>
+<td>Caches identical LLM prompts; eliminates redundant API spend.</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Workers (Edge)</strong></td>
+<td>• 100,000 requests / day<br>• Global low-latency edge execution</td>
+<td>Reverse proxy that shields private API keys and inspects traffic.</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>R2 Object Storage</strong></td>
+<td>• 10 GB storage / month<br>• <strong>$0 Egress Bandwidth Fees</strong></td>
+<td>Free egress for image attachments, audio notes, and full backups.</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Vectorize + Workers AI</strong></td>
+<td>• 30M queried vector dimensions / month<br>• Free embeddings (BGE/BAAI)</td>
+<td>RAG / Long-term semantic memory at the edge with zero DB load.</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Pages</strong></td>
+<td>• Unlimited bandwidth and static web hosting</td>
+<td>Ideal for hosting Web Wasm and hybrid TypeScript workspace.</td>
+</tr>
+<tr>
+<td><strong>Firebase</strong></td>
+<td><strong>FCM (Cloud Messaging)</strong></td>
+<td>• 100% Free &amp; Unlimited push notifications<br>• High-priority &amp; silent data messages</td>
+<td>Remote wake-ups for background tasks, resolving Android 15 FGS death.</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Crashlytics</strong></td>
+<td>• 100% Free real-time crash &amp; ANR reporting</td>
+<td>Comprehensive crash stack traces across Android and iOS.</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Remote Config</strong></td>
+<td>• 100% Free dynamic key-value parameters</td>
+<td>Dynamic model lists, maintenance banners, and instant kill-switches.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-architecture-blueprint-separation-of-concerns">3. Architecture Blueprint &amp; Separation of Concerns</h2>
+<div class="highlight"><pre><span></span><code>flowchart TD
+    subgraph ClientLayer ["DORAI AI Client Layer (KMP)"]
+        UI["Compose Multiplatform UI"]
+        SQL["SQLDelight (Local SQLite)"]
+        Vault["Platform Vault (Keystore/DPAPI)"]
+    end
+
+    subgraph EdgeLayer ["Cloudflare Edge Layer (Zero Egress &amp; AI Shield)"]
+        AIG["Cloudflare AI Gateway (Response Caching)"]
+        Workers["Cloudflare Workers (Secure API Proxy)"]
+        R2["Cloudflare R2 (10GB Media/Backups, $0 Egress)"]
+        Vect["Cloudflare Vectorize (Semantic Memory RAG)"]
+        Pages["Cloudflare Pages (Web/Wasm Hosting)"]
+    end
+
+    subgraph DataLayer ["Supabase Cloud Layer (Auth &amp; Relational Sync)"]
+        SAuth["Supabase Auth (50k MAU, OAuth, JWT)"]
+        SPostgres["Supabase Postgres (500MB DB with RLS)"]
+        SRealtime["Supabase Realtime (WebSockets Sync)"]
+    end
+
+    subgraph MobileLayer ["Firebase Mobile Services (PlayStore Flavor Only)"]
+        FCM["Firebase Cloud Messaging (Remote Wakeup)"]
+        Crash["Firebase Crashlytics (Crash/ANR Logs)"]
+        RConfig["Firebase Remote Config (Feature Flags)"]
+    end
+
+    UI --&gt; SQL
+    UI --&gt;|supabase-kt (commonMain)| SAuth
+    UI --&gt;|supabase-kt (commonMain)| SPostgres
+    UI --&gt;|supabase-kt (commonMain)| SRealtime
+
+    UI --&gt;|Ktor HTTP| AIG
+    AIG --&gt; Workers
+    UI --&gt;|Presigned URLs| R2
+    UI --&gt;|Vector Search API| Vect
+
+    UI -.-&gt;|playStore flavor only| FCM
+    UI -.-&gt;|playStore flavor only| Crash
+    UI -.-&gt;|playStore flavor only| RConfig
+</code></pre></div>
+<hr />
+<h2 id="4-detailed-component-mapping">4. Detailed Component Mapping</h2>
+<h3 id="a-supabase-data-authentication-realtime">A. Supabase (Data, Authentication &amp; Realtime)</h3>
+<h4 id="1-optional-authentication-zero-barrier-guest-mode">1. Optional Authentication &amp; Zero-Barrier Guest Mode</h4>
+<ul>
+<li><strong>No Mandatory Login Gate</strong>: Users can launch and use DORAI AI immediately without signing up or logging in. Chatting, tool execution, on-device LiteRT, and sandbox workspaces remain 100% accessible out of the box.</li>
+<li><strong>Dual-State Persistence Model</strong>:</li>
+<li><strong>Guest Mode (Unauthenticated)</strong>:<ul>
+<li>Cloud Sync is <strong>DISABLED</strong>.</li>
+<li>No user data is sent to or stored in Supabase or Cloudflare.</li>
+<li>Data is either temporary/local-only (device-bound). If the app is uninstalled or device is cleared, data is permanently lost.</li>
+<li>UI displays a subtle banner/badge: <em>"Guest Mode · Cloud Backup Inactive"</em> with an optional <em>"Save My Chats"</em> action.</li>
+</ul>
+</li>
+<li><strong>Authenticated Mode (Signed In)</strong>:<ul>
+<li>Cloud Sync is <strong>ENABLED</strong>.</li>
+<li>User signs in via Supabase Auth (Email/Password, Magic Link, Google, or GitHub OAuth).</li>
+<li>All conversations, messages, memories, and settings are securely synced to Supabase PostgreSQL and backed up to Cloudflare R2.</li>
+<li>Access is isolated at the database level via PostgreSQL Row Level Security (<code>auth.uid() = user_id</code>).</li>
+<li>Cross-device sync is unlocked (instant sync across Android, Desktop, iOS, and Web).</li>
+</ul>
+</li>
+<li><strong>Guest-to-Account Upgrade Flow</strong>:</li>
+<li>When an active guest user decides to sign in, the app prompts: <em>"Would you like to sync your existing guest conversations to your new account?"</em></li>
+<li>If approved, local SQLDelight records are seamlessly migrated to the user's Supabase cloud account.</li>
+</ul>
+<h4 id="2-bi-directional-database-sync-realtime-engine">2. Bi-Directional Database Sync &amp; Realtime Engine</h4>
+<ul>
+<li>Local-first architecture remains intact: SQLDelight SQLite serves as the high-speed local cache.</li>
+<li>When authenticated and online, <code>ConversationPersistence</code> pushes incremental diffs to Supabase Postgres.</li>
+<li>Supabase Realtime notifies other active devices (e.g., Desktop or Web) to sync new messages instantly via WebSockets.</li>
+</ul>
+<h3 id="b-cloudflare-ai-optimization-edge-security-storage">B. Cloudflare (AI Optimization, Edge Security &amp; Storage)</h3>
+<ol>
+<li><strong>AI Gateway &amp; Request Proxying</strong>:</li>
+<li>All outgoing LLM completion calls to OpenAI, Gemini, Anthropic, Groq, Cerebras, and OpenRouter route through Cloudflare AI Gateway.</li>
+<li><strong>Cost optimization</strong>: Repeated system prompts or identical inquiries are answered directly from edge cache.</li>
+<li><strong>Cloudflare R2 Object Storage</strong>:</li>
+<li>Image attachments, voice notes, and full SQLite backup archives are stored in Cloudflare R2 via presigned URLs.</li>
+<li><strong>Zero Egress</strong>: Eliminates bandwidth download costs present in Firebase or Supabase storage tiers.</li>
+<li><strong>Cloudflare Vectorize &amp; Workers AI</strong>:</li>
+<li>Embeds memory entries from <code>MemoryStore.kt</code> using Cloudflare's free BAAI/BGE models.</li>
+<li>Performs cosine similarity search over user memories and past projects directly at the edge.</li>
+<li><strong>Cloudflare Pages</strong>:</li>
+<li>Hosts the compiled <code>:composeApp:wasmJs</code> web application and <code>frontend/</code> workspace without bandwidth charges.</li>
+</ol>
+<h3 id="c-firebase-mobile-notifications-health-playstore-flavor-only">C. Firebase (Mobile Notifications &amp; Health — <code>playStore</code> Flavor Only)</h3>
+<ol>
+<li><strong>Push Notifications &amp; Daemon Wakeup (FCM)</strong>:</li>
+<li>Eliminates continuous 60-second battery-draining polling loops.</li>
+<li>Scheduled tasks or cloud events trigger an FCM data message, waking up the app to execute task logic cleanly.</li>
+<li><strong>Crash &amp; ANR Diagnostics (Crashlytics)</strong>:</li>
+<li>Captures on-device crashes (including NDK crashes and LiteRT inference errors) in production builds.</li>
+<li><strong>Dynamic Configuration (Remote Config)</strong>:</li>
+<li>Updates recommended free-tier model identifiers and emergency status banners dynamically without requiring an app store release.</li>
+<li><strong>FOSS Flavor Isolation Guarantee</strong>:</li>
+<li>All Firebase dependencies are scoped exclusively to <code>playStoreImplementation</code> in <code>androidApp/build.gradle.kts</code>.</li>
+<li>The <code>foss</code> flavor remains 100% open-source and free of Google Play Services libraries, honoring repository integrity rules.</li>
+</ol>
+<hr />
+<h2 id="5-phased-implementation-roadmap">5. Phased Implementation Roadmap</h2>
+<div class="highlight"><pre><span></span><code>flowchart LR
+    P1["Phase 1: Cloudflare AI Gateway &amp; R2"] --&gt; P2["Phase 2: Supabase Auth &amp; DB Sync"]
+    P2 --&gt; P3["Phase 3: Firebase PlayStore Integration"]
+    P3 --&gt; P4["Phase 4: Cloudflare Vectorize Memory"]
+</code></pre></div>
+<h3 id="phase-1-cloudflare-ai-gateway-r2-storage-zero-breaking-changes">Phase 1: Cloudflare AI Gateway &amp; R2 Storage (Zero Breaking Changes)</h3>
+<ul>
+<li>Route provider endpoints through Cloudflare AI Gateway to enable response caching and latency analytics.</li>
+<li>Implement an R2 presigned URL client for chat attachment uploads and backup archives.</li>
+</ul>
+<h3 id="phase-2-supabase-kmp-integration-supabase-kt">Phase 2: Supabase KMP Integration (<code>supabase-kt</code>)</h3>
+<ul>
+<li>Add <code>supabase-kt</code> (auth, postgrest, realtime) to <code>gradle/libs.versions.toml</code> and <code>composeApp/build.gradle.kts</code>.</li>
+<li>Implement <code>SupabaseAuthService</code> and connect it to <code>SettingsTab.Account</code>.</li>
+<li>Build an incremental sync adapter reconciling local SQLDelight with remote Supabase tables under RLS.</li>
+</ul>
+<h3 id="phase-3-firebase-mobile-integration-playstore-only">Phase 3: Firebase Mobile Integration (<code>playStore</code> only)</h3>
+<ul>
+<li>Apply <code>com.google.gms.google-services</code> conditionally for the <code>playStore</code> build flavor.</li>
+<li>Add <code>firebase-messaging</code> and <code>firebase-crashlytics</code> under <code>playStoreImplementation</code>.</li>
+<li>Create platform expectation <code>PushNotificationController</code> with real FCM implementation on PlayStore and no-op on FOSS/Desktop.</li>
+</ul>
+<h3 id="phase-4-long-term-semantic-memory-cloudflare-vectorize">Phase 4: Long-Term Semantic Memory (Cloudflare Vectorize)</h3>
+<ul>
+<li>Connect <code>MemoryStore.kt</code> to Cloudflare Vectorize + Workers AI text embeddings.</li>
+<li>Enable semantic retrieval across past chat histories and agent activities.</li>
+</ul>
+<hr />
+<h2 id="6-safety-guardrails-quota-protection">6. Safety Guardrails &amp; Quota Protection</h2>
+<ol>
+<li><strong>Local-First Fail-Closed</strong>: If network connectivity drops or cloud quotas are reached, DORAI AI falls back automatically to local SQLite and local on-device processing.</li>
+<li><strong>Egress Immunity</strong>: Heavy assets are strictly stored in Cloudflare R2 to avoid unexpected egress bandwidth charges.</li>
+<li><strong>FOSS Integrity</strong>: The <code>foss</code> build target remains completely unencumbered by proprietary SDKs.</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.expand", "search.highlight", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,1841 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for DORAI AI - Open-Source AI Assistant">
+      
+      
+      
+        <link rel="canonical" href="https://habibbrox2.github.io/DoraiAi/docs/superpowers/plans/2026-11-13-ui-bangla-locale-remediation/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>DORAI AI — UI/UX ও বাংলা/ইংরেজি Language System Remediation Plan - DORAI AI Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#dorai-ai-uiux-language-system-remediation-plan" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="DORAI AI Documentation" class="md-header__button md-logo" aria-label="DORAI AI Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            DORAI AI Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              DORAI AI — UI/UX ও বাংলা/ইংরেজি Language System Remediation Plan
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="deep-purple" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="DORAI AI Documentation" class="md-nav__button md-logo" aria-label="DORAI AI Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    DORAI AI Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Features
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Features
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../features/chat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chat & Conversations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../features/multi-service/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multi-Service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../features/tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../features/mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP Servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../features/tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tasks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../features/daemon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Daemon
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../features/encryption/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Encryption
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../features/on-device-inference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    On-Device Inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../features/reasoning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reasoning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../features/sandbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linux Sandbox
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../features/dorai-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DORAI Build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../features/notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notifications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../features/sms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SMS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../features/appearance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appearance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../features/settings-export-import/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings Export & Import
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../features/splinterlands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Splinterlands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../desktop-release-smoketest/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Desktop Release Smoke Test
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#global-constraints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Global Constraints
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#review-focus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Review Focus
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#file-structure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        File Structure
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="File Structure">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        নতুন ফাইল
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        পরিবর্তিত ফাইল (প্রধান)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-0-branch-baseline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 0 — Branch ও baseline
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-1-data-integrity-locale-parity-gate-critical-c-1-l-3-l-4-minor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 1 — বাংলা data integrity ও locale parity gate (Critical C-1, L-3, L-4-minor)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 1 — বাংলা data integrity ও locale parity gate (Critical C-1, L-3, L-4-minor)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#task-11-mojibake-repair-string" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 1.1: Mojibake repair — ৪টি string
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-12-missing-bn-keys-unused-resource-wire-up" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 1.2: Missing bn keys + unused resource wire-up
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-13-locale-parity-mojibake-gate-localeparitytestkt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 1.3: Locale parity + mojibake gate — LocaleParityTest.kt
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-14-validator-script-validate-localesps1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 1.4: Validator script validate-locales.ps1
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-15-bengali-terminology-punctuation-consistency-sweep" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 1.5: Bengali terminology ও punctuation consistency sweep
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-16-normalization-approval-gated" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 1.6: য় normalization — approval-gated
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-2-language-pipeline-l-1-l-2-l-6-tts-l-7-heartbeat-sentinel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 2 — Language pipeline (L-1, L-2, L-6 TTS, L-7 heartbeat sentinel)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 2 — Language pipeline (L-1, L-2, L-6 TTS, L-7 heartbeat sentinel)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#task-21-applanguage-system-prompt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 2.1: AppLanguage → system prompt থ্রেড করা
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-22-heartbeat-compaction-bailout-prompts-language-policy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 2.2: Heartbeat / compaction / bailout prompts-এ language policy
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-23-android-platform-locale-apply" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 2.3: Android (ও platform) locale apply ঠিক করা
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-24-read-aloud-tts-" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 2.4: Read-aloud TTS-এ ভাষা কোড
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-25-bengali-sentence-end-punctuation-tts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 2.5: Bengali sentence-end punctuation (TTS)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-3-hardcoded-english-resources-l-4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 3 — Hardcoded English → resources (L-4)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 3 — Hardcoded English → resources (L-4)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#task-31-settings-chrome-user-visible" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 3.1: Settings chrome — সবচেয়ে বেশি user-visible
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-32-language-picker-generalsettings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 3.2: Language picker নিজেই (GeneralSettings)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-33-sandbox-surfaces" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 3.3: Sandbox surfaces
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-34-chat-tool-chrome" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 3.4: Chat tool chrome
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-35-shared-status-badges-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 3.5: Shared status badges / components
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-36-settings-sections-misc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 3.6: Settings sections ও misc
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-37-parity-verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 3.7: Parity ও verify
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-4-renderer-low-level-correctness-l-6-renderer-l-7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 4 — Renderer ও low-level correctness (L-6 renderer, L-7)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 4 — Renderer ও low-level correctness (L-6 renderer, L-7)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#task-41-tooleventgrouper-regex-json-kotlinxserialization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 4.1: ToolEventGrouper — regex JSON → kotlinx.serialization
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-42-grapheme-safe-truncation-graphemeutils" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 4.2: Grapheme-safe truncation — GraphemeUtils
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-43-markdown-link-scheme-allow-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 4.3: Markdown link scheme allow-list
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-44-underscore-emphasis-bengali-letters-word-char" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 4.4: Underscore emphasis — Bengali letters word-char
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-45-bengali-corpus-renderer-test-bengalicorpustestkt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 4.5: Bengali corpus renderer test — BengaliCorpusTest.kt
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-5-accessibility-interaction-u-1-critical-c-3-snackbar-u-5-touch-targets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 5 — Accessibility ও interaction (U-1, Critical C-3 snackbar, U-5 touch targets)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 5 — Accessibility ও interaction (U-1, Critical C-3 snackbar, U-5 touch targets)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#task-51-doraisnackbar-talkback-" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 5.1: DoraiSnackbar — TalkBack-যোগ্য
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-52-selection-semantics-selectable-migration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 5.2: Selection semantics — selectable migration
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-53-role-less-clickables-headings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 5.3: Role-less clickables ও headings
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-54-48dp-touch-targets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 5.4: 48dp touch targets
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-55-icon-only-buttons-label" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 5.5: Icon-only buttons — label বাধ্যতামূলক
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-56-settings-nav-consistency-approval-card-theming" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 5.6: Settings nav consistency + approval card theming
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-6-themetokens-light-theme-leaks-dead-code-fake-data-u-2-u-3-c-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 6 — Theme/tokens, light-theme leaks, dead code, fake data (U-2, U-3, C-2)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 6 — Theme/tokens, light-theme leaks, dead code, fake data (U-2, U-3, C-2)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#task-61-fake-state-removal-critical-c-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 6.1: Fake state removal (Critical C-2)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-62-status-color-unification" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 6.2: Status color unification
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-63-typographyspacing-consolidation-scope-limited" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 6.3: Typography/spacing consolidation (scope-limited)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-64-chipslideravatarbadge-theming-touch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 6.4: Chip/slider/avatar/badge theming + touch
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-65-dead-code-removal-grep-verified" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 6.5: Dead code removal (grep-verified)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-66-breakpoint-unification" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 6.6: Breakpoint unification
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-7-responsiveoverflow-ux-defects-u-4-minor-leftovers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 7 — Responsive/overflow ও ছোট UX defects (U-4 + minor leftovers)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-8-docs-changelog-final-gates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 8 — Docs, changelog ও final gates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#execution-handoff" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Execution Handoff
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-9-verification-follow-up-post-merge" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 9 — Verification follow-up (post-merge)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="dorai-ai-uiux-language-system-remediation-plan">DORAI AI — UI/UX ও বাংলা/ইংরেজি Language System Remediation Plan</h1>
+<blockquote>
+<p><strong>For agentic workers:</strong> REQUIRED SUB-SKILL: <code>superpowers:subagent-driven-development</code> (recommended) or <code>superpowers:executing-plans</code>. Task এক এক করে execute করো; এই ফাইলের checkbox list আপডেট রাখো। প্রতিটি phase শেষে phase-sized commit, এবং পরের phase শুরু করার আগে তার verification command সবুজ হতে হবে।</p>
+</blockquote>
+<p><strong>Goal:</strong> 2026-11-13 read-only audit-এ পাওয়া সব Critical/Major/Minor সমস্যা (বাংলা mojibake, ভাষা pipeline, ~৬০ hardcoded English string, resource parity gate-এর অনুপস্থিতি, renderer/low-level defects, UI/UX accessibility ও consistency) ঠিক করা — কোনো behavioral regression ছাড়াই।</p>
+<p><strong>Architecture:</strong> Phase-ভিত্তিক remediation — data integrity → language pipeline → localization sweep → renderer → a11y/UX → theming/dead code/fake data → responsive → tests/docs/gates। প্রতিটি phase আলাদাভাবে merge/verify-যোগ্য; phase-গুলো পরস্পরের ওপর কম নির্ভরশীল (P1 → P3 hardcoded-string task গুলো P2-এর parity gate-এর ওপর নির্ভর করে; P6-এর fake-data task গুলো P5-এর home UI change-এর সাথে conflict করতে পারে, তাই ক্রমে রাখা হয়েছে)।</p>
+<p><strong>Tech Stack:</strong> Kotlin Multiplatform 2.4.21, Compose Multiplatform 1.12.2, kotlinx-serialization, Compose Resources, Paparazzi screenshotTests, desktopTest/commonTest।</p>
+<p><strong>Spec:</strong> কোনো committed spec নেই — এই plan 2026-11-13 in-session audit report থেকে derive করা (চ্যাটে deliver হয়েছিল)। Audit-এর file:line reference-গুলো working tree-এর (branch <code>feat/voice-mode-foundation</code>, voice-mode uncommitted কাজসহ) হিসেবে সঠিক।</p>
+<h2 id="global-constraints">Global Constraints</h2>
+<ul>
+<li><strong>Uncommitted voice-mode কাজ (<code>M Platform*.kt</code>, <code>M AppModule.kt</code>, <code>M AppSettings.kt</code>, <code>M RemoteDataRepository.kt</code>, <code>M DataRepository.kt</code>, <code>M gradle/libs.versions.toml</code>, <code>M iosApp/Configuration/Config.xcconfig</code>, <code>M GeneralSettings.kt</code>, <code>M Settings*.kt</code>, <code>M values*/strings.xml</code> (voice keys), <code>?? voice/</code> ইত্যাদি) কোনো অবস্থাতেই revert/overwrite/stage করা যাবে না।</strong> এই plan-এর task গুলো সেই ফাইলগুলো স্পর্শ করলে diff-এ শুধু সেই task-এর hunk থাকতে হবে।</li>
+<li>Voice-mode কাজ আগে merge হলে এই branch-কে <code>origin/main</code>-এ rebase করতে হবে; না হলে এই branch <code>feat/voice-mode-foundation</code>-এর HEAD থেকেই কাটা হবে (P0 দেখো)।</li>
+<li>নতুন dependency বা <code>gradle/libs.versions.toml</code> পরিবর্তন <strong>ছাড়াই</strong> কাজ শেষ করতে হবে। Grapheme-breakage-এর জন্য expect/actual + platform BreakIterator/NSString API ব্যবহার করো (নতুন লাইব্রেরি নয়)।</li>
+<li><code>.github/workflows/test.yml</code> modify করা যাবে না (repo policy অনুযায়ী read-only)। Locale parity gate <code>desktopTest</code>/<code>commonTest</code> + <code>scripts/validate-locales.ps1</code> দিয়ে enforce হবে — দুটোই CI-তে আগে থেকেই চলে।</li>
+<li>Bengali policy (<code>docs/development/bengali-language-and-rendering-policy.md</code>) mandatory: কোনো broad regex replacement বা unverified normalization বাংলা text-এ নয়; renderer পরিবর্তনে Bengali corpus test বাধ্যতামূলক।</li>
+<li><code>spotlessCheck</code> প্রতি commit-এর আগে; theme/token বা shared component বদলালে <code>:screenshotTests:verifyPaparazziDebug</code> একই change-set-এ; intentional visual change-এ golden re-record একই PR-এ।</li>
+<li>User-facing পরিবর্তনে <code>CHANGELOG.md</code>-তে unreleased section-এ entry; chat/settings feature docs (<code>docs/features/chat.md</code>, <code>settings-export-import.md</code> ইত্যাদি) বদলালে "Last verified" তারিখ আপডেট।</li>
+<li>বাংলা string edit করতে হলে UTF-8 explicit রাখতে হবে; editor-এ mojibake (<code>à¦…</code>) দেখা দিলে সাথে সাথে থামা — root cause খোঁজার আগে file save করা যাবে না।</li>
+<li>সব task-এর শেষে <code>git status --short</code> দিয়ে unrelated change আছে কিনা দেখা বাধ্যতামূলক।</li>
+<li>Commit message: short, imperative, conventional prefix (<code>fix:</code>, <code>feat:</code>, <code>test:</code>, <code>docs:</code>, <code>refactor:</code>)।</li>
+</ul>
+<h2 id="review-focus">Review Focus</h2>
+<ol>
+<li><strong>Mojibake ফিরে আসা</strong> — resource file-এ double-encoded UTF-8 আবার ঢুকে পড়লে heartbeat prompt contract ভাঙা যায় → P1-এ lint test যা পুরো <code>composeResources/</code> scan করে; <code>ValuesBnMojibakeTest</code> (desktopTest)।</li>
+<li><strong>Parity gate false-green</strong> — শুধু <code>values/</code> আর <code>values-bn/</code> check করলে বাকি ৫৩ locale-এর drift ধরা পড়ে না → gate সমস্ত <code>values-*</code> directory cover করবে এবং placeholder/plural parity ও verify করবে।</li>
+<li><strong>Android-এ language switch no-op</strong> — <code>Locale.setDefault()</code> দিয়ে Compose Resources re-localize হয় না → P2-তে platform actual fix + explicit "verify on device" step (device না থাকলে PASS দাবি করা যাবে না)।</li>
+<li><strong>ভাষা policy bypass</strong> — soul-এ "DORAI AI" থাকলে rules হারিয়ে যাওয়া bug → P2-তে <code>contains("DORAI AI")</code> heuristic সরানোর test: custom soul containing "DORAI AI" হলেও Bengali rules inject হয়।</li>
+<li><strong>Grapheme-boundary কাটা</strong> — truncation আবার UTF-16 index-এ হলে Bengali cluster ভাঙবে → P4-এর <code>GraphemeUtils</code>-এ Bengali conjunct + ZWJ emoji fixture test বাধ্যতামূলক।</li>
+</ol>
+<hr />
+<h2 id="file-structure">File Structure</h2>
+<h3 id="_1">নতুন ফাইল</h3>
+<ul>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/text/GraphemeUtils.kt</code> — grapheme-safe take/truncate (expect/actual)।</li>
+<li><code>composeApp/src/androidMain/kotlin/com/dorai/ai/text/GraphemeUtils.android.kt</code> — <code>android.icu.text.BreakIterator</code>।</li>
+<li><code>composeApp/src/desktopMain/kotlin/com/dorai/ai/text/GraphemeUtils.desktop.kt</code> — <code>java.text.BreakIterator</code>।</li>
+<li><code>composeApp/src/iosMain/kotlin/com/dorai/ai/text/GraphemeUtils.ios.kt</code> — <code>NSString.enumerateSubstringsInRange(NSStringEnumerationByComposedCharacterSequences)</code>।</li>
+<li><code>composeApp/src/wasmJsMain/kotlin/com/dorai/ai/text/GraphemeUtils.wasmJs.kt</code> — code-point fallback (documented limitation)।</li>
+<li><code>composeApp/src/desktopTest/kotlin/com/dorai/ai/resources/LocaleParityTest.kt</code> — XML parse, key parity, duplicate keys, placeholder/plural parity, mojibake scan।</li>
+<li><code>scripts/validate-locales.ps1</code> — local/CI-runnable parity + mojibake validator (desktopTest থেকে regex logic share করবে না; standalone, XML regex-based)।</li>
+<li><code>composeApp/src/commonTest/kotlin/com/dorai/ai/ui/markdown/BengaliCorpusTest.kt</code> — renderer Bengali corpus (streaming, conjuncts, emoji, mixed script)।</li>
+<li>(প্রয়োজনে) <code>composeApp/src/commonTest/kotlin/com/dorai/ai/data/PromptLanguagePolicyTest.kt</code> — prompt builder language-injection tests।</li>
+</ul>
+<h3 id="_2">পরিবর্তিত ফাইল (প্রধান)</h3>
+<ul>
+<li><code>composeApp/src/commonMain/composeResources/values-bn/strings.xml</code> — mojibake repair, terminology consistency, punctuation/numeral fixes।</li>
+<li><code>composeApp/src/commonMain/composeResources/values/strings.xml</code> — প্রয়োজনে <code>dynamic_ui_form_submission</code> wire-up; নতুন key-এর master source।</li>
+<li><code>values-bn/strings.xml</code> + <code>values/strings.xml</code> + নতুন string ব্যবহারকারী সব UI ফাইল (P3-এ file group অনুযায়ী)।</li>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/data/RemoteDataRepository.kt</code> — <code>getActiveSystemPrompt</code> language-rule injection; bailout prompt; compaction prompt comment।</li>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/data/ChatSystemPromptBuilder.kt</code> — language-policy section।</li>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/data/HeartbeatPromptBuilder.kt</code>, <code>HeartbeatManager.kt</code> (default prompt/sentinel comment), <code>TaskScheduler.kt</code> (HEARTBEAT_OK check context)।</li>
+<li><code>composeApp/src/jvmShared/kotlin/com/dorai/ai/ApplyAppLanguageJvm.kt</code> (ও প্রযোজ্য platform actual) — Android <code>Configuration</code>-based locale।</li>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/ui/chat/ToolEventGrouper.kt</code> — Json.parseToJsonElement; <code>DynamicUiModel(title=...)</code> resource।</li>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/ui/chat/DoraiChatScreenConnected.kt</code>, <code>composables/ChatInputUtils.kt</code>, <code>data/TaskScheduler.kt</code> — grapheme-safe truncation sites।</li>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/ui/markdown/InlineTokenizer.kt</code> (emphasis regex), <code>MarkdownInlineRenderer.kt</code> (scheme allow-list), <code>MarkdownTextRenderer.kt</code> (sentence-end punctuation)।</li>
+<li>UI/UX a11y: <code>DoraiSnackbar.kt</code>, <code>DoraiModeSelector.kt</code>, <code>DoraiStructureComponents.kt</code>, <code>DoraiDynamicUiBlock.kt</code>, <code>adaptive/DoraiAdaptiveScaffold.kt</code>, <code>SettingsNavigation.kt</code> (pattern reference), <code>DoraiChatScreen.kt</code>, <code>EmptyState.kt</code>, <code>MessageActionRow.kt</code>, <code>ConversationRail.kt</code>, <code>ChatHistorySheet.kt</code>, <code>ChatCommandPalette.kt</code>, icon-only button sites।</li>
+<li>Theme/tokens: <code>ui/Theme.kt</code> (chat typography line-heights), <code>ui/components/DoraiChip.kt</code>, <code>DoraiSlider.kt</code>, <code>DoraiAvatar.kt</code>, <code>DoraiSnackbar.kt</code>, <code>SemanticColors</code> pipeline (<code>DoraiSemanticColors</code>, <code>SettingsStatusColors</code>, <code>OperationalComponents</code>, <code>SettingsStatusBanner</code>), <code>components/v2/DoraiToolCard.kt</code>, <code>DoraiShellBlock.kt</code>, <code>DoraiApprovalActions.kt</code>, workspace/dashboard token files, <code>settings/*</code>, <code>home/DoraiHomeScreen.kt</code>, <code>App.kt</code>, <code>DoraiChatScreenConnected.kt</code> (fake state removal)।</li>
+<li>Dead code: <code>ui/components/DoraiDialog.kt</code>, <code>chat/composables/SmallIconButton.kt</code>, <code>components/v2/DoraiComponentsPreview.kt</code> (grep-verify আগে)।</li>
+<li>Docs: <code>CHANGELOG.md</code>, <code>docs/features/chat.md</code>, প্রয়োজনে <code>docs/features/settings-*.md</code>, <code>agents/resources-and-localization.md</code> (gate উল্লেখ)।</li>
+</ul>
+<hr />
+<h2 id="phase-0-branch-baseline">Phase 0 — Branch ও baseline</h2>
+<ul>
+<li>[ ] <strong>Step 1:</strong> <code>git fetch origin</code>; <code>git status --short --branch</code> দিয়ে working tree verify (voice-mode changes intact আছে কিনা)।</li>
+<li>[ ] <strong>Step 2:</strong> Branch কাট: <code>git checkout -b fix/ui-bangla-remediation</code> (current HEAD থেকে — voice-mode কাজের ভিত্তি হারানো যাবে না)। Voice-mode আগে merge হলে plan অনুযায়ী rebase।</li>
+<li>[ ] <strong>Step 3:</strong> Baseline: <code>./gradlew :composeApp:desktopTest</code> — PASS কিনা লিখে রাখো (pre-existing failure পেলে note করো, ঠিক করার চেষ্টা এই plan-এ নয়)।</li>
+<li>[ ] <strong>Step 4:</strong> Audit reference ফাইল হিসেবে চ্যাটের report এই session-এ available আছে ধরে নেওয়া; নতুন করে file লেখা লাগে না।</li>
+</ul>
+<hr />
+<h2 id="phase-1-data-integrity-locale-parity-gate-critical-c-1-l-3-l-4-minor">Phase 1 — বাংলা data integrity ও locale parity gate (Critical C-1, L-3, L-4-minor)</h2>
+<h3 id="task-11-mojibake-repair-string">Task 1.1: Mojibake repair — ৪টি string</h3>
+<p><strong>Files:</strong> Modify <code>composeApp/src/commonMain/composeResources/values-bn/strings.xml:126,141,382,388</code></p>
+<p><strong>Interfaces:</strong> Consumes — audit C-1; Produces — সঠিক বাংলায় <code>হৃৎস্পন্দন</code> ও অক্ষত <code>HEARTBEAT_OK</code> sentinel; পরে P2 Task 2.3 এটি ব্যবহার করে।</p>
+<ul>
+<li>[ ] Step 1: <code>values-bn/strings.xml</code> UTF-8 হিসেবে read করে ৪টি string-এ <code>à¦¹à§ƒà§Ž...</code> bytes খুঁজে বের করো (hex dump confirm করো)।</li>
+<li>[ ] Step 2: Replace — ঠিক <code>হৃৎস্পন্দন</code> বসবে; <code>settings_heartbeat_default_prompt</code>-এ <code>[হার্টবিট] ... HEARTBEAT_OK</code> marker verbatim ASCII-তে রাখতে হবে (en-এর structure-এর সাথে মিলিয়ে)।</li>
+<li>[ ] Step 3: <code>git diff composeResources/values-bn/strings.xml</code> — শুধু ৪টি string-ই বদলেছে; অন্য কোনো hunk নেই।</li>
+<li>[ ] Step 4: Verification — <code>Select-String -Path values-bn/strings.xml -Pattern 'à¦' -Encoding utf8</code> → 0 matches (comment সহ)।</li>
+</ul>
+<h3 id="task-12-missing-bn-keys-unused-resource-wire-up">Task 1.2: Missing bn keys + unused resource wire-up</h3>
+<p><strong>Files:</strong> Modify <code>values-bn/strings.xml</code>, <code>values/strings.xml</code>, <code>ui/chat/ToolEventGrouper.kt:203</code></p>
+<ul>
+<li>[ ] Step 1: bn-তে যোগ: <code>agent_fallback_name</code> = <code>এজেন্ট</code>, <code>dynamic_ui_form_submission</code> = <code>ফর্ম সাবমিশন</code> (en: "Agent" / "Form Submission" — অর্থ ও length matching রেখে)।</li>
+<li>[ ] Step 2: <code>ToolEventGrouper.kt:203</code>-এ hardcoded <code>"Form Submission"</code> → <code>Res.string.dynamic_ui_form_submission</code> (stringResource context-এ না হলে <code>getString</code> equivalent pattern — file-এর existing pattern follow করো)।</li>
+<li>[ ] Step 3: Desktop test বা resource-gen verify: <code>./gradlew :composeApp:generateComposeResClass</code> (অথবা desktopTest compile) — generated accessor resolve হয়।</li>
+</ul>
+<h3 id="task-13-locale-parity-mojibake-gate-localeparitytestkt">Task 1.3: Locale parity + mojibake gate — <code>LocaleParityTest.kt</code></h3>
+<p><strong>Files:</strong> Create <code>composeApp/src/desktopTest/kotlin/com/dorai/ai/resources/LocaleParityTest.kt</code></p>
+<p><strong>Interfaces:</strong> Produces — <code>localeResourceParityCheck(): List&lt;String&gt;</code> (empty list = pass) যা desktopTest-এ fail করে; পরে <code>scripts/validate-locales.ps1</code> একই নিয়ম enforce করে।</p>
+<ul>
+<li>[ ] Step 1: Test লেখো: (a) প্রতিটি <code>composeApp/src/commonMain/composeResources/values*/strings.xml</code> XML-parse হবে (well-formed); (b) duplicate <code>name=</code> → fail; (c) প্রতিটি locale-এর key set == <code>values/</code>-এর key set <strong>অথবা</strong> test-এ explicit allowlist — <strong>Decision required:</strong> বাকি ৫৩ locale-এ 800 missing key আছে। Maintainer-কে জিজ্ঞেস না করে gate fail করা যাবে না। তাই এই task প্রথম ধাপে <strong>en↔bn pair parity</strong> (en == bn exact, placeholder + plural সহ) enforce করবে; বাকি locale-গুলো <code>stalenessReport()</code> (report-only, fail নয়) হিসেবে print করবে, CHANGELOG-এ limitation note। 53-locale propagation আলাদা সিদ্ধান্ত (Review Focus-2)।</li>
+<li>[ ] Step 2: Test লেখো: placeholder (<code>%1$s</code>/<code>%1$d</code>) multiset + order en vs bn প্রতি key-তে সমান।</li>
+<li>[ ] Step 3: Test লেখো: mojibake signature scan — regex <code>à¦|à§|â€”|ï¿½|Ã</code> যেকোনো values*/**.xml-এ (comment সহ) → fail; plus <code>\xEF\xBF\xBD</code> (U+FFFD) scan।</li>
+<li>[ ] Step 4: Test লেখো: bn-তে plurals (<code>relative_time_*</code>) এক-একটি <code>one</code>/<code>other</code> সমান key সহ আছে; en-bn placeholder একই।</li>
+<li>[ ] Step 5: <code>./gradlew :composeApp:desktopTest --tests "*LocaleParityTest*"</code> → সব PASS।</li>
+</ul>
+<h3 id="task-14-validator-script-validate-localesps1">Task 1.4: Validator script <code>validate-locales.ps1</code></h3>
+<p><strong>Files:</strong> Create <code>scripts/validate-locales.ps1</code>; Modify <code>scripts/validate-changes.ps1</code> (composeResources change-এ script call যোগ — file-এর existing profile pattern-এ)</p>
+<ul>
+<li>[ ] Step 1: Script: XML regex-based key extraction, en↔bn exact parity + mojibake scan; exit code 1 on violation; 53-locale staleness → warning only। বাংলা content PowerShell-এ <strong>byte/UTF-8-aware</strong> রাখতে কেবল ASCII patterns (<code>à¦</code> lead bytes) দিয়েই mojibake ধরবে; বাংলা rendering-এ নির্ভর করবে না।</li>
+<li>[ ] Step 2: <code>pwsh scripts/validate-locales.ps1</code> → exit 0; values-bn-এ test violation দিয়ে exit 1 confirm (temporarily, revert)।</li>
+<li>[ ] Step 3: <code>validate-changes.ps1</code>-এ <code>Feature</code> profile-এ যোগ করো।</li>
+</ul>
+<h3 id="task-15-bengali-terminology-punctuation-consistency-sweep">Task 1.5: Bengali terminology ও punctuation consistency sweep</h3>
+<p><strong>Files:</strong> Modify <code>values-bn/strings.xml</code> only</p>
+<ul>
+<li>[ ] Step 1: Glossary টেবিল (এই ফাইলে fixed): memory → <strong>স্মৃতি</strong> (bn:89-92-এর <code>মেমরি</code> গুলো বদলাও); theme → <strong>থিম</strong> (bn:552-566 <code>থীম</code> → <code>থিম</code>); service → <strong>পরিষেবা</strong> (bn:809-810,1200,1334-1335 <code>সার্ভিস</code> → <code>পরিষেবা</code>; bn:60 <code>সেবাসমূহ</code> → <code>পরিষেবাসমূহ</code>); provider → <strong>প্রোভাইডার</strong> রাখবে (৮× ব্যবহৃত, transliteration convention) কিন্তু bn:37 native টা প্রোভাইডারে মেলাবে অথবা উল্টো — <strong>একবার সিদ্ধান্ত নিয়ে সবজায়গা একই করো।</strong> Workspace → <strong>ওয়ার্কস্পেস</strong> (bn:456,462 → ওয়ার্কস্পেস)। GitHub → <strong>GitHub</strong> (bn:865,867,902,904,905,908… <code>গিটহাব</code> → <code>GitHub</code>)।</li>
+<li>[ ] Step 2: Punctuation: <code>settings_status_checking</code>-এর ASCII <code>...</code> → <code>…</code>; <code>sidebar_tagline</code> ও <code>empty_state_subtitle</code>-এর ASCII <code>.</code> → <code>।</code>; <code>%1$d টি</code> → <code>%1$dটি</code> (bn:1331-1332, দুই form-এ <code>one</code> variant-ও ঠিক — Bangla numeral policy অনুযায়ী ASCII digit + ASCII-space consistency, en-এর সাথে <code>dash_projects_count_one</code> মিল রাখো)।</li>
+<li>[ ] Step 3: <code>repository</code> (bn:892) → <code>রিপোজিটরি</code>; <code>palette_hint</code>-এ <code>conversation</code> → <code>কথোপকথন</code>; <code>home_terminal</code>-এর <code>Terminal</code> → <code>টার্মিনাল</code>; <code>palette_open_settings</code>-এ <code>Settings</code> → <code>সেটিংস</code> (এবং "Open" verb en-এর সাথে মিলিয়ে: en intent অনুযায়ী <code>সেটিংস খুলুন</code>)।</li>
+<li>[ ] Step 4: <code>sp_posting_key</code> → <code>পোস্টিং কী</code>; <code>v2_api_header</code> → <code>API হেডার</code>; skill titles (<code>v2_skill_code_review_title</code>, <code>v2_git_commit_title</code>, <code>v2_compose_tips_title</code>) → Bengali বর্ণনা সহ অর্থপূর্ণ শিরোনাম (<code>কোড রিভিউ</code>, <code>Git কমিট মেসেজ</code>, <code>Compose UI টিপস</code>)।</li>
+<li>[ ] Step 5: সংখ্যা/ellipsis sweep শুধুমাত্র ঐ ফাইলে; file-wide regex নয় — প্রতিটি change targeted, <code>git diff</code> দিয়ে eyeball।</li>
+<li>[ ] Step 6: Verification: Task 1.3-এর test আবার run → PASS; <code>git diff --stat</code> → শুধু strings.xml।</li>
+</ul>
+<h3 id="task-16-normalization-approval-gated">Task 1.6: <code>য়</code> normalization — <strong>approval-gated</strong></h3>
+<p>U+09AF+U+09BC (364×) vs U+09DF (20×) — দুটোই valid, NFC একই না। broad rewrite policy-নিষিদ্ধ, তাই:</p>
+<ul>
+<li>[ ] Step 1: Maintainer-কে জিজ্ঞেস: single representation বেছে নেবে কিনা (recommendation: U+09AF+U+09BC — বেশি ব্যবহৃত + IME output)।</li>
+<li>[ ] Step 2: Approval পেলে শুধু <code>values-bn/strings.xml</code>-এ <code>য়</code>-normalization; deny-তে এই task skip, CHANGELOG-এ known-inconsistency note।</li>
+</ul>
+<p><strong>Phase 1 gate:</strong> <code>desktopTest --tests "*LocaleParityTest*"</code> PASS; <code>pwsh scripts/validate-locales.ps1</code> exit 0; commit <code>fix(i18n): repair bengali mojibake and enforce locale parity gate</code>।</p>
+<hr />
+<h2 id="phase-2-language-pipeline-l-1-l-2-l-6-tts-l-7-heartbeat-sentinel">Phase 2 — Language pipeline (L-1, L-2, L-6 TTS, L-7 heartbeat sentinel)</h2>
+<h3 id="task-21-applanguage-system-prompt">Task 2.1: <code>AppLanguage</code> → system prompt থ্রেড করা</h3>
+<p><strong>Files:</strong> Modify <code>data/RemoteDataRepository.kt</code> (<code>getActiveSystemPrompt</code> ~2549), <code>data/ChatSystemPromptBuilder.kt</code></p>
+<p><strong>Interfaces:</strong> Consumes — <code>AppSettings.language: AppLanguage</code>; Produces — <code>getActiveSystemPrompt(): String</code> যেখানে Bengali mode-এ সুস্পষ্ট Bengali-response rules departure-বিহীন inject হয় (soul-content নির্বিশেষে)।</p>
+<ul>
+<li>[ ] Step 1: Test (commonTest): <code>PromptLanguagePolicyTest</code> — fake soul <code>"... DORAI AI ..."</code> থাকলেও language=bn-তে <code>getActiveSystemPrompt()</code>-এ নিচের অংশ থাকে: <code>"respond in Bengali ... unless the user explicitly asks for another language"</code> (actual wording English constants-এ, কিন্তু test asserts presence via stable marker constant, যেমন <code>const val LANGUAGE_RULES_MARKER</code>)।</li>
+<li>[ ] Step 2: <code>getActiveSystemPrompt()</code>-এ <code>if (!baseSoul.contains("DORAI AI"))</code> heuristic সরাও। নতুন logic: <code>val languageRule = if (appSettings.language == AppLanguage.BENGALI) BengaliLanguageRules else EnglishLanguageRules</code> — সবসময় inject। ব্যতিক্রম: ব্যবহারকারীর explicit অন্য ভাষা request — নিয়ম বাক্যে explicitly লেখা (policy §7), code-এ detect করব না।</li>
+<li>[ ] Step 3: <code>ChatSystemPromptBuilder.kt</code>-এর prompt-এও একই একলাইন pointer যোগ করো (<code>LANGUAGE POLICY: follow the injected language rules; never switch silently</code>) যাতে কেউ builder আলাদাভাবে call করলেও contract হারায় না।</li>
+<li>[ ] Step 4: Test — English mode-এও rules inject হয় ("respond in English unless the user explicitly asks otherwise") — symmetrical behavior।</li>
+<li>[ ] Step 5: <code>./gradlew :composeApp:desktopTest --tests "*PromptLanguagePolicyTest*"</code> PASS।</li>
+</ul>
+<h3 id="task-22-heartbeat-compaction-bailout-prompts-language-policy">Task 2.2: Heartbeat / compaction / bailout prompts-এ language policy</h3>
+<p><strong>Files:</strong> Modify <code>data/HeartbeatPromptBuilder.kt</code>, <code>data/HeartbeatManager.kt</code>, <code>data/RemoteDataRepository.kt</code> (bailout ~175, compaction ~2217), <code>data/TaskScheduler.kt</code> (context comment)</p>
+<ul>
+<li>[ ] Step 1: <code>HeartbeatPromptBuilder</code>-এ language line যোগ: <code>"Report in &lt;active-app-language&gt;; keep HEARTBEAT_OK sentinel exactly as ASCII 'HEARTBEAT_OK'."</code> (ভাষা runtime-এ resolve — hardcoded Bengali নয়)।</li>
+<li>[ ] Step 2: <code>HeartbeatManager.DEFAULT_HEARTBEAT_PROMPT</code>-এ sentinel ASCII রাখা হচ্ছে তা comment-এ document করো; <code>TaskScheduler.kt:197</code> check বদলাবে না (sentinel contract অক্ষত)।</li>
+<li>[ ] Step 3: bailout (<code>RemoteDataRepository.kt:175-178</code>) ও compaction (<code>:2217</code>) prompt-এ একই একলাইন language pointer যোগ (builder-এর marker constant reference করে)।</li>
+<li>[ ] Step 4: Test: heartbeat prompt builder output-এ সক্রিয় ভাষা নাম থাকে (bn → "Bengali", en → "English")।</li>
+<li>[ ] Step 5: <code>./gradlew :composeApp:desktopTest</code> সম্পূর্ণ suite PASS (heartbeat-related existing tests সহ)।</li>
+</ul>
+<h3 id="task-23-android-platform-locale-apply">Task 2.3: Android (ও platform) locale apply ঠিক করা</h3>
+<p><strong>Files:</strong> Modify <code>jvmShared/ApplyAppLanguageJvm.kt</code> বা প্রযোজ্য android actual; প্রয়োজনে <code>App.kt</code> (LaunchedEffect ordering)</p>
+<ul>
+<li>[ ] Step 1: Audit confirm করেছিলাম: শুধু <code>Locale.setDefault()</code> — Compose Resources Android-এ config-driven। Fix: Android actual-এ <code>Resources.getSystem().configuration.setLocale(...)</code> + <code>createConfigurationContext</code> নয় — Compose-এর জন্য standard হলো <strong>activity-level <code>Configuration</code> + <code>Activity.recreate()</code></strong> অথবা AppCompatDelegate locale। AppCompat আছে কিনা libs.versions confirm করো; নতুন dependency ছাড়া <code>Activity</code> থেকেই করো: <code>attachBaseContext</code>-এ <code>createConfigurationContext</code> — এটাই cleanest, কোনো dep লাগে না।</li>
+<li>[ ] Step 2: <code>App.kt</code>-এ language change-এ <code>LocalConfiguration</code>-driven recompose trigger: একটি <code>key(appLanguage)</code> wrapper অথবা recreate। Implementation detail executor ঠিক করবে, constraint: first-frame-এ ভুল ভাষা দেখা যাবে না (attachBaseContext সমাধান করলে automatic)।</li>
+<li>[ ] Step 3: Desktop/iOS/wasm actual-গুলোতে একই treatment সম্ভব কিনা দেখো; iOS-এ full relaunch লাগলে code-এ explicit comment + known-limitation doc entry — <strong>PASS clamp করবে না</strong>।</li>
+<li>[ ] Step 4 (verify পরে): on-device Android verify (language switch → সব প্রধান screen Bengali; restart-এ persists) — <strong>এই step এই plan-এর gate নয়; user কে জানানো হবে verify বাকি</strong>।</li>
+<li>[ ] Step 5: <code>./gradlew :androidApp:assembleFossDebug</code> PASS।</li>
+</ul>
+<h3 id="task-24-read-aloud-tts-">Task 2.4: Read-aloud TTS-এ ভাষা কোড</h3>
+<p><strong>Files:</strong> Modify <code>ui/chat/DoraiChatScreenConnected.kt:277-305</code></p>
+<ul>
+<li>[ ] Step 1: <code>textToSpeech.say(...)</code>-এ <code>appSettings.language</code> থেকে languageCode pass (<code>bn</code>/<code>en</code>) — TTS wrapper-এ <code>languageCode</code> param আগে থেকে আছে (voice-mode code-এ দেখা গেছে); read-aloud path-এ wire করো।</li>
+<li>[ ] Step 2: Desktop/Android compile; on-device verify পরে (P2 gate নয়)।</li>
+</ul>
+<h3 id="task-25-bengali-sentence-end-punctuation-tts">Task 2.5: Bengali sentence-end punctuation (TTS)</h3>
+<p><strong>Files:</strong> Modify <code>ui/markdown/MarkdownTextRenderer.kt:34-38</code> (<code>ensureSentenceEnd</code>)</p>
+<ul>
+<li>[ ] Step 1: Test: Bengali-ending line-এ append punctuation <code>।</code>; ASCII-ending line-এ <code>.</code>; mixed line-এ last visible char-এর script অনুযায়ী।</li>
+<li>[ ] Step 2: Implement (last non-space char Bengali range U+0980–U+09FF হলে <code>।</code>)।</li>
+<li>[ ] Step 3: <code>MarkdownToSpeakableTextTest</code> PASS।</li>
+</ul>
+<p><strong>Phase 2 gate:</strong> Prompt tests PASS; desktopTest full PASS; assembleFossDebug PASS; commit <code>fix(i18n): thread app language into agent prompts and locale apply</code>।</p>
+<hr />
+<h2 id="phase-3-hardcoded-english-resources-l-4">Phase 3 — Hardcoded English → resources (L-4)</h2>
+<p>প্রতিটি task একই pattern: literals → <code>stringResource(Res.string.*)</code>; নতুন key <code>values/strings.xml</code>-এ, Bengali <code>values-bn/strings.xml</code>-এ; বাকি ৫৩ locale <strong>এই plan-এ touch হবে না</strong> (Task 1.3 staleness warning-ই থাকবে)।</p>
+<h3 id="task-31-settings-chrome-user-visible">Task 3.1: Settings chrome — সবচেয়ে বেশি user-visible</h3>
+<p><strong>Files:</strong> <code>SettingsDetailPane.kt:205-251</code> (Version + N configured services + 6 tab title/desc + <code>"SETTINGS / "</code> prefix), <code>SettingsOverview.kt:34-63</code> (পুরো Overview card), <code>SettingsScreen.kt:359</code> (top bar)</p>
+<ul>
+<li>[ ] Step 1: 20+ নতুন key (<code>settings_version_format</code> <code>%1$s</code>-style নয় — <code>Version %1$s</code>, <code>settings_configured_services_format</code>, <code>settings_tab_*_title</code>, <code>settings_tab_*_description</code>, <code>settings_detail_section_prefix</code>, <code>settings_overview_*</code>, <code>settings_title</code>) — en + bn দুই জায়গায়, bn natural Bengali (<code>Version</code> → <code>সংস্করণ %1$s</code>, <code>SETTINGS /</code> → <code>সেটিংস /</code>)।</li>
+<li>[ ] Step 2: Compose কোড replace; <code>SettingsScreen</code> top bar <code>Res.string.settings_title</code>।</li>
+<li>[ ] Step 3: desktopTest compile + Paparazzi settings golden প্রভাবিত কিনা <code>verifyPaparazziDebug</code> — diff হলে review-করে re-record।</li>
+</ul>
+<h3 id="task-32-language-picker-generalsettings">Task 3.2: Language picker নিজেই (GeneralSettings)</h3>
+<p><strong>Files:</strong> <code>GeneralSettings.kt:153-159</code>
+- [ ] Step 1: <code>"Language"</code> → existing key (<code>settings_language</code> থাকলে) না থাকলে নতুন; stale <code>"App display language (default: Bengali)"</code> → <code>settings_language_description</code> নতুন key, en+bn; bn copy: <code>অ্যাপের প্রদর্শন ভাষা (ডিফল্ট: বাংলা)</code>।</p>
+<h3 id="task-33-sandbox-surfaces">Task 3.3: Sandbox surfaces</h3>
+<p><strong>Files:</strong> <code>SandboxTabsContent.kt:120-243</code> (heading, Ready/Failed/Installing/Needs setup badges, body text, Retry setup button), <code>SandboxFileBrowserScreen.kt:587</code> (Find/Replace toggle), <code>SandboxFileBrowserScreen.kt:399-400</code> (Folder/File contentDescription)
+- [ ] Step 1: ~10 নতুন key en+bn; badge labels <code>OperationalComponents</code>-এর সাথে share হবে Task 3.5-এ — order: 3.5 আগে করলে এখানে শুধু সেগুলো consume করো। <strong>Decision:</strong> 3.5 আগে, 3.3 পরে।</p>
+<h3 id="task-34-chat-tool-chrome">Task 3.4: Chat tool chrome</h3>
+<p><strong>Files:</strong> <code>ToolExecutionCard.kt:150,173,406,430,438,455,478</code>, <code>ToolMessage.kt:226</code>, <code>ConversationRail.kt:76,137</code>, <code>ChatHistorySheet.kt:238-249</code> (মাসের নাম), <code>EmptyState.kt:171-193</code>, <code>PremiumChatBackdrop.kt:151</code>
+- [ ] Step 1: Month names: <code>java.text.DateFormatSymbols(Locale("bn"))</code> — commonMain-এ নয়, expect/actual নয় — Compose Resources-এ 12 month-abbrev key (<code>month_jan</code>…<code>month_dec</code>) বসিয়ে সহজ common সমাধান নাও।
+- [ ] Step 2: বাকি literals → নতুন keys; compact <code>contentDescription</code> a11y strings সহ (<code>a11y_collapse</code>/<code>a11y_expand</code> — expand/collapse সঠিকভাবে translate; en "Collapse"/"Expand")।
+- [ ] Step 3: <code>"Running..."</code> → <code>…</code> (U+2026) সহ bn <code>চলছে…</code>।
+- [ ] Step 4: Desktop tests + Paparazzi chat goldens verify।</p>
+<h3 id="task-35-shared-status-badges-components">Task 3.5: Shared status badges / components</h3>
+<p><strong>Files:</strong> <code>OperationalComponents.kt:198-207</code>, <code>SettingsStatusBanner.kt</code>, <code>DoraiToolCard.kt:270,363,535</code>, <code>DoraiShellBlock.kt:68</code>, <code>WorkspaceDesignTokens.kt:161-165</code>, <code>DashboardScreen.kt:662</code>, <code>SettingsConfirmDialog.kt:33</code> (default <code>dismissLabel</code>)
+- [ ] Step 1: <code>StatusBadge</code> signature: <code>StatusBadge(label: String, ...)</code> → call-site-এ resource string pass; default hardcoded labels সরাও (breaking change নয় — internal component)।
+- [ ] Step 2: <code>WorkspaceStep.label()</code> → <code>@StringRes</code>/enum-key approach: enum-এ <code>labelKey</code> রাখুন, UI-তে <code>stringResource</code>।
+- [ ] Step 3: <code>DashboardScreen.kt:662</code> → নতুন <code>dashboard_empty_no_saved_work</code> key।
+- [ ] Step 4: <code>SettingsConfirmDialog</code> default <code>dismissLabel</code> = null → required param বানান (call-site-গুলো compile check-এ ধরা পড়বে — refactor safe)।</p>
+<h3 id="task-36-settings-sections-misc">Task 3.6: Settings sections ও misc</h3>
+<p><strong>Files:</strong> <code>McpSection.kt:279-281,380</code>, <code>SkillsSection.kt:183,366-368</code>, <code>SplinterlandsComposables.kt:139,239</code> + <code>SplinterlandsViewModel.kt:141</code>, <code>ExportImportSection.kt:217,277</code>, <code>ServicesSettings.kt:370</code>, <code>SettingsDetailPane</code> "Version" prefix (3.1-এ done)
+- [ ] Step 1: প্রতিটির literal → key; <code>e.message ?: "Login failed"</code> → <code>stringResource(Res.string.login_failed)</code> VM-এ stringResource call করা যাবে না — VM-এ error <code>Res.string</code> ID/enum return করিয়ে UI layer-এ localize (file-এর existing error pattern follow করো)।
+- [ ] Step 2: <code>services_sponsor_subtitle</code> (<code>habibbrox2 · project maintainer</code>) → key; brand <code>habibbrox2</code> অপরিবর্তিত।</p>
+<h3 id="task-37-parity-verify">Task 3.7: Parity ও verify</h3>
+<ul>
+<li>[ ] Step 1: Task 1.3/1.4 আবার run — নতুন key en↔bn parity PASS।</li>
+<li>[ ] Step 2: <code>git grep -n 'Text("'</code> — নতুন hardcoded user-facing English অবশিষ্ট নেই (technical identifiers বাদে); ফলাফল review করে list বানান।</li>
+<li>[ ] Step 3: <code>verifyPaparazziDebug</code>; <code>desktopTest</code>; commit <code>fix(i18n): localize hardcoded UI strings across settings, chat, sandbox</code>।</li>
+</ul>
+<p><strong>Phase 3 gate:</strong> সব listed file-এ 0 unjustified literal; bn parity PASS; Paparazzi PASS; CHANGELOG entry (<code>### Fixed</code>-এ: Bengali UI hardcoded English strings localized); commit।</p>
+<hr />
+<h2 id="phase-4-renderer-low-level-correctness-l-6-renderer-l-7">Phase 4 — Renderer ও low-level correctness (L-6 renderer, L-7)</h2>
+<h3 id="task-41-tooleventgrouper-regex-json-kotlinxserialization">Task 4.1: ToolEventGrouper — regex JSON → kotlinx.serialization</h3>
+<p><strong>Files:</strong> <code>ui/chat/ToolEventGrouper.kt:23-49</code>; Test: <code>commonTest/.../chat/ToolEventGrouperTest.kt</code> (নতুন বা existing)
+- [ ] Step 1: Test (RED): stdout-এ <code>\"</code> escaped quote থাকলে পুরো output থাকে; <code>\u0986</code> (Bengali আ) decode হয়ে <code>আ</code> renders; <code>\"success\" : false</code> (space সহ) detect হয়; non-JSON input-এ graceful fallback raw string।
+- [ ] Step 2: <code>parseToolExecutionOutput</code>-এ <code>Json { ignoreUnknownKeys = true; isLenient = true }.parseToJsonElement(raw)</code> → <code>jsonObject["stdout"]?.jsonPrimitive?.content</code>; parse fail-এ পুরোনো regex path fallback নয় — <strong>raw text verbatim return</strong> (masking নয়)।
+- [ ] Step 3: Tests GREEN; <code>desktopTest</code>।</p>
+<h3 id="task-42-grapheme-safe-truncation-graphemeutils">Task 4.2: Grapheme-safe truncation — <code>GraphemeUtils</code></h3>
+<p><strong>Files:</strong> Create expect/actual ফাইলগুলো (File Structure দেখো); Modify <code>DoraiChatScreenConnected.kt:149</code>, <code>ChatInputUtils.kt:19-29</code>, <code>TaskScheduler.kt:276-285</code>
+- [ ] Step 1: API: <code>expect fun graphemeSafeTake(text: String, maxGraphemes: Int): String</code> + <code>expect fun graphemeSafeTruncateWithEllipsis(text: String, maxGraphemes: Int): String</code> (ellipsis U+2026 সহ, boundary কখনো cluster ভাঙে না)।
+- [ ] Step 2: Test corpus (commonTest): Bengali <code>আমি বাংলায় লিখছি</code> (combining marks), <code>ক্ষ/স্ত্র/র্য</code> conjuncts, <code>বাংলা 😀 👩‍💻</code>, ZWNJ sequence, mixed <code>বাংলা API v2.1</code>; 90-boundary জবরদস্তি হলেও half-cluster নেই; ellipsis এক grapheme হিসেবে count।
+- [ ] Step 3: Android actual: <code>BreakIterator.getCharacterInstance()</code>; Desktop: <code>java.text.BreakIterator.getCharacterInstance()</code>; iOS: <code>NSString enumerateSubstrings...ComposedCharacterSequences</code>; Wasm: codePoint scan + documented limitation।
+- [ ] Step 4: তিনটি call site replace (behavior: same visible length intent, correct boundary)।
+- [ ] Step 5: <code>commonTest</code> + <code>desktopTest</code> GREEN; Android compile।</p>
+<h3 id="task-43-markdown-link-scheme-allow-list">Task 4.3: Markdown link scheme allow-list</h3>
+<p><strong>Files:</strong> <code>ui/markdown/MarkdownInlineRenderer.kt:65-75</code>
+- [ ] Step 1: Test: <code>https://…</code>, <code>http://…</code>, <code>mailto:…</code> → clickable; <code>javascript:</code>, <code>intent:</code>, <code>data:</code>, <code>file:</code> → link text plain (no Url annotation); Bengali path সহ <code>https://…</code> intact; scheme case-insensitive।
+- [ ] Step 2: Implement: href lowercase-scheme check; allow-list match না করলে <code>LinkAnnotation.Url</code> দেবেন না — text style plain + semantics-এ role রাখুন (যদি <code>Role.Link</code> দেওয়া যায়) না হলে plain text। Unsafe হলে user-facing error নয় — শুধু non-clickable।
+- [ ] Step 3: Tests PASS।</p>
+<h3 id="task-44-underscore-emphasis-bengali-letters-word-char">Task 4.4: Underscore emphasis — Bengali letters word-char</h3>
+<p><strong>Files:</strong> <code>ui/markdown/InlineTokenizer.kt:43-46</code>
+- [ ] Step 1: Test: <code>ফাইল_১ … ফাইল_২</code> (underscore বাংলা শব্দের মাঝে) emphasis নয়; <code>_গাঢ়_</code> emphasis; English intra-word <code>snake_case_var</code> emphasis নয় (আগের behavior)।
+- [ ] Step 2: Regex-এর <code>[A-Za-z0-9_]</code> → <code>[\p{L}\p{N}_]</code> (Unicode letter/number) — Java/Kotlin regex-এ সমর্থিত; inline comment-এ কারণ লিখুন (Bengali letters word constituent)।
+- [ ] Step 3: StreamingToleranceTest ও InlineParsingTest পুরোনোগুলো GREEN (regression)।</p>
+<h3 id="task-45-bengali-corpus-renderer-test-bengalicorpustestkt">Task 4.5: Bengali corpus renderer test — <code>BengaliCorpusTest.kt</code></h3>
+<p><strong>Files:</strong> Create <code>composeApp/src/commonTest/kotlin/com/dorai/ai/ui/markdown/BengaliCorpusTest.kt</code>
+- [ ] Step 1: Cases: (a) conjuncts <code>ক্ষ জ্ঞ ন্ত্র স্ত্র র্য</code> inline; (b) <code>কী, নীড়, শ্রেণি, প্রয়োজনীয়</code>; (c) mixed <code>বাংলা (Bangla) — API v2.1: /path/to/file</code>; (d) emoji <code>বাংলা 😀 👩‍💻 ❤️</code>; (e) ZWJ/ZWNJ (<code>👩‍💻</code> intact round-trip); (f) nested Markdown + Bengali link label + Bengali table; (g) partial-stream simulation: <code>StreamingToleranceTest</code>-এর pattern-এ Bengali chunks split at arbitrary byte/char boundaries — parser exception ছাড়া re-parse stable; content never dropped/duplicated; (h) fenced code with Bengali comment verbatim।
+- [ ] Step 2: সব test GREEN — ব্যর্থ হলে renderer-এ real bug পাওয়া গেছে → bug fix একই task-এ (scope-creep ছাড়া, minimal)।</p>
+<p><strong>Phase 4 gate:</strong> <code>desktopTest</code> + <code>commonTest</code> GREEN; commit <code>fix(markdown): grapheme-safe truncation, link scheme allow-list, unicode-aware emphasis</code>।</p>
+<hr />
+<h2 id="phase-5-accessibility-interaction-u-1-critical-c-3-snackbar-u-5-touch-targets">Phase 5 — Accessibility ও interaction (U-1, Critical C-3 snackbar, U-5 touch targets)</h2>
+<h3 id="task-51-doraisnackbar-talkback-">Task 5.1: DoraiSnackbar — TalkBack-যোগ্য</h3>
+<p><strong>Files:</strong> <code>ui/components/DoraiSnackbar.kt:74-124</code>; Test: commonTest/desktopTest semantics test (repo-তে Compose UI-test infra থাকলে; না থাকলে Paparazzi + manual checklist)
+- [ ] Step 1: <code>Text("✕")</code> → <code>Icon(Icons…close)</code> + <code>stringResource(Res.string.a11y_dismiss)</code>; <code>semantics { liveRegion = LiveRegionMode.Polite }</code> snackbar container-এ; variant colors <code>LocalDesignColorTokens.current.success/warning/error/info</code> (Theme.kt globals নয়)।
+- [ ] Step 2: Light-theme contrast: text সব variante-এ token-based on* রঙ; inspect by hand + screenshot。
+- [ ] Step 3: <code>verifyPaparazziDebug</code> (snackbar goldens মিলিয়ে re-record যদি intentional)।</p>
+<h3 id="task-52-selection-semantics-selectable-migration">Task 5.2: Selection semantics — <code>selectable</code> migration</h3>
+<p><strong>Files:</strong> <code>DoraiModeSelector.kt:103</code>, <code>DoraiStructureComponents.kt:79,116</code>, <code>DoraiDynamicUiBlock.kt:135</code>, <code>adaptive/DoraiAdaptiveScaffold.kt:226,351,492</code>
+- [ ] Step 1: <code>clickable(role = Role.RadioButton)</code> → <code>Modifier.selectable(selected = …, onClick = …, role = Role.RadioButton)</code>; Tab-গুলো → <code>selectable(..., role = Role.Tab)</code>; AdaptiveScaffold bottom/rail/drawer-এ <code>selected = currentDestination == item</code> যোগ; <code>indication = null</code> সরাও (ripple রাখো)।
+- [ ] Step 2: TalkBack check behavior: প্রতিটি site-এ selected state announce হয় (manual বা ui-test)।</p>
+<h3 id="task-53-role-less-clickables-headings">Task 5.3: Role-less clickables ও headings</h3>
+<p><strong>Files:</strong> <code>SettingsListItem.kt:43</code>, <code>DoraiHomeScreen.kt:598,211-216</code>, <code>WorkspaceScreen.kt:1220</code>, <code>WorkspaceProjectsExplorer.kt:426</code>, <code>WorkspaceGitPanel.kt:265</code>, <code>SandboxFileBrowserScreen.kt:392</code>, <code>ChatCommandPalette.kt:239</code>, <code>DoraiUiRenderer.kt:1598,1648</code>, <code>DoraiChatScreen.kt:704-729</code>, <code>ui/adaptive/*</code> titles
+- [ ] Step 1: প্রতিটি clickable row-এ <code>role = Role.Button</code> (বা Context অনুযায়ী) + merged semantics; list/detail rows-এ <code>Role.ListItem</code> যদি উপযুক্ত।
+- [ ] Step 2: Screen titles (Home, Settings category, Dashboard, Chat welcome, Sandbox heading)-এ <code>semantics { heading() }</code> — pattern <code>SandboxTabsContent.kt:120</code> থেকে নাও।
+- [ ] Step 3: <code>ChatCommandPalette</code>: selected index-এ <code>semantics { selected = true }</code> + list items <code>Role.Button</code>।
+- [ ] Step 4: <code>DoraiChatScreen.kt:1570,1785</code> — empty-string contentDescription fallback → null-safe (<code>sentAtCd</code> null হলে semantics নেই)।</p>
+<h3 id="task-54-48dp-touch-targets">Task 5.4: 48dp touch targets</h3>
+<p><strong>Files:</strong> <code>DoraiHomeScreen.kt:475</code> (chip 36→48), <code>DoraiChatScreen.kt:618</code> (New Chat 44→48), <code>DoraiUiRenderer.kt:681</code> (checkbox 24 visual → 48 touch <code>minimumInteractiveComponentSize</code>), <code>:1598</code> (tab pill 32→min 48), <code>DoraiSlider.kt:85</code> (thumb touch area)
+- [ ] Step 1: প্রতিটি site-এ <code>defaultMinSize(48.dp)</code> / minimum interactive size; visual আকার অপরিবর্তিত রাখতে হলে transparent padding দিয়ে touch area বাড়াও।</p>
+<h3 id="task-55-icon-only-buttons-label">Task 5.5: Icon-only buttons — label বাধ্যতামূলক</h3>
+<p><strong>Files:</strong> <code>DoraiSearchField.kt:62</code>, <code>SettingsListItem.kt</code> (deleteContentDescription nullable → required), <code>RefreshIconButton.kt:29-33</code>, <code>DoraiAvatar.kt:55</code> (description param), <code>DoraiLoadingSpinner.kt</code> (<code>semantics { contentDescription = stringResource(Res.string.a11y_loading) }</code>), <code>MessageActionRow.kt</code> thumbs (selected semantics)
+- [ ] Step 1: Signature/default পরিবর্তন → compile দিয়ে সব call-site catch; missing label → compile error (intended)।</p>
+<h3 id="task-56-settings-nav-consistency-approval-card-theming">Task 5.6: Settings nav consistency + approval card theming</h3>
+<p><strong>Files:</strong> <code>DoraiSettingsScreen.kt:362-368</code> (category rail rows: <code>selectable</code> + selected semantics — <code>SettingsNavigation.kt</code>-এর pattern copy), <code>ToolConfirmationCard.kt</code> (fixed-dark tokens → LocalDesignColorTokens)</p>
+<p><strong>Phase 5 gate:</strong> ui tests (যেগুলো আছে) PASS; Paparazzi PASS; manual TalkBack checklist note (Android device-এ ৫টি flow — verify পরে); commit <code>fix(a11y): selection semantics, headings, 48dp targets, labeled icon buttons</code>।</p>
+<hr />
+<h2 id="phase-6-themetokens-light-theme-leaks-dead-code-fake-data-u-2-u-3-c-2">Phase 6 — Theme/tokens, light-theme leaks, dead code, fake data (U-2, U-3, C-2)</h2>
+<h3 id="task-61-fake-state-removal-critical-c-2">Task 6.1: Fake state removal (Critical C-2)</h3>
+<p><strong>Files:</strong> <code>App.kt:215-222</code>, <code>home/DoraiHomeScreen.kt:99-109</code>, <code>DoraiChatScreenConnected.kt:165</code>
+- [ ] Step 1: <code>HomeUiState</code> defaults: <code>isWorkspaceSetupDone = true</code> / <code>isSandboxRunning = true</code> / <code>"1.2 / 4 GB"</code> / <code>"Free FAST"</code> → real sources: sandbox status (existing sandbox state holder), storage (real metrics যদি থাকে; না থাকলে <strong>hidden</strong>, fake নয়), model name (configured service-এর actual name; unconfigured → "Not configured" string, localized)।
+- [ ] Step 2: <code>DoraiChatScreenConnected.kt:165</code> — unconfigured হলে "Not configured" (localized <code>model_not_configured</code>) — connected layer hide করবে না।
+- [ ] Step 3: Home empty states: sandbox/storage/unconfigured-এ proper empty/error UI (sandbox নেই → "Set up sandbox" CTA — SandboxTabsContent-এর existing setup flow-তে link)।
+- [ ] Step 4: <code>App.kt</code>-এ hardcoded state feed সরানো; ViewModel/state holder-এ আসল flows।</p>
+<h3 id="task-62-status-color-unification">Task 6.2: Status color unification</h3>
+<p><strong>Files:</strong> <code>SettingsStatusColors</code> (SettingsDesignTokens.kt:36-41), <code>SettingsStatusBanner.kt</code>, <code>OperationalComponents.kt</code> (Success/Warning/Error/Info usages), <code>SettingsStatusBanner</code> colors → সব <code>DoraiSemanticColors</code>/<code>LocalDesignColorTokens</code>-এ route।
+- [ ] Step 1: <code>SettingsStatusColors</code> object → thin wrapper যা <code>LocalDesignColorTokens.current</code> থেকে read করে (dark fixed hex সরাও); call-site API পরিবর্তন নয়।
+- [ ] Step 2: <code>ToolConfirmationCard.kt</code>, <code>WorkspaceProjectsExplorer.kt:406-458</code>, <code>DashboardScreen.kt:58-66</code>, <code>WorkspaceGitPanel.kt:265</code>-adjacent color sites — fixed <code>DesignTokens.*</code> → LocalDesignColorTokens।
+- [ ] Step 3: Paparazzi — dark theme goldens ঠিক মিলবে কিনা; light theme goldens (যদি থাকে) diff review।</p>
+<h3 id="task-63-typographyspacing-consolidation-scope-limited">Task 6.3: Typography/spacing consolidation (scope-limited)</h3>
+<p><strong>Files:</strong> <code>ui/Theme.kt</code> (DoraiTypography lineHeights: bodySmall/labelSmall/labelMedium 16sp → 1.5× বা DoraiType থেকে), token files (<code>ChatSpacing</code>, <code>SettingsSpacing</code>, <code>WorkspaceSpacing</code>)
+- [ ] Step 1: <code>DoraiTypography</code> chat scale-এ Bengali-friendly lineHeight (≥1.5): bodySmall 12sp→18sp, labelSmall 11sp→16sp, labelMedium 12sp→18sp।
+- [ ] Step 2: Spacing scales: <code>SettingsSpacing</code>/<code>ChatSpacing</code>/<code>WorkspaceSpacing</code>-এ xl mismatch (20 vs 24dp) — এক canonical value (DesignTokens <code>xl</code>) দিয়ে বাকিরা delegate (deprecated typealias নয় — সরাসরি reference)।
+- [ ] Step 3: Paparazzi chat/settings goldens diff review → intentional হলে re-record।</p>
+<h3 id="task-64-chipslideravatarbadge-theming-touch">Task 6.4: Chip/slider/avatar/badge theming + touch</h3>
+<p><strong>Files:</strong> <code>DoraiChip.kt</code> (accent → LocalDesignColorTokens primary; doc comment "38dp" → reality 48dp), <code>DoraiSlider.kt</code> (thumb color token), <code>DoraiAvatar.kt</code> (primary token), <code>DoraiBadge.kt</code> (border/clip order fix)</p>
+<h3 id="task-65-dead-code-removal-grep-verified">Task 6.5: Dead code removal (grep-verified)</h3>
+<p><strong>Files:</strong> Delete <code>ui/components/DoraiDialog.kt</code>, <code>chat/composables/SmallIconButton.kt</code>, <code>components/v2/DoraiComponentsPreview.kt</code>
+- [ ] Step 1: প্রতিটির জন্য: <code>git grep -n "DoraiDialog|SmallIconButton|DoraiComponentsPreview"</code> →শুধু declarations; call না থাকলে delete। <code>DoraiTokenPreview.kt</code> — delete <strong>নয়</strong> (design-system reference; maintainer-কে note মাত্র)।
+- [ ] Step 2: Compile + tests。</p>
+<h3 id="task-66-breakpoint-unification">Task 6.6: Breakpoint unification</h3>
+<p><strong>Files:</strong> <code>WorkspaceDesignTokens.kt</code> (<code>WorkspaceTier</code> 600/1000 → 600/840/1200), <code>dashboardColumnsFor</code> (600/1000 → 600/840/1200)</p>
+<p><strong>Phase 6 gate:</strong> <code>verifyPaparazziDebug</code> PASS (বা reviewed re-record); <code>desktopTest</code> PASS; commit <code>fix(ui): remove fabricated home state, unify theme tokens and status colors</code>।</p>
+<hr />
+<h2 id="phase-7-responsiveoverflow-ux-defects-u-4-minor-leftovers">Phase 7 — Responsive/overflow ও ছোট UX defects (U-4 + minor leftovers)</h2>
+<ul>
+<li>[x] Task 7.1: <code>maxLines = N</code> ছাড়া <code>overflow</code> নেই — 32 site: প্রতিটিতে <code>overflow = TextOverflow.Ellipsis</code> যোগ করা হয়েছে (সব user-facing <code>Text(maxLines = …)</code> site; approval buttons compact-এ 2-line wrap; hardcoded <code>13.sp</code> সরানো হয়ে <code>DoraiTypography.labelMedium</code>)। TextField-site গুলো স্বাভাবিকভাবেই বাদ।</li>
+<li>[x] Task 7.2: <code>DoraiApprovalActions.kt</code> → <code>weight(1f)</code> রেখে 2-line wrap (<code>maxLines = 2</code>) + centered overflow ellipsis + token font;লম্বা Bengali/German label ছোট screen-এ ২ লাইনে wrap হওয়ার design নিশ্চিত। (Manually check static review; on-device দেখনা pending।)</li>
+<li>[x] Task 7.3: <code>DoraiWorkspaceScreen.kt:610</code> fixed 300.dp → <code>widthIn(max = 300.dp)</code> + <code>fillMaxWidth</code> (compact ≤320dp fallback)।</li>
+<li>[x] Task 7.4: <code>WorkspaceScreen.kt</code> git status badge: <code>9.sp</code> hardcode সরিয়ে <code>DoraiTypography.labelSmall</code> + localized full label (<code>TextOverflow.Ellipsis</code>) + compact chip (<code>heightIn(22.dp)</code>/<code>defaultMinSize(22.dp)</code>) — <code>.take(1)</code> একক অক্ষর localized label বাদ। <code>:1241</code> path-এ ellipsis যোগ।</li>
+<li>[x] Task 7.5: <code>DoraiDialog</code> code ref-মুক্ত; <code>PremiumChatBackdrop.kt:151</code> contentDescription → <code>Res.string.premium_backdrop_logo_description</code> (docs/superpowers/plans-এ শুধু উল্লেখ আছে, app code-এ নেই)।</li>
+<li>[x] Task 7.6: <code>DoraiAgentTimeline.kt:98,171</code> — expandable-এ <code>Role.Button</code> + <code>stateDescription</code> (একটিমাত্র expandable হওয়ায় "Expanded"/"Collapsed" stringResource) যোগ।</li>
+<li>[ ] Task 7.7: <code>DoraiUiRenderer.kt</code> — widget-level try/catch <strong>Compose-এ সম্ভব নয়</strong> (composable invocation try/catch illegal)। নিরাপদ বিকল্প হিসেবে রাশি-ভিত্তিক defensive clamp implement করা হয়েছে (image/slider/progress/icon/avatar/countdown; NaN/Infinity/out-of-range মান) — bad node-এ widget crash না হয়ে fallback মান ব্যবহার হবে। Inline per-widget error placeholder ও পূর্ণ error boundary এখনো বাকি (Compose public error boundary নেই; অন্য level-এ সমাধান দরকার)।</li>
+<li>[x] Task 7.8: <code>TerminalInputView.kt</code> <code>deleteSurroundingText</code> → grapheme-aware delete (<code>TerminalImeTextBuffer</code> committed-tail track; <code>graphemeSafeDeleteCount</code>/<code>graphemeClusterCount</code>; code-unit counts-এর পরিবর্তে cluster-aligned backspace count)। <strong>On-device Bengali IME verify pending।</strong></li>
+<li>[x] Task 7.9: <code>DoraiChatScreen.kt</code> — <code>SelectionContainer</code> সরানো হয়েছে Markdown অংশ থেকে; এখন <code>MarkdownContent</code>-এর ভেতরে শুধু text-run segment-গুলোর চারপাশে <code>SelectionContainer</code> (DORAI UI block গুলো নির্বাচন-বহির্ভূত scope-এ)। Paparazzi verify পুনঃচলুনীতে render diff চেক করা হয়েছে।</li>
+</ul>
+<p><strong>Phase 7 gate:</strong> Paparazzi + desktopTest PASS; commit <code>fix(ui): ellipsis/overflow sweep, adaptive width fixes</code>।</p>
+<hr />
+<h2 id="phase-8-docs-changelog-final-gates">Phase 8 — Docs, changelog ও final gates</h2>
+<ul>
+<li>[ ] Task 8.1: <code>CHANGELOG.md</code> — unreleased section-এ user-facing fixes: Bengali strings repaired, UI localized, home fake state removed, a11y improvements, link safety।</li>
+<li>[ ] Task 8.2: <code>docs/features/chat.md</code>, <code>docs/features/settings-export-import.md</code> (যদি touch হয়) — "Last verified" আপডেট + পরিবর্তিত behavior (Link allow-list, fake state removal) document।</li>
+<li>[ ] Task 8.3: <code>agents/resources-and-localization.md</code> — parity gate (<code>desktopTest:LocaleParityTest</code>, <code>scripts/validate-locales.ps1</code>) উল্লেখ; future locale addition-এর নিয়ম।</li>
+<li>[ ] Task 8.4: Final: <code>./gradlew spotlessCheck</code> → <code>:composeApp:desktopTest</code> → <code>:screenshotTests:verifyPaparazziDebug</code> → <code>:androidApp:assembleFossDebug</code> → <code>pwsh scripts/validate-locales.ps1</code> — সব PASS না হলে কোথাও PASS দাবি নয়; Bengali policy §13 DoD checklist run করে output-এ যোগ।</li>
+<li>[ ] Task 8.5: PR description-এ: audit summary link (chat), phase-by-phase verification তালিকা, known limitations (53 stale locales, Android device verify pending, iOS locale relaunch, wasm grapheme fallback)।</li>
+</ul>
+<hr />
+<h2 id="execution-handoff">Execution Handoff</h2>
+<p>সব phase শেষে: <code>fix/ui-bangla-remediation</code> → <code>main</code> PR (squash নয় — phase commits ইতিহাস রাখতে merge commit বেছে নাও যদি repo convention Allow করে; না হলে squash-এ phase bullet-গুলো PR body-তে)।</p>
+<h2 id="phase-9-verification-follow-up-post-merge">Phase 9 — Verification follow-up (post-merge)</h2>
+<ul>
+<li>[x] Task 9.1: Bengali resource canonical form — <code>U+09DF</code> বনাম <code>U+09AF U+09BC</code> অসামঞ্জস্য (১৭টি string) scope-সীমিত NFC normalization দিয়ে canonical spelling-এ আনা হয়েছে; <code>BengaliCanonicalFormTest</code> (scope/equivalence/round-trip) CI gate হিসেবে যোগ।</li>
+<li>[x] Task 9.2: Stale-locale backlog — <code>LocaleCoverageBaselineTest</code> (কোনো locale ইতিমধ্যে পাওয়া key হারালে fail) + <code>scripts/locale-coverage.ps1</code> (coverage report, per-locale missing-key worklist, <code>-FailOnRegression</code>) + baseline (<code>scripts/locale-coverage-baseline.json</code>)।</li>
+<li>[x] Task 9.3: JVM-এ যাচাইযোগ্য অংশ — <code>AppLanguageSwitchTest</code> (platform locale switch), <code>TerminalImeTextBufferTest</code> (grapheme-aligned IME backspace count) — CI-তে চলছে।</li>
+<li>[x] Task 9.4: ডিভাইস checklist — <code>docs/development/bangla-device-verification-checklist.md</code> (Android/iOS locale switch, Bengali IME composition, terminal backspace, dynamic UI)।</li>
+<li>[ ] Task 9.5: <strong>ডিভাইসে চালিয়ে যাচাই</strong> — এই environment-এ <code>adb</code>/<code>emulator</code> নেই, তাই on-device item (Android/iOS locale switch, বাংলা IME composition/backspace, real-device UX) এখনও <strong>pending</strong>; checklist অনুযায়ী হাতে ডিভাইসে চালিয়ে ফলাফল (pass/fail/blocked) রিপোর্ট করতে হবে।</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.sections", "navigation.expand", "search.highlight", "content.tabs.link"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,1204 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for DORAI AI - Open-Source AI Assistant">
+      
+      
+      
+        <link rel="canonical" href="https://habibbrox2.github.io/DoraiAi/docs/features/document-intelligence/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Document Intelligence (local pipeline — first slice) - DORAI AI Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#document-intelligence-local-pipeline-first-slice" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="DORAI AI Documentation" class="md-header__button md-logo" aria-label="DORAI AI Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            DORAI AI Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Document Intelligence (local pipeline — first slice)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="deep-purple" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="DORAI AI Documentation" class="md-nav__button md-logo" aria-label="DORAI AI Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    DORAI AI Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Features
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Features
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chat & Conversations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../multi-service/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multi-Service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP Servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tasks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../daemon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Daemon
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../encryption/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Encryption
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../on-device-inference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    On-Device Inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reasoning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reasoning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sandbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linux Sandbox
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dorai-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DORAI Build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notifications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SMS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appearance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appearance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../settings-export-import/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings Export & Import
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../splinterlands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Splinterlands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../desktop-release-smoketest/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Desktop Release Smoke Test
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#behavior" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Behavior
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Behavior">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#supported-documents-first-slice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Supported documents (first slice)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pipeline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pipeline
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#storage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Storage
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrieval-prompt-fencing-deletion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrieval, prompt fencing &amp; deletion
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#chatui-wiring" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chat/UI wiring
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#not-yet-implemented" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Not yet implemented
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#key-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Key Files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tests
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limitations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limitations
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="document-intelligence-local-pipeline-first-slice">Document Intelligence (local pipeline — first slice)</h1>
+<p><strong>Last verified:</strong> 2026-12-28</p>
+<p>DORAI AI has a local Document Intelligence pipeline for plain-text-family documents, wired into chat: attach a document from the attach sheet, see its processing status, ask questions grounded in it with citations, and delete it. It implements the architecture approved in <a href="../../architecture/DOCUMENT-INTELLIGENCE-ARCHITECTURE/">DOCUMENT-INTELLIGENCE-ARCHITECTURE.md</a> and <a href="../../architecture/architecture-decisions/ADR-002-document-intelligence-pipeline/">ADR-002</a>.</p>
+<h2 id="behavior">Behavior</h2>
+<h3 id="supported-documents-first-slice">Supported documents (first slice)</h3>
+<ul>
+<li>Plain-text family: <code>txt</code>, <code>text</code>, <code>log</code>, <code>md</code>/<code>markdown</code>, <code>csv</code>, <code>tsv</code>, <code>json</code>, <code>xml</code>, <code>yaml</code>/<code>yml</code>, <code>ini</code>, <code>cfg</code>, <code>conf</code>, <code>properties</code>.</li>
+<li>Rejected with a clear reason: PDF, DOCX/DOC, XLSX/XLS, PPTX/PPT, and image documents (not yet supported).</li>
+<li>Limits: 1 MB per document (<code>DocumentValidator.MAX_DOCUMENT_BYTES</code>), non-empty, strict UTF-8, no NUL bytes; declared binary MIME types are rejected even when the filename looks like text.</li>
+<li>Filenames are sanitized (path segments and control characters removed; fallback <code>document.txt</code>).</li>
+</ul>
+<h3 id="pipeline">Pipeline</h3>
+<p><code>DocumentPipeline.ingest(documentId, fileName, mimeType, bytes)</code> runs validate → extract → chunk → embed → index:</p>
+<ol>
+<li><strong>Validate</strong> (<code>DocumentValidator</code>) and compute SHA-256.</li>
+<li><strong>Extract</strong> (<code>PlainTextExtractor</code>): strict UTF-8, strip BOM, normalize newlines, detect <code>bn</code>/<code>en</code> language.</li>
+<li><strong>Chunk</strong> (<code>DocumentChunker</code>): deterministic character budget (default 1,000 chars with 150-char overlap); boundaries never split surrogate pairs, combining marks (including Bengali vowel signs), ZWJ emoji sequences, regional-indicator flags, skin-tone modifiers, keycaps, or Indic virama conjuncts. <code>maxChars</code> is a soft cap for indivisible clusters.</li>
+<li><strong>Embed</strong> via <code>DocumentEmbedder</code> and enforce the 384-dimensional contract (<code>EmbeddingContract</code>).</li>
+<li><strong>Index</strong> chunks into the local <code>DocumentStore</code> and mark the document <code>READY</code>.</li>
+</ol>
+<p>Failures persist a <code>FAILED</code> document with an error message and no chunks. Re-ingesting the same id increments <code>revision</code> and replaces chunks.</p>
+<h3 id="storage">Storage</h3>
+<ul>
+<li>SQLDelight schema v2 adds <code>documentEntity</code> and <code>documentChunkEntity</code> (<code>documents.sq</code>; migration <code>1.sqm</code> upgrades existing v1 installs in place).</li>
+<li>Embeddings are stored as JSON float arrays; <code>SqlDocumentStore</code> cascades chunk deletion explicitly because SQLite foreign keys are not enabled consistently across drivers.</li>
+<li>Platforms without SQLite (Wasm) use <code>InMemoryDocumentStore</code>.</li>
+<li><code>AppDatabaseHolder</code> shares one <code>DoraIDatabase</code> between conversation storage and documents; <code>DocumentStore</code> is provided through Koin.</li>
+</ul>
+<h3 id="retrieval-prompt-fencing-deletion">Retrieval, prompt fencing &amp; deletion</h3>
+<ul>
+<li><code>DocumentRetriever</code> embeds the query (384-dim), scores <code>READY</code> chunks by cosine similarity, filters by document ids/threshold/top-k, returns <code>RetrievedChunk</code> with <code>DocumentCitation</code>, and refreshes <code>lastAccessedAt</code> for hit documents.</li>
+<li><code>DocumentPromptRenderer.renderDocumentQaSection</code> wraps every excerpt in <code>PromptFences.untrusted("document:&lt;id&gt;")</code>, includes the standing untrusted-data rule, citation instructions and a no-tool-authorization rule; returns empty for no chunks.</li>
+<li><code>DocumentRetentionPolicy.TTL_MS = 7 days</code>; <code>DocumentRetentionSweeper</code> deletes runtime document data last accessed at/after the TTL boundary and never touches AI memory (ADR-003). <code>ChatViewModel</code> invokes the sweep at app start (best-effort, background); UI document ingestion wiring is still pending.</li>
+</ul>
+<h3 id="chatui-wiring">Chat/UI wiring</h3>
+<ul>
+<li><strong>Attach sheet → Add document:</strong> opens the FileKit picker restricted to the supported text-family extensions; chat text attachments keep their existing inline behavior.</li>
+<li><strong>Document chips above the composer:</strong> show the document name and localized status (<code>Processing…</code> / <code>Ready</code> / <code>Failed</code>) with a remove action that deletes the document and its derived chunks (never touches AI memory).</li>
+<li><strong>Ask with citations:</strong> a turn includes every <code>READY</code> document as <code>documentIds</code>; <code>RemoteDataRepository</code> retrieves top-4 chunks (2.5 s budget), renders the untrusted-fenced <code>DocumentPromptRenderer</code> section into the system prompt, and the model is instructed to cite <code>[document:name chunk N]</code>.</li>
+<li><strong>Embedder:</strong> <code>CloudflareDocumentEmbedder</code> reuses the configured Cloudflare Account ID / API Token and validates 384 dimensions; if not configured, ingestion persists a <code>FAILED</code> document with a clear error.</li>
+<li>New UI strings exist in English and Bengali (<code>values/</code> + <code>values-bn/</code>), validated by <code>scripts/validate-locales.ps1</code>.</li>
+</ul>
+<h3 id="not-yet-implemented">Not yet implemented</h3>
+<ul>
+<li>Document source panel, extracted-text preview/summary, and export.</li>
+<li>PDF/Office/image extraction; Bangla-capable OCR.</li>
+<li>Cloud document storage/sync; Worker <code>/v1/rag/*</code> remains unused.</li>
+<li>Local/on-device models do not receive the document Q&amp;A section (remote-only prompt variant).</li>
+<li>Structured outputs and capability-aware provider selection.</li>
+</ul>
+<h2 id="key-files">Key Files</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>composeApp/src/commonMain/kotlin/com/dorai/ai/documents/DocumentModels.kt</code></td>
+<td>Formats, statuses, document/chunk/extraction models</td>
+</tr>
+<tr>
+<td><code>.../documents/DocumentValidator.kt</code></td>
+<td>MIME/extension/UTF-8/size validation + filename sanitize</td>
+</tr>
+<tr>
+<td><code>.../documents/PlainTextExtractor.kt</code></td>
+<td>UTF-8 extraction, BOM/newline normalization, language detect</td>
+</tr>
+<tr>
+<td><code>.../documents/DocumentChunker.kt</code></td>
+<td>Grapheme-safe overlapping chunking</td>
+</tr>
+<tr>
+<td><code>.../documents/EmbeddingContract.kt</code></td>
+<td>384-dim validation + cosine similarity</td>
+</tr>
+<tr>
+<td><code>.../documents/DocumentStore.kt</code></td>
+<td>Store contract, in-memory implementation, factory</td>
+</tr>
+<tr>
+<td><code>.../documents/SqlDocumentStore.kt</code></td>
+<td>SQLDelight-backed document/chunk store</td>
+</tr>
+<tr>
+<td><code>.../documents/DocumentPipeline.kt</code></td>
+<td>Ingest orchestration + failure handling + <code>DocumentEmbedder</code></td>
+</tr>
+<tr>
+<td><code>.../documents/DocumentRetriever.kt</code></td>
+<td>Semantic retrieval, citations, last-access refresh</td>
+</tr>
+<tr>
+<td><code>.../documents/DocumentPromptRenderer.kt</code></td>
+<td>Untrusted-fenced prompt section + citation rules</td>
+</tr>
+<tr>
+<td><code>.../documents/DocumentRetention.kt</code></td>
+<td>7-day TTL policy + sweeper</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/sqldelight/com/dorai/ai/db/documents.sq</code></td>
+<td>Schema v2 tables/queries</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/sqldelight/com/dorai/ai/db/1.sqm</code></td>
+<td>Migration v1→v2</td>
+</tr>
+<tr>
+<td><code>.../documents/CloudflareDocumentEmbedder.kt</code></td>
+<td>Production embedder adapter (Cloudflare credentials + 384-dim validation)</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/kotlin/com/dorai/ai/AppModule.kt</code></td>
+<td>Shared database holder, <code>DocumentStore</code>/<code>DocumentEmbedder</code>/sweeper DI</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/kotlin/com/dorai/ai/data/RemoteDataRepository.kt</code></td>
+<td>Document ingest/list/delete + per-turn document Q&amp;A prompt injection</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/kotlin/com/dorai/ai/data/ChatSystemPromptBuilder.kt</code></td>
+<td>Optional <code>documentQaSection</code> parameter</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/kotlin/com/dorai/ai/ui/chat/ChatViewModel.kt</code></td>
+<td><code>addDocument</code> / <code>removeDocument</code>, document list load, selected ids on ask</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/kotlin/com/dorai/ai/ui/chat/DoraiChatScreenConnected.kt</code></td>
+<td>Document picker launcher + attach sheet "Add document" row</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/kotlin/com/dorai/ai/ui/chat/ChatDetailPane.kt</code></td>
+<td>Document status chips above composer</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/kotlin/com/dorai/ai/network/CloudflareEmbeddingClient.kt</code></td>
+<td>Client-side 384-dim validation</td>
+</tr>
+<tr>
+<td><code>cloud/dorai-cloud-api/src/index.js</code></td>
+<td>Worker 384-dim validation on embeddings/memory upsert</td>
+</tr>
+</tbody>
+</table>
+<h2 id="tests">Tests</h2>
+<ul>
+<li><code>composeApp/src/commonTest/kotlin/com/dorai/ai/documents/</code> — validator, extractor, chunker, embedding contract, stores, pipeline, retriever, prompt renderer, retention sweeper.</li>
+<li><code>composeApp/src/commonTest/kotlin/com/dorai/ai/network/CloudflareEmbeddingDimensionsTest.kt</code>, <code>.../documents/CloudflareDocumentEmbedderTest.kt</code>.</li>
+<li><code>composeApp/src/commonTest/kotlin/com/dorai/ai/data/ChatSystemPromptBuilderTest.kt</code> — document Q&amp;A section placement.</li>
+<li><code>composeApp/src/desktopTest/kotlin/com/dorai/ai/ui/chat/ChatViewModelDocumentTest.kt</code> — add/remove document, failure state, ask document ids.</li>
+<li><code>composeApp/src/desktopTest/kotlin/com/dorai/ai/documents/SqlDocumentStoreTest.kt</code> — SQL round-trip, cascade delete, retention, v1→v2 migration.</li>
+</ul>
+<p>Run:
+- <code>./gradlew :composeApp:desktopTest --tests "com.dorai.ai.documents.*"</code>
+- <code>./gradlew :composeApp:desktopTest --tests "com.dorai.ai.network.CloudflareEmbeddingDimensionsTest"</code></p>
+<h2 id="limitations">Limitations</h2>
+<ul>
+<li>Local-only and not yet hooked into chat responses or a document UI.</li>
+<li>No scheduled retention sweep caller yet; <code>DocumentPipeline.delete</code>/<code>DocumentRetentionSweeper</code> are ready for wiring.</li>
+<li>Only TEXT-family documents are accepted; other formats fail validation intentionally.</li>
+<li>Large-document streaming/extraction and PDF rasterization are not part of this slice.</li>
+<li>Embedding is sequential per chunk; a single document is capped at 1 MB / 1,500 chunks to stay inside the Worker's daily embedding quota. Batch embedding is future work.</li>
+<li>The retention sweep is scheduled at app start only; document ingestion/UI is not wired yet, so expired rows only exist once a future caller ingests them.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.expand", "search.highlight", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

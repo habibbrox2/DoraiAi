@@ -1,0 +1,1119 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for DORAI AI - Open-Source AI Assistant">
+      
+      
+      
+        <link rel="canonical" href="https://habibbrox2.github.io/DoraiAi/docs/dorai-free-integrations-execution-plan/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Dorai AI: চার ব্যাকএন্ড ইন্টিগ্রেশন বাস্তবায়ন চেকলিস্ট - DORAI AI Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#dorai-ai" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="DORAI AI Documentation" class="md-header__button md-logo" aria-label="DORAI AI Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            DORAI AI Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Dorai AI: চার ব্যাকএন্ড ইন্টিগ্রেশন বাস্তবায়ন চেকলিস্ট
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="deep-purple" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="DORAI AI Documentation" class="md-nav__button md-logo" aria-label="DORAI AI Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    DORAI AI Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Features
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Features
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../features/chat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chat & Conversations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../features/multi-service/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multi-Service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../features/tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../features/mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP Servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../features/tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tasks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../features/daemon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Daemon
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../features/encryption/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Encryption
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../features/on-device-inference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    On-Device Inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../features/reasoning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reasoning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../features/sandbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linux Sandbox
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../features/dorai-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DORAI Build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../features/notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notifications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../features/sms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SMS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../features/appearance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appearance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../features/settings-export-import/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings Export & Import
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../features/splinterlands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Splinterlands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../desktop-release-smoketest/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Desktop Release Smoke Test
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#execution-checklist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ব্যাচ ও অগ্রগতি চেকলিস্ট (Execution Checklist)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="ব্যাচ ও অগ্রগতি চেকলিস্ট (Execution Checklist)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#x-cloudflare-text-embeddings-ai-inference-enhancement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [x] ব্যাচ ১: Cloudflare Text Embeddings &amp; AI Inference Enhancement (সম্পন্ন)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#x-supabase-client-pgvector-long-term-memory-rag" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [x] ব্যাচ ২: Supabase Client &amp; pgvector Long-Term Memory (RAG) (সম্পন্ন)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#x-supabase-e2ee-cross-device-sync" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [x] ব্যাচ ৩: Supabase E2EE Cross-Device Sync (সম্পন্ন)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#x-firebase-cloud-messaging-fcm-remote-config" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [x] ব্যাচ ৪: Firebase Cloud Messaging (FCM) &amp; Remote Config (সম্পন্ন)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#x-github-desktop-runner-release-automation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [x] ব্যাচ ৫: GitHub Desktop Runner &amp; Release Automation (সম্পন্ন)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ui-hybrid-rag-next-phases" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        পরবর্তী পর্যায়: UI সংযোগ ও লাইভ Hybrid RAG মেমরি ইনজেকশন (Next Phases)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="পরবর্তী পর্যায়: UI সংযোগ ও লাইভ Hybrid RAG মেমরি ইনজেকশন (Next Phases)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#x-ui" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [x] পরবর্তী ফেজ ১: UI সেটিংস ও ইউজার কন্ট্রোল (সম্পন্ন)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hybrid-rag-live-context-retrieval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [ ] পরবর্তী ফেজ ২: চ্যাটে Hybrid RAG মেমরি ইনজেকশন (Live Context Retrieval)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#docs-changelog" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [ ] পরবর্তী ফেজ ৩: ডকুমেন্টেশন ও রিলিজ প্রস্তুতি (Docs &amp; Changelog)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="dorai-ai">Dorai AI: চার ব্যাকএন্ড ইন্টিগ্রেশন বাস্তবায়ন চেকলিস্ট</h1>
+<p><strong>শাখা (Branch):</strong> <code>dorai_ai_free_integrations</code> (মূল <code>main</code> শাখা সম্পূর্ণ অক্ষত)
+<strong>নীতিমালা:</strong> Single Responsibility per Platform, Zero Overhead, KMP Common-First Architecture, Local-First Privacy.</p>
+<hr />
+<h2 id="execution-checklist">ব্যাচ ও অগ্রগতি চেকলিস্ট (Execution Checklist)</h2>
+<h3 id="x-cloudflare-text-embeddings-ai-inference-enhancement">[x] ব্যাচ ১: Cloudflare Text Embeddings &amp; AI Inference Enhancement (সম্পন্ন)</h3>
+<blockquote>
+<p><strong>লক্ষ্য:</strong> Cloudflare Workers AI-এর ফ্রি টেক্সট এম্বেডিং (<code>@cf/baai/bge-small-en-v1.5</code>) ইন্টিগ্রেট করা, যা পরবর্তী ব্যাচের Supabase pgvector মেমরির ভিত্তি হবে।
+- [x] <code>CloudflareEmbeddingDto.kt</code>: রিকোয়েস্ট ও রেসপন্স DTO তৈরি (<code>commonMain/network/dtos/cloudflare/</code>).
+- [x] <code>CloudflareEmbeddingClient.kt</code>: Ktor-ভিত্তিক এম্বেডিং কল ও ত্রুটি হ্যান্ডলিং.
+- [x] ইউনিট টেস্ট: মক রেসপন্স পার্সিং ও অ্যাকাউন্ট আইডি ভ্যালিডেশন টেস্ট.
+- [x] <code>spotlessCheck</code> ও টেস্ট ভেরিফিকেশন (সব টেস্ট গ্রিন ও সফল).</p>
+</blockquote>
+<hr />
+<h3 id="x-supabase-client-pgvector-long-term-memory-rag">[x] ব্যাচ ২: Supabase Client &amp; pgvector Long-Term Memory (RAG) (সম্পন্ন)</h3>
+<blockquote>
+<p><strong>লক্ষ্য:</strong> কোনো বাহ্যিক ভারী SDK ছাড়াই Ktor দিয়ে হালকা PostgREST ক্লায়েন্ট তৈরি এবং ক্লাউড ভেক্টর মেমরি সংযোগ।
+- [x] <code>SupabaseConfig.kt</code> ও <code>SupabaseRestClient.kt</code>: PostgREST REST ক্লায়েন্ট (Auth, Headers, RPC).
+- [x] <code>SupabaseVectorStore.kt</code>: ভেক্টর এন্ট্রি ইনসার্ট ও <code>match_memories</code> কোসাইন সিমিলারিটি কোয়েরি.
+- [x] <code>AppSettings.kt</code> কনফিগারেশন সাপোর্ট (<code>KEY_SUPABASE_URL</code>, <code>KEY_SUPABASE_ANON_KEY</code>, <code>KEY_SUPABASE_VECTOR_MEMORY_ENABLED</code>).
+- [x] ইউনিট টেস্ট ও <code>spotlessCheck</code> গ্রিন (টেস্ট সফল).</p>
+</blockquote>
+<hr />
+<h3 id="x-supabase-e2ee-cross-device-sync">[x] ব্যাচ ৩: Supabase E2EE Cross-Device Sync (সম্পন্ন)</h3>
+<blockquote>
+<p><strong>লক্ষ্য:</strong> সেটিংস ও চ্যাট হিস্ট্রি ডিভাইসেই AES-256-GCM এনক্রিপ্ট করে Supabase-এ সুরক্ষিত সিঙ্ক করা।
+- [x] <code>E2EECrypto.kt</code>: AES-256-GCM এনক্রিপশন ও পাসফ্রেজ কী-ডেরাইভেশন (<code>jvmShared</code>, <code>iosMain</code>, <code>wasmJsMain</code>).
+- [x] <code>SupabaseSyncRecordDto.kt</code>: সিঙ্ক রেকর্ড পে-লোড DTO.
+- [x] <code>CloudSyncService.kt</code>: জিরো-নলেজ ব্যাকআপ আপলোড, ডাউনলোড ও ডিক্রিপশন রিস্টোর লজিক.
+- [x] <code>E2EESyncTest.kt</code>: এনক্রিপশন, ডিক্রিপশন ও চেকসাম ভ্যালিডেশন টেস্ট.
+- [x] ফাইলসমূহ মূল ওয়ার্কস্পেসে (<code>G:\Web\DoraiAi-migration-worktree</code>) স্থানান্তরিত.</p>
+</blockquote>
+<hr />
+<h3 id="x-firebase-cloud-messaging-fcm-remote-config">[x] ব্যাচ ৪: Firebase Cloud Messaging (FCM) &amp; Remote Config (সম্পন্ন)</h3>
+<blockquote>
+<p><strong>লক্ষ্য:</strong> ব্যাকগ্রাউন্ড টাস্ক কমপ্লিশন পুশ নোটিফিকেশন এবং ডাইনামিক মডেল ক্যাটালগ।
+- [x] <code>FirebaseConfig.kt</code>: প্রজেক্ট আইডি ও এপিআই কি ভ্যালিডেশন.
+- [x] <code>FirebaseRemoteConfigClient.kt</code>: KMP <code>commonMain</code>-এ REST-ভিত্তিক রিমোট কনফিগ ফেচার.
+- [x] <code>FirebaseMessagingClient.kt</code>: FCM v1 REST ক্লায়েন্ট (টাস্ক কমপ্লিশন পুশ নোটিফিকেশন অ্যালার্ট).
+- [x] <code>AppSettings.kt</code> কনফিগারেশন সাপোর্ট (<code>KEY_FIREBASE_PROJECT_ID</code>, <code>KEY_FIREBASE_API_KEY</code>, <code>KEY_FCM_DEVICE_TOKEN</code>, <code>KEY_FIREBASE_ALERTS_ENABLED</code>).
+- [x] <code>FirebaseTest.kt</code>: কনফিগ, রিমোট কনফিগ পার্সিং ও বাংলা পুশ অ্যালার্ট পেলোড টেস্ট.
+- [x] ফাইলসমূহ মূল ওয়ার্কস্পেসে (<code>G:\Web\DoraiAi-migration-worktree</code>) স্থানান্তরিত.</p>
+</blockquote>
+<hr />
+<h3 id="x-github-desktop-runner-release-automation">[x] ব্যাচ ৫: GitHub Desktop Runner &amp; Release Automation (সম্পন্ন)</h3>
+<blockquote>
+<p><strong>লক্ষ্য:</strong> ডেক্সটপ কোডিং এজেন্টের জন্য Git CLI সক্রিয়করণ ও OTA রিলিজ চ্যানেল নিশ্চিতকরণ।
+- [x] <code>DesktopGitCommandRunner.kt</code> ফিক্স: <code>clone</code> সাবকমান্ডের জন্য <code>projectsRoot</code> cwd এবং ওভাররাইট গার্ড ফিক্স.
+- [x] <code>GitCredentialBroker.desktop.kt</code> ফিক্স: উইন্ডোজ স্পেস-যুক্ত পাথের জন্য হেল্পার স্ক্রিপ্ট কোটেশন হ্যান্ডলিং (<code>!\"$path\"</code>).
+- [x] <code>DesktopWorkspaceController.kt</code>: <code>WorkspaceController</code> ইন্টারফেস বাস্তবায়ন ও ডেক্সটপ গিট রানার সংযোগ.
+- [x] <code>WorkspaceController.jvm.kt</code> ওয়্যারিং: <code>NoOpWorkspaceController</code>-এর বদলে <code>DesktopWorkspaceController</code> রিটার্ন.
+- [x] <code>DesktopWorkspaceControllerTest.kt</code>: ক্লোন, ফেচ, স্ট্যাটাস ও লগ পার্সিং টেস্ট.
+- [x] ফাইলসমূহ মূল ওয়ার্কস্পেসে (<code>G:\Web\DoraiAi-migration-worktree</code>) স্থানান্তরিত.</p>
+</blockquote>
+<hr />
+<h2 id="ui-hybrid-rag-next-phases">পরবর্তী পর্যায়: UI সংযোগ ও লাইভ Hybrid RAG মেমরি ইনজেকশন (Next Phases)</h2>
+<h3 id="x-ui">[x] পরবর্তী ফেজ ১: UI সেটিংস ও ইউজার কন্ট্রোল (সম্পন্ন)</h3>
+<ul>
+<li>[x] Compose Resources-এ নতুন স্ট্রিং ও লেবেল যোগ (<code>commonMain/composeResources/</code> - বাংলা ও ইংরেজি).</li>
+<li>[x] <code>CloudVaultSection.kt</code>: Supabase E2EE Cloud Vault কার্ড (পাসফ্রেজ ইনপুট, ব্যাকআপ ও রিস্টোর অ্যাকশন বাটন, জিরো-নলেজ নোটিস).</li>
+<li>[x] <code>ExportImportSection.kt</code>-এ CloudVaultCard ইন্টিগ্রেশন.</li>
+<li>[x] <code>FirebaseAlertsSection.kt</code>: Firebase Remote Alerts &amp; FCM পুশ নোটিফিকেশন কার্ড ও টেস্ট অ্যালার্ট বাটন.</li>
+<li>[x] <code>AgentSettings.kt</code>-এ FirebaseAlertsCard ইন্টিগ্রেশন.</li>
+<li>[x] <code>SettingsUiState.kt</code> ও <code>SettingsActions.kt</code> প্রপার্টি ম্যাপিং.</li>
+<li>[x] ফাইলসমূহ মূল ওয়ার্কস্পেসে (<code>G:\Web\DoraiAi-migration-worktree</code>) স্থানান্তরিত.</li>
+</ul>
+<h3 id="hybrid-rag-live-context-retrieval">[ ] পরবর্তী ফেজ ২: চ্যাটে Hybrid RAG মেমরি ইনজেকশন (Live Context Retrieval)</h3>
+<ul>
+<li>[ ] <code>ChatSystemPromptBuilder.kt</code>: <code>retrievedContext</code> (সেমিকলনিক্যালি প্রাসঙ্গিক ভেক্টর মেমরি) প্রম্পট সেকশন সাপোর্ট.</li>
+<li>[ ] <code>RemoteDataRepository.kt</code>: ইউজার মেসেজ পাঠানোর সময় ক্লাউডফ্লেয়ার এম্বেডিং + সুপাবেস ভেক্টর ম্যাচ (১.৫ সেকেন্ড বাউন্ডেড টাইমআউট ও স্মুথ অফলাইন ফলব্যাক).</li>
+<li>[ ] অ্যাসিনক্রোনাস রাইট-থ্রু মেমরি লার্নিং (লোকাল মেমরি সেভের পর ব্যাকগ্রাউন্ডে ক্লাউডে ভেক্টর আপসার্ট).</li>
+</ul>
+<h3 id="docs-changelog">[ ] পরবর্তী ফেজ ৩: ডকুমেন্টেশন ও রিলিজ প্রস্তুতি (Docs &amp; Changelog)</h3>
+<ul>
+<li>[ ] <code>docs/features/github-integration.md</code> ডেক্সটপ সাপোর্ট আপডেট.</li>
+<li>[ ] ৩টি নতুন ফিচার স্পেক তৈরি (<code>docs/features/</code>): <code>supabase-e2ee-cloud-sync.md</code>, <code>hybrid-rag-vector-memory.md</code>, <code>firebase-alerts-remote-ops.md</code>.</li>
+<li>[ ] <code>CHANGELOG.md</code> আপডেট ও পূর্ণাঙ্গ <code>spotlessCheck</code> ভেরিফিকেশন.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.expand", "search.highlight", "content.tabs.link"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page Not Found — DORAI AI</title>
+  <meta name="robots" content="noindex, follow">
+  <meta name="theme-color" content="#060B1A">
+  <link rel="icon" href="/DoraiAi/img/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/DoraiAi/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/DoraiAi/img/apple-icon-180x180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/DoraiAi/styles.css">
+  <style>
+    .notfound {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 24px;
+      text-align: center;
+      position: relative;
+    }
+    .notfound-inner { max-width: 580px; }
+    .notfound h1 {
+      font-size: clamp(4rem, 14vw, 7rem);
+      font-weight: 800;
+      line-height: 1;
+      background: linear-gradient(120deg, var(--text) 0%, var(--primary-light) 70%, var(--primary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.04em;
+      margin-bottom: 8px;
+      font-family: var(--font-mono);
+    }
+    .notfound h2 { font-size: clamp(1.3rem, 3vw, 1.6rem); font-weight: 600; margin-bottom: 16px; }
+    .notfound p { color: var(--text-secondary); margin-bottom: 32px; }
+    .notfound-links { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .notfound-links a {
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 12px 22px;
+      border: 1px solid var(--surface-border);
+      border-radius: 12px;
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: blur(var(--blur));
+      backdrop-filter: blur(var(--blur));
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.18s var(--ease), border-color 0.18s var(--ease), background 0.18s var(--ease);
+    }
+    .notfound-links a:hover {
+      transform: translateY(-2px);
+      border-color: var(--surface-hover-border);
+      text-decoration: none;
+    }
+    .notfound-links a svg { width: 16px; height: 16px; color: var(--primary-light); }
+    .notfound-links a.primary {
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-strong) 100%);
+      border-color: transparent;
+    }
+    .notfound-links a.primary svg { color: #fff; }
+  </style>
+</head>
+<body>
+  <nav class="nav" aria-label="Primary">
+    <div class="nav-inner">
+      <a class="nav-brand" href="/DoraiAi/" aria-label="DORAI AI home">
+        <img src="/DoraiAi/img/icon.svg" alt="" width="28" height="28">
+        <span>DORAI AI</span>
+      </a>
+      <div class="nav-links">
+        <a href="/DoraiAi/#features">Features</a>
+        <a href="/DoraiAi/#download">Download</a>
+        <a href="https://github.com/habibbrox2/DoraiAi">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="notfound">
+    <div class="notfound-inner">
+      <h1>404</h1>
+      <h2>This page drifted out of context.</h2>
+      <p>The link you followed either no longer exists or was never here. Head back to the homepage and DORAI AI will help from there.</p>
+      <div class="notfound-links">
+        <a class="primary" href="/DoraiAi/">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10h14V10"/></svg>
+          Back to DORAI AI
+        </a>
+        <a href="/DoraiAi/run-gemma-locally/">Run Gemma 4 locally</a>
+        <a href="/DoraiAi/latex-math/">LaTeX math rendering</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

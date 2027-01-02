@@ -1,0 +1,1204 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for DORAI AI - Open-Source AI Assistant">
+      
+      
+      
+        <link rel="canonical" href="https://habibbrox2.github.io/DoraiAi/docs/audit/chat-streaming-ui-invalidation-audit-2026-11-09/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Chat Streaming & UI Invalidation Audit — 2026-11-09 - DORAI AI Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chat-streaming-ui-invalidation-audit-2026-11-09" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="DORAI AI Documentation" class="md-header__button md-logo" aria-label="DORAI AI Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            DORAI AI Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Chat Streaming &amp; UI Invalidation Audit — 2026-11-09
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="deep-purple" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="DORAI AI Documentation" class="md-nav__button md-logo" aria-label="DORAI AI Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    DORAI AI Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Features
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Features
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/chat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chat & Conversations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/multi-service/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multi-Service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP Servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tasks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/daemon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Daemon
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/encryption/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Encryption
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/on-device-inference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    On-Device Inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/reasoning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reasoning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/sandbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linux Sandbox
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/dorai-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DORAI Build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notifications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/sms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SMS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/appearance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appearance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/settings-export-import/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings Export & Import
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/splinterlands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Splinterlands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../desktop-release-smoketest/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Desktop Release Smoke Test
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#a-the-pipeline-stage-by-stage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A. The pipeline, stage by stage
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#b-findings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        B. Findings
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="B. Findings">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#high" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        High
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#medium" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Medium
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#low" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Low
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#info-verified-correct-rule-outs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Info — verified correct (rule-outs)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#c-root-cause-statement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        C. Root cause statement
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#d-how-to-confirm-on-device-3-diagnostics-no-code-change" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D. How to confirm on device (3 diagnostics, no code change)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e-remediation-plan-ordered-by-impact" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E. Remediation plan (ordered by impact)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#f-out-of-scope-not-verified" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        F. Out of scope / not verified
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#g-remediation-status-implemented-2026-11-09" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        G. Remediation status (implemented 2026-11-09)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="chat-streaming-ui-invalidation-audit-2026-11-09">Chat Streaming &amp; UI Invalidation Audit — 2026-11-09</h1>
+<p><strong>Reported symptom:</strong> "The AI response is being generated, but the chat UI does not update with it. If you go to another screen and come back to Chat, the new response is visible. Response data and UI rendering appear to be out of sync — a state-observation / recomposition problem."</p>
+<p><strong>Scope:</strong> UI v2 chat only (<code>DoraiAppShell</code> → <code>DoraiChatScreenConnected</code> → <code>DoraiChatScreen</code>), plus the state pipeline that feeds it: <code>ChatViewModel.state</code> → <code>RemoteDataRepository.chatHistory</code> → <code>Requests</code> transport. Legacy <code>ChatScreen</code> / <code>ChatTimeline</code> / <code>BotMessage</code> are excluded except where they prove a contract the v2 screen silently dropped.</p>
+<p><strong>Method:</strong> read-only static audit of the whole write → observe → render path. No build or test run was possible in this environment (see §F).</p>
+<p><strong>Verdict:</strong> the recomposition/state-observation layer is <strong>not</strong> the primary defect. The chat has <strong>no incremental response channel at all</strong> — every provider call is a single blocking request/response, and the assistant message is written to history exactly once, after the whole turn completes. The UI therefore has nothing to render during generation, and whether the finished message becomes <em>visible</em> is decided by an auto-follow scroll heuristic rather than by state invalidation. A second, independent class of defects makes the rendered timeline and the persisted/restored timeline diverge.</p>
+<p>Severity legend: <strong>High</strong> = directly produces the reported symptom; <strong>Medium</strong> = amplifies it / will block the fix; <strong>Low</strong> = polish or mismatch; <strong>Info</strong> = observation, no action implied.</p>
+<hr />
+<h2 id="a-the-pipeline-stage-by-stage">A. The pipeline, stage by stage</h2>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>What the code does</th>
+<th>Streaming-capable?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Transport (<code>network/Requests.kt</code>)</td>
+<td><code>openAICompatibleChat</code> (:257), <code>geminiChat</code> (:200), <code>anthropicChat</code> (:507), <code>openAIResponses</code> (:304) each <code>POST</code> once and deserialize a single JSON body via <code>response.body()</code>. <code>OpenAICompatibleChatRequestDto</code> (dtos/openaicompatible/OpenAICompatibleChatRequestDto.kt:8) has <strong>no <code>stream</code> field</strong>.</td>
+<td><strong>No</strong></td>
+</tr>
+<tr>
+<td>Provider fan-out (<code>RemoteDataRepository.askInternal</code>, :1141)</td>
+<td>Sequential fallback chain over <code>getOrderedFallbackEntries()</code> (:1225–1268); includes the keyless free tier and on-device engine. Each attempt is one blocking call.</td>
+<td><strong>No</strong></td>
+</tr>
+<tr>
+<td>History writes (<code>chatHistory</code>, <code>MutableStateFlow</code>)</td>
+<td><code>USER</code> row appended before the call (:1203–1218); optional compaction (:1218); <strong><code>ASSISTANT</code> row appended once, after the loop returns</strong> (:1271–1281); <code>saveCurrentConversation()</code> (:1283). Tool rounds do emit per-iteration rows (:1525–1560).</td>
+<td><strong>No</strong> for text; yes for tool steps</td>
+</tr>
+<tr>
+<td>ViewModel (<code>ChatViewModel.state</code>, :194–226)</td>
+<td><code>combine(_state, chatHistory, savedConversations, currentConversationId, hasUnreadHeartbeat)</code> → <code>distinctUntilChanged()</code> → <code>stateIn(WhileSubscribed(5s))</code>. <code>askInternal</code> (:247) sets <code>isLoading</code> once and clears it after the repository returns (:289).</td>
+<td>Correct, but only ever sees whole messages</td>
+</tr>
+<tr>
+<td>Screen (<code>DoraiChatScreenConnected.kt:97</code>)</td>
+<td><code>val uiState by viewModel.state.collectAsStateWithLifecycle()</code>; <code>messages</code> = <code>remember(uiState.history, …) { groupHistoryToChatMessages(...) }</code> (:112); <code>isStreaming = uiState.isLoading</code> (:250).</td>
+<td>Correct</td>
+</tr>
+<tr>
+<td>Timeline (<code>DoraiChatScreen.kt</code>)</td>
+<td><code>LazyColumn</code> + <code>itemsIndexed(messages, key = { _, msg -&gt; msg.id })</code> (:1142); streaming caret gated on <code>isStreaming</code> (:1149); <code>"streaming-tail"</code> card gated on <code>isStreaming</code> (:1172); follow-the-tail <code>LaunchedEffect(messages.size, lastMessageTextLength)</code> (:952).</td>
+<td>Renders only what history contains</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Consequence:</strong> for a plain (tool-less) chat turn, <code>chatHistory</code> changes exactly twice per turn — the user row, then the assistant row several seconds later. Everything the UI calls "streaming" is driven by a single boolean that flips at the <em>end</em> of the turn.</p>
+<hr />
+<h2 id="b-findings">B. Findings</h2>
+<h3 id="high">High</h3>
+<ol>
+<li><strong>No streaming transport, so no partial response can ever be observed.</strong> Every provider path builds one request and reads one response body (<code>Requests.kt:257-300</code>, <code>:200-255</code>, <code>:507-560</code>, <code>:304-340</code>); the request DTOs carry no <code>stream</code>/SSE flag, and nothing in <code>RemoteDataRepository</code> consumes <code>text/event-stream</code> (only <code>mcp/McpClient.kt:126-192</code> does, for MCP — unrelated). <code>askInternal</code> appends the assistant <code>History</code> <strong>once</strong> at <code>RemoteDataRepository.kt:1271-1281</code>, after <code>askWithService</code> has fully returned. <code>KeylessFreeTierFallback</code> and the on-device <code>engine.chat(...)</code> (<code>:579-660</code>) are also whole-response. This is the architectural cause of "the response is being generated but the UI is not updating with it": there is no state to invalidate during generation.</li>
+</ol>
+<p><strong>Status (2026-11-09): fixed for the OpenAI-compatible provider family</strong> — SSE transport plus in-place delta rendering, see §G. Gemini, Anthropic, the Responses API and on-device inference still return whole responses.</p>
+<ol>
+<li><strong>The documented "streaming" contract does not exist in code.</strong> <code>docs/features/chat.md:67-69</code> promises: "the timeline follows streaming token growth (not just new messages)", "a blinking trailing caret bar is shown under the reply text", and CHANGELOG:206 claims "eliminating recomposition thrashing during token streaming". The caret (<code>DoraiChatScreen.kt:2326</code>), the tail card (<code>:1172</code>), and the follow logic (<code>:948-956</code>, whose comment explicitly says "keyed on the last message's text length so token-by-token growth also keeps the list scrolled") are all dead weight: <code>lastMessageTextLength</code> only changes when a whole message is added, because <code>message.text</code> never grows incrementally. Users and the audit trail are being told a feature exists that cannot fire — this is why the defect reads as a regression rather than a missing feature.</li>
+</ol>
+<p><strong>Status (2026-11-09): the contract is now implemented where the transport exists</strong> — the caret, the follow-the-tail effect and "Worked for Xs" all fire while deltas stream; <code>docs/features/chat.md</code> now states the provider boundary (§G).</p>
+<ol>
+<li><strong>Whether the finished answer becomes visible is decided by a scroll heuristic, not by invalidation.</strong> <code>DoraiChatScreen.kt:940-956</code>:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><span class="kd">val</span><span class="w"> </span><span class="nv">isAtBottom</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">remember</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">derivedStateOf</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="err">…</span><span class="w"> </span><span class="n">lastVisible</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<span class="n">LaunchedEffect</span><span class="p">(</span><span class="n">messages</span><span class="p">.</span><span class="na">size</span><span class="p">,</span><span class="w"> </span><span class="n">lastMessageTextLength</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">messages</span><span class="p">.</span><span class="na">isNotEmpty</span><span class="p">()</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">isAtBottom</span><span class="p">)</span><span class="w"> </span><span class="n">listState</span><span class="p">.</span><span class="na">scrollToItem</span><span class="p">(</span><span class="n">messages</span><span class="p">.</span><span class="na">lastIndex</span><span class="p">)</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>The completed assistant row is appended <strong>below the viewport</strong> whenever <code>isAtBottom</code> was false at the moment of completion (user scrolled up a little, keyboard resize, reading a long previous answer, tail card having shifted the list). When the screen is re-entered, <code>ChatDetailPane</code> is recreated: <code>rememberLazyListState()</code> is fresh, the effect re-runs on first composition, <code>layoutInfo</code> is empty ⇒ <code>total == 0</code> ⇒ <code>isAtBottom == true</code> ⇒ <code>scrollToItem(messages.lastIndex)</code> — the timeline jumps to the newest row. That asymmetry is exactly the reported "go to another screen, come back, and now the new response is there". The message was always in <code>uiState.history</code>; it was simply never brought into view.</p>
+<p><em>Confidence:</em> the code path is verified; the exact empty-<code>layoutInfo</code> timing on first composition should be confirmed on device with the diagnostic in §D. Even without that timing, the design is unsound: a state change that must be seen depends on a layout snapshot, and <code>scrollToItem</code> (not <code>animateScrollToItem</code>) fights user scrolling.</p>
+<p><strong>Status (2026-11-09): fixed</strong> — durable pinned-tail state replaces the snapshot read and the newest item's end is targeted; see §G.1.</p>
+<ol>
+<li><strong><code>isLoading</code> is the only "generation in progress" signal and carries no stage information.</strong> <code>ChatViewModel.askInternal:268-300</code> sets <code>isLoading = true</code>, awaits the whole chain (local-network permission → compaction summarization call → sequential provider fallbacks, each with retry/timeouts → tool loop rounds → persistence), then clears it. The v2 screen renders nothing about which stage it is in: <code>fallbackStatus</code> is populated by the repository on every fallback (<code>_fallbackStatus.value = FallbackStatus(...)</code>, <code>RemoteDataRepository.kt:1255</code>, <code>:1296</code>) and is collected into <code>ChatUiState.fallbackStatus</code> (<code>ChatViewModel.kt:148-150</code>), but <strong>only the legacy <code>ChatTimeline.kt:153</code> renders it</strong> — <code>DoraiChatScreenConnected</code> never forwards it. During a multi-provider failure chain (which can last a minute) the user sees one static thinking card and correctly concludes "the UI is stuck even though the AI is working".</li>
+</ol>
+<h3 id="medium">Medium</h3>
+<ol>
+<li>
+<p><strong>Whole-state re-derivation runs on the main thread on every emission.</strong> <code>ChatViewModel.state</code> (<code>:194-223</code>) recomputes, per emission of any of the five sources: sorting every saved conversation, localized <code>getString(...)</code> per conversation, <code>dataRepository.getInstalledSkills()</code>, <code>dataRepository.supportedFileExtensions()</code>, plus an immutable-list copy. It is subscribed on <code>viewModelScope</code> (Main.immediate) and there is no <code>flowOn</code>. <code>WorkspaceViewModel.kt:85-87</code> already uses <code>flowOn(Dispatchers.Default)</code> for the same pattern. Today this runs twice per turn; the moment real streaming lands (30–60 emissions/s) this becomes the bottleneck and re-introduces the jank the CHANGELOG claims to have fixed.</p>
+</li>
+<li>
+<p><strong>The timeline is fully regrouped on every emission, and nothing is skippable.</strong> <code>groupHistoryToChatMessages</code> (<code>ToolEventGrouper.kt:88</code>) re-walks the entire history, re-parses every tool output with regexes (<code>parseToolExecutionOutput</code>, <code>:23-46</code>) and rebuilds every <code>ChatMessageItem</code>; <code>deriveChatTimelineData</code> (<code>ChatTimelineData.kt:37</code>) does a second full pass. Both run inside <code>remember(uiState.history, …)</code> (<code>DoraiChatScreenConnected.kt:107-125</code>), i.e. on the composition thread, and <code>ChatMessageItem</code> (<code>DoraiChatScreen.kt:295-313</code>) is neither <code>@Immutable</code> nor an <code>ImmutableList</code> holder, so no row can be skipped. With token streaming this is O(history × rows) work per chunk. <code>MarkdownRenderer.kt:81</code> keys blocks as <code>key(index, block)</code> — correct but re-creates every block group on any content change.</p>
+</li>
+<li>
+<p><strong>Two extra LLM round-trips lengthen the "spinner with no content" window.</strong> <code>compactHistoryIfNeeded()</code> (<code>RemoteDataRepository.kt:1904</code>) is invoked <em>inside</em> the turn, before the real request (<code>:1218</code>), and performs a full summarization <code>askSilently(...)</code> when the history crosses the threshold; <code>generateFollowUpSuggestions()</code> (<code>ChatViewModel.kt:320-349</code>) performs another full silent request after the answer. The first one is invisible progress; the second is correctly after <code>isLoading = false</code> (<code>:289</code> vs <code>:294</code>) but still competes with the visible turn.</p>
+</li>
+<li>
+<p><strong>Persisted state and on-screen state diverge on failure, cancel, and reload.</strong> <code>saveCurrentConversation()</code> runs only after a successful turn (<code>RemoteDataRepository.kt:1283</code>); a failed/cancelled/backgrounded turn leaves the user's message visible but unpersisted, so it disappears on relaunch. On save, <code>trimToRecentExchanges(history, 20)</code> (<code>:1970</code>, documented in <code>docs/features/chat.md</code>) means a restored conversation can be shorter than what was on screen — reported by users as "the response I just got is gone / the chat changed after I re-entered".</p>
+</li>
+</ol>
+<h3 id="low">Low</h3>
+<ol>
+<li>
+<p><strong><code>isRestoring</code> is dead in UI v2.</strong> <code>ChatViewModel.kt:128</code> documents that <code>ChatScreen</code> gated the interactive branch on <code>!isRestoring</code>; v2 never reads it (<code>grep isRestoring</code> → only <code>ChatUiState.kt:109</code>, <code>ChatViewModel.kt:141</code>, <code>DashboardModels.kt:86</code>). The composer is therefore interactive while the persisted conversation is still loading on a cold start, and the restored history then replaces an empty timeline under the user. The ID allocation at <code>askInternal:1148-1150</code> makes a true clobber unlikely, but the empty-chat flash is real.</p>
+</li>
+<li>
+<p><strong>Out-of-band full-list replacement in compaction.</strong> <code>compactHistoryIfNeeded</code> ends with <code>chatHistory.value = listOf(summaryEntry) + recentMessages</code> (<code>:1957</code>), where <code>recentMessages</code> is a <code>subList</code> <strong>view</strong> of the previous list (<code>:1923-1924</code>). The timeline has no transition for "history was rewritten"; rows silently disappear and the retained backing list keeps the old entries alive.</p>
+</li>
+<li>
+<p><strong><code>isAtBottom</code> is created in a bare <code>remember</code></strong> (<code>:940</code>) around a <code>derivedStateOf</code>, and is read inside <code>LaunchedEffect</code> (not observed in composition). It is a layout snapshot read at one instant, not a durable "user is pinned" signal — see finding 3.</p>
+<p><strong>Status (2026-11-09): removed</strong> together with finding 3; the jump-to-latest button and the follow effect now read one <code>pinnedToTail</code> flag (§G.1).</p>
+</li>
+</ol>
+<h3 id="info-verified-correct-rule-outs">Info — verified correct (rule-outs)</h3>
+<ol>
+<li>
+<p><strong>The observation chain itself is sound.</strong> <code>App.kt:198</code> collects <code>chatViewModel.state</code> at the root of the composition, so <code>stateIn(WhileSubscribed(5_000))</code> always has a subscriber during in-app navigation; <code>DoraiChatScreenConnected.kt:97</code> collects the same flow again. <code>SharingStarted.WhileSubscribed(5s)</code> therefore cannot be the cause. <code>remember</code> keys in <code>DoraiChatScreenConnected.kt:107-125</code> include <code>uiState.history</code>, so a new history produces a new <code>messages</code> list. <code>LazyColumn</code> is keyed by the stable <code>History.id</code> (<code>:1142</code>). <code>History</code> (<code>ChatUiState.kt:123</code>) is an immutable data class, and every repository write uses <code>update { it.toMutableList().apply { add(...) } }</code>, so <code>MutableStateFlow</code> equality never swallows an addition. Writes from <code>backgroundDispatcher</code> are safe — <code>MutableStateFlow</code> is thread-safe and Compose snapshot invalidation is thread-agnostic.</p>
+</li>
+<li>
+<p><strong><code>chatHistory</code> has exactly one implementation and one writer.</strong> The interface declares it once (<code>DataRepository.kt:20</code>); the only implementation is <code>RemoteDataRepository.kt:274</code> and every mutation lives in that file. No second flow or repository instance feeds the timeline.</p>
+</li>
+</ol>
+<hr />
+<h2 id="c-root-cause-statement">C. Root cause statement</h2>
+<p>The reported behaviour is the sum of two independent defects on the same user journey:</p>
+<ol>
+<li><strong>No incremental generation channel (primary, architectural).</strong> The turn is a single blocking request; the assistant message lands in <code>chatHistory</code> once, at the end. Nothing in the pipeline can invalidate the UI during generation, so the timeline is static by construction, and the "streaming" UI is a fake driven by <code>isLoading</code> (findings 1, 2, 4).</li>
+<li><strong>Visibility of the completed message is a scroll decision, not an invalidation decision (primary, UI).</strong> In-place completion only follows the tail when <code>isAtBottom</code> happened to be true; re-entering the screen recreates the list state and re-runs the follow effect, which lands on the last row. The data was always in state — which is why leaving and returning "fixes" it (finding 3).</li>
+</ol>
+<p>Findings 5–10 are what will make the fix fail if they are not addressed: they either delay the first visible chunk (main-thread derivation, O(n) regrouping, extra LLM calls) or make the rendered and restored timelines disagree.</p>
+<p><strong>Not the cause:</strong> recomposition staleness, <code>collectAsStateWithLifecycle</code>, <code>WhileSubscribed</code>, <code>distinctUntilChanged</code>, immutable-list equality, keyed <code>LazyColumn</code> items, or multiple repository/ViewModel instances (finding 12).</p>
+<hr />
+<h2 id="d-how-to-confirm-on-device-3-diagnostics-no-code-change">D. How to confirm on device (3 diagnostics, no code change)</h2>
+<ol>
+<li><strong>Prove the turn is single-shot:</strong> log inside <code>askInternal</code> around <code>:1220</code> and <code>:1271</code> (<code>"history=${chatHistory.value.size} t=${now}"</code>). For a plain chat you will see exactly two timestamps seconds apart, with no events in between; if the request is long, the first assistant timestamp equals the completion time.</li>
+<li><strong>Prove the message reached state before it was seen:</strong> log at <code>DoraiChatScreenConnected.kt:112</code> (<code>"messages=${messages.size} loading=$isStreaming"</code>). At completion you should see the new size <em>while the previous answer is still what the user sees</em>.</li>
+<li><strong>Prove the scroll is what changed:</strong> log <code>listState.layoutInfo.totalItemsCount</code>, <code>visibleItemsInfo.lastOrNull()?.index</code>, <code>isAtBottom</code> inside <code>DoraiChatScreen.kt:952</code> on both paths. Expect <code>isAtBottom == false</code> for the in-place completion and <code>total == 0 → isAtBottom == true</code> (i.e. <code>scrollToItem(lastIndex)</code>) on first composition after re-entry.</li>
+</ol>
+<hr />
+<h2 id="e-remediation-plan-ordered-by-impact">E. Remediation plan (ordered by impact)</h2>
+<ol>
+<li><strong>Add a real streaming path, then render deltas in place.</strong> SSE for the OpenAI-compatible / Responses / Anthropic / Gemini adapters (<code>Requests.kt</code>), emitting <code>Flow&lt;TextDelta&gt;</code>; in <code>RemoteDataRepository</code>, create the assistant <code>History</code> row <em>before</em> the request and append deltas with <code>chatHistory.update { h -&gt; h.map { if (it.id == turnId) it.copy(content = it.content + delta) else it } }</code>, throttled to one emission per frame (~16–50 ms). Keep the final <code>AssistantTurn</code> write as the reconciliation/authoritative copy. Gate on a capability flag per service so non-streaming providers keep today's behaviour. This is the only change that makes "real-time response rendering" true.</li>
+<li><strong>Make follow-the-tail explicit state, not a layout snapshot.</strong> Replace <code>remember { derivedStateOf { … } }</code> + <code>scrollToItem</code> with: a <code>userScrolledUp</code> flag derived from <code>snapshotFlow { listState.isScrollInProgress }</code> / <code>firstVisibleItemIndex</code>, <code>snapshotFlow</code> over <code>messages.lastOrNull()?.id</code> + text length, and <code>animateScrollToItem</code> only when the user is pinned. Do <strong>not</strong> scroll on first composition unless the messages actually changed since the last composition of this screen.</li>
+<li><strong>Fix the state derivation off the main thread</strong> (<code>flowOn(Dispatchers.Default)</code> on the combine, precomputed conversation summaries, <code>getInstalledSkills()</code> cached in a StateFlow) and make <code>ChatMessageItem</code> <code>@Immutable</code> with <code>ImmutableList</code> fields so rows can skip. Move <code>groupHistoryToChatMessages</code>/<code>deriveChatTimelineData</code> behind an incremental/derived structure (or at minimum key it on the last assistant id + size).</li>
+<li><strong>Surface progress in v2:</strong> forward <code>fallbackStatus</code> into <code>DoraiChatScreen</code> and render it with the existing <code>StatusPill</code> / activity accordion, and add a stage enum (<code>CONNECTING</code>, <code>THINKING</code>, <code>TOOL</code>, <code>FALLBACK</code>) to <code>ChatUiState</code> instead of one boolean.</li>
+<li><strong>Persist progressively and honestly:</strong> save after the user row, after each tool result, and (debounced) while streaming; do not silently trim to 20 exchanges between what is displayed and what is stored.</li>
+<li><strong>Gate the v2 composer on <code>isRestoring</code></strong>, matching the legacy screen's documented behaviour.</li>
+<li><strong>Until §E1 ships, correct the contract:</strong> remove or gate the caret / "token growth" copy in <code>docs/features/chat.md:67-69</code> and the CHANGELOG claim, and stop passing <code>isStreaming = uiState.isLoading</code> as if it meant token streaming.</li>
+</ol>
+<p>Suggested verification for the fix (not run here): a <code>ChatViewModelTest</code> case that appends two assistant deltas to <code>FakeDataRepository.chatHistory</code> while <code>askGate</code> is held, asserting <code>state</code> emits both intermediate histories; plus <code>desktopTest</code> + <code>:screenshotTests:verifyPaparazziDebug</code> per <code>AGENTS.md</code>.</p>
+<hr />
+<h2 id="f-out-of-scope-not-verified">F. Out of scope / not verified</h2>
+<ul>
+<li><strong>No build, unit test, or screenshot test was executed.</strong> This container has no JDK, Gradle cache, or Android SDK, so <code>./gradlew</code> cannot run; every claim above is from code inspection only. Findings 1, 2, 4, 5, 6, 8, 9, 10, 12 are direct reads of the cited lines; finding 3's <em>timing</em> (empty <code>layoutInfo</code> on first composition) needs the §D diagnostic to be promoted from "most probable" to "confirmed".</li>
+<li>Streaming behaviour of the three providers' actual endpoints was not exercised; the conclusion that DORAI sends no streaming request is from the DTOs and call sites, which carry no such parameter.</li>
+<li>iOS/Android-specific lifecycle effects on <code>collectAsStateWithLifecycle</code> were not tested on device; the root-level collector at <code>App.kt:198</code> makes a stale-subscription scenario unlikely (finding 12).</li>
+<li>The legacy <code>ChatScreen</code> / <code>ChatTimeline</code> / <code>BotMessage</code> / <code>TopBar</code> / <code>AgentHud</code> path was read only to establish which contracts v2 dropped; it is not in production navigation (<code>ChatScreen.kt:140-147</code>).</li>
+</ul>
+<hr />
+<h2 id="g-remediation-status-implemented-2026-11-09">G. Remediation status (implemented 2026-11-09)</h2>
+<p>Findings 1 and 2 are addressed for the OpenAI-compatible provider family, and findings 3 and 11 are addressed by the pinned-tail rework in §G.1.</p>
+<p><strong>Transport</strong> — <code>Requests.openAICompatibleChatStream(...)</code> (<code>Requests.kt</code>): one <code>POST</code> with <code>"stream": true</code>, <code>bodyAsChannel()</code> + <code>readUTF8Line()</code> over <code>text/event-stream</code>, answering deltas handed to a callback as they arrive. It handles <code>delta.content</code>, silently accumulates <code>delta.reasoning_content</code>/<code>delta.reasoning</code>, assembles <code>delta.tool_calls</code> fragments by <code>index</code>, stops on <code>data: [DONE]</code>, skips <code>:</code> comments and undecodable keep-alives, and turns an <code>error</code> event into <code>OpenAICompatibleGenericException</code>. A provider that ignores <code>stream</code> and answers with JSON is handled in the same method (the message is delivered as one delta), so callers need no fallback branch. Streaming is deliberately <strong>not</strong> wrapped in <code>retryApiCall</code>: replaying after tokens were rendered would duplicate text; the fallback chain takes over instead.</p>
+<p><strong>In-place rendering</strong> — <code>StreamedAssistantRow</code> (<code>RemoteDataRepository.kt</code>): <code>askInternal</code> creates one per visible turn and threads it through <code>askWithKeylessFreeTierFallback</code> → <code>askWithService</code> → <code>plainChat</code>/<code>handleOpenAICompatibleChatWithTools</code> → <code>runToolLoop</code>. The first delta appends the assistant <code>History</code> row (with <code>sentAt</code> = first-token time); later deltas <code>copy(content = content + delta)</code> on the same row id, so the keyed <code>LazyColumn</code> item recomposes in place instead of a new message appearing at the end. Writes are coalesced to one per 50 ms (<code>STREAM_FLUSH_INTERVAL_MS</code>). <code>Messages.size</code>/<code>lastMessageTextLength</code> now change continuously, which is what <code>DoraiChatScreen</code>'s follow effect, streaming caret and "Worked for Xs" indicator were already keyed on — no UI change was needed.</p>
+<p><strong>Finalization</strong> — the authoritative <code>AssistantTurn</code> write now <em>updates</em> the streamed row (<code>copy(content, reasoningContent)</code>) when streaming produced one, and appends only otherwise. The tool loop does the same: a streamed round that returns tool calls is converted into the tool-call row (same id, original <code>sentAt</code>, <code>toolCalls</code> attached) instead of leaving a twin. On a provider failure the partial row is discarded before the next provider answers (<code>stream.discard()</code>), including inside the keyless free-tier retry chain.</p>
+<p><strong>Boundary, deliberately not covered:</strong> Gemini, Anthropic and the Responses API (<code>requiresResponsesApi</code> models) still use their buffered shapes — they now show one final write, exactly as before. On-device LiteRT inference is also unchanged.</p>
+<p><strong>G.1 Follow-the-tail (findings 3 and 11)</strong> — <code>DoraiChatScreen</code> no longer samples <code>isAtBottom</code> from a <code>remember { derivedStateOf { … } }</code> and re-reads it inside a keyed <code>LaunchedEffect</code>. A durable <code>pinnedToTail</code> flag is maintained by <code>snapshotFlow { listState.layoutInfo … }</code> over the whole lifetime of the screen: the last item leaving the viewport unpins, it becoming visible again pins, the jump-to-latest button pins and appears from the same flag, and a new (or restored) user prompt re-pins via <code>LaunchedEffect(lastUserId)</code>. The follow effect keeps its content keys (<code>messages.size</code>, newest text length) and now also scrolls to the newest item's <em>end</em> (<code>size - viewport</code>, clamped) instead of its top, so a reply taller than the viewport shows the text that just arrived. The streaming tail card's visibility is derived once at the top of the screen and shared with the effect, so both agree on whether a trailing item sits below the messages. Because the flag is state rather than a snapshot read at one moment, a completed answer can no longer be appended below the fold while the timeline was following — the case finding 3 describes.</p>
+<p><strong>Still open (unchanged by this work):</strong> findings 5–6 (main-thread state derivation and full regroup per emission — now exercised at ~20 emissions/s during a stream, so this moves up in priority), 7 (invisible compaction call), 8 (persistence only after success), 9–10.</p>
+<p><strong>Verification:</strong> none of this was compiled or run in this container (no JDK, Gradle cache or Android SDK), including the <code>DoraiChatScreen</code> rework in §G.1 — that UI change was not viewed on any target, so <code>:screenshotTests:verifyPaparazziDebug</code> is still owed per <code>AGENTS.md</code>. Static review only: <code>StreamedAssistantRowTest</code> (new, <code>commonTest</code>) covers coalescing, stable row identity, single-use <code>takeEntryId()</code> and <code>discard()</code>. Pending on a machine with a JDK: <code>./gradlew :composeApp:desktopTest</code>, plus a manual check that deltas appear progressively, that a tool turn shows the streamed text and the tool accordion on one row, and that a forced provider failure leaves no duplicate half-answer.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.expand", "search.highlight", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

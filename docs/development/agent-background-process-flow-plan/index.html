@@ -1,0 +1,1398 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for DORAI AI - Open-Source AI Assistant">
+      
+      
+      
+        <link rel="canonical" href="https://habibbrox2.github.io/DoraiAi/docs/development/agent-background-process-flow-plan/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Agent Background Process / Cognitive Load Flow — Audit & Implementation Plan - DORAI AI Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#agent-background-process-cognitive-load-flow-audit-implementation-plan" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="DORAI AI Documentation" class="md-header__button md-logo" aria-label="DORAI AI Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            DORAI AI Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Agent Background Process / Cognitive Load Flow — Audit &amp; Implementation Plan
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="deep-purple" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="DORAI AI Documentation" class="md-nav__button md-logo" aria-label="DORAI AI Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    DORAI AI Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Features
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Features
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/chat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chat & Conversations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/multi-service/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multi-Service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP Servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tasks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/daemon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Daemon
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/encryption/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Encryption
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/on-device-inference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    On-Device Inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/reasoning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reasoning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/sandbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linux Sandbox
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/dorai-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DORAI Build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notifications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/sms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SMS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/appearance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appearance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/settings-export-import/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings Export & Import
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/splinterlands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Splinterlands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../desktop-release-smoketest/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Desktop Release Smoke Test
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-read-only-audit-current-implementation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Read-only audit — current implementation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Read-only audit — current implementation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-two-parallel-timeline-implementations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 Two parallel timeline implementations
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-active-path-data-flow-ui-v2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Active path data flow (UI v2)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13-legacy-path-data-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 Legacy path data flow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#14-gaps-vs-reference-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.4 Gaps vs. reference flow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#15-what-already-matches-do-not-regress" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.5 What already matches (do not regress)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-desired-flow-mapping-reference-implementation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Desired flow mapping (reference → implementation)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-implementation-plan-phased" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Implementation plan (phased)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Implementation plan (phased)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#phase-0-preparation-no-behavior-change" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 0 — Preparation (no behavior change)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-1-unify-remove-dead-code-cleanup-low-risk" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 1 — Unify &amp; remove dead code (cleanup, low risk)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-2-sandbox-creation-step-new-observable-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 2 — Sandbox creation step (new observable step)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-3-git-aware-steps-final-summary-card" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 3 — Git-aware steps &amp; final summary card
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-4-granular-numbered-steps-optional-higher-risk" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 4 — Granular numbered steps (optional, higher risk)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-5-validation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 5 — Validation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-6-documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 6 — Documentation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-risk-register" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Risk register
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-files-likely-to-change-implementation-later" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Files likely to change (implementation, later)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-open-questions-for-the-user" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Open questions for the user
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-audit-commands-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Audit commands run
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="agent-background-process-cognitive-load-flow-audit-implementation-plan">Agent Background Process / Cognitive Load Flow — Audit &amp; Implementation Plan</h1>
+<p><strong>Status:</strong> Read-only audit + implementation plan (no code changes yet)
+<strong>Last updated:</strong> 2026-11-10
+<strong>Scope:</strong> DORAI AI chat agent activity / execution trace / "thought process" UI
+<strong>Reference flow:</strong> OpenCode-style cloud agent trace described by the user (duration header, ran commands, sandbox creation with ready state, command batch, git/version checks, directory update, final summary with commit hash/branch/CI).</p>
+<blockquote>
+<p>Note: the attached screenshot could not be rendered by this model (no image input). The audit and plan below are derived from the user's textual description of that flow plus the current repository state.</p>
+</blockquote>
+<hr />
+<h2 id="1-read-only-audit-current-implementation">1. Read-only audit — current implementation</h2>
+<h3 id="11-two-parallel-timeline-implementations">1.1 Two parallel timeline implementations</h3>
+<p>The repository ships <strong>two</strong> independent chat timeline stacks. Only one is active in production.</p>
+<table>
+<thead>
+<tr>
+<th>Stack</th>
+<th>Entry</th>
+<th>Status</th>
+<th>Uses</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>UI v2 (active)</strong></td>
+<td><code>App.kt</code> → <code>DoraiChatScreenConnected</code> → <code>DoraiChatScreen</code></td>
+<td>Active</td>
+<td><code>ToolEventGrouper.groupHistoryToChatMessages</code>, <code>ChatMessageItem</code>, <code>DoraiAccordionBlock</code>, <code>WorkedForIndicator</code>, <code>DoraiReasoningBlock</code>, <code>DoraiToolCard</code></td>
+</tr>
+<tr>
+<td><strong>Legacy</strong></td>
+<td><code>ChatScreen.kt</code> (deprecated)</td>
+<td>Superseded</td>
+<td><code>ChatTimeline</code>, <code>ActivityMapper</code>, <code>AgentActivityDisclosure</code>, <code>AgentActivityTimeline</code></td>
+</tr>
+</tbody>
+</table>
+<p>Evidence:
+- <code>composeApp/src/commonMain/kotlin/com/dorai/ai/ui/chat/ChatScreen.kt:140</code> marks the legacy entry as superseded by <code>DoraiChatScreenConnected</code>.
+- <code>AgentActivityTimeline</code> is defined in <code>AgentActivityTimeline.kt</code> but has <strong>zero call sites</strong> (dead code).
+- <code>AgentActivityDisclosure</code> is only reachable through the legacy <code>ChatTimeline</code> path.
+- <code>ActivityMapper</code> is only consumed by <code>ChatTimeline</code>.</p>
+<h3 id="12-active-path-data-flow-ui-v2">1.2 Active path data flow (UI v2)</h3>
+<div class="highlight"><pre><span></span><code>History (in-memory)
+  → ToolEventGrouper.groupHistoryToChatMessages(history, …)
+      → ChatMessageItem (per assistant turn)
+          .toolExecutions: List&lt;ToolExecutionModel&gt;   (consolidated by toolCallId)
+          .reasoningSegments: List&lt;String&gt;
+          .agentWorkedDurationMs: Long?  (wall-clock span, ≥ 2 entries with sentAt)
+  → DoraiChatScreen renders, per message:
+      1. AssistantWhoRow
+      2. WorkedForIndicator (if duration ≥ 2s)
+      3. DoraiReasoningBlock (thought process, collapsed when complete)
+      4. attentionTools (PendingApproval / Failed) — always visible, outside accordion
+      5. DoraiAccordionBlock titled "Ran N tools/commands" (background tools)
+      6. Final Markdown answer (always below processing blocks)
+      7. Streaming caret, plan card, dynamic UI
+</code></pre></div>
+<p>This already mirrors most of the reference flow (duration header, thought process, ran-N block, final answer). Gaps are listed in §1.4.</p>
+<h3 id="13-legacy-path-data-flow">1.3 Legacy path data flow</h3>
+<div class="highlight"><pre><span></span><code>History
+  → ActivityMapper.historyToActivities(history)  (reconstructs AgentActivity list by toolCallId)
+  → AgentActivityDisclosure (collapsible, "Agent activity · N steps · …")
+      → AgentActivityRow per activity (status dot, title, duration, expandable details)
+</code></pre></div>
+<p>Separate model: <code>AgentActivity</code>, <code>ActivityType</code>, <code>ActivityStatus</code>, <code>ActivityDetails</code>, <code>AgentRunSummary</code>, <code>summarizeAgentRun</code>, <code>formatAgentRunDuration</code>. <code>ActivityType</code> declares <code>AGENT_STARTED</code>, <code>THOUGHT</code>, <code>AGENT_PROGRESS</code>, <code>AGENT_COMPLETED</code>, <code>AGENT_FAILED</code>, <code>AGENT_CANCELLED</code> — <strong>none are ever emitted</strong>. Only <code>TOOL_CALL</code>, <code>SHELL_COMMAND</code>, <code>FILE_*</code>, <code>SKILL_*</code>, <code>PERMISSION_*</code> are produced.</p>
+<h3 id="14-gaps-vs-reference-flow">1.4 Gaps vs. reference flow</h3>
+<ol>
+<li><strong>No environment/sandbox-creation step.</strong> The reference shows "Cloud sandbox create → ready:true". The active UI has no step representing sandbox/environment setup; shell tools just run. <code>SandboxController</code> exists but is not surfaced in the trace.</li>
+<li><strong>No git/version step grouping.</strong> Git commands (commit, push, <code>gh --version</code>) are rendered as generic shell tools; no dedicated title/summary or commit-hash/branch/CI final card. The final answer renders the agent's prose, but there is no structured "final summary" affordance.</li>
+<li><strong>No step-level status for setup.</strong> Sandbox creation success ("ready") is not a tracked activity status.</li>
+<li><strong>Duplicate/dead code.</strong> <code>AgentActivityTimeline</code>, <code>AgentActivityDisclosure</code>, <code>ActivityMapper</code>, <code>AgentActivity</code> model, <code>AgentRunSummary</code> duplicate the active path's responsibilities, increasing cognitive load and maintenance risk. They are also the only consumers of several string resources.</li>
+<li><strong>Two correlation strategies.</strong> Active path correlates by <code>toolCallId</code> inside <code>ToolEventGrouper</code>; legacy path correlates by <code>toolCallId</code> with name-based fallback inside <code>ActivityMapper</code>. Divergent behavior for older history.</li>
+<li><strong>Reasoning vs. activity conflation risk.</strong> Policy (<code>docs/features/reasoning.md</code>) forbids exposing private chain-of-thought; the UI labels it "Thought process"/reasoning. The reference's "Thought process" is the model's reasoning summary. Must keep the distinction; any new step labels must describe observable work only.</li>
+<li><strong>Redaction coverage.</strong> Active path <code>DoraiToolCard</code>/<code>safeActivityPreview</code> redacts secrets in legacy path; need to verify the active path's tool card applies equivalent redaction (audit item).</li>
+<li><strong>Tests.</strong> <code>ActivityMapperTest</code>, <code>AgentReviewModelsTest</code> cover legacy path; active path (<code>DoraiChatScreen</code>, <code>ToolEventGrouper</code>) has screenshot coverage but limited unit tests for grouping/accordion. No tests for sandbox/git steps (none exist yet).</li>
+</ol>
+<h3 id="15-what-already-matches-do-not-regress">1.5 What already matches (do not regress)</h3>
+<ul>
+<li>Duration header (<code>WorkedForIndicator</code>, ≥ 2s, format <code>Xm Ys</code>).</li>
+<li>Thought-process block (<code>DoraiReasoningBlock</code>), collapsed when complete, expanded while streaming.</li>
+<li>"Ran N commands/tools" accordion (<code>DoraiAccordionBlock</code>), collapsed by default, ≥ 48dp touch target, button-role semantics.</li>
+<li>Attention tools (approval/failed) stay outside the accordion.</li>
+<li>Final Markdown answer always below processing blocks.</li>
+<li>Secret redaction helpers exist (<code>safeActivityPreview</code>).</li>
+<li>Accessibility: live region, reduced motion, font-scale snapshot mentioned in <code>chat.md</code>.</li>
+</ul>
+<hr />
+<h2 id="2-desired-flow-mapping-reference-implementation">2. Desired flow mapping (reference → implementation)</h2>
+<table>
+<thead>
+<tr>
+<th>Reference step</th>
+<th>Current equivalent</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Worked for 2m 32s</code></td>
+<td><code>WorkedForIndicator</code></td>
+<td>Keep; ensure duration uses real wall-clock span (already <code>agentWorkedDurationMs</code>).</td>
+</tr>
+<tr>
+<td><code>Ran commands</code> / <code>ran tools</code> (initial)</td>
+<td>Reasoning + first tool batch</td>
+<td>Keep; could add an explicit "Started" step if desired (optional).</td>
+</tr>
+<tr>
+<td><code>Cloud sandbox create</code> → <code>"ready":true</code></td>
+<td><strong>None</strong></td>
+<td>Add sandbox-creation activity step with status.</td>
+</tr>
+<tr>
+<td><code>Ran 6 commands</code></td>
+<td><code>DoraiAccordionBlock</code> "Ran N …"</td>
+<td>Keep; optionally split into numbered steps with per-command status.</td>
+</tr>
+<tr>
+<td><code>Cloud git</code> / <code>gh --version</code></td>
+<td>Generic shell tool card</td>
+<td>Add git-aware title + version output preview.</td>
+</tr>
+<tr>
+<td>Directory update / confirm changes</td>
+<td>Generic shell tool card</td>
+<td>Add working-directory + changed-files summary.</td>
+</tr>
+<tr>
+<td>Final summary (commit hash, branch, GitHub Actions)</td>
+<td>Final Markdown answer</td>
+<td>Keep as Markdown; optionally add a structured "Result" card parsed from tool output.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-implementation-plan-phased">3. Implementation plan (phased)</h2>
+<h3 id="phase-0-preparation-no-behavior-change">Phase 0 — Preparation (no behavior change)</h3>
+<ul>
+<li>Confirm active screen is <code>DoraiChatScreen</code> (done). Document that <code>ChatTimeline</code>/<code>AgentActivityDisclosure</code> are legacy.</li>
+<li>Add a feature flag or keep legacy path untouched initially; all changes target UI v2.</li>
+<li>Baseline: run <code>:screenshotTests:verifyPaparazziDebug</code> and <code>:composeApp:desktopTest</code> to capture current golden state.</li>
+</ul>
+<h3 id="phase-1-unify-remove-dead-code-cleanup-low-risk">Phase 1 — Unify &amp; remove dead code (cleanup, low risk)</h3>
+<ol>
+<li>Delete unused <code>AgentActivityTimeline.kt</code> (zero call sites) OR wire it into tests; prefer delete after confirming no references (grep done: none).</li>
+<li>Decide fate of legacy stack:</li>
+<li>Option A: Keep <code>AgentActivityDisclosure</code>/<code>ActivityMapper</code> as fallback for legacy <code>ChatScreen</code> (deprecated) and mark <code>@Deprecated</code>.</li>
+<li>Option B: Remove legacy stack entirely (larger; requires updating <code>ChatScreen.kt</code> and screenshot tests).</li>
+<li><strong>Recommended:</strong> Option A first; removal in a follow-up PR after screenshot baseline update.</li>
+<li>Mark <code>ActivityType</code> aspirational values (<code>AGENT_STARTED</code>, etc.) as <code>@Deprecated</code> or remove if Option B.</li>
+<li>Update <code>docs/features/chat.md</code> "Key Files" if files removed.</li>
+</ol>
+<h3 id="phase-2-sandbox-creation-step-new-observable-step">Phase 2 — Sandbox creation step (new observable step)</h3>
+<ol>
+<li>Introduce a lightweight activity-event representation in the active path (not the legacy <code>AgentActivity</code> model). Candidate: extend <code>ToolExecutionModel</code> or add a sealed <code>AgentStep</code> to <code>ChatMessageItem</code>:</li>
+<li><code>AgentStep.SandboxSetup(status: Running|Ready|Failed, environment: String?)</code></li>
+<li><code>AgentStep.CommandBatch(count, commands)</code></li>
+<li><code>AgentStep.GitOperation(kind, summary, result)</code></li>
+<li>Emit <code>SandboxSetup</code> when a shell tool runs against a fresh sandbox session (hook in <code>SandboxController</code> / tool executor), updating status to <code>Ready</code> on success.</li>
+<li>Render the step in <code>DoraiChatScreen</code> between reasoning and the command accordion, with a status dot + "ready" label, matching the reference.</li>
+<li>Add redaction + bounded preview (reuse <code>safeActivityPreview</code>).</li>
+<li>Tests: unit for step emission; screenshot for new layout.</li>
+</ol>
+<h3 id="phase-3-git-aware-steps-final-summary-card">Phase 3 — Git-aware steps &amp; final summary card</h3>
+<ol>
+<li>Detect git tool calls by command content (<code>git</code>, <code>gh</code>) in <code>ToolEventGrouper</code>/<code>DoraiToolCard</code> title logic; set title "Git operation" / "GitHub CLI" instead of generic shell.</li>
+<li>Parse commit hash, branch, and CI status from tool stdout into a structured <code>GitResult</code> (bounded, redacted).</li>
+<li>Render a compact "Result" card (commit hash, branch, GitHub Actions status) above/within the final answer when present; otherwise fall back to Markdown (current behavior).</li>
+<li>Keep final Markdown answer below (no regression).</li>
+</ol>
+<h3 id="phase-4-granular-numbered-steps-optional-higher-risk">Phase 4 — Granular numbered steps (optional, higher risk)</h3>
+<ul>
+<li>Split the single "Ran N commands" accordion into an ordered, collapsed-by-default list of numbered steps, each with status dot + duration, matching reference's top-to-bottom flow.</li>
+<li>Requires changes to <code>ToolExecutionModel</code> (add <code>sequence</code>, <code>durationMs</code>) and <code>ToolEventGrouper</code> (per-tool timing).</li>
+<li>Keep accordion as fallback for ≥ N tools to avoid visual noise.</li>
+</ul>
+<h3 id="phase-5-validation">Phase 5 — Validation</h3>
+<ul>
+<li>Unit tests: <code>ToolEventGrouper</code> grouping, sandbox step emission, git parsing, redaction.</li>
+<li>Screenshot tests: update goldens for any layout change (<code>recordPaparazziDebug</code> with explicit <code>--tests</code>).</li>
+<li>Accessibility: TalkBack labels, reduced motion, 1.4× font scale.</li>
+<li><code>spotlessCheck</code> green before commit.</li>
+<li>Bengali policy: any new user-facing strings added to all locale files (values + values-bn + others) with parity.</li>
+</ul>
+<h3 id="phase-6-documentation">Phase 6 — Documentation</h3>
+<ul>
+<li>Update <code>docs/features/chat.md</code> (timeline rendering, key files).</li>
+<li>Update <code>docs/features/reasoning.md</code> implementation map if new step model added.</li>
+<li>Update <code>CHANGELOG.md</code> (user-facing UI change).</li>
+</ul>
+<hr />
+<h2 id="4-risk-register">4. Risk register</h2>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Breaking legacy screenshot tests</td>
+<td>Keep legacy path untouched in Phases 1–3; only delete dead code with zero references.</td>
+</tr>
+<tr>
+<td>Secret leakage in new git/commit cards</td>
+<td>Reuse <code>safeActivityPreview</code> redaction; add regression tests with fake tokens.</td>
+</tr>
+<tr>
+<td>Conflating reasoning with activity (policy)</td>
+<td>Label steps as observable work ("Ran command", "Sandbox setup"); never expose model internals.</td>
+</tr>
+<tr>
+<td>Performance (parsing git output)</td>
+<td>Bound previews (existing 500/1200 char caps).</td>
+</tr>
+<tr>
+<td>Cross-platform (desktop/Android/iOS/wasm)</td>
+<td>Changes in <code>commonMain</code> only; platform sandbox hooks behind <code>expect</code>/<code>actual</code> if needed.</td>
+</tr>
+<tr>
+<td>Bengali parity</td>
+<td>Add strings to all locale resources; run parity checks.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="5-files-likely-to-change-implementation-later">5. Files likely to change (implementation, later)</h2>
+<ul>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/ui/chat/DoraiChatScreen.kt</code> (rendering steps)</li>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/ui/chat/ToolEventGrouper.kt</code> (step emission, git detection)</li>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/ui/components/v2/ToolExecutionModel.kt</code> (if step fields added)</li>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/ui/chat/composables/DoraiToolCard.kt</code> (titles/previews)</li>
+<li><code>composeApp/src/commonMain/kotlin/com/dorai/ai/sandbox/...</code> (sandbox ready hook) — verify exact file during implementation</li>
+<li><code>composeApp/src/commonMain/composeResources/values*/strings.xml</code> (new labels)</li>
+<li><code>docs/features/chat.md</code>, <code>docs/features/reasoning.md</code>, <code>CHANGELOG.md</code></li>
+</ul>
+<p>Files to remove (Phase 1, after verification):
+- <code>composeApp/src/commonMain/kotlin/com/dorai/ai/ui/chat/composables/AgentActivityTimeline.kt</code> (dead)
+- Possibly legacy stack (deferred).</p>
+<hr />
+<h2 id="6-open-questions-for-the-user">6. Open questions for the user</h2>
+<ol>
+<li>Should sandbox-creation and git steps be <strong>always shown</strong> when applicable, or only when the agent actually performs them? (Recommendation: only when performed.)</li>
+<li>Is a structured final "Result" card (commit hash/branch/CI) desired, or is the agent's Markdown summary sufficient? (Reference shows Markdown; recommend keeping Markdown as primary, card as enhancement.)</li>
+<li>Granularity: keep the single "Ran N commands" accordion (current) or expand to numbered per-command steps (Phase 4)? (Recommendation: keep accordion for ≤ 8 tools; add expand-to-steps as an opt-in "Show details".)</li>
+<li>Should the legacy <code>AgentActivityDisclosure</code> path be removed now or kept for the deprecated <code>ChatScreen</code>? (Recommendation: keep until <code>ChatScreen</code> is deleted.)</li>
+</ol>
+<hr />
+<h2 id="7-audit-commands-run">7. Audit commands run</h2>
+<ul>
+<li><code>git status --short --branch</code> → <code>feature/optional-ios-validation-2.1.27...origin/...</code></li>
+<li><code>grep</code> (composeApp) for <code>AgentActivityTimeline(</code> → 0 matches (dead code confirmed).</li>
+<li><code>grep</code> for <code>AGENT_STARTED|THOUGHT|AGENT_COMPLETED</code> → only enum declarations; never emitted.</li>
+<li><code>grep</code> for <code>AgentActivityDisclosure|AgentActivityTimeline|activityTimeline</code> → legacy path only.</li>
+<li>Read: <code>AgentActivity.kt</code>, <code>AgentActivityTimeline.kt</code>, <code>AgentActivityDisclosure.kt</code>, <code>AgentReviewComponents.kt</code>, <code>ActivityMapper.kt</code>, <code>AgentReviewModels.kt</code>, <code>ChatTimeline.kt</code>, <code>BotMessage.kt</code>, <code>ToolEventGrouper.kt</code>, <code>DoraiChatScreen.kt</code> (relevant sections), <code>docs/features/chat.md</code>, <code>docs/features/reasoning.md</code>.</li>
+<li>Image input: not supported by this model; reference flow taken from user's textual description.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.expand", "search.highlight", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,2048 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for DORAI AI - Open-Source AI Assistant">
+      
+      
+      
+        <link rel="canonical" href="https://habibbrox2.github.io/DoraiAi/docs/features/offline-voice-ai/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Offline Voice AI (Bengali) — Android Implementation Plan (সংশোধিত) - DORAI AI Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#offline-voice-ai-bengali-android-implementation-plan" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="DORAI AI Documentation" class="md-header__button md-logo" aria-label="DORAI AI Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            DORAI AI Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Offline Voice AI (Bengali) — Android Implementation Plan (সংশোধিত)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="deep-purple" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="DORAI AI Documentation" class="md-nav__button md-logo" aria-label="DORAI AI Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    DORAI AI Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Features
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Features
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chat & Conversations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../multi-service/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multi-Service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP Servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tasks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../daemon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Daemon
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../encryption/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Encryption
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../on-device-inference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    On-Device Inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reasoning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reasoning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sandbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linux Sandbox
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dorai-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DORAI Build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notifications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SMS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appearance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appearance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../settings-export-import/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings Export & Import
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../splinterlands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Splinterlands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../desktop-release-smoketest/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Desktop Release Smoke Test
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        অবস্থা ও পরিসর
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="অবস্থা ও পরিসর">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#non-goals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Non-goals
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        বর্তমান অবস্থা ও লক্ষ্য
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="বর্তমান অবস্থা ও লক্ষ্য">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        লক্ষ্য
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-1-shipped" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        বাস্তবায়িত Phase 1 (shipped)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="বাস্তবায়িত Phase 1 (shipped)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        কী কী কাজ করে
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        সীমাবদ্ধতা (সৎভাবে বলা)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#key-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Key Files
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        প্রোডাক্ট আচরণ
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="প্রোডাক্ট আচরণ">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        প্রথমবার চালু করা
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ডাউনলোড নিয়ম
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        মডেল কৌশল
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="মডেল কৌশল">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        কঠিন শর্ত
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#stt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        STT প্রার্থী
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TTS প্রার্থী
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-0-gate-blocking" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 0 gate (blocking)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#integrity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        আর্কিটেকচার ও integrity
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="আর্কিটেকচার ও integrity">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#module" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Module কাঠামো
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#storage-integrity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Storage ও integrity
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#android" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Android ডাউনলোড অর্কেস্ট্রেশন
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        পারফরম্যান্স ডিজাইন
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="পারফরম্যান্স ডিজাইন">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        মেমরি
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#audio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Audio ইনপুট
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#inference" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inference
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#llm-tts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LLM ও TTS
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#latency-phase-0" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Latency বাজেট (লক্ষ্য Phase 0 মাপার পর ঠিক হবে)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#audio-session" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Audio session
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        প্রাইভেসি ও নিরাপত্তা
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ধাপ ভিত্তিক পরিকল্পনা
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#qa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        টেস্টিং ও QA
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ঝুঁকি তালিকা
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_16" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        খোলা প্রশ্ন ও সিদ্ধান্ত
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="খোলা প্রশ্ন ও সিদ্ধান্ত">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_17" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        প্রস্তাবিত সিদ্ধান্ত (অনুমোদন দরকার)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_18" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        এখনো খোলা
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#decision-log" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decision log
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_19" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        মূল প্ল্যান থেকে পরিবর্তন
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="offline-voice-ai-bengali-android-implementation-plan">Offline Voice AI (Bengali) — Android Implementation Plan (সংশোধিত)</h1>
+<p>Nov 12, 2026 · @Habib Brox</p>
+<h2 id="_1">অবস্থা ও পরিসর</h2>
+<p>এই নথি <strong>Android অ্যাপের</strong> জন্য বাংলা offline voice-এর বাস্তবায়ন পরিকল্পনা। <strong>Phase 1 এখন implement করা হয়েছে</strong> — নিচের "বাস্তবায়িত Phase 1" অংশটি shipped অবস্থা বর্ণনা করে; বাকি অংশগুলো এখনো পরিকল্পনা, বর্তমান ফিচারের বিবরণ নয়।</p>
+<ul>
+<li><strong>Status:</strong> Phase 1 IMPLEMENTED (Android; platform speech recognizer)। Phase 2 infrastructure (catalog, worker, integrity) implemented; Coqui BN VITS-এ owner license sign-off recorded (2026-11-13, সব flavor) — ডাউনলোড enabled; pin/digest অপরিবর্তিত। enqueue হলে manifest-এ সাথেই DOWNLOADING লেখা হয় (queued অবস্থা), pause সবসমনের PAUSED রেখে, FAILED-এ Delete আছে।</li>
+<li><strong>Last verified:</strong> 2026-11-14 (HuggingFace API; সাইজ ও pin Phase 0-এ আবার যাচাই হবে)।</li>
+<li><strong>লক্ষ্য:</strong> DORAI AI-এর সাথে বাংলায় কথোপকথন — mic input, spoken output — সম্পূর্ণ on-device, API key, network বা per-turn খরচ ছাড়া।</li>
+<li><strong>পরিসর:</strong> শুধু Android। iOS ও Desktop আলাদা পরিকল্পনা; <code>commonMain</code>-এ interface থাকবে যাতে পরে যোগ করা যায়, কিন্তু সেসব <code>actual</code> এই নথির বাইরে।</li>
+<li><strong>ভাষা:</strong> launch ভাষা <code>bn</code>; architecture অন্য ভাষা আটকাবে না; English পুরো সমর্থিত থাকবে।</li>
+<li><strong>নিরাপত্তা সীমা:</strong> বিদ্যমান remote provider, on-device LiteRT chat ও chat UI ভাঙা যাবে না। Voice Mode আলাদা module, flag-এর পেছনে।</li>
+</ul>
+<h3 id="non-goals">Non-goals</h3>
+<ul>
+<li>Wake-word বা continuous hands-free listening। (শুধু end-of-speech ধরার VAD non-goal নয়।)</li>
+<li>Full-duplex (বলার মাঝে interrupt)।</li>
+<li>Voice cloning, speaker identification।</li>
+<li>Streaming TTS। v1-এ STT-র UX হবে batch (record → transcribe)। streaming-architecture-এর মডেল ব্যবহার করলেও সেটা batch মোডে চলবে।</li>
+<li>dorai-ui / interactive-UI মোডে voice input। Voice turn সাধারণ chat turn।</li>
+<li>iOS, Desktop ও Wasm।</li>
+<li>Remote-provider কোড, <code>MODEL_CATALOG</code> বা LiteRT chat engine বদলানো।</li>
+</ul>
+<h2 id="_2">বর্তমান অবস্থা ও লক্ষ্য</h2>
+<p>Android-এ ডাউনলোডের কাঠামো (WorkManager, streaming SHA-256, atomic rename) আগে থেকেই আছে; speech-to-text, mic ও Voice UI একেবারে নতুন।</p>
+<table>
+<thead>
+<tr>
+<th>বিষয়</th>
+<th>আজ</th>
+<th>মন্তব্য</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Local LLM</td>
+<td>LiteRT-LM (<code>inference/</code> প্যাকেজ)</td>
+<td><code>.litertlm</code> ছাড়া অন্য ফরম্যাট নয়</td>
+</tr>
+<tr>
+<td>Model catalog</td>
+<td><code>MODEL_CATALOG</code> (<code>LocalModelCatalog.kt</code>)</td>
+<td>immutable HF commit URL + SHA-256 + <code>sizeBytes</code></td>
+</tr>
+<tr>
+<td>Model ডাউনলোড</td>
+<td><code>LiteRTInferenceEngine</code>-এ in-process coroutine + <code>ModelDownloadService</code> (FGS)</td>
+<td>WorkManager নয়; app মরলে ডাউনলোড থামে, resume নেই</td>
+</tr>
+<tr>
+<td>APK আপডেট worker</td>
+<td><code>AndroidUpdateDownloadWorker</code> (unique work, <code>CONNECTED</code>, <code>.part</code> → atomic rename, ৩ retry)</td>
+<td>পুনর্ব্যবহারযোগ্য pattern; <code>setForeground</code> ডাকে না — voice worker-কে ডাকতে হবে</td>
+</tr>
+<tr>
+<td>TTS</td>
+<td><code>TextToSpeechService</code> (<code>nl.marc_apps.tts</code>); rate/pitch/volume/voice settings আছে</td>
+<td>বাংলা ভয়েস device/Google TTS language pack-এর ওপর নির্ভর, সব OEM-এ offline নিশ্চিত নয়</td>
+</tr>
+<tr>
+<td>STT</td>
+<td>নেই</td>
+<td>greenfield</td>
+</tr>
+<tr>
+<td>Mic permission</td>
+<td><code>RECORD_AUDIO</code> manifest-এ নেই</td>
+<td>manifest + runtime permission flow লাগবে</td>
+</tr>
+<tr>
+<td>FGS</td>
+<td><code>FOREGROUND_SERVICE_DATA_SYNC</code> আছে</td>
+<td><code>ModelDownloadService</code> ব্যবহার করে</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_3">লক্ষ্য</h3>
+<ol>
+<li>ব্যবহারকারী Voice Mode চালু করলে প্রয়োজনীয় মডেল না থাকলে ডাউনলোড queue হবে — কখনো নীরবে নয়, Voice Mode-এ সম্মতির আগেও নয়।</li>
+<li>ডাউনলোড app background-এ গেলে ও process মরলেও টিকবে, বাধার পর resume করবে, বৈধ মডেল আবার নামাবে না।</li>
+<li>প্রতিটি মডেল usable হওয়ার আগে length ও SHA-256 মিলবে।</li>
+<li>অডিও ও transcript device-এই থাকবে; voice turn log, sync বা settings export-এ যাবে না।</li>
+<li>বাংলা launch-মান; design bilingual-ready।</li>
+<li><strong>(নতুন)</strong> Voice turn-এর end-to-end latency ও RAM ব্যবহার Phase 0-এ মাপা ও বাজেটভুক্ত হবে।</li>
+</ol>
+<h2 id="phase-1-shipped">বাস্তবায়িত Phase 1 (shipped)</h2>
+<p>Phase 1 Android-এ implement করা হয়েছে। STT-এর জন্য <strong>Android-এর নিজস্ব speech recognizer</strong> (<code>android.speech.SpeechRecognizer</code>) ব্যবহার হয় — কোনো মডেল ডাউনলোড নেই, কোনো native dependency নেই, তাই APK সাইজ বাড়ে না। এটি মূল পরিকল্পনার "প্রথম প্রার্থী" (sherpa-onnx) নয়, বরং পরিকল্পনার STT টেবিলে থাকা <strong>system <code>android.speech</code> fallback</strong>। পরে on-device sherpa-onnx binding একই <code>SpeechToText</code> interface-এর পেছনে বসবে, ফলে chat UI বা settings বদলাতে হবে না।</p>
+<h3 id="_4">কী কী কাজ করে</h3>
+<ul>
+<li><strong>Voice Mode টগল</strong> — Settings-এর "Voice" সেকশন। ডিফল্ট <strong>OFF</strong>, কারণ Phase 0-র on-device measurement gate এখনো sign-off হয়নি।</li>
+<li><strong>Mic বাটন</strong> — composer-এর ডান পাশে; খালি composer-এর সময় দেখা যায়। চাপলে mic চালু, আবার চাপলে শোনা বন্ধ ও লেখা পাঠানো হয়।</li>
+<li><strong>Permission</strong> — <code>RECORD_AUDIO</code> runtime permission; শুধু mic বাটন চাপলেই চাওয়া হয়। অস্বীকার করলে text chat অপরিবর্তিত থাকে এবং settings-এর পথ দেখানো হয়।</li>
+<li><strong>Transcript একটি সাধারণ USER turn</strong> — voice turn-এর কোনো বাড়তি tool, shell বা network access নেই; এটি ঠিক টাইপ করা বার্তার মতোই persist হয়।</li>
+<li><strong>উত্তর সাধারণভাবে পড়া হয়</strong> — শুধু চূড়ান্ত ASSISTANT turn। উত্তর আগে markdown থেকে বিশুদ্ধ করা হয়, তারপর বাক্যে ভাগ হয় (<code>।</code>, <code>?</code>, <code>!</code>, অনুচ্ছেদ-বিচ্ছেদ), আর প্রতিটি বাক্য আলাদাভাবে synthesize হয়।</li>
+<li><strong>সংখ্যা বাংলা শব্দে</strong> — prose-এর সংখ্যা ("৫", "২০২৬") পড়ার সময় "পাঁচ", "দুই হাজার ছাব্বিশ" হয়। কিন্তু identifier, version, decimal বা টাকার পরিমাণ ("v2.1", "৳৫০", "1.5GB") যেমন লেখা, তেমনই থাকে।</li>
+<li><strong>বাংলা-ইংরেজি মিশ্র শব্দ</strong> — "কোডAPI" লেখা থাকলে spoken আকারে "কোড API" হয়, যাতে synthesizer একটি অবাচ্ছন্ন্য টোকেন না পড়ে।</li>
+<li><strong>Emoji ও URL</strong> — কথায় পড়া হয় না। Bengali লেখা অক্ষত থাকে; ZWJ, variation selector বা যুক্তাক্ষর কোনো code point সরানো হয় না।</li>
+</ul>
+<h3 id="_5">সীমাবদ্ধতা (সৎভাবে বলা)</h3>
+<ul>
+<li>অফলাইন কাজ করা <strong>ডিভাইসের ওপর নির্ভর করে</strong>: recognizer-কে offline model ব্যবহার করতে বলা হয়, কিন্তু ডিভাইসে বাংলা offline language pack না থাকলে network error আসে। তখন ভয়েস turn ব্যর্থ হয় এবং ব্যবহারকারীকে বলা হয় — অডিও নিঃশব্দে পাঠিয়ে দেওয়া হয় না।</li>
+<li>Offline বাংলার <strong>মান এখনো মাপা হয়নি</strong> (Phase 0 gate)।</li>
+<li>Desktop, iOS ও Wasm-এ voice entry point নেই; <code>SpeechToText</code> interface commonMain-এ থাকে, platform actual-গুলো <code>null</code> ফেরত করে।</li>
+</ul>
+<h3 id="key-files">Key Files</h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>composeApp/src/commonMain/.../voice/VoiceModeState.kt</code></td>
+<td>Voice turn-এর state (<code>IDLE</code>/<code>LISTENING</code>/<code>TRANSCRIBING</code>/<code>THINKING</code>/<code>SPEAKING</code>) ও error enum</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/.../voice/SpeechToText.kt</code></td>
+<td>Platform-নিরপেক্ষ STT contract ও <code>createSpeechToText()</code> factory</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/.../voice/VoiceModeController.kt</code></td>
+<td>Voice turn-এর state machine; transcript একটি সাধারণ USER turn হিসেবে বের হয়</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/.../voice/VoiceText.kt</code></td>
+<td>Speech-এর জন্য লেখা পরিষ্কার করা: markdown/code/URL/emoji সরানো, সংখ্যা বাংলা শব্দে, বাক্যে ভাগ</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/.../voice/VoiceReply.kt</code></td>
+<td>যে উত্তরটি voice turn-এর জন্য পড়া হবে</td>
+</tr>
+<tr>
+<td><code>composeApp/src/androidMain/.../voice/AndroidSpeechToText.kt</code></td>
+<td>Android platform recognizer-এর wrapper</td>
+</tr>
+<tr>
+<td><code>composeApp/src/{desktopMain,iosMain,wasmJsMain}/.../voice/SpeechToText.*.kt</code></td>
+<td>অ-Android actual: এখানে voice নেই</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/.../ui/chat/ChatViewModel.kt</code></td>
+<td>Voice turn চালায়, transcript পাঠায়, উত্তর চিহ্নিত করে</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/.../ui/chat/DoraiChatScreenConnected.kt</code></td>
+<td>Mic বাটন, permission flow, উত্তর পড়া</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/.../ui/components/v2/DoraiComposer.kt</code></td>
+<td>Recording অবস্থা ও status line</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/.../ui/settings/VoiceSettings.kt</code></td>
+<td>Settings-এর "Voice" সেকশন</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/.../tools/PermissionController.kt</code></td>
+<td><code>AppPermission.RECORD_AUDIO</code></td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/.../data/AppSettings.kt</code></td>
+<td><code>voice_mode_enabled</code> flag</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/.../voice/VoiceModel.kt</code></td>
+<td>VoiceModel/VoiceModelFile + <code>VoiceModelState</code></td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/.../voice/VoiceCatalog.kt</code></td>
+<td>Pinned catalog; Coqui bn VITS entry, <code>licenseVerified = false</code> (download disabled)</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/.../voice/VoiceManifest.kt</code></td>
+<td>Persisted download state (single JSON blob)</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/.../voice/VoiceModelRepository.kt</code></td>
+<td>Catalog ∩ manifest → <code>StateFlow</code></td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/.../voice/VoiceDownload.kt</code></td>
+<td>Storage gate, resume offset, progress helpers</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/.../voice/PlatformVoiceDownload.kt</code></td>
+<td>expect bridge to the platform scheduler</td>
+</tr>
+<tr>
+<td><code>composeApp/src/androidMain/.../voice/AndroidVoiceModelDownloadWorker.kt</code></td>
+<td>Worker: resume, re-hash, length+SHA-256, marker, FGS</td>
+</tr>
+<tr>
+<td><code>composeApp/src/androidMain/.../voice/AndroidVoiceModelDownloadScheduler.kt</code></td>
+<td>Unique work <code>dorai-voice-model-download</code>, KEEP, UNMETERED constraint</td>
+</tr>
+<tr>
+<td><code>composeApp/src/commonMain/.../ui/settings/VoiceSettings.kt</code></td>
+<td>Optional model row UI</td>
+</tr>
+</tbody>
+</table>
+<p>| <code>docs/knowledge/voice/</code> | OKF bundle: engine inventory, pin policy, log |</p>
+<h2 id="_6">প্রোডাক্ট আচরণ</h2>
+<p>Voice Mode চালু করাই একমাত্র automatic trigger; সম্মতি ছাড়া কিছু নামে না, আর STT তৈরি হলেই Voice Mode ব্যবহারযোগ্য।</p>
+<h3 id="_7">প্রথমবার চালু করা</h3>
+<ol>
+<li>ব্যবহারকারী <strong>Voice Mode</strong> টগল করে (settings-এ একটি "Voice" সেকশন + chat composer-এ mic button)। সব লেবেল ও বার্তা <code>bn</code>-সহ সব সমর্থিত locale-এ থাকবে; English fallback নয়।</li>
+<li>অ্যাপ পরীক্ষা করে: RAM floor, খালি storage, বিদ্যমান মডেলের marker/digest ঠিক আছে কিনা।</li>
+<li>যাচাই পাস করলে ও মডেল না থাকলে <strong>একটি</strong> সম্মতি স্ক্রিন: কোন মডেল, মোট সাইজ, নেটওয়ার্ক শর্ত (Wi‑Fi ডিফল্ট; mobile data শুধু আলাদা সম্মতিতে), auto-start আচরণ। এক ট্যাপে নিশ্চিত, ডাউনলোড সাথে সাথে শুরু।</li>
+<li>যাচাই ব্যর্থ হলে ঠিক কোনটি ব্যর্থ ও কী করতে হবে দেখানো হবে (জায়গা খালি করুন / Wi‑Fi ধরুন / ডিভাইস অসমর্থিত) — সাধারণ error নয়।</li>
+<li><strong>(নতুন)</strong> STT ready হলেই Voice Mode চালু। Offline TTS ডাউনলোড শেষ না হওয়া পর্যন্ত system TTS ব্যবহার হবে, সাথে স্পষ্ট অবস্থা-লেবেল।</li>
+</ol>
+<h3 id="_8">ডাউনলোড নিয়ম</h3>
+<ul>
+<li>Voice Mode first-enable ছাড়া কিছু নামে না।</li>
+<li>ডিফল্ট <code>NetworkType.UNMETERED</code>। Mobile data টগল অন থাকলে <code>NetworkType.CONNECTED</code>, এবং প্রতিটি mobile-data ডাউনলোডে আলাদা নিশ্চিতকরণ। (মূল প্ল্যানের <code>METERED</code> বাদ: সেটা Wi‑Fi-তে চলে না।)</li>
+<li>Storage gate: <code>sizeBytes + 25%</code> খালি না থাকলে শুরুই হবে না। (দুই জায়গার ২০%/২৫% একত্র করা হলো।)</li>
+<li>Resume: <code>Range</code> header, <code>.part</code> ফাইলের দৈর্ঘ্য থেকে offset। unique work নাম <code>dorai-voice-model-download</code>, existing-work policy <strong><code>KEEP</code></strong> (<code>REPLACE</code> চলমান ডাউনলোড ভেঙে দিত)।</li>
+<li>মডেল usable দেখানো হবে শুধু length <strong>এবং</strong> SHA-256 মিললে। না মিললে partial ফাইল মুছবে, ব্যর্থতা রেকর্ড করবে, inline দেখাবে।</li>
+<li>একবারে একটি ডাউনলোড; অগ্রাধিকার STT, তারপর TTS।</li>
+<li>প্রতি মডেলে নিয়ন্ত্রণ: Pause / Resume / Cancel / Delete / Re-download। Delete marker-ও মোছে; re-download শূন্য থেকে যাচাই করে। FAILED অবস্থায়ও Delete থাকে — নেটওয়ার্ক মাঝপথে গেলে worker <code>.part</code> রাখে, সেটি UI থেকে মুছنة যাবে।</li>
+<li>Voice Mode বন্ধ বা মডেল delete করলে সংশ্লিষ্ট কাজ থামবে; অনুরোধ ছাড়া কিছু মুছবে না, তবে "X MB খালি করবেন?" প্রস্তাব দেখানো হবে।</li>
+<li>Settings import কখনো ডাউনলোড শুরু করবে না।</li>
+</ul>
+<h2 id="_9">মডেল কৌশল</h2>
+<p>কোনো মডেল catalog-এ ঢুকবে না Phase 0 gate পাস করার আগে; নিচের সব মান 2026-11-12-র HF API যাচাই, কিন্তু বাংলার মান এখনো মাপা হয়নি।</p>
+<h3 id="_10">কঠিন শর্ত</h3>
+<ul>
+<li>প্রতিটি মডেল <strong>immutable HF commit</strong>, সঠিক <code>sizeBytes</code> ও SHA-256 দিয়ে pin করা। branch URL থাকলে unit test build ফেল করবে।</li>
+<li>Pin-bump পদ্ধতি <code>docs/knowledge/litert/</code> (<code>pin-policy.md</code>, <code>refresh-playbook.md</code>)-এর মতো; আলাদা <code>docs/knowledge/voice/</code> bundle হবে।</li>
+<li>Gate পাসের আগে কোনো build-এ (flag-এর পেছনেও) manifest, catalog entry বা ডাউনলোড যাবে না।</li>
+</ul>
+<h3 id="stt">STT প্রার্থী</h3>
+<table>
+<thead>
+<tr>
+<th>প্রার্থী</th>
+<th>সাইজ</th>
+<th>লাইসেন্স</th>
+<th>অবস্থান</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>csukuangfj2/sherpa-onnx-streaming-zipformer-bn-vosk-2026-02-09</code> (upstream <code>alphacep/vosk-model-small-streaming-bn</code>)</td>
+<td>Phase 0-এ মাপা হবে</td>
+<td>Apache-2.0</td>
+<td><strong>প্রথম মাপার প্রার্থী:</strong> ছোট ও দ্রুত; batch মোডে চালানো যাবে</td>
+</tr>
+<tr>
+<td><code>csukuangfj/sherpa-onnx-whisper-small</code> (int8)</td>
+<td>374,668,597 B (\~357 MiB)</td>
+<td>Whisper MIT; repo-তে tag নেই, ফাইল ধরে যাচাই বাকি</td>
+<td>দ্বিতীয় প্রার্থী; বাংলায় Whisper-এর মান দুর্বল বলে পরিচিত, মাপতে হবে</td>
+</tr>
+<tr>
+<td>বাংলায় fine-tune করা Whisper-small (community)</td>
+<td>মাপা হবে</td>
+<td>provenance ও লাইসেন্স যাচাই বাকি</td>
+<td>sherpa-onnx ফরম্যাটে রূপান্তর লাগবে; accuracy বাড়াতে পারে</td>
+</tr>
+<tr>
+<td><code>ai4bharat/indic-conformer-600m-multilingual</code></td>
+<td>\~2.55 GB (fp32)</td>
+<td>MIT, <code>gated: auto</code></td>
+<td>সবচেয়ে সঠিক হতে পারে, কিন্তু mid-range phone-এর জন্য ভারী; int8 export না মিললে বাদ</td>
+</tr>
+<tr>
+<td>Whisper tiny / base</td>
+<td>\~75 / \~145 MB</td>
+<td>MIT</td>
+<td>শুধু control arm</td>
+</tr>
+<tr>
+<td>System <code>android.speech</code></td>
+<td>০</td>
+<td>device-নির্ভর</td>
+<td>শুধু fallback; offline নিশ্চিত নয়</td>
+</tr>
+<tr>
+<td>SenseVoice-Small, Moonshine</td>
+<td>—</td>
+<td>—</td>
+<td>বাদ (বাংলা সমর্থন নেই / শুধু English)</td>
+</tr>
+</tbody>
+</table>
+<p>Official IndicWhisper-এর কোনো ব্যবহারযোগ্য বাংলা artifact HF-এ পাওয়া যায়নি।</p>
+<h3 id="tts">TTS প্রার্থী</h3>
+<table>
+<thead>
+<tr>
+<th>প্রার্থী</th>
+<th>সাইজ</th>
+<th>লাইসেন্স</th>
+<th>অবস্থান</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>csukuangfj/vits-coqui-bn-custom_female</code></td>
+<td>114,287,329 B (\~109 MiB)</td>
+<td>Coqui; tag নেই, সাধারণত MPL-2.0 — যাচাই বাকি</td>
+<td><strong>প্রধান প্রার্থী</strong></td>
+</tr>
+<tr>
+<td><code>csukuangfj/vits-mimic3-bn-multi_low</code></td>
+<td>76,363,490 B (\~73 MB)</td>
+<td>Mimic3 lineage; <strong><code>espeak-ng-data</code> GPL-3.0</strong> — playStore flavor-এ আইনি যাচাই বাধ্যতামূলক</td>
+<td>ছোট-সাইজ প্রার্থী</td>
+</tr>
+<tr>
+<td>eSpeak-ng <code>bn</code></td>
+<td>\~15–25 MB</td>
+<td>GPL-3.0</td>
+<td>যান্ত্রিক, কিন্তু সম্পূর্ণ offline; লেবেল-করা fallback, শুধু foss flavor-এ</td>
+</tr>
+<tr>
+<td>System TTS</td>
+<td>০</td>
+<td>device-নির্ভর</td>
+<td>ডিফল্ট zero-download; offline নিশ্চিত নয়</td>
+</tr>
+<tr>
+<td><code>facebook/mms-tts-ben</code></td>
+<td>\~290 MB repo</td>
+<td><strong>CC-BY-NC-4.0</strong></td>
+<td>লাইসেন্স বাধা; লিখিত অনুমোদন ছাড়া কোনো flavor-এ নয়</td>
+</tr>
+<tr>
+<td><code>ai4bharat/indic-parler-tts</code></td>
+<td>3,751,321,772 B</td>
+<td>Apache-2.0</td>
+<td>ফোনের জন্য অসম্ভব ভারী; স্থগিত</td>
+</tr>
+</tbody>
+</table>
+<h3 id="phase-0-gate-blocking">Phase 0 gate (blocking)</h3>
+<ol>
+<li>Bengali eval set: <strong>২০০টি</strong> utterance — BengVoice (Md Shahriar Hossain, Mendeley Data, DOI:10.17632/sr99ryf4ns.1, CC BY 4.0) থেকে প্রতিটি intent থেকে ২০ করে, ১০ intent; native-generated code-mixed Bengali-English। এর সাথে BTSD (DOI:10.17632/4k964xyz65.2, CC BY 4.0) থেকে Simple/Compound/Complex প্রতিটি গঠনের ১০টি করে ৩০টি declarative বাক্য (<code>btsd-001…030</code>) যোগ হয়েছে — structure coverage। Harness তৈরি হয়েছে — CER/WER স্কোরার ও eval set <code>composeApp/src/commonMain/.../voice/benchmark/</code>-এ।</li>
+<li>প্রতিটি STT প্রার্থীর CER ও WER on-device মাপা (flagship + mid-range, noise-সহ), Unicode NFC normalization-এর পর। লক্ষ্য (প্রস্তাবিত, মাপার পর পুনর্বিবেচ্য): clean CER ≤ 15%, noisy ≤ 25%।</li>
+<li>TTS বোধগম্যতা: বাংলাভাষী ≥ ৫ জন rater; ২–৩ বাক্যের chat উত্তরে শেষ পর্যন্ত বোঝা যাচ্ছে কিনা।</li>
+<li><strong>(নতুন)</strong> On-device LLM-এর বাংলা উত্তরের মান যাচাই। STT/TTS ভালো হয়েও LLM দুর্বল বাংলা দিলে ফিচার কাজ করবে না।</li>
+<li><strong>(নতুন)</strong> পারফরম্যান্স মাপা: RTF, মডেল load time, peak RAM, তাপ ও ব্যাটারি, end-to-end latency (বিস্তারিত পারফরম্যান্স সেকশনে)।</li>
+<li>সব ফলাফল, pin ও বাতিল-কারণ <code>docs/knowledge/voice/</code>-এ।</li>
+<li>Gate-এর ফল: একটি decision memo — মডেল বাছাই, অথবা "বাংলা voice এখনো প্রস্তুত নয়"।</li>
+</ol>
+<h2 id="integrity">আর্কিটেকচার ও integrity</h2>
+<p>Voice একটি আলাদা <code>com.dorai.ai.voice</code> module; এটি বিদ্যমান <code>ask()</code> chat pipeline-এ ঢোকে, আলাদা কোনো conversation store ছাড়া।</p>
+<h3 id="module">Module কাঠামো</h3>
+<ul>
+<li><code>commonMain/.../voice</code>: <code>VoiceCatalog</code> (pin, size, digest), <code>VoiceModelRepository</code> (catalog, manifest, marker check, progress <code>StateFlow</code>), <code>VoiceModelManager</code> (state machine), <code>VoiceManifestStore</code> (<code>SettingsJson</code> primitive ব্যবহার করে), <code>SpeechToText</code> ও <code>OfflineSynthesizer</code> interface, <code>VoiceModeController</code> (mic → STT → chat → TTS)।</li>
+<li><strong>State machine:</strong> <code>absent → downloading ⇄ paused → verifying → ready</code>; যেকোনো ধাপ থেকে <code>failed</code>; <code>failed</code> ও <code>ready</code> থেকে delete করলে <code>absent</code>। (মূল প্ল্যানের ডুপ্লিকেট <code>verifying → ready</code> সরানো হয়েছে।)</li>
+<li><code>androidMain</code>: <code>AndroidSpeechToText</code>, <code>AudioRecord</code> capture, <code>RECORD_AUDIO</code> runtime flow, <code>AndroidVoiceModelDownloadWorker</code>। <code>commonMain</code>-এ কোনো permission নয়।</li>
+<li>STT ইঞ্জিন (sherpa-onnx বনাম whisper.cpp binding) Phase 0-এ ঠিক হবে। <strong>foss flavor-এ non-free binary blob চলবে না</strong>; jniLibs-এর APK/AAB size প্রভাব মাপতে হবে।</li>
+<li>LiteRT-LM STT-তে ব্যবহার হবে না: সেটি <code>.litertlm</code> নেয়, speech মডেল সেই ফরম্যাটে আসে না।</li>
+<li>TTS ইঞ্জিন একটি user setting: <code>System (default)</code> / <code>Offline — Coqui bn VITS</code> / <code>Offline — eSpeak fallback</code> (শেষটি শুধু foss)। বিদ্যমান rate/pitch/volume settings offline synthesizer-ও মানবে।</li>
+<li>Chat pipeline: STT output সাধারণ (non-hidden) USER turn হিসেবে যায়; TTS শুধু চূড়ান্ত ASSISTANT turn পড়ে।</li>
+</ul>
+<h3 id="storage-integrity">Storage ও integrity</h3>
+<ul>
+<li>মডেল app-private <code>models/voice/&lt;model-id&gt;/</code>-এ; LiteRT directory থেকে আলাদা।</li>
+<li><code>.part</code>-এ ডাউনলোড, streaming SHA-256, সঠিক length যাচাই, atomic rename, তারপর <code>.sha256</code> marker — marker লেখার আগে মডেল load-যোগ্য নয়।</li>
+<li>Load-এর সময় marker তুলনা: মিললে চলবে; না মিললে বা না থাকলে refuse করে delete/re-download-এর পথ দেখাবে; নিজে নিজে কিছু মুছবে না।</li>
+<li><strong>Resume-এর সময় digest:</strong> process মরার পর streaming digest-এর state থাকে না। তাই resume-এ বিদ্যমান <code>.part</code> আবার hash করে digest পুনর্গঠন করতে হবে। এটি শুধু local read (\~375 MB-এ কয়েক সেকেন্ড), network নয়।</li>
+<li><strong>Resume-এর শর্ত:</strong> সার্ভার <code>206</code> না দিলে বা <code>ETag</code>/<code>If-Range</code> মিলে না গেলে ০ থেকে শুরু; কখনো পুরো body কোনো <code>.part</code>-এ append নয়।</li>
+<li>প্রতিটি catalog entry-তে <code>sha256</code> ও <code>sizeBytes</code> বাধ্যতামূলক; না থাকলে unit test ফেল।</li>
+<li>Android worker ও foreground path <strong>একই verification কোড</strong> ব্যবহার করবে।</li>
+<li>Settings export-এ voice মডেল ও marker বাদ; export শুধু metadata।</li>
+</ul>
+<h2 id="android">Android ডাউনলোড অর্কেস্ট্রেশন</h2>
+<p><code>AndroidVoiceModelDownloadWorker</code> হবে <code>AndroidUpdateDownloadWorker</code>-এর মতো <code>CoroutineWorker</code>, তবে foreground progress notification সহ এবং resume-সক্ষম।</p>
+<ul>
+<li><strong>Unique work:</strong> <code>dorai-voice-model-download</code>, policy <code>KEEP</code>। নতুন মডেল queue করতে চাইলে একই chain-এ পরের কাজ হিসেবে যোগ হবে (STT, তারপর TTS)।</li>
+<li><strong>Constraints:</strong> ডিফল্ট <code>UNMETERED</code>; mobile-data টগল অন থাকলে <code>CONNECTED</code>। Constraints প্রতিটি enqueue-এ সেট হয়।</li>
+<li><strong><code>setForeground()</code>:</strong> worker নিজের progress notification-সহ ডাকবে। <code>ModelDownloadService</code> (<code>dataSync</code> FGS) পুনর্ব্যবহার করা যাবে, অথবা আলাদা <code>VoiceModelDownloadService</code>। সার্ভিসের কাজ শুধু ডাউনলোড বাঁচিয়ে রাখা ও progress দেখানো; bytes worker-ই নামায়।</li>
+<li><strong>Resume:</strong> <code>doWork()</code>-এ <code>&lt;model&gt;.part</code> থাকলে <code>.part</code> আবার hash করে digest পুনর্গঠন, তারপর <code>Range: bytes=&lt;len&gt;-</code> সহ <code>If-Range</code> (ETag)। <code>206</code> না এলে ০ থেকে শুরু।</li>
+<li><strong>Retry:</strong> <code>Result.retry()</code>, সর্বোচ্চ ≥ ৩ বার, exponential backoff। <code>429</code>/<code>5xx</code>-এ <code>Retry-After</code> মানা; <code>416</code> পেলে <code>.part</code> বাতিল করে ০ থেকে।</li>
+<li><strong>Host নিরাপত্তা:</strong> শুধু HTTPS ও allowlist-ভুক্ত host। HF <code>resolve</code> URL CDN host-এ redirect করে, তাই allowlist-এ redirect-এর গন্তব্য host-ও রাখতে হবে; pinned commit ছাড়া "latest" URL চলবে না।</li>
+<li><strong>ডিস্ক পূর্ণ:</strong> লেখার সময় <code>ENOSPC</code> পেলে <code>.part</code> রেখে স্পষ্ট বার্তা সহ <code>failed(storage)</code>।</li>
+<li><strong>Doze / Battery Saver / নেটওয়ার্ক constraint:</strong> ডিফল্ট UNMETERED constraint-এ enqueue হলে WorkManager কাজ স্থগিত রাখতে পারে। manifest-এ enqueue-এর সাথেই DOWNLOADING লেখা হয় এবং 0% অবস্থায় "শুরু হওয়ার অপেক্ষায়" দেখা যায় — ডাউনলোড বাটন মৃত দেখায় না; Pause সেই মুহূর্তে কাজ করে (worker প্রথম progress লেখার আগেও PAUSED থাকে)।</li>
+<li><strong>Notification:</strong> Pause / Cancel action; progress শতাংশ ও বাকি সাইজ।</li>
+<li><strong>পরীক্ষা:</strong> WorkManager নিজে নয়; offset হিসাব, digest accumulation, state transition ও resume-এর ধারা pure orchestration layer-এ unit test।</li>
+</ul>
+<h2 id="_11">পারফরম্যান্স ডিজাইন</h2>
+<p>সবচেয়ে বড় ঝুঁকি RAM ও latency: STT, LLM ও TTS একসাথে মেমরিতে রাখা যাবে না, আর প্রতিটি ধাপ মাপা না হলে কোনো লক্ষ্য মানে নেই।</p>
+<p>একটি voice turn-এর ক্রম: mic → VAD → STT → (STT আনলোড) → LLM → বাক্য ভাগ → TTS → স্পিকার। প্রতিটি তীরে latency জমে, তাই নিচের কৌশলগুলো ধাপ ধরে সাজানো।</p>
+<h3 id="_12">মেমরি</h3>
+<ul>
+<li><strong>ক্রমিক লোড:</strong> STT শেষ হলে আনলোড, তারপর LLM; TTS মডেল চালানোর সময় STT মেমরিতে থাকবে না। কখনো তিনটি একসাথে নয়।</li>
+<li><strong>RAM floor</strong> নির্ধারণে LLM-এর পূর্ণ footprint ধরা হবে, শুধু STT মডেলের নয়। Floor না মিললে Voice Mode চালু করার সময়ই কারণসহ জানানো।</li>
+<li>Pre-warm: mic button চাপার মুহূর্তে STT লোড শুরু; idle ১–২ মিনিট (প্রস্তাবিত, মেপে ঠিক হবে) পরে আনলোড।</li>
+</ul>
+<h3 id="audio">Audio ইনপুট</h3>
+<ul>
+<li><code>AudioRecord</code>, 16 kHz mono PCM16, source <code>VOICE_RECOGNITION</code>; ডিভাইসে থাকলে noise suppressor।</li>
+<li><strong>VAD (Silero, sherpa-onnx-এ আছে):</strong> নীরবতা ছেঁটে ফেলা ও end-of-speech-এ auto-stop। Whisper সব input ৩০ সেকেন্ডে pad করে encoder চালায়, তাই ছোট clip-ও সস্তা নয়; VAD বাকি অংশে ভুল ও দেরি কমায়।</li>
+<li>Buffer শুধু memory-তে; সর্বোচ্চ দৈর্ঘ্য সীমিত (Whisper-এর জন্য ৩০ সেকেন্ড)।</li>
+</ul>
+<h3 id="inference">Inference</h3>
+<ul>
+<li>int8 মডেল; থ্রেড সংখ্যা big core অনুযায়ী ২–৪ (সব core নয়), Phase 0-এ ডিভাইস-ভিত্তিক মাপা।</li>
+<li>Execution provider (XNNPACK / NNAPI)-এর তুলনা Phase 0-এ; NNAPI অনেক ডিভাইসে ধীর বা অস্থির হতে পারে, তাই ডিফল্ট CPU।</li>
+</ul>
+<h3 id="llm-tts">LLM ও TTS</h3>
+<ul>
+<li>Voice turn-এ system prompt-এ সংক্ষিপ্ত, কথ্য-ধাঁচের উত্তর চাওয়া (markdown, তালিকা, code ছাড়া); এতে LLM ও TTS দুটোরই সময় কমে।</li>
+<li><strong>বাক্য-ভিত্তিক TTS:</strong> উত্তর <code>।</code>, <code>?</code>, <code>!</code>-এ ভাগ; প্রথম বাক্য বাজার সময় পরেরটা synthesize। (এটি streaming STT/full-duplex নয়, তাই non-goal ভাঙে না।)</li>
+<li><strong>TTS-পূর্ব পরিষ্কার:</strong> markdown, code block, URL, emoji সরানো; সংখ্যা বাংলা শব্দে রূপান্তর; বাংলা-ইংরেজি মিশ্র শব্দের জন্য লেখ্য-রূপ নিয়ম।</li>
+<li>প্রথম বাক্য পৌঁছাতে দেরি হলে "ভাবছি…" অবস্থা দেখানো, মৌন অপেক্ষা নয়।</li>
+</ul>
+<h3 id="latency-phase-0">Latency বাজেট (লক্ষ্য Phase 0 মাপার পর ঠিক হবে)</h3>
+<table>
+<thead>
+<tr>
+<th>ধাপ</th>
+<th>কী মাপা হবে</th>
+<th>প্রধান উপায়</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>মডেল load</td>
+<td>cold ও warm load time</td>
+<td>pre-warm, idle-unload</td>
+</tr>
+<tr>
+<td>STT</td>
+<td>RTF, "কথা শেষ → text" সময়</td>
+<td>VAD, int8, থ্রেড টিউনিং</td>
+</tr>
+<tr>
+<td>LLM</td>
+<td>প্রথম token ও tokens/sec</td>
+<td>ছোট উত্তর, বিদ্যমান LiteRT সেটিং</td>
+</tr>
+<tr>
+<td>TTS</td>
+<td>প্রথম বাক্যের synthesis সময়</td>
+<td>বাক্য-ভিত্তিক pipeline</td>
+</tr>
+<tr>
+<td>মোট</td>
+<td>"কথা শেষ → প্রথম শব্দ বাজা"</td>
+<td>উপরের সব; লক্ষ্য মেপে লেখা হবে</td>
+</tr>
+</tbody>
+</table>
+<p>সাথে মাপা: peak RAM, তাপ-throttling, প্রতি turn ব্যাটারি খরচ, mid-range ও flagship ডিভাইসে আলাদাভাবে।</p>
+<h3 id="audio-session">Audio session</h3>
+<p>প্রস্তাবিত সিদ্ধান্ত: mic চালু হলে <code>AUDIOFOCUS_GAIN_TRANSIENT</code> নিয়ে অন্য অডিও থামানো, TTS শেষে ফোকাস ছাড়া। Bluetooth headset ও phone call-এর সময় আচরণ Phase 1-এ পরীক্ষা।</p>
+<h2 id="_13">প্রাইভেসি ও নিরাপত্তা</h2>
+<p>সব অডিও ও transcript device-এর বাইরে যায় না; Voice একটি ইনপুট-পদ্ধতি, নতুন ক্ষমতা নয়।</p>
+<ul>
+<li>অডিও শুধু active turn-এর memory buffer-এ; ডিস্ক, log বা sandbox-এ কখনো লেখা হবে না।</li>
+<li>Transcript শুধু সাধারণ chat message হিসেবে, বিদ্যমান persistence নিয়মে; কোনো shadow transcript store নেই।</li>
+<li>Voice turn টেক্সট turn-এর চেয়ে বেশি tool, shell বা network অ্যাক্সেস পায় না।</li>
+<li>STT/TTS পুরোপুরি on-device; অডিও বা transcript কোনো পথে পাঠানো হয় না; voice কনটেন্টে telemetry নেই।</li>
+<li>ডাউনলোডে pinned HF commit + pinned digest + HTTPS host allowlist (redirect-গন্তব্যসহ); "latest" URL নয়।</li>
+<li><code>RECORD_AUDIO</code> শুধু Voice Mode ব্যবহারের মুহূর্তে চাওয়া হয়; rationale UI দেখানো হয়; অস্বীকার করলে voice অনুপলব্ধ, text chat অপরিবর্তিত, settings-এ যাওয়ার এক-ট্যাপ পথ।</li>
+<li>Settings export শুধু metadata; import কখনো ডাউনলোড চালু করে না।</li>
+</ul>
+<h2 id="_14">ধাপ ভিত্তিক পরিকল্পনা</h2>
+<p>মূল প্ল্যানের Phase 0 ও Phase 1 পরস্পরের ওপর নির্ভর করত (on-device মাপতে harness লাগে, যা Phase 1-এ আসত); এখানে সেগুলো সমান্তরালে চলে এবং একই harness ব্যবহার করে।</p>
+<ol>
+<li><strong>Phase 0 — Measurement (২–৪ সপ্তাহ, blocking):</strong> ছোট benchmark harness (internal-only) দিয়ে eval set, STT-র CER/WER, TTS intelligibility panel, LLM-এর বাংলা মান, latency/RAM/তাপ/ব্যাটারি; লাইসেন্স sign-off (Coqui/Mimic3, <code>espeak-ng-data</code> GPL প্রভাব); <code>docs/knowledge/voice/</code> bundle। <em>Deliverable: একটি decision memo — মডেল বাছাই, অথবা "এখনো নয়"।</em></li>
+<li><strong>Phase 1 — Android prototype (flag, internal-only; Phase 0-র সাথে সমান্তরাল):</strong> mic button, <code>AudioRecord</code>, VAD, STT → বিদ্যমান <code>ask()</code>, চূড়ান্ত উত্তরে বাক্য-ভিত্তিক system-TTS, <code>RECORD_AUDIO</code> flow, audio focus। auto-download নেই; ডেভেলপাররা হাতে মডেল বসায়। <em>Deliverable: recordable demo, দুটি ডিভাইসে crash-free।</em></li>
+<li><strong>Phase 2 — Infrastructure (shipped):</strong> <code>VoiceCatalog</code>, <code>VoiceModelRepository</code>, manifest, <code>AndroidVoiceModelDownloadWorker</code> (foreground service, Range/If-Range-less resume, <code>.part</code> re-hash, length+SHA-256 verify, atomic rename, <code>.sha256</code> marker), Settings-এ মডেল download/pause/resume/delete/re-download, mobile-data opt-in, storage gate। Coqui bn VITS pin করা আছে; 2026-11-13-এ owner sign-off রেকর্ড হয়েছে (সব flavor; upstream লাইসেন্স unverified) — ডাউনলোড বাটন চালু। STT এখনো system recognizer। <em>Deliverable: পুরো download chain কাজ করে এবং ডাউনলোড enabled।</em></li>
+<li><strong>Phase 3 — Hardening:</strong> fresh install থেকে airplane-mode-এ পূর্ণ offline পরীক্ষা, empty-state লেখা, বাংলা string coverage, নিম্নমানের ডিভাইস tier, ব্যাটারি/তাপ, AAB/APK size (flavor split বা dynamic feature delivery), golden-audio regression test (পিন বদলালে WER পুনরায় মাপা), pin-bump playbook। <em>প্রথম খণ্ড (2026-11-13): empty-state copy, <code>docs/knowledge/voice/pin-bump.md</code>, <code>phase3-device-checklist.md</code> — ডিভাইস-সাপেক্ষ অংশ (airplane-mode পরীক্ষা, tier, ব্যাটারি) এখনো measurement-এর অপেক্ষায়।</em></li>
+</ol>
+<p><strong>সব ধাপে:</strong> screenshot test-এ Voice Mode UI অবস্থা যোগ; <code>bn</code> স্ট্রিং coverage PR check-এর অংশ; আচরণ বদলালে feature doc হালনাগাদ। Phase 1 shipped হয়েছে; Phase 2 (মডেল ডাউনলোড) শিপ হলে তবেই পুরো নথি "Verified" হবে।</p>
+<h2 id="qa">টেস্টিং ও QA</h2>
+<p>প্রতিটি ব্যর্থতার পথে ব্যবহারকারী একটি স্পষ্ট বার্তা ও পুনরুদ্ধারের উপায় পাবে, আর text chat সব ক্ষেত্রে অপরিবর্তিত থাকবে।</p>
+<ul>
+<li><strong>প্রবাহ:</strong> fresh install → Voice Mode চালু → প্রত্যাখ্যান → text chat ঠিক; চালু → সম্মতি → ডাউনলোড → app kill → relaunch → resume → verify → usable।</li>
+<li><strong>Integrity:</strong> corrupt ফাইল → মডেল refuse, inline error, delete/re-download পথ; নীরবে load নয়।</li>
+<li><strong>Resume কোণ:</strong> সার্ভার <code>200</code> দিলে (Range উপেক্ষা), <code>416</code>, ETag বদল, <code>429</code>/<code>5xx</code>, নেটওয়ার্ক মাঝপথে হারানো।</li>
+<li><strong>Storage:</strong> <code>sizeBytes + 25%</code>-এর কম জায়গা → শুরুর আগেই refuse; ডাউনলোডের মাঝে ডিস্ক পূর্ণ।</li>
+<li><strong>নেটওয়ার্ক:</strong> Wi‑Fi-only ডিফল্ট মানা; mobile data টগল ও প্রতিবার নিশ্চিতকরণ।</li>
+<li><strong>Doze / Battery Saver:</strong> ডাউনলোড শেষ হয় অথবা সৎভাবে পিছিয়ে দেখায়।</li>
+<li><strong>Permission:</strong> mic অস্বীকার → rationale ও settings-পথ; text chat অক্ষত।</li>
+<li><strong>Audio:</strong> audio focus, Bluetooth headset, ফোন কলের মাঝে আচরণ।</li>
+<li><strong>বাংলা UI:</strong> Bengali keyboard, IME composition, TalkBack লেবেল; <code>bn</code> locale-এ কোনো untranslated English নেই।</li>
+<li><strong>ফিচার সঠিকতা:</strong> golden বাংলা অডিও clip দিয়ে STT regression; TTS-পূর্ব পরিষ্কার (সংখ্যা, URL, markdown) unit test।</li>
+<li><strong>বিদ্যমান suite সবুজ:</strong> <code>:composeApp:desktopTest</code>, <code>:screenshotTests:verifyPaparazziDebug</code>, <code>spotlessCheck</code>, offline chat flow।</li>
+</ul>
+<h2 id="_15">ঝুঁকি তালিকা</h2>
+<p>সবচেয়ে বড় দুটি ঝুঁকি হলো বাংলা ASR/LLM-এর মান এবং ফোনের RAM; দুটির জন্যই Phase 0 gate রক্ষাকবচ।</p>
+<table>
+<thead>
+<tr>
+<th>ঝুঁকি</th>
+<th>মাত্রা</th>
+<th>প্রশমন</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>On-device বাংলা ASR-এর মান গ্রহণযোগ্য নয়</td>
+<td>Critical</td>
+<td>Phase 0 gate শিপিং আটকায়; বিকল্প: "বাংলা voice এখনো প্রস্তুত নয়"</td>
+</tr>
+<tr>
+<td>On-device LLM-এর বাংলা উত্তর দুর্বল</td>
+<td>Critical</td>
+<td>Phase 0-এ LLM মূল্যায়ন যুক্ত; দুর্বল হলে voice শিপ নয়</td>
+</tr>
+<tr>
+<td>STT + LLM + TTS একসাথে RAM ছাড়িয়ে যায়</td>
+<td>High</td>
+<td>ক্রমিক লোড/আনলোড; RAM floor-এ LLM ধরা; Voice Mode চালুর সময় আগেই জানানো</td>
+</tr>
+<tr>
+<td>End-to-end latency ব্যবহারযোগ্য নয়</td>
+<td>High</td>
+<td>VAD, বাক্য-ভিত্তিক TTS, ছোট উত্তর, Phase 0-এ বাজেট</td>
+</tr>
+<tr>
+<td>MMS-TTS (সেরা বাংলা কণ্ঠ) CC-BY-NC</td>
+<td>High</td>
+<td>ডিফল্ট Coqui/Mimic3/eSpeak; লিখিত অনুমোদন ছাড়া NC নয়</td>
+</tr>
+<tr>
+<td><code>espeak-ng-data</code> / eSpeak GPL-3.0 প্রভাব</td>
+<td>High</td>
+<td>playStore flavor-এ আইনি পর্যালোচনা; foss-এ সীমিত</td>
+</tr>
+<tr>
+<td>APK/AAB size +30–80 MB (sherpa-onnx / whisper.cpp native)</td>
+<td>High</td>
+<td>Phase 0-এ মাপা; flavor split বা dynamic feature delivery</td>
+</tr>
+<tr>
+<td>HF CDN redirect-এ allowlist ভাঙে বা Range আচরণ বদলায়</td>
+<td>Medium</td>
+<td>redirect-host allowlist, Range/ETag পরীক্ষা, <code>200</code>-এ ০ থেকে শুরু</td>
+</tr>
+<tr>
+<td>Mid-range ডিভাইসে তাপ-throttling ও ব্যাটারি</td>
+<td>Medium</td>
+<td>থ্রেড সীমা, মাপা, ছোট মডেল ফলব্যাক</td>
+</tr>
+<tr>
+<td>Upstream HF-এ pin-এর নিচে bytes বদল</td>
+<td>Low</td>
+<td>pinned digest + exact size; LiteRT pin policy অনুসরণ</td>
+</tr>
+<tr>
+<td>ব্যবহারকারী না জেনে mobile data-এ ডাউনলোড</td>
+<td>Low</td>
+<td>Wi‑Fi-only ডিফল্ট + প্রতি ডাউনলোডে নিশ্চিতকরণ</td>
+</tr>
+<tr>
+<td>বাংলা font/shaping regression</td>
+<td>Low</td>
+<td>বিদ্যমান typography stack; <code>bn</code> screenshot test</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_16">খোলা প্রশ্ন ও সিদ্ধান্ত</h2>
+<p>মূল প্ল্যানের ছয়টি খোলা প্রশ্নের তিনটির এখানে প্রস্তাবিত সিদ্ধান্ত দেওয়া হলো; বাকিগুলোর উত্তর Phase 0 থেকে আসবে।</p>
+<h3 id="_17">প্রস্তাবিত সিদ্ধান্ত (অনুমোদন দরকার)</h3>
+<ul>
+<li><strong>Knowledge bundle:</strong> আলাদা <code>docs/knowledge/voice/</code>, LiteRT bundle-এর একই ফরম্যাটে। কারণ voice pin-এর বদলের ছন্দ আলাদা।</li>
+<li><strong>Settings কাঠামো:</strong> settings-এ গ্রুপ করা "Voice" সেকশন (টগল, TTS ইঞ্জিন, delete/re-download, mobile-data অনুমতি)। composer-এ শুধু mic button।</li>
+<li><strong>Audio session:</strong> <code>AUDIOFOCUS_GAIN_TRANSIENT</code> — mic চালু হলে অন্য অডিও থামে, TTS শেষে ফোকাস ছাড়া।</li>
+</ul>
+<h3 id="_18">এখনো খোলা</h3>
+<ul>
+<li>[ ] Coqui-VITS (bn) ও Mimic 3 bn-এর প্রতিটি repo-র লাইসেন্স — foss ও playStore flavor-এ অনুমোদন? <code>espeak-ng-data</code>-এর GPL-3.0 প্রভাব সহ।</li>
+<li>[ ] IndicConformer-600M-এর গ্রহণযোগ্য quantized build আছে কি, নাকি বাদ?</li>
+<li>[ ] ন্যূনতম hardware tier: RAM floor (LLM সহ ধরে) ও ARMv8.2+ শর্ত।</li>
+<li>[ ] On-device LLM-এর বাংলা মান কোন মডেলে গ্রহণযোগ্য, নাকি voice-এর জন্য আলাদা মডেল ধরতে হবে?</li>
+<li>[ ] Latency লক্ষ্য কত (Phase 0-এ মাপার পর)?</li>
+</ul>
+<h3 id="decision-log">Decision log</h3>
+<ul>
+<li>2026-11-12 — পরিসর: বাংলা প্রথম, <strong>শুধু Android</strong>; ডাউনলোড WorkManager-এ <code>AndroidUpdateDownloadWorker</code>-এর মডেলে; integrity LiteRT <code>.sha256</code> marker pattern-এ; system TTS ডিফল্ট; মডেল বাছাই Phase 0 gate পর্যন্ত স্থগিত।</li>
+<li>2026-11-12 — HF API যাচাই: official বাংলা IndicWhisper নেই; IndicConformer-600M fp32-এ ভারী; Whisper-small int8 ≈ 357 MiB; Mimic3 bn VITS ≈ 73 MB ও Coqui bn VITS ≈ 109 MiB TTS প্রার্থী; MMS-TTS bn CC-BY-NC-4.0; Indic Parler-TTS 3.75 GB ফোনের জন্য অসম্ভব।</li>
+<li>2026-11-12 — Phase 1 implement: STT হিসেবে Android-এর নিজস্ব <code>android.speech.SpeechRecognizer</code> (কোনো native dependency বা ডাউনলোড মডেল নেই, APK সাইজ অপরিবর্তিত); <code>EXTRA_PREFER_OFFLINE</code> চালু, অফলাইন ভাষা মডেল না থাকলে network error-এ ব্যর্থ হয় এবং অডিও নিঃশব্দে পাঠানো হয় না; Voice Mode সেটিংসে ডিফল্ট OFF; <code>RECORD_AUDIO</code> শুধু mic বাটন চাপলে চাওয়া হয়; transcript একটি সাধারণ USER turn; চূড়ান্ত উত্তর বাক্যে ভাগ করে পড়া হয় এবং prose-এর সংখ্যা বাংলা শব্দে বলা হয়, কিন্তু identifier/version/decimal অপরিবর্তিত থাকে।</li>
+</ul>
+<h2 id="_19">মূল প্ল্যান থেকে পরিবর্তন</h2>
+<p>পরিসর Android-এ সীমিত করা হয়েছে, ভুল ঠিক করা হয়েছে, আর পারফরম্যান্স ও LLM-মান যুক্ত হয়েছে।</p>
+<table>
+<thead>
+<tr>
+<th>বিষয়</th>
+<th>মূল প্ল্যান</th>
+<th>এই সংস্করণ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>পরিসর</td>
+<td>Android + iOS + Desktop</td>
+<td>শুধু Android</td>
+</tr>
+<tr>
+<td>Storage buffer</td>
+<td>২০% ও ২৫% দুই জায়গায়</td>
+<td>২৫%</td>
+</tr>
+<tr>
+<td>Work policy</td>
+<td><code>REPLACE</code></td>
+<td><code>KEEP</code></td>
+</tr>
+<tr>
+<td>Mobile-data constraint</td>
+<td><code>METERED</code></td>
+<td><code>CONNECTED</code></td>
+</tr>
+<tr>
+<td>Resume + SHA-256</td>
+<td>digest state-এর কথা নেই</td>
+<td><code>.part</code> আবার hash + <code>If-Range</code>/ETag</td>
+</tr>
+<tr>
+<td>Host allowlist</td>
+<td>HF host</td>
+<td>redirect-গন্তব্য CDN host-ও</td>
+</tr>
+<tr>
+<td>Mimic3 লাইসেন্স</td>
+<td>Apache-class</td>
+<td><code>espeak-ng-data</code> GPL-3.0 যাচাই</td>
+</tr>
+<tr>
+<td>Whisper-small লাইসেন্স</td>
+<td>MIT ও "no tag" দুটোই</td>
+<td>Whisper MIT; repo tag যাচাই বাকি</td>
+</tr>
+<tr>
+<td>STT অগ্রাধিকার</td>
+<td>Whisper-small প্রথম</td>
+<td>streaming zipformer-bn আগে মাপা</td>
+</tr>
+<tr>
+<td>Eval set</td>
+<td>২৩০টি বাক্য</td>
+<td>২০০টি BengVoice command + ৩০টি BTSD structure বাক্য, NFC normalization, CER+WER</td>
+</tr>
+<tr>
+<td>LLM-এর বাংলা মান</td>
+<td>নেই</td>
+<td>Phase 0 gate-এ</td>
+</tr>
+<tr>
+<td>Phase 0/1</td>
+<td>ক্রমিক, পরস্পর-নির্ভর</td>
+<td>সমান্তরাল, একই harness</td>
+</tr>
+<tr>
+<td>TTS</td>
+<td>শুধু চূড়ান্ত উত্তর, এক টানে</td>
+<td>বাক্য-ভিত্তিক pipeline</td>
+</tr>
+<tr>
+<td>মেমরি</td>
+<td>RAM check-এ শুধু মডেল</td>
+<td>LLM সহ; ক্রমিক load/unload</td>
+</tr>
+<tr>
+<td>Audio input</td>
+<td><code>AudioRecord</code> উল্লেখমাত্র</td>
+<td>VAD, auto-stop, 16 kHz mono</td>
+</tr>
+<tr>
+<td>TTS fallback</td>
+<td>STT ready হলেও TTS-এর অপেক্ষা</td>
+<td>system TTS দিয়ে সাথে সাথে চালু</td>
+</tr>
+<tr>
+<td>Desktop TTS লাইন</td>
+<td>"java.util fallback" ও "system TTS only"</td>
+<td>নথির বাইরে</td>
+</tr>
+<tr>
+<td>State machine</td>
+<td><code>verifying → ready</code> ডুপ্লিকেট</td>
+<td><code>paused</code> যুক্ত, ডুপ্লিকেট সরানো</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.expand", "search.highlight", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

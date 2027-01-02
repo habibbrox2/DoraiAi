@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/habibbrox2/DoraiAi/blob/main/docs/android-update-manifest.schema.json",
+  "title": "DORAI AI Android Update Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "packageName",
+    "versionName",
+    "versionCode",
+    "assetName",
+    "downloadUrl",
+    "sha256",
+    "signerCertificateSha256"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "packageName": { "const": "com.dorai.ai" },
+    "versionName": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "versionCode": { "type": "integer", "minimum": 1 },
+    "assetName": { "type": "string", "pattern": "^DORAI-AI-v[0-9]+\\.[0-9]+\\.[0-9]+-Android\\.apk$" },
+    "downloadUrl": {
+      "type": "string",
+      "pattern": "^https://(github\\.com/habibbrox2/DoraiAi/releases/download/|download-apk\\.hrhabib\\.workers\\.dev/api/download/)[^/]+/DORAI-AI-v[0-9]+\\.[0-9]+\\.[0-9]+-Android\\.apk$"
+    },
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "signerCertificateSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+  }
+}

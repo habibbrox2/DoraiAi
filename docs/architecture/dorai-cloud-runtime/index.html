@@ -1,0 +1,1285 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for DORAI AI - Open-Source AI Assistant">
+      
+      
+      
+        <link rel="canonical" href="https://habibbrox2.github.io/DoraiAi/docs/architecture/dorai-cloud-runtime/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>DORAI AI Cloud Runtime Architecture - DORAI AI Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#dorai-ai-cloud-runtime-architecture" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="DORAI AI Documentation" class="md-header__button md-logo" aria-label="DORAI AI Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            DORAI AI Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              DORAI AI Cloud Runtime Architecture
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="deep-purple" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="DORAI AI Documentation" class="md-nav__button md-logo" aria-label="DORAI AI Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    DORAI AI Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Features
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Features
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/chat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chat & Conversations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/multi-service/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multi-Service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP Servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tasks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/daemon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Daemon
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/encryption/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Encryption
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/on-device-inference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    On-Device Inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/reasoning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reasoning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/sandbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linux Sandbox
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/dorai-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DORAI Build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notifications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/sms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SMS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/appearance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appearance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/settings-export-import/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings Export & Import
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/splinterlands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Splinterlands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../desktop-release-smoketest/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Desktop Release Smoke Test
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-goal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Goal
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-decisions-2026-11-16" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Decisions (2026-11-16)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Decisions (2026-11-16)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#zero-knowledge-vs-retrieval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Zero-knowledge vs. retrieval
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Components
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-data-model-supabase-project-dorai-ai-app" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Data model (Supabase, project dorai-ai-app)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-security-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Security model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-deployment-status-2026-11-16" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Deployment status (2026-11-16)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Deployment status (2026-11-16)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#testing-and-hardening-2026-12-29" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Testing and hardening (2026-12-29)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-v1-plan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. v1 plan
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-firebasesupabase-production-checklist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Firebase/Supabase production checklist
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-open-items" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Open items
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="dorai-ai-cloud-runtime-architecture">DORAI AI Cloud Runtime Architecture</h1>
+<p><strong>Status:</strong> Proposed (v1 scope agreed 2026-11-16)
+<strong>Scope:</strong> First-party cloud backend for the Dorai AI runtime apps (Android, iOS, Desktop, Web)
+<strong>Related:</strong> <a href="../cloud-services-integration-blueprint/"><code>cloud-services-integration-blueprint.md</code></a> (provider blueprint), <a href="../../features/hybrid-rag-vector-memory/"><code>../features/hybrid-rag-vector-memory.md</code></a>, <a href="../../features/supabase-e2ee-cloud-sync/"><code>../features/supabase-e2ee-cloud-sync.md</code></a></p>
+<h2 id="1-goal">1. Goal</h2>
+<p>Two integrations that must stay separate:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Development MCP</th>
+<th>Runtime Cloud Integration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Users</td>
+<td>Claude Code, Codex, VS Code, Copilot</td>
+<td>Dorai AI app end-users (Android/iOS/Desktop/Web)</td>
+</tr>
+<tr>
+<td>Purpose</td>
+<td>Operate Cloudflare, Supabase, GitHub, Firebase projects</td>
+<td>Store and manage the end-user's own data in the first-party backend</td>
+</tr>
+<tr>
+<td>Credentials</td>
+<td>MCP OAuth, stored outside the repo</td>
+<td>End-user session JWT; no service secrets on device</td>
+</tr>
+<tr>
+<td>Scope</td>
+<td>Infrastructure</td>
+<td>Product data (memories, vault, settings, devices)</td>
+</tr>
+</tbody>
+</table>
+<p>The MCP side is already wired (<code>.opencode/opencode.json</code>). This document covers the runtime side.</p>
+<h2 id="2-decisions-2026-11-16">2. Decisions (2026-11-16)</h2>
+<table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Choice</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Identity</td>
+<td><strong>Firebase Auth</strong> (email/password + Google/Facebook/GitHub credential support) with Firebase ID token sent to Dorai Cloud API/Supabase</td>
+<td>KMP-friendly auth for runtime app; Supabase remains the data store</td>
+</tr>
+<tr>
+<td>API surface</td>
+<td><strong>Dorai Cloud API façade</strong> (versioned <code>/v1/*</code>, edge-hosted)</td>
+<td>Key rotation, quotas, rate limiting, observability, and the freedom to move the store later</td>
+</tr>
+<tr>
+<td>v1 data</td>
+<td><strong>Memories + E2EE Vault + Settings snapshot</strong></td>
+<td>Conversation sync stays in the encrypted vault archive for v1 (largest privacy surface)</td>
+</tr>
+<tr>
+<td>Cryptography</td>
+<td><strong>Zero-knowledge</strong></td>
+<td>The server never holds plaintext user content</td>
+</tr>
+</tbody>
+</table>
+<h3 id="zero-knowledge-vs-retrieval">Zero-knowledge vs. retrieval</h3>
+<p>Searchable memory and zero-knowledge are compatible because <strong>the client computes the embedding</strong>:</p>
+<ul>
+<li>The client encrypts the memory content (AES-256-GCM) and stores <code>content_ciphertext</code> + <code>content_iv</code>.</li>
+<li>The client asks the façade for an embedding of its query, and the façade (holding the Cloudflare Workers AI token) returns the vector.</li>
+<li>The server stores the vector and searches it with pgvector; the client decrypts only the top-k results it receives.</li>
+</ul>
+<p>Consequence: the server can rank matches but cannot read a single memory. Metadata that stays in plaintext is limited to <code>key</code>, <code>category</code>, <code>source</code>, timestamps and the vector itself.</p>
+<h2 id="3-components">3. Components</h2>
+<div class="highlight"><pre><span></span><code>Dorai AI app (KMP)
+  ├─ DoraiFirebaseAuth (GitLive KMP on Android/iOS/Desktop, REST fallback on wasmJs)
+  ├─ DoraiCloudClient (Ktor, commonMain)          ── bearer: Firebase ID token
+  │     ├─ /v1/me                                   profile + quota
+  │     ├─ /v1/embeddings                           query vector (server holds Workers AI token)
+  │     ├─ /v1/memories (POST/GET/DELETE)           ciphertext + embedding
+  │     ├─ /v1/vault                                encrypted backup envelope
+  │     ├─ /v1/settings                             encrypted snapshot
+  │     └─ /v1/devices                              device registry / push tokens
+  └─ Firebase Auth (email/password + provider credentials)
+
+Dorai Cloud API (edge façade, Cloudflare Worker)
+  ├─ verify Firebase JWT (Google JWKS) and/or Supabase JWT (JWKS)
+  ├─ enforce quota + rate limit per user
+  ├─ forward caller token to Supabase PostgREST (no service-role key)
+  └─ never log plaintext bodies, tokens or ciphertext
+
+Supabase (authoritative store, project "dorai-ai-app")
+  └─ Postgres + RLS: every row scoped to auth.jwt()-&gt;&gt;'sub' (authenticated)
+</code></pre></div>
+<h2 id="4-data-model-supabase-project-dorai-ai-app">4. Data model (Supabase, project <code>dorai-ai-app</code>)</h2>
+<p>All tables are <code>user_id</code>-scoped with RLS policies of the form
+<code>using ((select auth.jwt()-&gt;&gt;'sub') = user_id) with check ((select auth.jwt()-&gt;&gt;'sub') = user_id)</code>.
+User identity columns are <code>text</code> to support Firebase UID subjects.</p>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Purpose</th>
+<th>Notable columns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>profiles</code></td>
+<td>One row per account</td>
+<td><code>id</code> (text, JWT subject), <code>plan</code>, <code>display_name</code>, timestamps</td>
+</tr>
+<tr>
+<td><code>devices</code></td>
+<td>Device registry and push tokens</td>
+<td><code>user_id</code> text, <code>platform</code>, <code>label</code>, <code>push_token</code>, <code>last_seen_at</code></td>
+</tr>
+<tr>
+<td><code>memories</code></td>
+<td>Long-term semantic memory</td>
+<td><code>user_id</code> text, <code>key</code>, <code>category</code>, <code>content_ciphertext</code>, <code>content_iv</code>, <code>embedding vector(384)</code>, <code>hit_count</code></td>
+</tr>
+<tr>
+<td><code>vault_records</code></td>
+<td>E2EE backup envelopes</td>
+<td><code>user_id</code> text, <code>device_id</code>, <code>payload_version</code>, <code>iv</code>, <code>ciphertext</code>, <code>checksum</code>, <code>updated_at</code></td>
+</tr>
+<tr>
+<td><code>settings_snapshots</code></td>
+<td>E2EE settings snapshot</td>
+<td><code>user_id</code> text, <code>iv</code>, <code>ciphertext</code>, <code>checksum</code>, <code>updated_at</code> (one row per user)</td>
+</tr>
+<tr>
+<td><code>usage_events</code></td>
+<td>Quota accounting</td>
+<td><code>user_id</code> text, <code>kind</code>, <code>units</code>, <code>created_at</code></td>
+</tr>
+</tbody>
+</table>
+<p>Server-side tables never receive plaintext end-user content; the pre-existing permissive
+<code>dorai_memories</code> / <code>dorai_sync_vault</code> tables (BYO-key era) are removed from the first-party project.</p>
+<h2 id="5-security-model">5. Security model</h2>
+<ul>
+<li><strong>Auth</strong>: Firebase Auth issues the ID token; the façade verifies signature, expiry, issuer, and audience against Firebase/Google JWKS. Supabase third-party Firebase auth must be enabled so PostgREST accepts the same token.</li>
+<li><strong>Role mapping</strong>: Supabase RLS policies target <code>authenticated</code>. Ensure Firebase JWTs carry a <code>role=authenticated</code> claim or Supabase third-party auth maps the token to <code>authenticated</code>. Missing role mapping causes PostgREST RLS rejection.</li>
+<li><strong>Isolation</strong>: RLS is the isolation boundary. The façade forwards the caller's token to PostgREST and does not hold a Supabase service-role key.</li>
+<li><strong>Transport</strong>: TLS everywhere.</li>
+<li><strong>Secrets</strong>: Workers AI token lives only in Worker secrets/env — never in the app, never in the repo. Firebase web API keys and Supabase publishable keys are public client identifiers, but should still be restricted by provider rules.</li>
+<li><strong>Build/CI</strong>: release builds receive public endpoints and keys via GitHub Secrets/local build config, never committed as private secrets.</li>
+<li><strong>Logging</strong>: request metadata only (route, status, latency, user id). No bodies, no ciphertext, no tokens.</li>
+</ul>
+<h2 id="6-deployment-status-2026-11-16">6. Deployment status (2026-11-16)</h2>
+<table>
+<thead>
+<tr>
+<th>Piece</th>
+<th>Where</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Supabase project</td>
+<td><code>dorai-ai-app</code> (ap-south-1, free tier, <code>ACTIVE_HEALTHY</code>)</td>
+<td>live</td>
+</tr>
+<tr>
+<td>Schema</td>
+<td>migration <code>dorai_cloud_runtime_schema</code></td>
+<td>applied (<code>profiles</code>, <code>devices</code>, <code>memories</code>, <code>vault_records</code>, <code>settings_snapshots</code>, <code>usage_events</code>, RLS on all)</td>
+</tr>
+<tr>
+<td>Search RPC</td>
+<td><code>match_user_memories(query_embedding, match_threshold, match_count)</code></td>
+<td>applied, <code>SECURITY INVOKER</code> so RLS filters the caller</td>
+</tr>
+<tr>
+<td>Edge façade</td>
+<td><code>dorai-cloud-api</code> Worker on <code>https://dorai-cloud-api.hrhabib.workers.dev</code></td>
+<td>live, all <code>/v1</code> routes verified end-to-end</td>
+</tr>
+<tr>
+<td>Worker source</td>
+<td><code>cloud/dorai-cloud-api/src/index.js</code></td>
+<td>PR #187</td>
+</tr>
+</tbody>
+</table>
+<p>Façade notes proven during the smoke test:</p>
+<ul>
+<li>Supabase Auth issues <strong>ES256</strong> (ECDSA P-256) tokens, not RS256 — the Worker verifies both.</li>
+<li>The Worker needs <strong>no service-role key</strong>: it forwards the caller's access token to PostgREST, so RLS is the only isolation boundary.</li>
+<li>Workers AI through the <strong>AI binding</strong> returns <code>{ shape, data }</code> where <code>data</code> is a wrapped vector (<code>data[0]</code>), not a flat array.</li>
+<li>The <code>devices</code>/<code>vault_records</code> tables are keyed per user; a session's user id comes only from the verified token.</li>
+</ul>
+<h3 id="testing-and-hardening-2026-12-29">Testing and hardening (2026-12-29)</h3>
+<ul>
+<li><code>cloud/dorai-cloud-api/tests/</code> contains a Vitest + <code>@cloudflare/vitest-plugin</code> (Miniflare/Workers runtime) suite run with <code>npm test</code>; CI runs it in the <code>Cloud API Worker Tests</code> job for Worker or workflow changes.</li>
+<li>Coverage includes JWT verification (Firebase RS256, Supabase ES256, issuer/audience/expiry/signature failures, best-effort Firebase role provisioning, JWKS fetch failures), 384-dim finite embedding validation, quotas, memories/vault/settings/devices, KV/R2 round-trips and per-user isolation, D1/Vectorize/Queue/Analytics bindings, Firebase Data Connect/Firestore/RTDB proxies, AutoRAG, NVIDIA/Google/AI-auto proxies and log redaction.</li>
+<li>Hardening fixes found by the tests: implemented user-prefixed <code>scopedKey()</code> with traversal, empty-segment, and 512 UTF-8 byte key validation (plus invalid base64 → 400) for KV/R2; strict Supabase issuer equality with trailing-slash normalization of <code>SUPABASE_URL</code>; required finite numeric JWT <code>exp</code> and rejection of subjects containing path separators or control characters; Firestore/RTDB path validation rejects traversal, empty, encoded dot segments, and malformed percent-encoding; AI auto-routing (chat/image/speech/transcription/omni) strips routing fields before forwarding upstream.</li>
+</ul>
+<h2 id="7-v1-plan">7. v1 plan</h2>
+<ol>
+<li><strong>Schema + auth</strong>: user-scoped tables and RLS (this branch), Supabase Auth email provider enabled, <code>profiles</code> auto-provisioning on first call.</li>
+<li><strong>Façade</strong>: Worker with <code>/v1/*</code> routes, JWT verification, quota counters, <code>/v1/embeddings</code> proxy to Workers AI.</li>
+<li><strong>App</strong>: <code>DoraiCloudClient</code>, sign-in UI (Settings → Account), sign-out, session refresh.</li>
+<li><strong>Memory</strong>: write-through on <code>memory_store</code>/<code>memory_learn</code>, retrieval on chat prompts with the existing 1.5 s budget, decrypt top-k client-side.</li>
+<li><strong>Vault + settings</strong>: encrypted backup/restore through the façade instead of direct PostgREST.</li>
+<li><strong>Devices</strong>: registration and push-token storage for background alerts.</li>
+</ol>
+<h2 id="8-firebasesupabase-production-checklist">8. Firebase/Supabase production checklist</h2>
+<ul>
+<li>[ ] <strong>Supabase third-party Firebase auth:</strong> Enable Firebase as a third-party auth provider in Supabase project settings for <code>dorai-ai-app</code>; verify JWKS/issuer/audience and that PostgREST accepts Firebase ID tokens.</li>
+<li>[ ] <strong>Role mapping:</strong> Ensure Firebase JWTs are mapped to Supabase <code>authenticated</code> role. If Supabase does not map automatically, provision <code>role=authenticated</code> custom claim for all Firebase users (signup trigger/admin flow) and verify with PostgREST RLS.</li>
+<li>[ ] <strong>Firebase Auth providers:</strong> Email/Password and Google enabled. For Facebook and GitHub, create provider apps, set OAuth redirect URIs/callbacks in Firebase Console, and store app secrets only in Firebase Console/secret manager (never in repo).</li>
+<li>[ ] <strong>Google sign-in config:</strong> Configure Firebase Android OAuth client (<code>google-services.json</code>), Web OAuth client, and any platform-specific reverse-client-ID / SHA-1 requirements.</li>
+<li>[ ] <strong>Facebook/GitHub config:</strong> Configure Firebase provider app IDs/secrets, valid OAuth redirect URIs, and app review/privacy requirements before production.</li>
+<li>[ ] <strong>Cloud worker deploy:</strong> Deploy updated <code>cloud/dorai-cloud-api</code> with Firebase JWT verification and verify <code>/v1/me</code> with a Firebase ID token.</li>
+<li>[ ] <strong>RLS E2E:</strong> Run select/insert/delete RLS tests for <code>profiles</code>, <code>devices</code>, <code>memories</code>, <code>vault_records</code>, <code>settings_snapshots</code>, <code>usage_events</code> with a Firebase-authenticated user.</li>
+<li>[ ] <strong>Secrets hygiene:</strong> Keep service account JSON, OAuth secrets, keystore files, and env secrets out of git; rotate any accidentally exposed keys.</li>
+</ul>
+<h2 id="9-open-items">9. Open items</h2>
+<ul>
+<li>Quota policy per plan (free tier: e.g. N memories, M syncs/day) and abuse handling.</li>
+<li>Whether the FOSS flavor may talk to the first-party backend at all (policy decision).</li>
+<li>Migration path for users who already entered their own Supabase/Cloudflare keys (BYO mode stays as an expert option).</li>
+<li>Platform-native social OAuth acquisition in KMP (Android Credential Manager for Google; secure browser redirect/code exchange for Facebook/GitHub) with <code>dorai://cloud/auth</code> callback.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.expand", "search.highlight", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

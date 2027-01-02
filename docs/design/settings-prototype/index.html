@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#100a20" />
+    <title>DORAI AI · Settings prototype</title>
+    <link rel="stylesheet" href="settings.css" />
+    <script src="settings.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <button class="icon-button mobile-menu-button" id="mobileMenuButton" aria-label="Open settings categories" aria-expanded="false">
+          <span class="icon" data-icon="menu"></span>
+        </button>
+        <a class="brand" href="#" aria-label="DORAI AI home">
+          <span class="brand-mark">D</span>
+          <span class="brand-name">DORAI <span>AI</span></span>
+        </a>
+        <div class="topbar-divider"></div>
+        <div class="topbar-context">
+          <span class="eyebrow">RUNTIME CONSOLE</span>
+          <span class="topbar-title">Settings</span>
+        </div>
+        <div class="topbar-actions">
+          <span class="runtime-status"><i></i> Runtime ready</span>
+          <button class="icon-button theme-button" id="themeButton" aria-label="Switch to light theme">
+            <span class="icon" data-icon="sun"></span>
+          </button>
+          <button class="avatar" aria-label="Local device account">H</button>
+        </div>
+      </header>
+
+      <div class="mobile-category-strip" id="mobileCategories" aria-label="Settings categories"></div>
+
+      <div class="main-layout">
+        <aside class="app-rail" aria-label="Main navigation">
+          <div class="rail-logo brand-mark">D</div>
+          <nav class="app-nav">
+            <a href="#home" class="app-nav-item"><span class="icon" data-icon="home"></span><span>Home</span></a>
+            <a href="#chat" class="app-nav-item"><span class="icon" data-icon="chat"></span><span>Chat</span></a>
+            <a href="#workspace" class="app-nav-item"><span class="icon" data-icon="folder"></span><span>Workspace</span></a>
+            <a href="#settings" class="app-nav-item selected" aria-current="page"><span class="icon" data-icon="settings"></span><span>Settings</span></a>
+          </nav>
+          <div class="rail-bottom"><span class="online-dot"></span><span>Local</span></div>
+        </aside>
+
+        <aside class="category-rail" id="categoryRail" aria-label="Settings navigation">
+          <div class="category-rail-heading">
+            <div>
+              <span class="eyebrow">PREFERENCES</span>
+              <h2>Settings</h2>
+            </div>
+            <button class="icon-button rail-close" id="closeCategoryRail" aria-label="Close settings categories"><span class="icon" data-icon="close"></span></button>
+          </div>
+          <nav class="category-nav" id="categoryNav"></nav>
+          <div class="rail-note">
+            <span class="local-icon icon" data-icon="shield"></span>
+            <div><strong>Private by design</strong><span>Your settings stay on this device.</span></div>
+          </div>
+        </aside>
+
+        <main class="detail-pane" id="detailPane" tabindex="-1">
+          <div class="detail-content" id="detailContent"></div>
+        </main>
+      </div>
+
+      <nav class="mobile-app-nav" aria-label="Main navigation">
+        <a href="#home"><span class="icon" data-icon="home"></span><span>Home</span></a>
+        <a href="#chat"><span class="icon" data-icon="chat"></span><span>Chat</span></a>
+        <a href="#workspace"><span class="icon" data-icon="folder"></span><span>Workspace</span></a>
+        <a href="#settings" class="selected"><span class="icon" data-icon="settings"></span><span>Settings</span></a>
+      </nav>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      <div class="modal-layer" id="modalLayer" hidden></div>
+    </div>
+  </body>
+</html>
