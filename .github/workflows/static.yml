@@ -1,12 +1,18 @@
 name: Pages Build and Deployment
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: write
   pages: write
   id-token: write
+
+concurrency:
+  group: pages-deployment
+  cancel-in-progress: true
 
 jobs:
   build-and-deploy:
