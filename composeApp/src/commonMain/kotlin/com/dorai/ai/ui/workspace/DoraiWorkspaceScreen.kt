@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -70,6 +71,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dorai.ai.PlatformBackHandler
 import com.dorai.ai.theme.engine.doraiEdgeStyle
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.ui.DoraiShapes
@@ -703,12 +705,17 @@ private fun WorkspaceProjectsView(
         projects.forEach { proj ->
             val projShape = RoundedCornerShape(14.dp)
             var showProjectMenu by remember { mutableStateOf(false) }
+            val projHover = remember { MutableInteractionSource() }
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(projShape)
                     .background(colors.surface)
                     .border(1.dp, colors.line, projShape)
+                    .doraiHoverSurface(
+                        shape = projShape,
+                        interactionSource = projHover,
+                    )
                     .handCursor()
                     .clickable(role = Role.Button) { onOpenProject(proj) }
                     .padding(DoraiSpacing.MD),
@@ -945,11 +952,17 @@ private fun ActiveProjectView(
                 ) {
                     sessions.forEach { session ->
                         val isActive = session.id == activeSessionId
+                        val sessionHover = remember { MutableInteractionSource() }
                         Row(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(8.dp))
                                 .background(if (isActive) colors.primary else colors.surface2)
                                 .border(1.dp, if (isActive) colors.primary else colors.line, RoundedCornerShape(8.dp))
+                                .doraiHoverSurface(
+                                    shape = RoundedCornerShape(8.dp),
+                                    interactionSource = sessionHover,
+                                    hoverColor = if (isActive) Color.Transparent else colors.surface2.copy(alpha = 0.6f),
+                                )
                                 .clickable(role = Role.Tab) { onSessionSelected(session.id) }
                                 .handCursor()
                                 .padding(start = 8.dp, end = 2.dp),

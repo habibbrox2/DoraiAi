@@ -3,6 +3,7 @@ package com.dorai.ai.ui.workspace
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,6 +43,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -60,6 +62,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.ui.DoraiTypography
 import com.dorai.ai.ui.theme.DesignTokens
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
@@ -563,11 +566,17 @@ fun CodeKeyRow(onKeyClick: (String) -> Unit = {}) {
 @Composable
 private fun KeyCap(key: String, onClick: () -> Unit) {
     val colorTokens = LocalDesignColorTokens.current
+    val keyHover = remember { MutableInteractionSource() }
     Box(
         modifier = Modifier
             .sizeIn(minWidth = WorkspaceSpacing.minTouchTarget, minHeight = WorkspaceSpacing.minTouchTarget)
             .clip(RoundedCornerShape(8.dp))
             .background(LocalDesignColorTokens.current.surfaceRaised)
+            .doraiHoverSurface(
+                shape = RoundedCornerShape(8.dp),
+                interactionSource = keyHover,
+                hoverColor = LocalDesignColorTokens.current.surfaceRaised.copy(alpha = 0.6f),
+            )
             .clickable(onClick = onClick, role = Role.Button, onClickLabel = key)
             .padding(horizontal = WorkspaceSpacing.sm, vertical = WorkspaceSpacing.xs),
         contentAlignment = Alignment.Center,
