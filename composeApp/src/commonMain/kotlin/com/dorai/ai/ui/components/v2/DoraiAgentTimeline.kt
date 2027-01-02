@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -42,6 +43,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.LocalDoraiColors
 import dorai.composeapp.generated.resources.Res
@@ -183,6 +185,10 @@ private fun TimelineRow(
                 .then(
                     if (expandable) {
                         Modifier
+                            .doraiHoverSurface(
+                                shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                                interactionSource = remember { MutableInteractionSource() },
+                            )
                             .clickable(role = Role.Button) { isExpanded = !isExpanded }
                             .semantics { stateDescription = expandedState }
                     } else {

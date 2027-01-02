@@ -3,6 +3,7 @@
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -71,6 +72,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.settings.monoStyle
 import com.dorai.ai.workspace.PlatformTerminalKeyboard
@@ -525,6 +527,10 @@ private fun TerminalHyperlinkBar(urls: ImmutableList<String>) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
+                        .doraiHoverSurface(
+                            shape = androidx.compose.foundation.shape.RoundedCornerShape(4.dp),
+                            interactionSource = remember { MutableInteractionSource() },
+                        )
                         .handCursor()
                         .clickable(role = Role.Button, onClickLabel = url) {
                             runCatching { uriHandler.openUri(url) }

@@ -3,6 +3,7 @@ package com.dorai.ai.ui.settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,6 +53,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.Platform
 import com.dorai.ai.currentPlatform
 import com.dorai.ai.source.CloneState
@@ -496,6 +498,11 @@ internal fun WorkspaceSection() {
                                     width = 1.dp,
                                     color = if (isSelected) colors.borderStrong else colors.borderSubtle,
                                     shape = SettingsShapes.row,
+                                )
+                                .doraiHoverSurface(
+                                    shape = SettingsShapes.row,
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    hoverColor = if (isSelected) androidx.compose.ui.graphics.Color.Transparent else androidx.compose.ui.graphics.Color.Transparent,
                                 )
                                 .clickable(
                                     role = Role.Button,

@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -61,6 +62,7 @@ import com.dorai.ai.data.imageExtensions
 import com.dorai.ai.isPlatformMobile
 import com.dorai.ai.skills.SkillManifest
 import com.dorai.ai.theme.engine.doraiEdgeStyle
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.ui.chat.ChatShapes
@@ -208,9 +210,15 @@ fun DoraiComposer(
                             color = colors.surface2,
                             border = BorderStroke(1.dp, colors.line),
                         ) {
+                            val fileRemoveHover = remember { MutableInteractionSource() }
                             Row(
                                 modifier = Modifier
                                     .defaultMinSize(minHeight = 48.dp)
+                                    .doraiHoverSurface(
+                                        shape = ChatShapes.statusCard,
+                                        interactionSource = fileRemoveHover,
+                                        hoverColor = colors.surface2.copy(alpha = 0.85f),
+                                    )
                                     .clickable(role = Role.Button) { onRemoveFile?.invoke(file) }
                                     .padding(horizontal = DoraiSpacing.SM, vertical = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically,
@@ -399,12 +407,17 @@ fun DoraiComposer(
                         modifier = Modifier.weight(1f),
                     )
                     if (isVoiceRecording && onMicClick != null) {
+                        val micStopHover = remember { MutableInteractionSource() }
                         Text(
                             text = stringResource(Res.string.composer_stop_voice),
                             color = colors.err,
                             fontSize = ChatTypography.labelSmall,
                             modifier = Modifier
                                 .clip(RoundedCornerShape(8.dp))
+                                .doraiHoverSurface(
+                                    shape = RoundedCornerShape(8.dp),
+                                    interactionSource = micStopHover,
+                                )
                                 .clickable { onMicClick() }
                                 .padding(horizontal = 8.dp, vertical = 4.dp),
                         )

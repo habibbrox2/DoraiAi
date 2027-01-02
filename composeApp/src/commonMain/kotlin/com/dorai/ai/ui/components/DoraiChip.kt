@@ -6,15 +6,18 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.ui.DoraiShapes
 import com.dorai.ai.ui.chat.ChatSpacing
 import com.dorai.ai.ui.handCursor
@@ -72,10 +75,16 @@ fun DoraiChip(
     }
 
     if (onClick != null) {
+        val chipHover = remember { MutableInteractionSource() }
         Box(
             modifier = sizeModifier
                 .handCursor()
                 .then(cardModifier)
+                .doraiHoverSurface(
+                    shape = shape,
+                    interactionSource = chipHover,
+                    hoverColor = if (selected) androidx.compose.ui.graphics.Color.Transparent else LocalDesignColorTokens.current.surfaceElevated.copy(alpha = 0.85f),
+                )
                 .selectable(selected = selected, enabled = enabled, onClick = onClick, role = Role.Checkbox),
             contentAlignment = Alignment.Center,
         ) {

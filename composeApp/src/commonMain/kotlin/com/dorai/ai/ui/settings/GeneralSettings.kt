@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dorai.ai.data.AppLanguage
 import com.dorai.ai.data.AppSettings
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.ui.DoraiTypography
 import com.dorai.ai.ui.components.v2.AppSlider
@@ -233,6 +234,11 @@ private fun ThemeModeButton(
                     color = if (isSelected || focused) semanticColors.primary else unselectedBorder,
                 ),
                 SettingsShapes.pill,
+            )
+            .doraiHoverSurface(
+                shape = SettingsShapes.pill,
+                interactionSource = interactionSource,
+                hoverColor = if (isSelected) androidx.compose.ui.graphics.Color.Transparent else unselectedBg.copy(alpha = 0.7f),
             )
             // Selectable after the fill/border so the ripple and focus state draw on top.
             .selectable(

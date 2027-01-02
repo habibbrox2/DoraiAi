@@ -48,6 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.ui.DoraiTypography
@@ -309,6 +310,11 @@ internal fun SettingsChipRow(
                     .clip(shape)
                     .background(chipBackground)
                     .border(if (focused && !isSelected) 2.dp else 1.dp, chipBorder, shape)
+                    .doraiHoverSurface(
+                        shape = shape,
+                        interactionSource = interactionSource,
+                        hoverColor = if (isSelected) androidx.compose.ui.graphics.Color.Transparent else colors.surface.copy(alpha = 0.7f),
+                    )
                     .clickable(
                         interactionSource = interactionSource,
                         indication = LocalIndication.current,

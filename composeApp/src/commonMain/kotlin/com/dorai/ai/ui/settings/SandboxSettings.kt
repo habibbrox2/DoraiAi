@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
@@ -31,6 +32,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.dorai.ai.formatFileSize
 import com.dorai.ai.linux.LinuxDistro
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.ui.DangerAlert
 import com.dorai.ai.ui.DoraiTypography
@@ -290,6 +292,10 @@ private fun DistroOption(
         modifier = Modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = 48.dp)
+            .doraiHoverSurface(
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                interactionSource = remember { MutableInteractionSource() },
+            )
             .selectable(
                 selected = selected,
                 role = Role.RadioButton,

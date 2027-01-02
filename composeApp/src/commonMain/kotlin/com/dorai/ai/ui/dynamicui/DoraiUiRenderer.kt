@@ -227,6 +227,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dorai.ai.prefersReducedMotion
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.ui.BorderSoft
 import com.dorai.ai.ui.CardFill
@@ -706,6 +707,10 @@ private fun RenderCheckbox(
             modifier = Modifier
                 .padding(start = 12.dp)
                 .fillMaxWidth()
+                .doraiHoverSurface(
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(4.dp),
+                    interactionSource = remember { MutableInteractionSource() },
+                )
                 .clickable(
                     enabled = isInteractive,
                     onClickLabel = null,
@@ -887,6 +892,10 @@ private fun RenderSwitch(
             modifier = Modifier
                 .weight(1f)
                 .padding(end = 12.dp)
+                .doraiHoverSurface(
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(4.dp),
+                    interactionSource = remember { MutableInteractionSource() },
+                )
                 .clickable(
                     enabled = isInteractive,
                     onClickLabel = null,
@@ -1070,6 +1079,10 @@ private fun RenderRadioGroup(
                         modifier = Modifier
                             .padding(start = 12.dp)
                             .fillMaxWidth()
+                            .doraiHoverSurface(
+                                shape = androidx.compose.foundation.shape.RoundedCornerShape(4.dp),
+                                interactionSource = remember { MutableInteractionSource() },
+                            )
                             .clickable(
                                 enabled = isInteractive,
                                 onClickLabel = null,
@@ -1614,6 +1627,11 @@ private fun RenderTabs(
                                     Modifier
                                 },
                             )
+                            .doraiHoverSurface(
+                                shape = pillShape,
+                                interactionSource = remember { MutableInteractionSource() },
+                                hoverColor = if (isSelected) androidx.compose.ui.graphics.Color.Transparent else androidx.compose.ui.graphics.Color.Transparent,
+                            )
                             .selectable(
                                 selected = isSelected,
                                 onClick = { selectedIndex = index },
@@ -1672,6 +1690,10 @@ private fun RenderAccordion(
     Box(
         modifier = Modifier
             .fillMaxWidth()
+            .doraiHoverSurface(
+                shape = DoraiShapes.xs,
+                interactionSource = remember { MutableInteractionSource() },
+            )
             .handCursor()
             .clickable(role = Role.Button) { expanded = !expanded }
             .semantics { stateDescription = expandedLabel }

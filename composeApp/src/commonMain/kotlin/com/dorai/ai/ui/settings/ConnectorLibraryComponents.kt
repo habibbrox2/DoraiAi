@@ -6,6 +6,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -51,6 +52,7 @@ import com.dorai.ai.ui.components.OperationalStatus
 import com.dorai.ai.ui.components.StatusBadge
 import com.dorai.ai.ui.components.v2.StatusChip
 import com.dorai.ai.ui.components.v2.StatusType
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.theme.DesignTokens
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
@@ -185,6 +187,11 @@ internal fun ConnectorLibraryTabs(
                     .defaultMinSize(minHeight = 48.dp)
                     .clip(SettingsShapes.pill)
                     .background(background)
+                    .doraiHoverSurface(
+                        shape = SettingsShapes.pill,
+                        interactionSource = remember { MutableInteractionSource() },
+                        hoverColor = if (isSelected) androidx.compose.ui.graphics.Color.Transparent else androidx.compose.ui.graphics.Color.Transparent,
+                    )
                     .handCursor()
                     .selectable(selected = isSelected, onClick = { onSelect(section) }, role = Role.Tab),
                 contentAlignment = Alignment.Center,
@@ -350,7 +357,7 @@ internal fun ConnectorDiscoverRow(
                 color = LocalDesignColorTokens.current.textSecondary,
                 maxLines = if (expanded) Int.MAX_VALUE else 2,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.clickable(role = Role.Button) { expanded = !expanded }.handCursor(),
+                modifier = Modifier.clickable(role = Role.Button) { expanded = !expanded }.handCursor().doraiHoverSurface(shape = androidx.compose.foundation.shape.RoundedCornerShape(4.dp), interactionSource = remember { MutableInteractionSource() }),
             )
             Spacer(Modifier.size(4.dp))
             Text(

@@ -3,6 +3,7 @@ package com.dorai.ai.ui.components.v2
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.ui.DoraiTypography
@@ -96,6 +98,7 @@ fun DoraiModeSelector(
     val activeMode = modes.firstOrNull { it.id == selectedModeId } ?: modes.first()
     var expanded by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(14.dp)
+    val modeHover = remember { MutableInteractionSource() }
 
     Column(modifier = modifier.fillMaxWidth()) {
         Box(modifier = Modifier.fillMaxWidth()) {
@@ -106,6 +109,11 @@ fun DoraiModeSelector(
                     .clip(shape)
                     .background(colors.surface2)
                     .border(1.dp, colors.line, shape)
+                    .doraiHoverSurface(
+                        shape = shape,
+                        interactionSource = modeHover,
+                        hoverColor = colors.surface2.copy(alpha = 0.85f),
+                    )
                     .clickable(role = Role.Button, onClickLabel = stringResource(Res.string.chat_mode_select)) {
                         expanded = true
                     }

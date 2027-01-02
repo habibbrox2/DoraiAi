@@ -3,6 +3,7 @@ package com.dorai.ai.ui.chat.composables
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -21,6 +22,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dorai.ai.skills.SkillManifest
 import com.dorai.ai.ui.DoraiTypography
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.theme.DesignTokens
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
@@ -79,6 +81,10 @@ private fun SkillRow(skill: SkillManifest, onClick: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .doraiHoverSurface(
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                interactionSource = remember { MutableInteractionSource() },
+            )
             .clickable(role = Role.Button) { onClick() }
             .handCursor()
             .padding(horizontal = 14.dp, vertical = 10.dp),
