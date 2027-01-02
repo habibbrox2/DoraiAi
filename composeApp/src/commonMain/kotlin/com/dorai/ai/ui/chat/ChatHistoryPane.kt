@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -62,6 +63,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.ui.adaptive.LocalDoraiWindowWidthClass
 import com.dorai.ai.ui.chat.ChatSpacing
@@ -384,6 +386,7 @@ private fun ConversationItemRow(
 ) {
     val colors = LocalDoraiColors.current
     val itemShape = RoundedCornerShape(10.dp)
+    val hoverSource = remember { MutableInteractionSource() }
     val displayTitle = stripMarkdownForPreview(conv.title).ifBlank {
         stripMarkdownForPreview(conv.preview).ifBlank { stringResource(Res.string.chat_untitled) }
     }
@@ -398,6 +401,11 @@ private fun ConversationItemRow(
                 width = 1.dp,
                 color = if (isActive) colors.primary else Color.Transparent,
                 shape = itemShape,
+            )
+            .doraiHoverSurface(
+                shape = itemShape,
+                interactionSource = hoverSource,
+                hoverColor = if (isActive) Color.Transparent else colors.surface2,
             )
             .handCursor()
             .selectable(
