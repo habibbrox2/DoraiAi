@@ -8,6 +8,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -48,6 +49,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dorai.ai.prefersReducedMotion
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.ui.DoraiTypography
 import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.rememberCopyToClipboard
@@ -150,10 +152,16 @@ fun ShellExecutionCard(
                 .border(1.dp, borderColor, terminalShape),
         ) {
             // Terminal Header Bar
+            val terminalHeaderHover = remember { MutableInteractionSource() }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(headerBg)
+                    .doraiHoverSurface(
+                        shape = RoundedCornerShape(0.dp),
+                        interactionSource = terminalHeaderHover,
+                        hoverColor = headerBg.copy(alpha = 0.6f),
+                    )
                     .clickable(role = Role.Button) { isExpanded = !isExpanded }
                     .handCursor()
                     .padding(horizontal = 12.dp, vertical = 8.dp),
@@ -335,6 +343,7 @@ fun ShellExecutionCard(
                         }
 
                         if (hasLongOutput) {
+                            val showLinesHover = remember { MutableInteractionSource() }
                             Text(
                                 text = if (showAllLines) "? Show less" else "? Show all ${outputLines.size} lines",
                                 style = DoraiTypography.labelSmall.copy(fontWeight = FontWeight.Bold),
@@ -342,6 +351,10 @@ fun ShellExecutionCard(
                                 color = accentCyan,
                                 modifier = Modifier
                                     .padding(top = 8.dp)
+                                    .doraiHoverSurface(
+                                        shape = RoundedCornerShape(4.dp),
+                                        interactionSource = showLinesHover,
+                                    )
                                     .clickable(role = Role.Button) { showAllLines = !showAllLines }
                                     .heightIn(min = 48.dp)
                                     .handCursor(),
@@ -426,9 +439,14 @@ fun ToolExecutionCard(
                 .border(1.dp, borderColor, cardShape),
         ) {
             // Header Row
+            val cardHeaderHover = remember { MutableInteractionSource() }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .doraiHoverSurface(
+                        shape = RoundedCornerShape(0.dp),
+                        interactionSource = cardHeaderHover,
+                    )
                     .clickable(role = Role.Button) { isExpanded = !isExpanded }
                     .handCursor()
                     .padding(horizontal = 12.dp, vertical = 8.dp),
@@ -584,6 +602,7 @@ fun ToolExecutionCard(
                                 )
                             }
                             if (isResultTruncated) {
+                                val showResultHover = remember { MutableInteractionSource() }
                                 Text(
                                     text = stringResource(
                                         if (showFullResult) Res.string.chat_collapse_output else Res.string.chat_expand_output,
@@ -593,6 +612,10 @@ fun ToolExecutionCard(
                                     color = accentTeal,
                                     modifier = Modifier
                                         .padding(top = 6.dp)
+                                        .doraiHoverSurface(
+                                            shape = RoundedCornerShape(4.dp),
+                                            interactionSource = showResultHover,
+                                        )
                                         .clickable(role = Role.Button) { showFullResult = !showFullResult }
                                         .heightIn(min = 48.dp)
                                         .handCursor(),

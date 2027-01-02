@@ -13,6 +13,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -100,6 +101,7 @@ import com.dorai.ai.documents.DocumentStatus
 import com.dorai.ai.isPlatformMobile
 import com.dorai.ai.network.UiError
 import com.dorai.ai.prefersReducedMotion
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.ui.DoraiTypography
 import com.dorai.ai.ui.adaptive.LocalDoraiWindowWidthClass
@@ -363,12 +365,18 @@ internal fun ChatDetailPane(
             }
 
             // Model pill with dropdown chevron (matching prototype)
+            val modelPillHover = remember { MutableInteractionSource() }
             Box(
                 modifier = Modifier
                     .weight(1f, fill = false)
                     .clip(CircleShape)
                     .background(colors.surface2)
                     .border(1.dp, colors.line, CircleShape)
+                    .doraiHoverSurface(
+                        shape = CircleShape,
+                        interactionSource = modelPillHover,
+                        hoverColor = colors.surface2.copy(alpha = 0.85f),
+                    )
                     .clickable(onClickLabel = stringResource(Res.string.chat_choose_model), role = androidx.compose.ui.semantics.Role.Button) { onOpenModelPicker?.invoke() }
                     .semantics { stateDescription = modelStatusDescription }
                     .minimumInteractiveComponentSize()

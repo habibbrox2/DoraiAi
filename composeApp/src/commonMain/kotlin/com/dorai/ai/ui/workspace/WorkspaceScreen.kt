@@ -2,6 +2,7 @@ package com.dorai.ai.ui.workspace
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -65,6 +66,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.PlatformBackHandler
 import com.dorai.ai.WORKSPACE_FILES
 import com.dorai.ai.ui.DoraiTypography
@@ -1222,6 +1224,10 @@ private fun WorkspaceGitChangesList(
                     modifier = Modifier
                         .fillMaxWidth()
                         .defaultMinSize(minHeight = 48.dp)
+                        .doraiHoverSurface(
+                            shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                            interactionSource = remember { MutableInteractionSource() },
+                        )
                         .clickable(onClick = { onOpenFile(change.path) }, role = Role.Button),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

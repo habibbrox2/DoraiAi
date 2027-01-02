@@ -3,6 +3,7 @@ package com.dorai.ai.ui.chat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,6 +51,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.PlatformBackHandler
 import com.dorai.ai.data.AppSettings
 import com.dorai.ai.data.AutoModelSelection
@@ -671,6 +673,11 @@ fun DoraiChatScreenConnected(
                                 .clip(shape)
                                 .background(if (isSelected) colors.primary else colors.surface)
                                 .border(1.dp, if (isSelected) colors.primary else colors.line, shape)
+                                .doraiHoverSurface(
+                                    shape = shape,
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    hoverColor = if (isSelected) androidx.compose.ui.graphics.Color.Transparent else colors.surface2.copy(alpha = 0.6f),
+                                )
                                 .handCursor()
                                 .selectable(selected = isSelected, role = Role.RadioButton) {
                                     uiState.actions.selectService(serviceEntry.instanceId)
@@ -744,6 +751,11 @@ fun DoraiChatScreenConnected(
                                     .clip(autoShape)
                                     .background(if (isAutoActive) colors.surface2 else colors.surface)
                                     .border(1.dp, if (isAutoActive) colors.primary else colors.line, autoShape)
+                                    .doraiHoverSurface(
+                                        shape = autoShape,
+                                        interactionSource = remember { MutableInteractionSource() },
+                                        hoverColor = if (isAutoActive) androidx.compose.ui.graphics.Color.Transparent else colors.surface2.copy(alpha = 0.6f),
+                                    )
                                     .handCursor()
                                     .selectable(selected = isAutoActive, role = Role.RadioButton) {
                                         if (isFreeActive && freeEntry != null) {
@@ -835,6 +847,11 @@ fun DoraiChatScreenConnected(
                                     .clip(shape)
                                     .background(if (isActiveModel) colors.surface2 else colors.surface)
                                     .border(1.dp, if (isActiveModel) colors.primary else colors.line, shape)
+                                    .doraiHoverSurface(
+                                        shape = shape,
+                                        interactionSource = remember { MutableInteractionSource() },
+                                        hoverColor = if (isActiveModel) androidx.compose.ui.graphics.Color.Transparent else colors.surface2.copy(alpha = 0.6f),
+                                    )
                                     .handCursor()
                                     .selectable(selected = isActiveModel && !autoSelected, role = Role.RadioButton) {
                                         uiState.actions.selectModel(model.id)
@@ -928,6 +945,10 @@ fun DoraiChatScreenConnected(
                         .clip(RoundedCornerShape(12.dp))
                         .background(colors.surface2)
                         .border(1.dp, colors.line, RoundedCornerShape(12.dp))
+                        .doraiHoverSurface(
+                            shape = RoundedCornerShape(12.dp),
+                            interactionSource = remember { MutableInteractionSource() },
+                        )
                         .handCursor()
                         .clickable(role = Role.Button, onClickLabel = stringResource(Res.string.chat_attach_photo)) {
                             showAttachSheet = false
@@ -962,6 +983,10 @@ fun DoraiChatScreenConnected(
                             .clip(RoundedCornerShape(12.dp))
                             .background(colors.surface2)
                             .border(1.dp, colors.line, RoundedCornerShape(12.dp))
+                            .doraiHoverSurface(
+                                shape = RoundedCornerShape(12.dp),
+                                interactionSource = remember { MutableInteractionSource() },
+                            )
                             .handCursor()
                             .clickable(role = Role.Button, onClickLabel = stringResource(Res.string.chat_attach_file)) {
                                 showAttachSheet = false
@@ -996,6 +1021,10 @@ fun DoraiChatScreenConnected(
                         .clip(RoundedCornerShape(12.dp))
                         .background(colors.surface2)
                         .border(1.dp, colors.line, RoundedCornerShape(12.dp))
+                        .doraiHoverSurface(
+                            shape = RoundedCornerShape(12.dp),
+                            interactionSource = remember { MutableInteractionSource() },
+                        )
                         .handCursor()
                         .clickable(role = Role.Button, onClickLabel = stringResource(Res.string.chat_attach_document)) {
                             showAttachSheet = false

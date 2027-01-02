@@ -8,6 +8,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -105,6 +106,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.data.Service
 import com.dorai.ai.formatFileSize
 import com.dorai.ai.inference.DevicePerformance
@@ -445,6 +447,10 @@ private fun OwnerProfileCard(profile: SupportProfile) {
                     val openLabel = stringResource(Res.string.a11y_open_on_github, profile.name)
                     Modifier
                         .handCursor()
+                        .doraiHoverSurface(
+                            shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                            interactionSource = remember { MutableInteractionSource() },
+                        )
                         .clickable(role = Role.Button) { uriHandler.openUri(destination) }
                         .semantics {
                             contentDescription = openLabel
@@ -513,6 +519,10 @@ private fun SponsorTile(profile: SupportProfile, tileWidth: Dp) {
             .then(
                 if (destination != null) {
                     Modifier
+                        .doraiHoverSurface(
+                            shape = DoraiShapes.xs,
+                            interactionSource = remember { MutableInteractionSource() },
+                        )
                         .clickable(role = Role.Button) { uriHandler.openUri(destination) }
                         .handCursor()
                         .semantics {
@@ -982,10 +992,15 @@ private fun ConfiguredServiceCardContent(
     }
     val expandedStateDescription = stringResource(Res.string.state_expanded)
     val collapsedStateDescription = stringResource(Res.string.state_collapsed)
+    val serviceExpandHover = remember { MutableInteractionSource() }
     Column(
         modifier = Modifier
             .doraiAdaptiveCardSurface()
             .fillMaxWidth()
+            .doraiHoverSurface(
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                interactionSource = serviceExpandHover,
+            )
             .clickable(role = Role.Button) { onExpand() }
             .handCursor()
             .semantics {

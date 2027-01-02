@@ -2,6 +2,7 @@ package com.dorai.ai.ui.settings
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -31,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.mcp.PopularMcpServer
 import com.dorai.ai.network.tools.ToolInfo
 import com.dorai.ai.skills.RegistrySkillEntry
@@ -181,6 +183,10 @@ private fun ToolItem(
             .fillMaxWidth()
             .defaultMinSize(minHeight = 48.dp)
             .clip(cardShape)
+            .doraiHoverSurface(
+                shape = cardShape,
+                interactionSource = remember { MutableInteractionSource() },
+            )
             .toggleable(
                 value = tool.isEnabled,
                 role = Role.Switch,

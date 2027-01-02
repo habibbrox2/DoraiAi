@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -62,6 +63,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.ui.chat.ChatSpacing
 import com.dorai.ai.ui.chat.ChatTypography
@@ -188,11 +190,16 @@ private fun QuickPromptCard(
 ) {
     val colors = LocalDoraiColors.current
     val onClick = remember(item.prompt, onSelectPrompt) { { onSelectPrompt(item.prompt) } }
+    val hoverSource = remember { MutableInteractionSource() }
 
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .doraiHoverSurface(
+                    shape = RoundedCornerShape(0.dp),
+                    interactionSource = hoverSource,
+                )
                 .clickable(onClick = onClick, role = Role.Button, onClickLabel = item.title)
                 .minimumInteractiveComponentSize()
                 .padding(horizontal = 4.dp, vertical = 13.dp),
@@ -237,12 +244,18 @@ private fun ActionShortcutPill(
 ) {
     val colors = LocalDoraiColors.current
     val shape = ChatShapes.quickStartCard
+    val hoverSource = remember { MutableInteractionSource() }
 
     Row(
         modifier = modifier
             .clip(shape)
             .background(colors.surface2)
             .border(1.dp, colors.line, shape)
+            .doraiHoverSurface(
+                shape = shape,
+                interactionSource = hoverSource,
+                hoverColor = colors.surface2.copy(alpha = 0.6f),
+            )
             .clickable(onClick = onClick, role = Role.Button)
             .minimumInteractiveComponentSize()
             .padding(horizontal = ChatSpacing.md, vertical = 8.dp),

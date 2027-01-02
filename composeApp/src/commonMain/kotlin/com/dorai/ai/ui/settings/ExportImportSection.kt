@@ -3,6 +3,7 @@ package com.dorai.ai.ui.settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -60,6 +61,7 @@ import com.dorai.ai.ui.DangerAlert
 import com.dorai.ai.ui.DoraiTypography
 import com.dorai.ai.ui.components.VerticalScrollbarForScroll
 import com.dorai.ai.ui.handCursor
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.ui.theme.DesignTokens
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import dorai.composeapp.generated.resources.Res
@@ -399,6 +401,10 @@ private fun ImportPreviewDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .defaultMinSize(minHeight = 48.dp)
+                            .doraiHoverSurface(
+                                shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                                interactionSource = remember { MutableInteractionSource() },
+                            )
                             .toggleable(
                                 value = replace,
                                 role = Role.Switch,
@@ -433,6 +439,10 @@ private fun ImportPreviewDialog(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .defaultMinSize(minHeight = 48.dp)
+                                .doraiHoverSurface(
+                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                                    interactionSource = remember { MutableInteractionSource() },
+                                )
                                 .toggleable(
                                     value = isSelected,
                                     role = Role.Checkbox,
@@ -554,6 +564,10 @@ private fun ExportPreviewDialog(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .defaultMinSize(minHeight = 48.dp)
+                                .doraiHoverSurface(
+                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                                    interactionSource = remember { MutableInteractionSource() },
+                                )
                                 .toggleable(
                                     value = isSelected,
                                     role = Role.Checkbox,

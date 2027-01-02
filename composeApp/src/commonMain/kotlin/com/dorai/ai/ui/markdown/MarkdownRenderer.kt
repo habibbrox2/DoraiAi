@@ -2,6 +2,7 @@ package com.dorai.ai.ui.markdown
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -46,6 +47,7 @@ import com.dorai.ai.ui.DoraiTypography
 import com.dorai.ai.ui.components.LocalShowFullScreenImageUrl
 import com.dorai.ai.ui.dynamicui.DoraiUiRenderer
 import com.dorai.ai.ui.dynamicui.FrozenSubmission
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.markdown.math.MathFormula
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
@@ -266,6 +268,10 @@ private fun MarkdownImage(img: Image) {
             .heightIn(max = 360.dp)
             .padding(vertical = 4.dp)
             .clip(RoundedCornerShape(10.dp))
+            .doraiHoverSurface(
+                shape = RoundedCornerShape(10.dp),
+                interactionSource = remember { MutableInteractionSource() },
+            )
             .clickable(role = Role.Button, onClickLabel = alt) { showFullScreen(img.src, alt) }
             .handCursor(),
     ) {
@@ -333,6 +339,10 @@ private fun MarkdownImageThumbnail(img: Image) {
             .size(72.dp)
             .clip(RoundedCornerShape(8.dp))
             .background(tokens.surfaceRaised)
+            .doraiHoverSurface(
+                shape = RoundedCornerShape(8.dp),
+                interactionSource = remember { MutableInteractionSource() },
+            )
             .clickable(role = Role.Button, onClickLabel = alt) { showFullScreen(img.src, alt) }
             .handCursor(),
         loading = {

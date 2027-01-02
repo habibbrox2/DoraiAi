@@ -3,6 +3,7 @@ package com.dorai.ai.ui.sandbox
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -70,6 +71,7 @@ import com.dorai.ai.PlatformBackHandler
 import com.dorai.ai.SandboxFileEntry
 import com.dorai.ai.formatFileSize
 import com.dorai.ai.ui.DangerAlert
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.ui.DoraiTypography
 import com.dorai.ai.ui.doraiAdaptiveCardBorder
 import com.dorai.ai.ui.doraiAdaptiveCardColors
@@ -291,6 +293,10 @@ private fun PathBar(
                         modifier = Modifier
                             .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                             .clip(com.dorai.ai.ui.DoraiShapes.sm)
+                            .doraiHoverSurface(
+                                shape = com.dorai.ai.ui.DoraiShapes.sm,
+                                interactionSource = remember { MutableInteractionSource() },
+                            )
                             .clickable(role = Role.Button) { onNavigateTo(target) }
                             .handCursor()
                             .padding(horizontal = 10.dp, vertical = 6.dp),
@@ -452,6 +458,10 @@ private fun FileRow(
                 modifier = Modifier
                     .weight(1f)
                     .defaultMinSize(minHeight = 48.dp)
+                    .doraiHoverSurface(
+                        shape = com.dorai.ai.ui.DoraiShapes.sm,
+                        interactionSource = remember { MutableInteractionSource() },
+                    )
                     .clickable(onClick = onClick, role = Role.Button)
                     .handCursor()
                     .padding(start = 12.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),

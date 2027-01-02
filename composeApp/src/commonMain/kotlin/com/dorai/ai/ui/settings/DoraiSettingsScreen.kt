@@ -6,6 +6,7 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -101,6 +102,7 @@ import com.dorai.ai.PlatformBackHandler
 import com.dorai.ai.Version
 import com.dorai.ai.data.AppSettings
 import com.dorai.ai.theme.data.ThemePresets
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.theme.ui.DoraiAppearanceSettings
@@ -444,6 +446,11 @@ private fun SettingsCategoryStrip(
                             color = if (selected) colors.primary.copy(alpha = 0.42f) else colors.line,
                             shape = RoundedCornerShape(50),
                         )
+                        .doraiHoverSurface(
+                            shape = RoundedCornerShape(50),
+                            interactionSource = remember { MutableInteractionSource() },
+                            hoverColor = if (selected) androidx.compose.ui.graphics.Color.Transparent else colors.surface2.copy(alpha = 0.6f),
+                        )
                         .selectable(
                             selected = selected,
                             onClick = { onCategorySelected(category) },
@@ -651,6 +658,10 @@ private fun SettingsCategoryCard(
         .clip(shape)
         .background(colors.surface)
         .border(1.dp, colors.line.copy(alpha = 0.72f), shape)
+        .doraiHoverSurface(
+            shape = shape,
+            interactionSource = remember { MutableInteractionSource() },
+        )
         .clickable(role = Role.Button, onClick = onClick)
         .handCursor()
         .padding(DoraiSpacing.MD)
@@ -775,6 +786,11 @@ internal fun SettingsCategoryListPane(
                         .defaultMinSize(minHeight = 48.dp)
                         .clip(shape)
                         .background(if (isSelected) colors.primary.copy(alpha = 0.14f) else Color.Transparent)
+                        .doraiHoverSurface(
+                            shape = shape,
+                            interactionSource = remember { MutableInteractionSource() },
+                            hoverColor = if (isSelected) androidx.compose.ui.graphics.Color.Transparent else colors.surface2.copy(alpha = 0.5f),
+                        )
                         .selectable(
                             selected = isSelected,
                             onClick = { onCategorySelected(cat) },
@@ -1152,6 +1168,10 @@ private fun ToolsSettingsContent() {
                 modifier = Modifier
                     .fillMaxWidth()
                     .defaultMinSize(minHeight = 48.dp)
+                    .doraiHoverSurface(
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                        interactionSource = remember { MutableInteractionSource() },
+                    )
                     .clickable(role = Role.Button) {
                         val next = toolPolicies.toMutableMap()
                         next[id] = !isRisky

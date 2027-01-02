@@ -9,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -68,6 +69,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dorai.ai.prefersReducedMotion
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.theme.engine.doraiSurfaceStyle
 import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.LocalDoraiColors
@@ -316,10 +318,15 @@ internal fun DoraiToolCardCollapseAll(
     grouped: Boolean = false,
 ) {
     val colors = LocalDoraiColors.current
+    val hoverSource = remember { MutableInteractionSource() }
     val baseModifier = if (grouped) {
         modifier
             .fillMaxWidth()
             .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+            .doraiHoverSurface(
+                shape = RoundedCornerShape(0.dp),
+                interactionSource = hoverSource,
+            )
             .handCursor()
             .clickable(onClick = onToggleAll)
             .padding(horizontal = 12.dp, vertical = 10.dp)
@@ -329,6 +336,10 @@ internal fun DoraiToolCardCollapseAll(
             .clip(RoundedCornerShape(8.dp))
             .background(colors.background)
             .border(1.dp, colors.line.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
+            .doraiHoverSurface(
+                shape = RoundedCornerShape(8.dp),
+                interactionSource = hoverSource,
+            )
             .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
             .handCursor()
             .clickable(onClick = onToggleAll)
@@ -451,6 +462,7 @@ internal fun DoraiToolGroupSummary(
     val collapsedDescription = stringResource(Res.string.state_collapsed)
     val shape = ChatShapes.statusCard
     val groupTint = if (isRunning) colors.info.copy(alpha = 0.06f) else Color.Transparent
+    val hoverSource = remember { MutableInteractionSource() }
 
     Row(
         modifier = modifier
@@ -459,6 +471,11 @@ internal fun DoraiToolGroupSummary(
             .background(colors.surface)
             .background(groupTint, shape)
             .border(1.dp, if (isRunning) colors.info.copy(alpha = 0.5f) else colors.line, shape)
+            .doraiHoverSurface(
+                shape = shape,
+                interactionSource = hoverSource,
+                hoverColor = colors.surface2.copy(alpha = 0.5f),
+            )
             .defaultMinSize(minHeight = 48.dp)
             .handCursor()
             .clickable(role = Role.Button) { onToggle() }
@@ -650,10 +667,15 @@ fun DoraiToolCard(
     ) {
         // Compact Tool Header Row (min-height 44dp)
         val expandedDescription = stringResource(if (isExpanded) Res.string.state_expanded else Res.string.state_collapsed)
+        val headerHover = remember { MutableInteractionSource() }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(8.dp))
+                .doraiHoverSurface(
+                    shape = RoundedCornerShape(8.dp),
+                    interactionSource = headerHover,
+                )
                 .defaultMinSize(minHeight = 48.dp)
                 .handCursor()
                 .clickable(role = Role.Button) {
@@ -1170,6 +1192,7 @@ fun DoraiToolCard(
 
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     if (outputLines.size > 4) {
+                                        val outputHover = remember { MutableInteractionSource() }
                                         Text(
                                             text = stringResource(if (isOutputExpanded) Res.string.chat_collapse_output else Res.string.chat_expand_output),
                                             color = colors.primary,
@@ -1178,6 +1201,10 @@ fun DoraiToolCard(
                                             fontWeight = FontWeight.SemiBold,
                                             modifier = Modifier
                                                 .defaultMinSize(minHeight = 48.dp)
+                                                .doraiHoverSurface(
+                                                    shape = RoundedCornerShape(4.dp),
+                                                    interactionSource = outputHover,
+                                                )
                                                 .handCursor()
                                                 .clickable(role = Role.Button) { isOutputExpanded = !isOutputExpanded }
                                                 .padding(horizontal = 4.dp, vertical = 2.dp),
@@ -1209,6 +1236,7 @@ fun DoraiToolCard(
                                     fontSize = 12.sp,
                                     lineHeight = 17.sp,
                                 )
+                                val moreHover = remember { MutableInteractionSource() }
                                 Text(
                                     text = stringResource(Res.string.tool_card_more_lines_format, outputLines.size - 3),
                                     color = colors.primary.copy(alpha = 0.85f),
@@ -1216,6 +1244,10 @@ fun DoraiToolCard(
                                     fontSize = 11.5.sp,
                                     modifier = Modifier
                                         .defaultMinSize(minHeight = 48.dp)
+                                        .doraiHoverSurface(
+                                            shape = RoundedCornerShape(4.dp),
+                                            interactionSource = moreHover,
+                                        )
                                         .handCursor()
                                         .clickable(role = Role.Button) { isOutputExpanded = true }
                                         .padding(vertical = 12.dp),

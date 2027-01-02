@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -47,6 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.theme.data.ThemePalette
 import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.LocalDoraiColors
@@ -113,6 +115,11 @@ fun <T> DoraiPillTabs(
                     .clip(CircleShape)
                     .background(if (isSelected) colors.primary else colors.surface)
                     .border(1.dp, if (isSelected) colors.primary else colors.line, CircleShape)
+                    .doraiHoverSurface(
+                        shape = CircleShape,
+                        interactionSource = remember { MutableInteractionSource() },
+                        hoverColor = if (isSelected) androidx.compose.ui.graphics.Color.Transparent else colors.surface2.copy(alpha = 0.6f),
+                    )
                     .selectable(selected = isSelected, onClick = { onItemSelected(item) }, role = Role.Tab)
                     .padding(horizontal = 14.dp, vertical = 10.dp),
                 contentAlignment = Alignment.Center,
@@ -151,6 +158,11 @@ fun DoraiThemePresetTile(
                 width = if (isSelected) 2.dp else 1.dp,
                 color = if (isSelected) colors.primary else palette.outlineColor,
                 shape = shape,
+            )
+            .doraiHoverSurface(
+                shape = shape,
+                interactionSource = remember { MutableInteractionSource() },
+                hoverColor = if (isSelected) androidx.compose.ui.graphics.Color.Transparent else androidx.compose.ui.graphics.Color.Transparent,
             )
             .selectable(selected = isSelected, onClick = onSelect, role = Role.RadioButton)
             .padding(DoraiSpacing.SM),

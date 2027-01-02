@@ -91,6 +91,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.BackIcon
 import com.dorai.ai.Version
 import com.dorai.ai.data.EmailAccount
@@ -161,7 +162,7 @@ internal fun SettingsCard(
             .clip(cardShape)
             .background(colors.surface)
             .border(1.dp, colors.line.copy(alpha = 0.82f), cardShape)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick, role = Role.Button).handCursor() else Modifier),
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick, role = Role.Button).handCursor().doraiHoverSurface(shape = cardShape, interactionSource = remember { MutableInteractionSource() }) else Modifier),
     ) {
         Column(
             modifier = Modifier
@@ -232,6 +233,11 @@ internal fun ToggleableHeadline(
         modifier = Modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = 48.dp)
+            .doraiHoverSurface(
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                interactionSource = switchInteractionSource,
+                hoverColor = colors.surface2.copy(alpha = 0.6f),
+            )
             .toggleable(
                 value = checked,
                 interactionSource = switchInteractionSource,

@@ -3,6 +3,7 @@ package com.dorai.ai.ui.workspace
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.ui.components.v2.DoraiDiffBlock
@@ -279,6 +281,7 @@ private fun GitChangeRow(
     }
     val statusLabel = stringResource(statusRes)
     val shape = RoundedCornerShape(10.dp)
+    val gitRowHover = remember { MutableInteractionSource() }
 
     Row(
         modifier = Modifier
@@ -286,6 +289,10 @@ private fun GitChangeRow(
             .clip(shape)
             .background(colors.surface)
             .border(1.dp, colors.line, shape)
+            .doraiHoverSurface(
+                shape = shape,
+                interactionSource = gitRowHover,
+            )
             .clickable(onClick = onOpenDiff, role = Role.Button)
             .padding(horizontal = DoraiSpacing.MD, vertical = DoraiSpacing.SM),
         verticalAlignment = Alignment.CenterVertically,

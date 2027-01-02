@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -35,6 +36,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.theme.engine.doraiEdgeStyle
 import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.LocalDoraiColors
@@ -134,6 +136,11 @@ fun DoraiDynamicUiBlock(
                         width = 1.dp,
                         color = if (isSelected) colors.primary else colors.line,
                         shape = optShape,
+                    )
+                    .doraiHoverSurface(
+                        shape = optShape,
+                        interactionSource = remember { MutableInteractionSource() },
+                        hoverColor = if (isSelected) androidx.compose.ui.graphics.Color.Transparent else colors.surface.copy(alpha = 0.7f),
                     )
                     .selectable(
                         enabled = !model.isLocked,

@@ -2,6 +2,7 @@ package com.dorai.ai.ui.chat.composables
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +39,7 @@ import com.dorai.ai.ui.CardFill
 import com.dorai.ai.ui.DoraiShapes
 import com.dorai.ai.ui.DoraiTypography
 import com.dorai.ai.ui.SurfaceRaised
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import dorai.composeapp.generated.resources.Res
@@ -107,6 +110,10 @@ internal fun FreeProviderSuggestionsPanel(
                         modifier = Modifier
                             .handCursor()
                             .defaultMinSize(minHeight = 48.dp)
+                            .doraiHoverSurface(
+                                shape = DoraiShapes.pill,
+                                interactionSource = remember { MutableInteractionSource() },
+                            )
                             .clickable(
                                 role = Role.Button,
                                 onClickLabel = suggestion.service.displayName,

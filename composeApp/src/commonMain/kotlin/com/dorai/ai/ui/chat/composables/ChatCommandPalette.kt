@@ -3,6 +3,7 @@ package com.dorai.ai.ui.chat.composables
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -55,6 +56,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.ui.chat.ChatConversationSummary
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.ui.handCursor
 import dorai.composeapp.generated.resources.Res
 import dorai.composeapp.generated.resources.palette_hint
@@ -245,6 +247,11 @@ internal fun ChatCommandPalette(
                                     .clip(RoundedCornerShape(10.dp))
                                     .background(if (selected) colors.primary else colors.surface)
                                     .defaultMinSize(minHeight = 48.dp)
+                                    .doraiHoverSurface(
+                                        shape = RoundedCornerShape(10.dp),
+                                        interactionSource = remember { MutableInteractionSource() },
+                                        hoverColor = if (selected) androidx.compose.ui.graphics.Color.Transparent else colors.surface2.copy(alpha = 0.6f),
+                                    )
                                     .clickable(
                                         role = Role.Button,
                                         onClickLabel = item.title,

@@ -2,6 +2,7 @@ package com.dorai.ai.ui.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,6 +53,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.splinterlands.BattleLogEntry
 import com.dorai.ai.splinterlands.BattlePhase
 import com.dorai.ai.splinterlands.LlmServiceStatus
@@ -475,6 +477,10 @@ private fun SplinterlandsBattleLogRow(entry: BattleLogEntry) {
                 if (entry.activity.isNotEmpty()) {
                     Modifier
                         .defaultMinSize(minHeight = 48.dp)
+                        .doraiHoverSurface(
+                            shape = DoraiShapes.xs,
+                            interactionSource = remember { MutableInteractionSource() },
+                        )
                         .clickable(role = Role.Button) { showActivity = true }
                         .handCursor()
                 } else {

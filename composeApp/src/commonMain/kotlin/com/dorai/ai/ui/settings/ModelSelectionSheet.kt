@@ -72,6 +72,7 @@ import com.dorai.ai.ui.DoraiShapes
 import com.dorai.ai.ui.DoraiTypography
 import com.dorai.ai.ui.components.DoraiSearchField
 import com.dorai.ai.ui.components.VerticalScrollbarForGrid
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.theme.DesignTokens
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
@@ -366,12 +367,18 @@ private fun ModelCard(model: SettingsModel, isSelected: Boolean, onClick: () -> 
     } else {
         selectedBorder
     }
+    val modelOptionHover = remember { MutableInteractionSource() }
     Box(
         modifier = Modifier
             .handCursor()
             .clip(DoraiShapes.card)
             .background(if (isSelected) LocalDesignColorTokens.current.surfaceRaised else LocalDesignColorTokens.current.surfaceElevated, DoraiShapes.card)
             .border(borderStroke, DoraiShapes.card)
+            .doraiHoverSurface(
+                shape = DoraiShapes.card,
+                interactionSource = modelOptionHover,
+                hoverColor = if (isSelected) androidx.compose.ui.graphics.Color.Transparent else LocalDesignColorTokens.current.surfaceElevated.copy(alpha = 0.7f),
+            )
             // Selectable after fill/border so the ripple and focus state draw on top.
             .selectable(
                 selected = isSelected,
@@ -434,6 +441,10 @@ private fun ModelCard(model: SettingsModel, isSelected: Boolean, onClick: () -> 
                     color = secondaryColor,
                     modifier = Modifier
                         .fillMaxWidth()
+                        .doraiHoverSurface(
+                            shape = androidx.compose.foundation.shape.RoundedCornerShape(4.dp),
+                            interactionSource = remember { MutableInteractionSource() },
+                        )
                         .clickable(
                             role = Role.Button,
                             onClickLabel = stringResource(

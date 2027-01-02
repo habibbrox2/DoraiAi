@@ -9,6 +9,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -66,6 +67,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dorai.ai.prefersReducedMotion
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.ui.chat.ChatSpacing
 import com.dorai.ai.ui.markdown.withSoftBreakOpportunities
@@ -201,6 +203,7 @@ internal fun DoraiReasoningBlock(
     }
 
     val blockShape = ChatShapes.statusCard
+    val reasoningHover = remember { MutableInteractionSource() }
 
     Column(
         modifier = modifier
@@ -215,6 +218,11 @@ internal fun DoraiReasoningBlock(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
+                .doraiHoverSurface(
+                    shape = blockShape,
+                    interactionSource = reasoningHover,
+                    hoverColor = colors.surface2.copy(alpha = 0.85f),
+                )
                 .clickable(role = Role.Button) {
                     userToggled = true
                     expanded = !expanded

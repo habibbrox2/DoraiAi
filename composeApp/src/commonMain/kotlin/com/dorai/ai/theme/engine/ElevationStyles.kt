@@ -1,9 +1,14 @@
 package com.dorai.ai.theme.engine
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -14,6 +19,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import com.dorai.ai.theme.data.ThemeStyle
+import com.dorai.ai.theme.tokens.LocalDoraiColors
 
 /**
  * 2027 premium surface treatment.
@@ -118,3 +124,41 @@ fun Modifier.doraiEdgeStyle(
             translationY = if (pressed && enabled) pressPx else 0f
         }
 }
+
+/**
+ * Desktop hover surface treatment for clickable/selectable rows and items.
+ *
+ * Applies a tonal hover fill (the `surface2` hover/raised tier) when the pointer
+ * hovers the element, animating the color over [motionDuration] so the transition
+ * stays within the 150–300ms motion band. Pairs with [handCursor] and an
+ * interaction source already wired to the clickable/selectable.
+ *
+ * Pass the same [interactionSource] used by the clickable/selectable so hover and
+ * press states share one source. [hoverColor] defaults to the v2 `surface2`
+ * hover tier; pass [Color.Transparent] for a no-op (keeps the modifier chain valid
+ * when hover is intentionally disabled).
+ *
+ * The fill is clipped to [shape] so it never bleeds outside rounded containers.
+ */
+@Composable
+fun Modifier.doraiHoverSurface(
+    shape: Shape = RoundedCornerShape(16.dp),
+    interactionSource: MutableInteractionSource,
+    hoverColor: Color = LocalDoraiColors.current.surface2,
+    motionDuration: Int = 200,
+): Modifier = this.then(
+    Modifier.hoverable(interactionSource)
+        .then(
+            if (hoverColor == Color.Transparent) {
+                Modifier
+            } else {
+                val hovered by interactionSource.collectIsHoveredAsState()
+                val animated by animateColorAsState(
+                    targetValue = if (hovered) hoverColor else Color.Transparent,
+                    label = "doraiHoverSurface",
+                    animationSpec = androidx.compose.animation.core.tween(motionDuration),
+                )
+                Modifier.background(animated, shape)
+            }
+        )
+)

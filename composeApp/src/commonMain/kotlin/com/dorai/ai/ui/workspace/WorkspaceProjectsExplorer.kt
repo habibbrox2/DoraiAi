@@ -3,6 +3,7 @@ package com.dorai.ai.ui.workspace
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,6 +51,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.ui.DoraiShapes
 import com.dorai.ai.ui.DoraiTypography
 import com.dorai.ai.ui.components.DoraiChip
@@ -435,6 +437,7 @@ private fun ProjectFileRow(
 ) {
     val colorTokens = LocalDesignColorTokens.current
     val bgColor = if (file.isCurrentFile) colorTokens.surfaceRaised else colorTokens.surface
+    val fileRowHover = remember { MutableInteractionSource() }
 
     Row(
         modifier = Modifier
@@ -443,6 +446,11 @@ private fun ProjectFileRow(
             .padding(horizontal = 4.dp, vertical = 1.dp)
             .clip(DoraiShapes.sm)
             .background(bgColor)
+            .doraiHoverSurface(
+                shape = DoraiShapes.sm,
+                interactionSource = fileRowHover,
+                hoverColor = if (file.isCurrentFile) Color.Transparent else colorTokens.surfaceRaised.copy(alpha = 0.6f),
+            )
             .clickable(onClick = onClick, role = Role.Button),
         verticalAlignment = Alignment.CenterVertically,
     ) {

@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DORAI AI â€” Open-Source AI Assistant</title>
+  <title>DORAI AI — Open-Source AI Assistant</title>
   <meta name="description" content="An open-source AI powerhouse with persistent memory that runs locally on Android, iOS, Windows, macOS, and Linux. Featuring Interactive UI where AI builds full screens, not just text.">
   <link rel="canonical" href="https://habibbrox2.github.io/DoraiAi/">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="theme-color" content="#050A1C">
-  <meta property="og:title" content="DORAI AI â€” Open-Source AI Assistant">
+  <meta name="theme-color" content="#060B1A">
+  <meta property="og:title" content="DORAI AI — Open-Source AI Assistant">
   <meta property="og:description" content="An open-source AI powerhouse with persistent memory that runs locally in your pocket.">
   <meta property="og:image" content="https://habibbrox2.github.io/DoraiAi/img/og-preview.png">
-  <meta property="og:image:alt" content="DORAI AI â€” an open-source AI assistant with persistent memory, on every platform">
+  <meta property="og:image:alt" content="DORAI AI — an open-source AI assistant with persistent memory, on every platform">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:type" content="image/png">
@@ -20,13 +20,16 @@
   <meta property="og:site_name" content="DORAI AI">
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="DORAI AI â€” Open-Source AI Assistant">
+  <meta name="twitter:title" content="DORAI AI — Open-Source AI Assistant">
   <meta name="twitter:description" content="An open-source AI powerhouse with persistent memory that runs locally in your pocket.">
   <meta name="twitter:image" content="https://habibbrox2.github.io/DoraiAi/img/og-preview.png">
-  <meta name="twitter:image:alt" content="DORAI AI â€” an open-source AI assistant with persistent memory, on every platform">
+  <meta name="twitter:image:alt" content="DORAI AI — an open-source AI assistant with persistent memory, on every platform">
   <link rel="icon" href="img/favicon.ico" sizes="32x32">
   <link rel="icon" href="img/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="img/apple-icon-180x180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="styles.css">
   <script type="application/ld+json">
   {
@@ -92,19 +95,54 @@
 </head>
 <body>
 
-  <main>
+  <!-- Nav -->
+  <nav class="nav" aria-label="Primary">
+    <div class="nav-inner">
+      <a class="nav-brand" href="#top" aria-label="DORAI AI home">
+        <img src="img/icon.svg" alt="" width="28" height="28">
+        <span>DORAI AI</span>
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#download">Download</a>
+        <a href="https://github.com/habibbrox2/DoraiAi">GitHub</a>
+      </div>
+      <a class="btn btn-primary nav-cta" href="https://github.com/habibbrox2/DoraiAi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        Star
+      </a>
+    </div>
+  </nav>
+
+  <main id="top">
 
   <!-- Hero + Interactive UI Showcase -->
-  <div class="hero">
+  <section class="hero" id="hero">
     <div class="hero-inner">
       <div class="hero-text">
-        <img src="img/logo_animation.svg" class="hero-mascot" alt="DORAI AI logo" width="120" height="120">
+        <span class="pill"><span class="dot-live" aria-hidden="true"></span> Open-source · Your AI, your world</span>
         <h1>DORAI AI</h1>
         <p class="tagline">Your AI. Your World.</p>
-        <p class="sub">A hybrid AI assistant and agent platform for chat, coding, research, automation, and local or cloud AI execution.</p>
-        <div class="hero-badges"><a href="https://github.com/habibbrox2/DoraiAi">DORAI AI source code ? first release pending</a></div>
-        <div class="github-badge">
-          <a href="https://github.com/habibbrox2/DoraiAi"><img src="https://img.shields.io/github/stars/habibbrox2/DoraiAi?style=social" alt="Star DORAI AI on GitHub"></a>
+        <p class="sub">A hybrid AI assistant and agent platform for chat, coding, research, automation, and local or cloud AI execution — with persistent memory that runs on every device.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://github.com/habibbrox2/DoraiAi">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.37.5 0 5.78 0 12.29c0 5.21 3.44 9.6 8.21 11.16.6.11.82-.25.82-.56 0-.28-.01-1.02-.02-2-3.34.71-4.04-1.58-4.04-1.58-.55-1.37-1.34-1.74-1.34-1.74-1.1-.73.08-.72.08-.72 1.2.08 1.84 1.21 1.84 1.21 1.07 1.8 2.81 1.28 3.5.98.11-.76.42-1.28.76-1.57-2.67-.3-5.47-1.31-5.47-5.83 0-1.29.47-2.34 1.24-3.17-.12-.3-.54-1.52.12-3.16 0 0 1.01-.32 3.3 1.21a11.6 11.6 0 0 1 6 0c2.29-1.53 3.3-1.21 3.3-1.21.66 1.64.24 2.86.12 3.16.77.83 1.24 1.88 1.24 3.17 0 4.53-2.81 5.53-5.49 5.82.43.36.81 1.09.81 2.2 0 1.6-.01 2.89-.01 3.29 0 .31.22.68.83.56C20.57 21.89 24 17.5 24 12.29 24 5.78 18.63.5 12 .5z"/></svg>
+            View source
+          </a>
+          <a class="btn btn-outline" href="#features">
+            Explore features
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+        <div class="hero-meta">
+          <span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg>
+            Android · iOS · Windows · macOS · Linux
+          </span>
+          <span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            100% open source
+          </span>
         </div>
       </div>
       <div class="hero-phone">
@@ -127,64 +165,94 @@
         </div>
       </div>
     </div>
-  </div>
+  </section>
 
   <!-- Features -->
   <section id="features">
     <div class="container">
-      <h2 class="section-title fade-in">What Makes DORAI AI Different</h2>
-      <p class="section-desc fade-in">A personal AI assistant that remembers, acts, and adapts â€” across every platform.</p>
+      <div class="section-head">
+        <span class="eyebrow fade-in">Capabilities</span>
+        <h2 class="section-title fade-in">What Makes DORAI AI Different</h2>
+        <p class="section-desc fade-in">A personal AI assistant that remembers, acts, and adapts — across every platform.</p>
+      </div>
       <div class="features-grid">
         <div class="feature-card fade-in">
-          <span class="feature-icon">&#x1f9e0;</span>
+          <span class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/></svg>
+          </span>
           <h3>Persistent Memory</h3>
           <p>DORAI AI remembers facts, preferences, and learnings across conversations. Frequently used memories get promoted into the system prompt automatically.</p>
         </div>
         <div class="feature-card fade-in">
-          <span class="feature-icon">&#x1f49c;</span>
+          <span class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg>
+          </span>
           <h3>Customizable Soul</h3>
-          <p>Define DORAI AI's personality with an editable system prompt. Choose from presets like Short &amp; Direct, Tutor, or Creative Writer â€” or write your own.</p>
+          <p>Define DORAI AI's personality with an editable system prompt. Choose from presets like Short &amp; Direct, Tutor, or Creative Writer — or write your own.</p>
         </div>
         <div class="feature-card fade-in">
-          <span class="feature-icon">&#x1f493;</span>
+          <span class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3l3-9 4 18 3-9h4"/></svg>
+          </span>
           <h3>Autonomous Heartbeat</h3>
-          <p>DORAI AI runs periodic self-checks in the background â€” reviewing memories, pending tasks, and emails. If something needs attention, it notifies you.</p>
+          <p>DORAI AI runs periodic self-checks in the background — reviewing memories, pending tasks, and emails. If something needs attention, it notifies you.</p>
         </div>
         <div class="feature-card fade-in">
-          <span class="feature-icon">&#x1f504;</span>
+          <span class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h6M7 16h8"/><circle cx="17" cy="8" r="1.3" fill="currentColor" stroke="none"/></svg>
+          </span>
           <h3>AI Providers</h3>
-          <p>OpenAI, Gemini, Anthropic, DeepSeek, Groq, Mistral, xAI, and more. Configure a fallback chain â€” DORAI AI tries the next provider on failure.</p>
+          <p>OpenAI, Gemini, Anthropic, DeepSeek, Groq, Mistral, xAI, and more. Configure a fallback chain — DORAI AI tries the next provider on failure.</p>
         </div>
         <div class="feature-card fade-in">
-          <span class="feature-icon">&#x1f527;</span>
+          <span class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.3 2.3-2-2 2.3-2.3z"/></svg>
+          </span>
           <h3>Tool Execution</h3>
           <p>Web search, notifications, calendar events, shell commands, and alarms. DORAI AI acts on your behalf, not just talks.</p>
         </div>
         <a class="feature-card feature-card-link fade-in" href="/DoraiAi/run-gemma-locally/">
-          <span class="feature-icon">&#x1f9ea;</span>
+          <span class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>
+          </span>
           <h3>Run Gemma 4 Locally</h3>
-          <p>Fully offline inference on Android &amp; Desktop with Google Gemma 4 E2B / E4B. No API key, no cost, fully private. <span class="card-cta">How it works &rarr;</span></p>
+          <p>Fully offline inference on Android &amp; Desktop with Google Gemma 4 E2B / E4B. No API key, no cost, fully private. <span class="card-cta">How it works <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></p>
         </a>
         <div class="feature-card fade-in">
-          <span class="feature-icon">&#x1f50c;</span>
+          <span class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3H8a4 4 0 0 0-4 4v14a4 4 0 0 0 4 4h8a4 4 0 0 0 4-4V7a4 4 0 0 0-4-4h-2"/><path d="M10 3v4h4"/><circle cx="12" cy="14" r="2"/></svg>
+          </span>
           <h3>MCP Servers</h3>
           <p>Connect to external tools via the Model Context Protocol. Fetch web content, query docs, check crypto prices, and more.</p>
         </div>
         <a class="feature-card feature-card-link fade-in" href="/DoraiAi/latex-math/">
-          <span class="feature-icon">&#x1f9ee;</span>
+          <span class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6M4 4v6M4 14v6M14 4h6M20 4v16M14 20h6"/><path d="M8 14h6"/></svg>
+          </span>
           <h3>LaTeX Math Rendering</h3>
-          <p>Fractions, integrals, matrices, and Greek letters â€” typeset natively on device. No MathJax, no WebView. <span class="card-cta">See examples &rarr;</span></p>
+          <p>Fractions, integrals, matrices, and Greek letters — typeset natively on device. No MathJax, no WebView. <span class="card-cta">See examples <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></p>
         </a>
         <div class="feature-card fade-in">
-          <span class="feature-icon">&#x1f427;</span>
+          <span class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14l-4-2-4 2-4-2-4 2V5z"/><path d="M8 7h8M8 11h6"/></svg>
+          </span>
           <h3>Linux Sandbox</h3>
           <p>On Android, DORAI AI runs shell commands in a secure sandboxed Alpine Linux environment. Install packages, run Python, process data.</p>
         </div>
         <div class="feature-card fade-in">
-          <span class="feature-icon">&#x1f512;</span>
+          <span class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+          </span>
           <h3>Open Source &amp; Encrypted</h3>
-          <p>Everything runs on your device â€” including <a href="/DoraiAi/run-gemma-locally/">on-device Gemma 4</a>. Conversations are encrypted locally. No cloud accounts, no tracking, no data collection.</p>
+          <p>Everything runs on your device — including <a href="/DoraiAi/run-gemma-locally/">on-device Gemma 4</a>. Conversations are encrypted locally. No cloud accounts, no tracking, no data collection.</p>
         </div>
+      </div>
+
+      <div class="tech-strip fade-in">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-6 9 6v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9z"/></svg> Kotlin Multiplatform</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg> Compose Multiplatform</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H7a4 4 0 0 0-4 4v1M16 3h1a4 4 0 0 1 4 4v1M8 21H7a4 4 0 0 1-4-4v-1M16 21h1a4 4 0 0 0 4-4v-1"/></svg> MCP</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l6-6-3-3 6-6M14 8h6v6"/></svg> LiteRT</span>
       </div>
     </div>
   </section>
@@ -192,19 +260,69 @@
   <!-- Download -->
   <section class="download" id="download">
     <div class="container">
-      <h2 class="section-title fade-in">Available Everywhere</h2>
-      <p class="section-desc fade-in">Android, iOS, Windows, macOS, and Linux. The Web/Wasm client and official package listings are under development.</p>
+      <div class="section-head">
+        <span class="eyebrow fade-in">Download</span>
+        <h2 class="section-title fade-in">Available Everywhere</h2>
+        <p class="section-desc fade-in">Android, iOS, Windows, macOS, and Linux. The Web/Wasm client and official package listings are under development.</p>
+      </div>
 
       <div class="desktop-preview fade-in">
         <img src="img/desktop-1.webp" alt="DORAI AI desktop app showing a chat conversation alongside a generated UI panel" loading="lazy" width="1736" height="1336">
       </div>
 
-      <div class="badge-row fade-in"><a href="https://github.com/habibbrox2/DoraiAi">DORAI AI source code ? first release pending</a></div>
+      <div class="platform-grid fade-in">
+        <a class="platform-card" href="https://github.com/habibbrox2/DoraiAi" aria-label="Get DORAI AI for Android">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4l3 2-3 2M5 8l3 2-3 2M5 12l3 2-3 2M5 16l3 2-3 2M17 4l-3 2 3 2M17 8l-3 2 3 2M17 12l-3 2 3 2M17 16l-3 2 3 2"/></svg>
+          <strong>Android</strong>
+          <small>Primary target</small>
+        </a>
+        <a class="platform-card" href="https://github.com/habibbrox2/DoraiAi" aria-label="Get DORAI AI for iOS">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
+          <strong>iOS</strong>
+          <small>Chat &amp; providers</small>
+        </a>
+        <a class="platform-card" href="https://github.com/habibbrox2/DoraiAi" aria-label="Get DORAI AI for Windows">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M3 9.5h18"/></svg>
+          <strong>Windows</strong>
+          <small>Desktop target</small>
+        </a>
+        <a class="platform-card" href="https://github.com/habibbrox2/DoraiAi" aria-label="Get DORAI AI for macOS">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c-2 0-3 2-3.5 4-.4 1.5.5 3 .5 3s-1.5-.5-2.5 1.5C5 12 6 14 8 14.5c1 .3 2 .3 3 .3s2 0 3-.3c2-.5 3-2.5 1.5-4S16 8 12 3z"/></svg>
+          <strong>macOS</strong>
+          <small>Desktop target</small>
+        </a>
+        <a class="platform-card" href="https://github.com/habibbrox2/DoraiAi" aria-label="Get DORAI AI for Linux">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5M3 17l9 5 9-5"/></svg>
+          <strong>Linux</strong>
+          <small>Desktop target</small>
+        </a>
+      </div>
 
-      <p class="cli-installs fade-in">Homebrew, Winget, and AUR packages are not registered for DORAI AI yet.</p>
+      <div class="badge-row fade-in">
+        <a href="https://github.com/habibbrox2/DoraiAi"><img src="img/play_store_badge.webp" alt="Get DORAI AI on Google Play" height="44"></a>
+        <a href="https://github.com/habibbrox2/DoraiAi"><img src="img/app_store_badge.webp" alt="Get DORAI AI on the App Store" height="44"></a>
+        <a href="https://github.com/habibbrox2/DoraiAi"><img src="img/fdroid_badge.webp" alt="Get DORAI AI on F-Droid" height="44"></a>
+      </div>
+
+      <p class="cli-installs-note fade-in">Homebrew, Winget, and AUR packages are not registered for DORAI AI yet.</p>
+
+      <div class="cli-installs fade-in">
+        <div class="cli-card">
+          <div class="label">Git</div>
+          <code>git clone https://github.com/habibbrox2/DoraiAi</code>
+        </div>
+        <div class="cli-card">
+          <div class="label">Build</div>
+          <code>./gradlew assembleRelease</code>
+        </div>
+        <div class="cli-card">
+          <div class="label">Docs</div>
+          <code>docs/README.md</code>
+        </div>
+      </div>
 
       <div class="download-footer fade-in">
-        <a href="https://github.com/habibbrox2/DoraiAi">DORAI AI release pending ? follow the repository</a>
+        <a class="btn btn-ghost" href="https://github.com/habibbrox2/DoraiAi">Follow the repository for release updates</a>
       </div>
     </div>
   </section>
@@ -221,7 +339,7 @@
       <a href="https://github.com/habibbrox2/DoraiAi">DORAI release status</a>
     </div>
     <p class="note">DORAI AI is open-source software. Built with Kotlin Multiplatform &amp; Compose Multiplatform.</p>
-    <p class="impressum">DORAI AI ? open-source software maintained by its contributors.</p>
+    <p class="impressum">DORAI AI is open-source software maintained by its contributors.</p>
   </footer>
 
   <script>
@@ -256,7 +374,8 @@
       startTimer();
     }));
 
-    startTimer();
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduceMotion) startTimer();
   </script>
 </body>
 </html>

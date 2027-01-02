@@ -8,6 +8,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -73,6 +74,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.DoraiType
 import com.dorai.ai.theme.tokens.LocalDoraiColors
@@ -112,7 +114,7 @@ fun SettingsCard(
             .border(1.dp, colors.line, shape)
             .then(
                 if (onClick != null) {
-                    Modifier.clickable(onClick = onClick, role = Role.Button).handCursor()
+                    Modifier.clickable(onClick = onClick, role = Role.Button).handCursor().doraiHoverSurface(shape = shape, interactionSource = remember { MutableInteractionSource() })
                 } else {
                     Modifier
                 },
@@ -144,7 +146,7 @@ fun SettingsRow(
             .defaultMinSize(minHeight = DesignTokens.MinTouchTarget)
             .then(
                 if (onClick != null) {
-                    Modifier.clickable(onClick = onClick, role = Role.Button).handCursor()
+                    Modifier.clickable(onClick = onClick, role = Role.Button).handCursor().doraiHoverSurface(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), interactionSource = remember { MutableInteractionSource() })
                 } else {
                     Modifier
                 },
@@ -428,6 +430,11 @@ fun <T> SegmentedPillSelector(
                     .defaultMinSize(minHeight = 48.dp)
                     .clip(pillShape)
                     .background(if (isSelected) colors.primary else Color.Transparent)
+                    .doraiHoverSurface(
+                        shape = pillShape,
+                        interactionSource = remember { MutableInteractionSource() },
+                        hoverColor = if (isSelected) androidx.compose.ui.graphics.Color.Transparent else colors.surface2.copy(alpha = 0.6f),
+                    )
                     .selectable(
                         selected = isSelected,
                         onClick = { onItemSelected(item) },

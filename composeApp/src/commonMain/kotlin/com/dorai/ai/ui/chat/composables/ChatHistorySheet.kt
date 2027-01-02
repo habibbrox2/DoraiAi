@@ -5,6 +5,7 @@ package com.dorai.ai.ui.chat.composables
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,6 +54,7 @@ import com.dorai.ai.ui.chat.ChatActions
 import com.dorai.ai.ui.chat.ConversationSummary
 import com.dorai.ai.ui.components.VerticalScrollbarForList
 import com.dorai.ai.ui.components.animatedGradientBorder
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.ui.handCursor
 import com.dorai.ai.ui.theme.LocalDesignColorTokens
 import dorai.composeapp.generated.resources.Res
@@ -173,6 +175,10 @@ internal fun ChatHistorySheet(
                                 Row(
                                     modifier = borderModifier
                                         .fillMaxWidth()
+                                        .doraiHoverSurface(
+                                            shape = DoraiShapes.row,
+                                            interactionSource = remember { MutableInteractionSource() },
+                                        )
                                         .handCursor()
                                         .clickable(
                                             role = Role.Button,

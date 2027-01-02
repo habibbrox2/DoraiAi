@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -35,6 +36,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -220,11 +222,16 @@ private fun DoraiBottomNavItem(
     val colors = LocalDoraiColors.current
     val label = stringResource(destination.labelRes)
     val waitingApprovalLabel = stringResource(Res.string.nav_waiting_approval)
+    val hoverSource = remember { MutableInteractionSource() }
 
     Box(
         modifier = modifier
             .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
             .clip(RoundedCornerShape(16.dp))
+            .doraiHoverSurface(
+                shape = RoundedCornerShape(16.dp),
+                interactionSource = hoverSource,
+            )
             .selectable(
                 selected = isSelected,
                 role = Role.Tab,
@@ -344,12 +351,17 @@ private fun DoraiRailNavItem(
     val colors = LocalDoraiColors.current
     val label = stringResource(destination.labelRes)
     val waitingApprovalLabel = stringResource(Res.string.nav_waiting_approval)
+    val hoverSource = remember { MutableInteractionSource() }
 
     Box(
         modifier = modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = 56.dp)
             .clip(RoundedCornerShape(16.dp))
+            .doraiHoverSurface(
+                shape = RoundedCornerShape(16.dp),
+                interactionSource = hoverSource,
+            )
             .selectable(
                 selected = isSelected,
                 role = Role.Tab,
@@ -483,6 +495,7 @@ private fun DoraiDrawerNavItem(
     val colors = LocalDoraiColors.current
     val label = stringResource(destination.labelRes)
     val waitingApprovalLabel = stringResource(Res.string.nav_waiting_approval)
+    val hoverSource = remember { MutableInteractionSource() }
 
     Row(
         modifier = modifier
@@ -491,6 +504,11 @@ private fun DoraiDrawerNavItem(
             .clip(RoundedCornerShape(14.dp))
             .background(
                 if (isSelected) colors.primary.copy(alpha = 0.16f) else Color.Transparent,
+            )
+            .doraiHoverSurface(
+                shape = RoundedCornerShape(14.dp),
+                interactionSource = hoverSource,
+                hoverColor = if (isSelected) Color.Transparent else colors.surface2,
             )
             .selectable(
                 selected = isSelected,

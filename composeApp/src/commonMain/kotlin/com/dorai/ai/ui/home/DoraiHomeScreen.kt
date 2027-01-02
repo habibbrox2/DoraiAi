@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -51,6 +52,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dorai.ai.theme.engine.doraiEdgeStyle
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.theme.engine.doraiSurfaceStyle
 import com.dorai.ai.theme.tokens.DoraiSpacing
 import com.dorai.ai.theme.tokens.LocalDoraiColors
@@ -542,12 +544,18 @@ private fun QuickChip(
     onClick: () -> Unit,
 ) {
     val colors = LocalDoraiColors.current
+    val hoverSource = remember { MutableInteractionSource() }
     Box(
         modifier = Modifier
             .defaultMinSize(minHeight = 48.dp)
             .clip(CircleShape)
             .background(colors.surface2)
             .border(1.dp, colors.line, CircleShape)
+            .doraiHoverSurface(
+                shape = CircleShape,
+                interactionSource = hoverSource,
+                hoverColor = colors.surface2.copy(alpha = 0.6f),
+            )
             .clickable(onClick = onClick, role = Role.Button)
             .handCursor()
             .padding(horizontal = 14.dp, vertical = 10.dp),
@@ -728,11 +736,16 @@ private fun RecentChatsCard(
                     val displayTitle = com.dorai.ai.ui.chat.stripMarkdownForPreview(chat.title).ifBlank {
                         chat.snippet?.takeIf { it.isNotBlank() } ?: stringResource(Res.string.chat_untitled)
                     }
+                    val rowHover = remember { MutableInteractionSource() }
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .defaultMinSize(minHeight = 48.dp)
                             .clip(DoraiShapes.sm)
+                            .doraiHoverSurface(
+                                shape = DoraiShapes.sm,
+                                interactionSource = rowHover,
+                            )
                             .clickable(role = Role.Button) { onOpenConversation(chat.id) }
                             .handCursor()
                             .padding(horizontal = DoraiSpacing.MD, vertical = DoraiSpacing.SM),

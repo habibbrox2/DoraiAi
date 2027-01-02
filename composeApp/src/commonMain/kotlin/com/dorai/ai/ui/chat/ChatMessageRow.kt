@@ -15,6 +15,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -69,6 +70,7 @@ import com.dorai.ai.data.Attachment
 import com.dorai.ai.decodeToImageBitmap
 import com.dorai.ai.getBackgroundDispatcher
 import com.dorai.ai.prefersReducedMotion
+import com.dorai.ai.theme.engine.doraiHoverSurface
 import com.dorai.ai.theme.tokens.LocalDoraiColors
 import com.dorai.ai.ui.chat.ChatSpacing
 import com.dorai.ai.ui.chat.ChatTypography
@@ -581,6 +583,10 @@ private fun AttachmentImage(
             .widthIn(max = 200.dp)
             .heightIn(max = 360.dp)
             .clip(RoundedCornerShape(10.dp))
+            .doraiHoverSurface(
+                shape = RoundedCornerShape(10.dp),
+                interactionSource = remember { MutableInteractionSource() },
+            )
             .clickable(
                 role = Role.Button,
                 onClickLabel = contentDescription,
