@@ -183,7 +183,7 @@ jobs:
       - name: Check formatting without modifying sources
         run: ./gradlew spotlessCheck --no-daemon --stacktrace
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Validate Android update manifest schema
